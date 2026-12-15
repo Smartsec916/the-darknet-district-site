@@ -188,6 +188,7 @@
      for(const node of actor.rootNodes)node.parent=anchor;
      root.VoidAssets.ownInstance(actor,anchor);root.VoidNPCVariants?.apply(anchor,p.model,p.variant);
      const idle=actor.animationGroups.find(a=>/idle$/i.test(a.name));idle?.start(true);
+     root.VoidIdleLife?.direct?.(anchor,idle);
     }).catch(e=>console.warn('[High Quay]',p.name,e.message));
    }
    world.onDisposeObservable.addOnce(()=>{for(const promise of containers.values())promise.then(c=>c.dispose()).catch(()=>{});});

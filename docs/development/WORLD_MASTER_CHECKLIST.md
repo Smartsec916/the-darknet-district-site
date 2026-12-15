@@ -1,5 +1,7 @@
 # Void Runner development checklist
 
+- [ ] **Partially verified · 15 Dec 2026** — [Conversation focus](NPC_CONVERSATION_FOCUS.md) implemented for player dialogue, excluding Zen. Checked the eligible editor roster and two visitors in Chrome. Full branch, multiplayer and physical VR coverage remains open.
+
 - [ ] **M009 follow-up · 15 Dec 2026 · Partially verified.** [M009 facility checks](WORLD_INTEGRATION_QA.md#m009-facility-patrol-and-countdown) passed in local Chrome with a staged guest. Remaining checks include ordinary campaign entry, saved accounts, physical VR and production.
 
 **15 Dec 2026 · Robot rendering.** [Nexus and IronEye checks](ROBOTS.md) cover five service units, shared guard geometry during loading, Veyra’s office and recovery after a delayed failure. Development preview only. Preserve separate service, aerial and kitchen roles. Check the freight route in ordinary play and on a headset before release.

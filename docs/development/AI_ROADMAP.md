@@ -1,5 +1,7 @@
 # The Darknet District — Active AI Roadmap
 
+15 Dec 2026 · [Conversation focus](NPC_CONVERSATION_FOCUS.md) adds per-actor attention and gesture variation. Preserve Zen’s existing seated behavior. Continue bespoke encounter, multiplayer and VR validation.
+
 **15 Dec 2026 · M009 development build.** The lobby patrol visits records and storage. The player can watch it through closed doors and walk across while it is away. Keep the 20-second panel objective and the surrounding story intact. See [M009 facility checks](WORLD_INTEGRATION_QA.md#m009-facility-patrol-and-countdown).
 
 **15 Dec 2026 · Robot rendering.** [Nexus and IronEye checks](ROBOTS.md) cover five service units, shared guard geometry during loading, Veyra’s office and recovery after a delayed failure. Development preview only. Preserve separate service, aerial and kitchen roles. Check the freight route in ordinary play and on a headset before release.

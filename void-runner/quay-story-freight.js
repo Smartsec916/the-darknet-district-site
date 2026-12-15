@@ -21,7 +21,8 @@
    const inst=c.instantiateModelsToScene(n=>id+'-'+n,false);for(const n of inst.rootNodes)n.parent=a;
    root.VoidAssets.ownInstance(inst,a);
    root.VoidLipSync?.bind(a,id==='plugplay-nia'?'nia':id);
-   inst.animationGroups.find(g=>clip.test(g.name))?.start(true);
+   const group=inst.animationGroups.find(g=>clip.test(g.name));group?.start(true);
+   if(id==='plugplay-nia'||id.endsWith('-receiver'))root.VoidIdleLife?.direct?.(a,group);
    return a;
   });
  }

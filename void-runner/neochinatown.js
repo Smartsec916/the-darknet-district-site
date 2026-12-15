@@ -1722,8 +1722,26 @@ ${lampFunctions}`,
       const tryOwn=attempt=>A.ensureLook(own,scene).then(()=>{if(gone||ctrl)return;const n=root.VoidAssets.instance('crowd:'+own,holder);if(!n)throw Error('model not available');n.scaling.setAll(who.scale||1);node=n;ctrl=root.VoidCrowd.animate(n,own,'idle');old?.setEnabled(false);bindBartender(holder);})
        .catch(()=>{if(gone||scene.isDisposed)return;if(!attempt){old?.setEnabled(true);console.info('[District] Nyx: assets/models/crowd/'+own+'.glb is not available, so her stand-in figure is shown');}if(attempt<8)setTimeout(()=>{if(!gone&&!scene.isDisposed&&!ctrl)tryOwn(attempt+1);},5000+attempt*3000);});
       whenNear(pos[0],pos[2],()=>tryOwn(0));
-      rooms.every(dt=>{if(!ctrl||gone)return;const now=typeof speech!=='undefined'&&!!speech&&speech.lines?.[speech.index]?.who==='Bartender';if(now!==talking){talking=now;ctrl.play(now?'talk':'idle');next=8+Math.random()*8;return;}
-       if(talking||ctrl.busy)return;next-=dt;if(next<=0){next=16+Math.random()*16;ctrl.playOnce(Math.random()<.5?'look':'wipe','idle');}});}}
+      // Alternate an opening hand gesture with quieter replies. Never loop a talk clip while waiting for the player.
+      let expressive=false,lastIdle='';
+      rooms.every(dt=>{
+       if(!ctrl||gone)return;
+       const now=typeof speech!=='undefined'&&!!speech&&speech.scene!=='transmission'&&
+        /^bartender$|^nyx-district$/i.test(speech.lines?.[speech.index]?.who)&&!speech.voice?.ended;
+       if(now!==talking){
+        talking=now;
+        if(now)expressive=!expressive;
+        if(now&&expressive&&!speech.lines[speech.index].anim)ctrl.playOnce('talk','idle');
+        else ctrl.play('idle');
+        next=8+Math.random()*8;return;
+       }
+       if(talking||ctrl.busy||root.VoidNPCLook?.focused?.(holder))return;
+       next-=dt;if(next<=0){
+        next=16+Math.random()*16;
+        lastIdle=lastIdle==='look'?'wipe':lastIdle==='wipe'?'look':Math.random()<.5?'look':'wipe';
+        ctrl.playOnce(lastIdle,'idle');
+       }
+      });}}
     characterModel('crew-bar1',target,[7,0,36.6],true);characterModel('crew-bar2',target,[14.5,0,30],true);
     plane('bar-menu',2.2,1.2,[16.71,2.4,35],texMat('bar-menu',texture('bar-menu',384,210,(g,W,H)=>{g.fillStyle='#0d0a08';g.fillRect(0,0,W,H);g.fillStyle='#ffb347';g.font='bold 22px monospace';g.fillText('BAR · LOUNGE',16,32);g.font='15px monospace';[['FILTERED AIR, 10 MIN','12'],['VANTOR STOUT','9'],['RECLAIMED-WATER GIN','14'],['SYNTH WHISKEY','18'],['NO CREDIT · NO TABS','']].forEach(([a,b],i)=>{g.fillStyle=i===4?'#9b7bff':'#e8e0d0';g.fillText(a,16,66+i*30);g.fillText(b,W-48,66+i*30);});}),{glow:true}),Math.PI/2);
 

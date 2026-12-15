@@ -720,8 +720,16 @@
   // Every 12-30 s an ambient figure may play a one-off from its look's variety (crowd.js), then return to its loop.
   function vary(actor,c,base,dt=1/60){actor.varyIn=(actor.varyIn??6+Math.random()*14)-dt;if(actor.varyIn>0)return false;actor.varyIn=12+Math.random()*18;
    const options=VoidCrowd.varietyFor?.(c.look,base)||[];if(!options.length||Math.random()<.35)return false;return c.playOnce(options[Math.floor(Math.random()*options.length)],base)>0;}
+  // Station contacts face their service aisle. The imported asset can have its own yaw (Rook faces -Z).
+  function stationContact(node,id){
+    if(!VoidStationLayouts.appearances[id]||id==='elias')return;
+    const offset=node.metadata?.placeholder?0:(root.VoidModelRegistry?.characters?.[id]?.yaw||0);
+    const rest=({rook:Math.PI,elara:Math.PI,marcus:Math.PI,iona:Math.PI,sol:Math.PI/2,nyx:Math.PI/2})[id]||0;
+    node.metadata={...node.metadata,character:id,contact:{offset,rest}};
+    node.rotation.y=rest-offset;
+  }
   function characterModel(id,parent,position,ambient=false,onMissing=null){
-    const model=VoidAssets.instance('character:'+id,parent);if(model){if(!ambient)root.VoidLipSync?.bind(model,id);model.position.set(position[0],0,position[2]);actors.push({node:model,base:position.slice(),ambient});return model;}const look=ambient&&id.startsWith('crew-')&&root.VoidCrowd?VoidCrowd.pick(crowdLocation,id):null,figure=look&&VoidAssets.instance('crowd:'+look,parent);if(figure){figure.position.set(position[0],0,position[2]);figure.metadata={...figure.metadata,crowd:look,character:id,ambient};actors.push({node:figure,base:position.slice(),ambient,crowd:VoidCrowd.animate(figure,look,VoidCrowd.clipFor(id))});return figure;}
+    const model=VoidAssets.instance('character:'+id,parent);if(model){if(!ambient){stationContact(model,id);root.VoidLipSync?.bind(model,id);}model.position.set(position[0],0,position[2]);actors.push({node:model,base:position.slice(),ambient});return model;}const look=ambient&&id.startsWith('crew-')&&root.VoidCrowd?VoidCrowd.pick(crowdLocation,id):null,figure=look&&VoidAssets.instance('crowd:'+look,parent);if(figure){figure.position.set(position[0],0,position[2]);figure.metadata={...figure.metadata,crowd:look,character:id,ambient};actors.push({node:figure,base:position.slice(),ambient,crowd:VoidCrowd.animate(figure,look,VoidCrowd.clipFor(id))});return figure;}
     const b=B(),a=VoidStationLayouts.appearances[id]||{coat:['#48565b','#665541','#566249','#4d5264'][Number(id.slice(-1))%4]||'#59676e',hair:'#30363c',skin:['#ae8a70','#75533f','#c7a184'][Number(id.slice(-1))%3]||'#ae8a70'},node=new b.TransformNode('npc-'+id,scene);
     node.parent=parent;node.position.set(...position);node.position.y=0;
     const coat=material('coat',a.coat),skin=material('skin',a.skin),dark=material('clothing','#252b33');
@@ -742,7 +750,19 @@
       const pieces=node.getChildMeshes();for(const old of pieces){if(['torso','arm','leg','hair'].includes(old.name)){const size=old.getBoundingInfo().boundingBox.extendSize.scale(2),shape=old.name==='hair'?b.MeshBuilder.CreateSphere('crew-hair',{diameter:1,segments:12},scene):b.MeshBuilder.CreateCapsule(old.name,{height:size.y,radius:Math.min(size.x,size.z)/2,tessellation:10},scene);shape.parent=node;shape.position.copyFrom(old.position);shape.rotation.copyFrom(old.rotation);shape.material=old.material;if(old.name==='torso')shape.scaling.x=1.65;if(old.name==='hair')shape.scaling.set(size.x,.2,size.z);old.dispose();}}
       for(const x of [-.07,.07]){const eye=b.MeshBuilder.CreateSphere('crew-eye',{diameter:.035,segments:6},scene);eye.parent=node;eye.position.set(x,1.73,.162);eye.material=dark;}box('crew-nose',[.055,.08,.07],[0,1.67,.18],skin,node);box('crew-belt',[.46,.08,.33],[0,.86,0],dark,node);box('crew-badge',[.08,.13,.02],[-.15,1.3,.16],material('badge','#d1b879'),node);
     }
-    node.metadata={placeholder:true,reference:'art/characters.png',character:id,ambient};actors.push({node,base:position.slice(),ambient});
+    node.metadata={placeholder:true,reference:'art/characters.png',character:id,ambient};
+    if(!ambient&&VoidStationLayouts.appearances[id]&&!a.archive){
+      // Rotate the face as a unit, including glasses, hair, the implant and the jaw. Avoid inheriting the skull's nonuniform scale.
+      const pivot=new b.TransformNode('station:Head',scene);pivot.parent=node;pivot.position.y=1.7;
+      const chest=new b.TransformNode('station:Spine',scene);chest.parent=node;chest.position.y=.93;chest.rotationQuaternion=b.Quaternion.Identity();
+      for(const part of node.getChildren()){
+        const parent=part===head||/^(hair|braid|beard|cybernetic-eye|spectacles)$/.test(part.name)?pivot:
+          part===pivot||/^(torso|arm|hand)$/.test(part.name)?chest:null;
+        if(parent){part.parent=parent;part.position.y-=parent.position.y;}
+      }
+      node.metadata.headPivot=pivot.name;stationContact(node,id);
+    }
+    actors.push({node,base:position.slice(),ambient});
     // A crowd look still downloading: the person waits hidden (no primitive stand-in) and appears when it arrives.
     if(look){waitingCrowd.push({node,look,id,parent,onMissing});node.setEnabled(false);onMissing?.(look);}return node;
   }
@@ -757,7 +777,8 @@
      const old=actor.node;
      if(!old.metadata?.placeholder||old.metadata.character!==who||old.isDisposed())continue;
      const model=VoidAssets.instance(id,old.parent);if(!model)continue;
-     model.position.copyFrom(old.position);model.rotation.copyFrom(old.rotation);
+     model.position.copyFrom(old.position);stationContact(model,who);
+     model.rotation.y=old.rotation.y+(old.metadata?.contact?.offset||0)-(model.metadata?.contact?.offset||0);
      actor.node=model;old.dispose();root.VoidLipSync?.bind(model,who);
     }
     return;
@@ -1690,7 +1711,15 @@
         if(crew&&!d.open){d.open=true;d.byCrew=true;}else if(!crew&&d.byCrew&&!near(player.x,player.z,1.2)){d.open=false;d.byCrew=false;}}
       const target=d.position[1]+(d.open?3.5:0);mesh.position.y+=(target-mesh.position.y)*(roomDt?Math.min(1,roomDt*5):1);}
     if(roomFrame++%4===0)crowdThrottle();
-    for(const actor of actors){if(actor.crowd){const a=actor.activity;if(a){actor.node.position.set(a.x,0,a.z);actor.node.rotation.y=turnToward(actor.node.rotation.y,a.yaw,roomDt*6);actor.cup?.setEnabled(false);crewClip(actor,a,time);}else if(actor.ambient&&!actor.crowd.busy&&!actor.node.metadata?.life)vary(actor,actor.crowd,actor.base?.clip||VoidCrowd.clipFor(actor.node.metadata?.character||''),roomDt);continue;}if(actor.activity){const a=actor.activity,seated=a.state==='sit'||a.state==='drink';actor.node.position.set(a.x,seated?-.35:0,a.z);actor.node.rotation.y=a.yaw;actor.cup?.setEnabled(a.state==='drink'||a.state==='get-drink');for(const mesh of actor.node.getChildMeshes()){if(mesh.name==='arm')mesh.rotation.x=a.state==='walk'?Math.sin(time*5+a.id)*.25:a.state==='talk'?Math.sin(time*2+a.id)*.15:a.state==='drink'?-.9+Math.sin(time)*.15:a.gesture==='device'?-.65:0;if(mesh.name==='leg')mesh.rotation.x=seated?-1.15:a.state==='walk'?Math.sin(time*5+(mesh.position.x<0?Math.PI:0))*.3:0;if(mesh.name==='head')mesh.rotation.y=a.gesture==='look'?Math.sin(time)*.18:0;}continue;}if(openingHandle&&actor.node===openingHandle.mara)continue;if(actor.traffic){actor.node.position.set((actor.lane%2?-1:1)*(25+actor.lane*8),5+actor.lane*2,((time*(5+actor.lane)+actor.lane*37)%140)-55);actor.node.rotation.y=0;}else{actor.node.rotation.y=Math.sin(time*.3+actor.base[0])*.13;if(actor.ambient)actor.node.position.z=actor.base[2]+Math.sin(time*.2+actor.base[0])*1.2;}}
+    for(const actor of actors){if(actor.crowd){const a=actor.activity;if(a){actor.node.position.set(a.x,0,a.z);actor.node.rotation.y=turnToward(actor.node.rotation.y,a.yaw,roomDt*6);actor.cup?.setEnabled(false);crewClip(actor,a,time);}else if(actor.ambient&&!actor.crowd.busy&&!actor.node.metadata?.life)vary(actor,actor.crowd,actor.base?.clip||VoidCrowd.clipFor(actor.node.metadata?.character||''),roomDt);continue;}if(actor.activity){const a=actor.activity,seated=a.state==='sit'||a.state==='drink';actor.node.position.set(a.x,seated?-.35:0,a.z);actor.node.rotation.y=a.yaw;actor.cup?.setEnabled(a.state==='drink'||a.state==='get-drink');for(const mesh of actor.node.getChildMeshes()){if(mesh.name==='arm')mesh.rotation.x=a.state==='walk'?Math.sin(time*5+a.id)*.25:a.state==='talk'?Math.sin(time*2+a.id)*.15:a.state==='drink'?-.9+Math.sin(time)*.15:a.gesture==='device'?-.65:0;if(mesh.name==='leg')mesh.rotation.x=seated?-1.15:a.state==='walk'?Math.sin(time*5+(mesh.position.x<0?Math.PI:0))*.3:0;if(mesh.name==='head')mesh.rotation.y=a.gesture==='look'?Math.sin(time)*.18:0;}continue;}if(openingHandle&&actor.node===openingHandle.mara)continue;
+     const contact=actor.node.metadata?.contact;
+     if(contact){
+      const n=actor.node,p=n.getAbsolutePosition(),active=root.VoidNPCLook?.focused?.(n);
+      const target=active?Math.atan2(player.x-p.x,player.z-p.z):contact.rest;
+      n.rotation.y=turnToward(n.rotation.y,target-contact.offset,roomDt*(active?3.4:1.8));
+      continue;
+     }
+     if(actor.traffic){actor.node.position.set((actor.lane%2?-1:1)*(25+actor.lane*8),5+actor.lane*2,((time*(5+actor.lane)+actor.lane*37)%140)-55);actor.node.rotation.y=0;}else{actor.node.rotation.y=Math.sin(time*.3+actor.base[0])*.13;if(actor.ambient)actor.node.position.z=actor.base[2]+Math.sin(time*.2+actor.base[0])*1.2;}}
     roomRoot.metadata?.arrays?.forEach((n,i)=>n.rotation.z=.14+Math.sin(time*.015+i*.2)*.08);
     const placed={x:player.x,y:player.y,z:player.z};
     openingHandle?.tick(time);zoneHandle?.tick?.(time,player);districtHandle?.tick(time,player);planetHandle?.tick(time);vrHandle?.tick?.(time);

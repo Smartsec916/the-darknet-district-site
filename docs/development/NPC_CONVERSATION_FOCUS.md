@@ -1,5 +1,15 @@
 # Standing NPCs and conversation focus
 
+## 15 December 2026 · Player dialogue pass
+
+**Zen Zephyr is excluded by owner request.** Retain the existing seated look timing, voice lookup and pose. In a Babylon NullEngine comparison against the previous controller, head, neck and spine rotations matched across 900 frames with a moving camera, a player reply and release. The focused regression checks the rates and absence of added gestures.
+
+For other in-person speakers, resolve the physical actor using the interaction, line binding and editor aliases. Retry late loads. Keep attention through a reply, ease out at the end and let the next speaker turn independently. Give full rigs six speaking and four listening gestures, varying timing, side and strength while avoiding the previous two choices. Head-only rigs use a smaller set. Respect authored actions, locomotion and reduced motion. Preserve remote calls and dedicated scene controllers.
+
+- District Nyx uses occasional one-shot gestures instead of repeating her talking animation. Low Quay visitors settle after speaking. Freight contacts and High Quay residents also use the standing idle controls. Meridian staff can turn to the player. Rook's imported model needs the registry heading correction even when it arrives after the fallback. Group procedural facial details under the head so they stay attached when turning.
+- The mission editor listed 33 talk entries. Removing one terminal, one cat, a second Nyx role and Zen leaves 29 distinct humanoids in scope. Inspected those actors plus Low Quay visitors Indie and Sable during development in automated Chrome guest sessions using the Alpha 1.726 renderer with local script overrides. Used recorded District exchanges and High Quay interactions, plus staged camera positions and temporary test lines for hard-to-reach speakers. Rook was checked from behind and to the side. Settled frontal facing error reached at most 0.70° for Admin and 0.44° for Iris in the sampled run. This measures rig orientation only.
+- Run `node --test tests/npc-conversation-attention.test.cjs` for controller checks. The roster is a scope check. It does not prove every line, custom encounter branch, multiplayer combination or VR view. Recheck those in play, especially interruptions and seating. No recordings, mission content, save data or licensed models changed.
+
 15 December 2026 • Development preview against Alpha 1.726
 
 ## Why people kept turning

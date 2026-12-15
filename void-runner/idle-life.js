@@ -168,7 +168,19 @@
   }};
   pool.actors.add(actor);return actor;
  }
- const api={VARIANTS,TIMING,holdFor,life,weights,fader,standing,STANDING};
+ // Fixed service desks and residents use imported groups directly, without a crowd controller.
+ function direct(node,group){
+  if(!group)return null;
+  const scene=node.getScene();
+  const layer=standing(node,()=>{
+   if(!group.isPlaying||!scene.activeCamera)return false;
+   const p=node.getAbsolutePosition(),eye=scene.activeCamera.globalPosition;
+   return (p.x-eye.x)**2+(p.z-eye.z)**2<144;
+  },{group:()=>group});
+  if(layer)node.onDisposeObservable.addOnce(()=>layer.dispose());
+  return layer;
+ }
+ const api={VARIANTS,TIMING,holdFor,life,weights,fader,standing,direct,STANDING};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.VoidIdleLife=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

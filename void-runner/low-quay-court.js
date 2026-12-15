@@ -741,7 +741,14 @@
        }
       }else if(actor.wait<2&&!actor.waitedForMate){actor.wait=mate?.node&&actor.style==='Older'?150:32;actor.waitedForMate=true;}
      }else actor.waitedForMate=false;
-     const pose=moving?'Walking':stopped||(chatting&&!listening)||actor.wait>3&&stop.order?'talk':stop.activity==='watching'?'watch':'idle';
+     // Use the full talk take for a short opening, then let the shared dialogue gestures carry the line.
+     if(!stopped)actor.intro=null;
+     else{
+      if(actor.intro==null)actor.intro=1.4+Math.random()*1.8;
+      actor.intro-=dt;
+     }
+     const pose=moving?'Walking':stopped?(actor.intro>0?'talk':'idle'):
+      (chatting&&!listening)||actor.wait>3&&stop.order?'talk':stop.activity==='watching'?'watch':'idle';
      actor.node.metadata.activity=moving?'walking':chatting?(stop.activity==='meeting'?'flirting':'chatting'):stop.activity||'standing';
      if(moving&&elapsed)actor.clips.Walking.speedRatio=Math.hypot(actor.at.x-startX,actor.at.z-startZ)/(elapsed*1.55);
      if(pose!==actor.pose){
@@ -771,7 +778,7 @@
   if(typeof VoidInteractions!=='undefined')VoidInteractions.register('low-quay-visitor-talk',({item,resume})=>{
    if(typeof talk==='function'){
     visitorChat=item.id;
-    talk('',[{who:item.name,text:item.line,ambient:true,dismissAfterSpeech:true}],()=>{visitorChat=null;resume();},'CLOSE');
+    talk('',[{who:item.name,npc:item.id,text:item.line,ambient:true,dismissAfterSpeech:true}],()=>{visitorChat=null;resume();},'CLOSE');
    }
    else resume();
   });

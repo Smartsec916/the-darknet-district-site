@@ -1,5 +1,7 @@
 # Void Runner visual fidelity roadmap
 
+15 Dec 2026 · [Conversation focus](NPC_CONVERSATION_FOCUS.md) covers standing, station and visitor animation changes with local renderer evidence. Keep Zen unchanged. Check bespoke interactions and headset framing in play.
+
 **15 Dec 2026 · M009.** IronEye now patrols the network facility through two furnished rooms. Sliding door leaves frame real glazing at eye level. The waypoint sits below the view and the timer replaces the scrolling panel. See [M009 facility checks](WORLD_INTEGRATION_QA.md#m009-facility-patrol-and-countdown).
 
 **15 Dec 2026 · Robot rendering.** [Nexus and IronEye checks](ROBOTS.md) cover five service units, shared guard geometry during loading, Veyra’s office and recovery after a delayed failure. Development preview only. Preserve separate service, aerial and kitchen roles. Check the freight route in ordinary play and on a headset before release.
