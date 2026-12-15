@@ -130,3 +130,57 @@ test('staged transfer uses mounted renderer evidence, not caller-supplied eviden
  assert.equal(calls.length,1);assert.equal(calls[0].rendererSceneEvidence,evidence);assert.equal(calls[0].confirmGateDisposed,external);assert.equal(calls[0].engine,engine);
  assert.equal(run({}),null);
 });
+
+/* Before wiring the staged pump into gameplay, exercise its actual scheduler
+ * adapter's authority boundary, including synchronous dependency callbacks. */
+function stagedAuthorityFixture(){
+ const source=read('void-runner/npc-made.js'),a=source.indexOf('  let stagingGateDestination=false,stagedGateDestination=null;'),b=source.indexOf('  const self=',a);
+ assert.ok(a>=0&&b>a);
+ const stage=new Function('root','ownedDriver','sourceLedger','destinationRegistry','rendererSceneEvidence','gateSourcePolicy','scene','NPL','sessionNow','userNow','mountedSession','mountedUser','mountedAccount','B','quality','A','self',source.slice(a,b)+'return stageGateDestinationTransfer;');
+ const user={uid:'pilot'},session={},driver={},registry={},self={},engine={},controller={},evidence={register:()=>true,confirm:()=>true};
+ const owner={account:'pilot',actor:'monk',session,identity:{},controller:{}};
+ let active=true,liveUser=user,liveSession=session,record=owner,readHook=()=>{},controllerHook=()=>{},transferHook=()=>{},stopped=0,created=0,transfers=0,options;
+ const ledger={read(account,actor){assert.equal(account,'pilot');assert.equal(actor,'monk');readHook();return record;}};
+ const transfer={requestStop(){stopped++;return true;}};
+ const root={VoidNpcDestination:{
+  createReservedDestinationController(o){created++;options=o;controllerHook();return controller;},
+  createReservedDestinationTransfer(o){transfers++;assert.equal(o.controller,controller);assert.equal(o.sourceDriver,driver);assert.equal(o.registry,registry);assert.equal(o.sourceActors,self);transferHook();return transfer;}
+ }};
+ const run=stage(root,driver,ledger,registry,evidence,()=>active&&liveUser===user&&liveSession===session?driver:null,{getEngine:()=>engine},()=>({}),()=>liveSession,()=>liveUser,session,user,'pilot',{},'medium',{},self);
+ return {run,root,owner,user,session,transfer,options:()=>options,created:()=>created,transfers:()=>transfers,stopped:()=>stopped,
+  revoke:()=>{active=false;},setUser:v=>{liveUser=v;},setSession:v=>{liveSession=v;},setRecord:v=>{record=v;},
+  onRead:f=>{readHook=f;},onController:f=>{controllerHook=f;},onTransfer:f=>{transferHook=f;}};
+}
+test('staged gameplay adapter recognizes only the exact current owner and campaign',()=>{
+ const f=stagedAuthorityFixture();assert.equal(f.run({}),f.transfer);
+ const current=f.options().ownerScopeCurrent;
+ assert.equal(current(f.owner),true);assert.equal(current({...f.owner}),false);
+ assert.equal(current({...f.owner,account:'foreign'}),false);
+ assert.equal(current({...f.owner,session:{}}),false);
+ f.setRecord({...f.owner});assert.equal(current(f.owner),false);
+ f.setRecord(f.owner);f.setUser({uid:'pilot'});assert.equal(current(f.owner),false);
+ f.setUser(f.user);f.setSession({});assert.equal(current(f.owner),false);
+ f.setSession(f.session);assert.equal(current(f.owner),true);
+ assert.equal(f.run({}),null);assert.equal(f.created(),1);assert.equal(f.transfers(),1);
+});
+test('staged gameplay adapter rechecks scope after the ownership read',()=>{
+ const f=stagedAuthorityFixture();assert.equal(f.run({}),f.transfer);
+ const current=f.options().ownerScopeCurrent;
+ f.onRead(()=>f.setSession({}));assert.equal(current(f.owner),false);
+ f.setSession(f.session);f.onRead(()=>f.setUser({uid:'pilot'}));assert.equal(current(f.owner),false);
+ f.setUser(f.user);f.onRead(()=>{});assert.equal(current(f.owner),true);
+});
+test('staged gameplay adapter rejects revocation during controller construction',()=>{
+ const f=stagedAuthorityFixture();f.onController(f.revoke);
+ assert.equal(f.run({}),null);assert.equal(f.created(),1);assert.equal(f.transfers(),0);
+});
+test('staged gameplay adapter stops a just-created pump when its source scope changes',()=>{
+ const f=stagedAuthorityFixture();f.onTransfer(()=>f.setSession({}));
+ assert.equal(f.run({}),null);assert.equal(f.created(),1);assert.equal(f.transfers(),1);assert.equal(f.stopped(),1);
+});
+test('staged gameplay adapter refuses reentrant staging and a replaced destination module',()=>{
+ const f=stagedAuthorityFixture();f.onController(()=>assert.equal(f.run({}),null));
+ assert.equal(f.run({}),f.transfer);assert.equal(f.created(),1);assert.equal(f.transfers(),1);
+ const g=stagedAuthorityFixture();g.onTransfer(()=>{g.root.VoidNpcDestination={};});
+ assert.equal(g.run({}),null);assert.equal(g.stopped(),1);
+});
