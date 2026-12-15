@@ -715,6 +715,7 @@
   // a second itinerary leg. Keep it outside people, prompts and movement until
   // a subsequent verified ownership transaction publishes it.
   const stagedVisibleArrivals=new Map(),stagingVisibleArrivals=new Set();
+  const publishedVisibleArrivals=new Map();
   function discardVisibleArrival(record){
    if(!record||stagedVisibleArrivals.get(record.owner.actor)!==record)return false;
    const p=record.person,n=p.node;
@@ -731,10 +732,28 @@
    for(const r of stagedVisibleArrivals.values())if(discardVisibleArrival(r))count++;
    return count;
   }
+  // Published actors participate in the ordinary people/retired lifecycle.
+  // Only a detached exact clone may be disposed or release its rebound row.
+  function cleanupPublishedVisibleArrivals(){
+   let count=0;
+   for(const [id,record] of publishedVisibleArrivals){
+    const p=record.person,n=p.node;
+    try{
+     if(people.get(id)===p||retired.get(id)?.person===p)continue;
+     if(n.isDisposed?.()!==true){try{n.setEnabled(false);}catch{}destroyMountedActor(p);}
+     if(n.isDisposed?.()!==true)continue;
+     const row=sourceLedger.read(mountedAccount,id);
+     if(row===record.rebound){if(sourceLedger.releaseDisposedRebound?.(row)!==true)continue;}
+     else if(row?.identity===n)continue;
+     if(publishedVisibleArrivals.get(id)===record){publishedVisibleArrivals.delete(id);count++;}
+    }catch{}
+   }
+   return count;
+  }
   function stageVisibleArrival(owner,rendererAttest){
    const id=owner?.actor;
    if(typeof id!=='string'||!id||typeof rendererAttest!=='function'||!ownedDriver||!sourceLedger||!destinationRegistry||
-    !Number.isSafeInteger(sourceGeneration)||sourceGeneration<1||stagingVisibleArrivals.has(id)||stagedVisibleArrivals.has(id))return null;
+    !Number.isSafeInteger(sourceGeneration)||sourceGeneration<1||stagingVisibleArrivals.has(id)||stagedVisibleArrivals.has(id)||publishedVisibleArrivals.has(id))return null;
    stagingVisibleArrivals.add(id);
    let record=null,success=false;
    try{
@@ -745,29 +764,40 @@
      Number.isSafeInteger(owner.leg)&&owner.leg>0&&Number.isFinite(owner.x)&&Number.isFinite(owner.z)&&
      sourceLedger.read(mountedAccount,id)===expected&&destinationRegistry.retainedOwner(id)===retained&&
      !people.has(id)&&!sourceSuppressed(id)&&c&&chars()[id]===c&&present(id)&&!atHome(c)&&!convo();
-    const eligible=(expected=owner,retained=owner)=>{
-     if(!same(expected,retained))return false;
+    const projectedPlan=(expected=owner,retained=owner)=>{
+     if(!same(expected,retained))return null;
      const P=C?.scheduledTravelPlan?.(id),projected=X?.scheduledScenePlan?.(id,P,HERE);
-     return !!P&&!!projected&&HERE.has(projected.area)&&projected.entry?.x===owner.x&&projected.entry?.z===owner.z&&
+     const point=projected?.mode==='stay'?projected:projected?.mode==='path'?projected.points?.[0]:null;
+     return P?.why==='schedule'&&projected&&typeof projected.key==='string'&&!!projected.key&&
+      Number.isFinite(point?.x)&&Number.isFinite(point?.z)&&HERE.has(projected.area)&&
+      projected.entry?.x===owner.x&&projected.entry?.z===owner.z&&
       Ar?.areaOf?.({x:owner.x,z:owner.z},projected.area)===projected.area&&
-      root.VoidNPCEscort?.mayEnter?.(id,projected.area,{x:owner.x,z:owner.z})?.ok===true&&same(expected,retained);
+      root.VoidNPCEscort?.mayEnter?.(id,projected.area,{x:owner.x,z:owner.z})?.ok===true&&same(expected,retained)?projected:null;
     };
-    const current=(candidate,expected=owner,retained=owner)=>eligible(expected,retained)&&rendererAttest(expected,candidate)===true&&eligible(expected,retained)&&
+    const preparedPlan=projectedPlan();
+    if(!preparedPlan)return null;
+    const signature=JSON.stringify(preparedPlan);
+    const eligible=(expected,retained)=>JSON.stringify(projectedPlan(expected,retained))===signature;
+    const current=(candidate,expected=owner,retained=owner,enabled=false)=>eligible(expected,retained)&&
+     rendererAttest(expected,candidate,enabled)===true&&eligible(expected,retained)&&
      (!candidate||candidate.identity.getScene?.()===scene&&candidate.identity.isDisposed?.()===false&&
-      candidate.identity.isEnabled?.()===false&&candidate.identity.position.x===owner.x&&candidate.identity.position.z===owner.z);
+      candidate.identity.isEnabled?.()===enabled&&candidate.identity.position.x===owner.x&&candidate.identity.position.z===owner.z&&
+      candidate.identity.position.y===record.person.y);
     if(!current(null)||modelOf(c.model)?.clips?.includes('idle')!==true)return null;
     if(!has(c.model)){ask(c.model);return null;}
     if(!current(null))return null;
     const n=A.instance?.('crowd:'+c.model,parent);
     if(!n)return null;
-    const p={id,c,node:n,anim:null,clip:null,props:[]};
+    const plan=JSON.parse(signature),s={who:id,mode:'plan-go',x:owner.x,z:owner.z,dir:1,left:0,step:null,
+     yaw:Number.isFinite(plan.yaw)?plan.yaw:0,clip:'idle',once:false,device:null,face:null,sub:null,seatBack:SEAT_BACK_STREET};
+    const p={id,c,node:n,s,plan,key:plan.key,anim:null,clip:null,props:[],esc:null};
     record={owner,person:p};stagedVisibleArrivals.set(id,record);
     n.setEnabled(false);
     if(n.isEnabled?.()!==false||n.isDisposed?.()!==false||n.getScene?.()!==scene||!current(null))return null;
     n.metadata={...n.metadata,character:id,made:id,displayName:c.name};
     for(const m of n.getChildMeshes(false)){m.isPickable=false;if(m.material&&m.material.maxSimultaneousLights<8)m.material.maxSimultaneousLights=8;}
     p.y=yAt(owner.x,owner.z);if(!Number.isFinite(p.y))return null;
-    n.position.set(owner.x,p.y,owner.z);n.rotation.y=0;
+    n.position.set(owner.x,p.y,owner.z);n.rotation.y=s.yaw;
     p.anim=root.VoidCrowd?.animate?.(n,c.model,'idle')||null;p.clip='idle';
     if(p.anim?.has?.('idle')!==true)return null;
     p.anim.setActive?.(false);
@@ -779,14 +809,14 @@
     // Hold the same disabled clone across pending private-scene cleanup.
     // A successful same-leg CAS changes the expected ledger row, not the
     // authored route or the actor's position. Never publish on this step.
-    let adopting=false,adopted=null;
-    const stagedCurrent=(expected=owner,retained=owner)=>{
-     try{return stagedVisibleArrivals.get(id)===record&&current(candidate,expected,retained)&&
+    let adopting=false,publishing=false,adopted=null;
+    const stagedCurrent=(expected=owner,retained=owner,enabled=false)=>{
+     try{return stagedVisibleArrivals.get(id)===record&&current(candidate,expected,retained,enabled)&&
       stagedVisibleArrivals.get(id)===record;}catch{return false;}
     };
     const reboundCurrent=()=>!!adopted&&stagedCurrent(adopted,null);
     function adopt(){
-     if(adopting)return null;
+     if(adopting||publishing)return null;
      adopting=true;
      try{
       if(adopted)return reboundCurrent()?adopted:null;
@@ -801,8 +831,25 @@
       return next;
      }catch{return null;}finally{adopting=false;}
     }
+    // Explicit activation only: renderer attests both disabled and enabled
+    // boundary states; no ordinary mount requests this transaction.
+    function publish(){
+     if(adopting||publishing||!adopted||stagedVisibleArrivals.get(id)!==record)return null;
+     publishing=true;let committed=false;
+     try{
+      if(!reboundCurrent())return null;
+      n.setEnabled(true);
+      if(!stagedCurrent(adopted,null,true))return null;
+      record.rebound=adopted;
+      publishedVisibleArrivals.set(id,record);people.set(id,p);stagedVisibleArrivals.delete(id);
+      committed=true;return adopted;
+     }catch{return null;}finally{
+      if(!committed)discardVisibleArrival(record);
+      publishing=false;
+     }
+    }
     success=true;
-    return Object.freeze({candidate,current:()=>stagedCurrent(),adopt,reboundCurrent,
+    return Object.freeze({candidate,current:()=>stagedCurrent(),adopt,reboundCurrent,publish,
      discard:()=>discardVisibleArrival(record)});
    }catch{return null;}finally{
     if(!success&&record)discardVisibleArrival(record);
@@ -835,7 +882,7 @@
   // Only this mount's admitted initial rows are candidates for cleanup.
   // Never remove a successor, an active claim or an unconfirmed disposal.
   function cleanupGateSources(){
-   let released=0;
+   let released=cleanupPublishedVisibleArrivals();
    if(!ownedDriver||!initialGateSources.size)return released;
    for(const [id,owner] of initialGateSources){
     try{
@@ -992,7 +1039,7 @@
   }
   const self={tick,claimGateDeparture,registerGateSource,cleanupGateSources,reconcileDisposedGateSources,stageGateDestinationTransfer,stageVisibleArrival,
    isGateSourceDisposed:()=>disposed,
-   disposedGateSourcesPending:()=>!disposed||stagedVisibleArrivals.size>0||initialGateSources.size>0||!!ownedDriver&&ownedDriver.hasOutstandingSourceWork?.()!==false,beginGateSettlement,finishGateSettlement,gateSettlement:()=>ownedDriver?.settlement?.()||null,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
+   disposedGateSourcesPending:()=>!disposed||stagedVisibleArrivals.size>0||publishedVisibleArrivals.size>0||initialGateSources.size>0||!!ownedDriver&&ownedDriver.hasOutstandingSourceWork?.()!==false,beginGateSettlement,finishGateSettlement,gateSettlement:()=>ownedDriver?.settlement?.()||null,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
    get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,dispose(){if(!disposed){disposed=true;try{stagedGateDestination?.requestStop();}catch{}}discardVisibleArrivals();clearRetiredSources();for(const id of [...people.keys()])leave(id);reconcileDisposedGateSources();if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
   const liveFn=()=>self.stats();liveFn.visible=id=>people.get(id)?.node.isEnabled()===true;root.VoidMadeNPCs.live=liveFn;return self;}
  /* Name cards for the dialogue window (as mission-givers do for their speakers). */

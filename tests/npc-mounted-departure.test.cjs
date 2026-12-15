@@ -282,8 +282,8 @@ function admissionFixture(){
  const driver={claim:()=>{throw Error('registration must not claim');},releaseDisposedInitial:o=>ledger.releaseDisposedInitial(o)};
  f.root.VoidNpcOwnership={createMountedSourceOwnership:()=>driver};
  let active=true;
- const build=new Function('sourceOwnership','sourceLedger','where','root','gateSourcePolicy','gateDepartureCandidate','mountedAccount','mountedSession',s.slice(a,b)+'return {registerGateSource,cleanupGateSources:typeof cleanupGateSources===\"function\"?cleanupGateSources:null};');
- const mounted=build(null,ledger,{scene:'street',quarter:'avenue'},f.root,()=>active?driver:null,()=>f.candidate(),'pilot',f.session);
+ const build=new Function('sourceOwnership','sourceLedger','where','root','gateSourcePolicy','gateDepartureCandidate','mountedAccount','mountedSession','cleanupPublishedVisibleArrivals',s.slice(a,b)+'return {registerGateSource,cleanupGateSources:typeof cleanupGateSources===\"function\"?cleanupGateSources:null};');
+ const mounted=build(null,ledger,{scene:'street',quarter:'avenue'},f.root,()=>active?driver:null,()=>f.candidate(),'pilot',f.session,()=>0);
  return {f,ledger,register:g=>mounted.registerGateSource(f.id,g),cleanup:()=>mounted.cleanupGateSources(),disable:()=>{active=false;}};
 }
 test('explicit mounted source admission registers only the exact initial owner, and is idempotent',()=>{
@@ -536,9 +536,9 @@ function disposedSourceCleanupFixture(){
  const body=part(s,'  function cleanupGateSources(){','  // Explicit initial ownership admission');
  const discard=part(s,'  function discardVisibleArrivals(){','  function stageVisibleArrival(');
  let disposed=false;
- const cleanup=new Function('ownedDriver','initialGateSources','sourceLedger','mountedAccount','isDisposed',
+ const cleanup=new Function('ownedDriver','initialGateSources','sourceLedger','mountedAccount','isDisposed','cleanupPublishedVisibleArrivals',
   'let disposed=false;const stagedVisibleArrivals=new Map();'+discard+body+'return ()=>{disposed=isDisposed();return reconcileDisposedGateSources();};')
-  (x.driver,new Map([[x.f.id,x.owner]]),x.ledger,'pilot',()=>disposed);
+  (x.driver,new Map([[x.f.id,x.owner]]),x.ledger,'pilot',()=>disposed,()=>0);
  return {...x,cleanup,disposeScope:()=>{disposed=true;x.setScope(false);x.f.state.disposed=true;}};
 }
 test('disposed scheduler reaps a revoked pre-scan claim only after exact absence is confirmed',()=>{
