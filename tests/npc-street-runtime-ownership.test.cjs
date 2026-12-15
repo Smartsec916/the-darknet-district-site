@@ -204,3 +204,25 @@ test('renderer rejects in-place account UID change during disposal evidence crea
  const pair=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;assert.equal(f.starts.length,1);
  assert.equal(f.starts[0].options.rendererSceneEvidence,f.evidence);assert.equal(f.starts[0].options.sourceGeneration,null);pair.clear();pair.dispose();
 });
+
+test('renderer rejects UID changes during destination registry initialization',()=>{
+ const f=rendererFixture();
+ f.root.VoidNpcDestination.createSessionDestinationRegistry=()=>{
+  f.user.uid='other';return {retainSettled(){},observe(){},dispose(){},retainedOwner(){}};
+ };
+ assert.throws(()=>f.buildDistrictWithStreetOwnership(f.def,f.options),/scope changed/);
+ assert.equal(f.starts.length,0);
+ f.user.uid='pilot';
+ const pair=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;
+ assert.equal(f.starts.length,1);assert.equal(f.starts[0].options.sourceGeneration,null);pair.clear();pair.dispose();
+});
+test('renderer retires exact mounted pair after UID changes inside pair factory',()=>{
+ const f=rendererFixture();
+ f.root.VoidStreetPair.start=p=>{const pair=f.start(p);f.user.uid='other';return pair;};
+ assert.throws(()=>f.buildDistrictWithStreetOwnership(f.def,f.options),/scope changed/);
+ assert.equal(f.starts.length,1);
+ const stale=f.starts[0].pair;assert.equal(stale.disposedCalls(),1);stale.clear();
+ f.user.uid='pilot';f.root.VoidStreetPair.start=f.start;
+ const pair=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;
+ assert.equal(f.starts.length,2);assert.equal(f.starts[1].options.sourceGeneration,null);assert.equal(stale.disposedCalls(),1);pair.clear();pair.dispose();
+});

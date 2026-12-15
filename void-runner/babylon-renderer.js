@@ -1452,7 +1452,14 @@
             rendererSceneEvidence=root.VoidNpcDestination?.createRendererSceneDisposalEvidence?.({engine,sourceScene:scene})||null;
         }catch{}
         if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
-        pair=streetOwnership.mountPair(account,session,p=>root.VoidStreetPair.start(p),{...o,rendererSceneEvidence});
+        pair=streetOwnership.mountPair(account,session,p=>{
+          // Registry initialization is a synchronous callback boundary too.
+          if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+          return root.VoidStreetPair.start(p);
+        },{...o,rendererSceneEvidence});
+        // A factory can change scope while constructing the exact mounted pair.
+        // The outer catch retires this attached pair before returning to gameplay.
+        if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
         return pair;
       }});
     }catch(error){
