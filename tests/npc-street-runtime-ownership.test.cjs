@@ -46,16 +46,18 @@ function rendererFixture(){
  let auditFails=false,foreignScene=false,auditHook=()=>{};
  const root={VoidAccount:{user:f.user},VoidNpcOwnership:O,VoidStreetPair:{start:f.start},
   VoidNpcDestination:{createRendererSceneDisposalEvidence(o){audits.push(o);auditHook();if(auditFails)throw Error('audit unavailable');return evidence;}}};
- let fail=false,stale=false,raw=0,pair=null,beforePair=()=>{};
+ let fail=false,stale=false,raw=0,pair=null,beforePair=()=>{},afterPair=()=>{},handleDisposals=0,handleFail=false;
  const district={build(options){
   if(!options.startStreetPair){raw++;return {raw:true};}
   if(stale)root.VoidAccount.user={uid:'other'};beforePair();
   pair=options.startStreetPair({scene:foreignScene?{}:scene,where:{scene:'street',quarter:'avenue'}});
   if(fail)throw Error('scene failed');
-  return {pair};
+  const mounted=pair;
+  afterPair();
+  return {pair:mounted,dispose(){handleDisposals++;if(handleFail)throw Error('district cleanup failed');mounted.dispose();}};
  }};
  const impl=new Function('root','state','VoidNeoChinatown','performance','engine','scene',source.slice(a,b)+'return {buildDistrictWithStreetOwnership,sweepStreetOwnership};')(root,f.session,district,{now:()=>2000},engine,scene);
- return {...f,...impl,root,engine,scene,evidence,audits,onAudit:f=>{auditHook=f;},beforePair:f=>{beforePair=f;},setAuditFails:v=>{auditFails=v;},setForeignScene:v=>{foreignScene=v;},options:{state:f.session},def:{area:'street',quarter:'avenue'},setFail:v=>{fail=v;},setStale:v=>{stale=v;},raw:()=>raw,pair:()=>pair};
+ return {...f,...impl,root,engine,scene,evidence,audits,onAudit:f=>{auditHook=f;},beforePair:f=>{beforePair=f;},afterPair:f=>{afterPair=f;},handleDisposals:()=>handleDisposals,setHandleFail:v=>{handleFail=v;},setAuditFails:v=>{auditFails=v;},setForeignScene:v=>{foreignScene=v;},options:{state:f.session},def:{area:'street',quarter:'avenue'},setFail:v=>{fail=v;},setStale:v=>{stale=v;},raw:()=>raw,pair:()=>pair};
 }
 test('gameplay renderer shares the ledger over real builder calls and cleans a partially built district',()=>{
  const f=rendererFixture(),a=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;
@@ -225,4 +227,26 @@ test('renderer retires exact mounted pair after UID changes inside pair factory'
  f.user.uid='pilot';f.root.VoidStreetPair.start=f.start;
  const pair=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;
  assert.equal(f.starts.length,2);assert.equal(f.starts[1].options.sourceGeneration,null);assert.equal(stale.disposedCalls(),1);pair.clear();pair.dispose();
+});
+
+// The street builder continues executing after mounting its scheduler. Its
+// final returned handle must not escape when a later callback changes scope.
+test('renderer rejects a stale district handle returned after street pair attachment',()=>{
+ const f=rendererFixture();f.afterPair(()=>{f.user.uid='other';});
+ assert.throws(()=>f.buildDistrictWithStreetOwnership(f.def,f.options),/scope changed/);
+ assert.equal(f.handleDisposals(),1);assert.equal(f.starts.length,1);
+ const stale=f.starts[0].pair;assert.equal(stale.disposedCalls(),1);stale.clear();
+ f.user.uid='pilot';f.afterPair(()=>{});
+ const pair=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;
+ assert.equal(f.starts.length,2);assert.equal(f.starts[1].options.sourceGeneration,null);
+ assert.equal(stale.disposedCalls(),1);pair.clear();pair.dispose();
+});
+test('renderer retires the exact stale pair even if returned district disposal fails',()=>{
+ const f=rendererFixture();f.setHandleFail(true);f.afterPair(()=>{f.root.VoidAccount.user={uid:'other'};});
+ assert.throws(()=>f.buildDistrictWithStreetOwnership(f.def,f.options),/scope changed/);
+ assert.equal(f.handleDisposals(),1);assert.equal(f.starts.length,1);
+ const stale=f.starts[0].pair;assert.equal(stale.disposedCalls(),1);stale.clear();
+ f.root.VoidAccount.user=f.user;f.setHandleFail(false);f.afterPair(()=>{});
+ const pair=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;
+ assert.equal(f.starts.length,2);assert.equal(stale.disposedCalls(),1);pair.clear();pair.dispose();
 });

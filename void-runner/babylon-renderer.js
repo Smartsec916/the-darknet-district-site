@@ -1440,9 +1440,9 @@
       return VoidNeoChinatown.build(options);
     streetOwnership ||= root.VoidNpcOwnership.createStreetOwnershipLifecycle({createDestinationRegistry:root.VoidNpcDestination?.createSessionDestinationRegistry});
     sweepStreetOwnership(true);
-    let pair=null;
+    let pair=null,handle=null;
     try{
-      return VoidNeoChinatown.build({...options,startStreetPair:o=>{
+      handle=VoidNeoChinatown.build({...options,startStreetPair:o=>{
         if(pair||root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
         // Only the actual renderer can bind the source scene to its audit.
         // A missing audit must not break ordinary walking, but cannot stage travel.
@@ -1462,9 +1462,14 @@
         if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
         return pair;
       }});
+      // The builder may run more callbacks after attaching the street pair.
+      // Do not publish the returned district handle if its owner has changed.
+      if(pair&&(root.VoidAccount?.user!==user||user.uid!==account||state!==session))throw Error('NPC street mount scope changed');
+      return handle;
     }catch(error){
-      // The scene builder can fail after creating its street pair but before
-      // returning a handle. Retire that exact scheduler rather than leaking it.
+      // Retire the returned district first if it exists; its disposal normally
+      // retires the pair. Fall back to the exact pair if the builder or cleanup fails.
+      try{handle?.dispose?.();}catch{}
       try{pair?.dispose?.();}catch{}
       throw error;
     }
