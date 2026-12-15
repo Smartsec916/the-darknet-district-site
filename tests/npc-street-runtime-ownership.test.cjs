@@ -43,19 +43,19 @@ function rendererFixture(){
  const a=source.indexOf('  let streetOwnership=null,lastStreetSweep=0;'),b=source.indexOf('  async function prepareRoom(def, task)',a);
  assert.ok(a>=0&&b>a);
  const engine={},scene={getEngine:()=>engine},evidence={register:()=>true,confirm:()=>true},audits=[];
- let auditFails=false,foreignScene=false;
+ let auditFails=false,foreignScene=false,auditHook=()=>{};
  const root={VoidAccount:{user:f.user},VoidNpcOwnership:O,VoidStreetPair:{start:f.start},
-  VoidNpcDestination:{createRendererSceneDisposalEvidence(o){audits.push(o);if(auditFails)throw Error('audit unavailable');return evidence;}}};
- let fail=false,stale=false,raw=0,pair=null;
+  VoidNpcDestination:{createRendererSceneDisposalEvidence(o){audits.push(o);auditHook();if(auditFails)throw Error('audit unavailable');return evidence;}}};
+ let fail=false,stale=false,raw=0,pair=null,beforePair=()=>{};
  const district={build(options){
   if(!options.startStreetPair){raw++;return {raw:true};}
-  if(stale)root.VoidAccount.user={uid:'other'};
+  if(stale)root.VoidAccount.user={uid:'other'};beforePair();
   pair=options.startStreetPair({scene:foreignScene?{}:scene,where:{scene:'street',quarter:'avenue'}});
   if(fail)throw Error('scene failed');
   return {pair};
  }};
  const impl=new Function('root','state','VoidNeoChinatown','performance','engine','scene',source.slice(a,b)+'return {buildDistrictWithStreetOwnership,sweepStreetOwnership};')(root,f.session,district,{now:()=>2000},engine,scene);
- return {...f,...impl,root,engine,scene,evidence,audits,setAuditFails:v=>{auditFails=v;},setForeignScene:v=>{foreignScene=v;},options:{state:f.session},def:{area:'street',quarter:'avenue'},setFail:v=>{fail=v;},setStale:v=>{stale=v;},raw:()=>raw,pair:()=>pair};
+ return {...f,...impl,root,engine,scene,evidence,audits,onAudit:f=>{auditHook=f;},beforePair:f=>{beforePair=f;},setAuditFails:v=>{auditFails=v;},setForeignScene:v=>{foreignScene=v;},options:{state:f.session},def:{area:'street',quarter:'avenue'},setFail:v=>{fail=v;},setStale:v=>{stale=v;},raw:()=>raw,pair:()=>pair};
 }
 test('gameplay renderer shares the ledger over real builder calls and cleans a partially built district',()=>{
  const f=rendererFixture(),a=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;
@@ -183,4 +183,24 @@ test('staged gameplay adapter refuses reentrant staging and a replaced destinati
  assert.equal(f.run({}),f.transfer);assert.equal(f.created(),1);assert.equal(f.transfers(),1);
  const g=stagedAuthorityFixture();g.onTransfer(()=>{g.root.VoidNpcDestination={};});
  assert.equal(g.run({}),null);assert.equal(g.stopped(),1);
+});
+
+// The renderer captures both the authenticated user object and its UID. An
+// in-place account change during a synchronous builder/audit callback must
+// not acquire a ledger mount for the former account.
+test('renderer rejects in-place account UID change before street pair start',()=>{
+ const f=rendererFixture();f.beforePair(()=>{f.user.uid='other';});
+ assert.throws(()=>f.buildDistrictWithStreetOwnership(f.def,f.options),/scope changed/);
+ assert.equal(f.starts.length,0);assert.equal(f.audits.length,0);
+ f.user.uid='pilot';f.beforePair(()=>{});
+ const pair=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;assert.equal(f.starts.length,1);
+ assert.equal(f.starts[0].options.sourceGeneration,null);pair.clear();pair.dispose();
+});
+test('renderer rejects in-place account UID change during disposal evidence creation',()=>{
+ const f=rendererFixture();f.onAudit(()=>{f.user.uid='other';});
+ assert.throws(()=>f.buildDistrictWithStreetOwnership(f.def,f.options),/scope changed/);
+ assert.equal(f.starts.length,0);assert.equal(f.audits.length,1);
+ f.user.uid='pilot';f.onAudit(()=>{});
+ const pair=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;assert.equal(f.starts.length,1);
+ assert.equal(f.starts[0].options.rendererSceneEvidence,f.evidence);assert.equal(f.starts[0].options.sourceGeneration,null);pair.clear();pair.dispose();
 });
