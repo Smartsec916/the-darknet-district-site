@@ -93,3 +93,28 @@ test('renderer attestation cannot reenter adoption before the ownership transact
  assert.ok(s);assert.ok(s.adopt());assert.equal(attempts,1);assert.equal(f.adoptions(),1);
  assert.equal(s.reboundCurrent(),true);assert.equal(f.people.size,0);
 });
+
+test('pending adoption cannot resume while a mission owns the destination, and retries the same disabled clone after clearance',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);
+ f.pending(true);assert.equal(s.adopt(),null);assert.equal(f.adoptions(),1);
+ f.pending(false);f.preempt(true);assert.equal(s.adopt(),null);assert.equal(f.adoptions(),1);
+ assert.equal(f.row(),f.owner);assert.equal(s.candidate.identity.isEnabled(),false);assert.equal(f.people.size,0);
+ f.preempt(false);const next=s.adopt();assert.ok(next);assert.equal(next.identity,s.candidate.identity);
+ assert.equal(next.leg,f.owner.leg);assert.equal(f.clones(),1);assert.equal(f.adoptions(),2);
+ assert.equal(s.reboundCurrent(),true);assert.equal(f.people.size,0);assert.equal(s.discard(),true);
+});
+test('renderer attestation cannot stage a clone whose entry position changed during attestation',()=>{
+ const f=fixture();
+ const s=f.stageVisibleArrival(f.owner,(_owner,candidate)=>{
+  if(candidate)candidate.identity.position.x+=1;
+  return true;
+ });
+ assert.equal(s,null);assert.equal(f.clones(),1);assert.equal(f.nodes[0].isDisposed(),true);
+ assert.equal(f.people.size,0);assert.equal(f.row(),f.owner);assert.equal(f.adoptions(),0);
+});
+test('a rebound clone moved by the ownership callback is retired before it can enter live people',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);
+ f.onAdopt(()=>{s.candidate.identity.position.z+=1;});
+ assert.equal(s.adopt(),null);assert.equal(s.candidate.identity.isDisposed(),true);
+ assert.equal(f.row(),null);assert.equal(f.released(),1);assert.equal(f.people.size,0);
+});
