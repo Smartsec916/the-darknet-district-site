@@ -666,6 +666,12 @@
     if(!choice.pools){
      const pose=api.positionForSection(g,activePose),other=g.cast.filter(a=>a.id!==pose.host&&Object.hasOwn(pose.node.gathering.hosts,a.id));
      poseEditor.append(element('p','Selected partner: '+choice.actor.name+(other.length?' · Watching: '+other.map(a=>a.name).join(', '):'')));
+     const audit=api.positionAudit(g,activePose);
+     const details=element('details');
+     details.append(element('summary',choice.actor.name+' / '+audit.hostMotion+' · Player / '+audit.playerMotion+
+      ' · '+audit.ids.length+' actions including replies'+(audit.issues.length?' · ⚠ '+audit.issues.length+' checks':'')));
+     for(const issue of audit.issues)details.append(element('p',issue));
+     poseEditor.append(details);
      if(!tools.mobile)poseEditor.append(button('Play this position',()=>launch(g.start,{section:activePose})));
     }
     if(choice.pools){

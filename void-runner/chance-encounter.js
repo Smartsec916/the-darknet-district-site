@@ -36,6 +36,31 @@
   }
   return result;
  }
+ // A random reply belongs to the position of its parent. Its generated ID
+ // has no actor or position information. Keep the original IDs for voice reuse.
+ function positionAudit(graph,section){
+  const pose=positionForSection(graph,section);
+  if(!pose)return;
+  const pair=pose.node.gathering.positions[pose.index],rows=dialogueSections(graph)[section]||[];
+  const byId=new Map(graph.dialogue.map(row=>[row.id,row])),ids=[],issues=[],seen=new Set();
+  function visit(id){
+   const row=byId.get(id);
+   if(!row){issues.push(id+' · missing action');return;}
+   if(seen.has(id))return;
+   seen.add(id);ids.push(id);
+   if(row.speaker&&row.speaker!==pose.host)issues.push(id+' · check speaker '+row.speaker);
+   const rec=row.recording;
+   if(rec){
+    if(rec.who!==row.speaker)issues.push(id+' · recorded speaker differs');
+    if(rec.text!==row.text)issues.push(id+' · check edited take');
+   }else if(row.text?.trim())issues.push(id+' · check for a library take');
+   for(const child of row.branches||[])for(const key of child.actions||[])visit(key);
+  }
+  rows.forEach(row=>visit(row.id));
+  if(!rows.length)issues.push('No position-specific lines');
+  if(!pair.hostMotion||!pair.playerMotion)issues.push('Missing paired motion');
+  return {host:pose.host,hostMotion:pair.hostMotion,playerMotion:pair.playerMotion,ids,issues};
+ }
  const startTriggers={interval:'Nearby percentage roll',near:'Walking near an NPC',place:'Entering a place',leave:'Leaving a place','pod-exit':'Exiting a Sleeping Pod',
   'after-mission':'After a mission is completed','game-time':'After in-game time following a mission',flag:'A story flag is set'};
  const isVisitTrigger=kind=>['near','place','leave','pod-exit'].includes(kind);
@@ -616,7 +641,7 @@
   }
   return copy;
  }
- const api={positionSection,positionForSection,cherryApartmentOptions,cherryWalkGraph,editCastExchanges,upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
+ const api={positionAudit,positionSection,positionForSection,cherryApartmentOptions,cherryWalkGraph,editCastExchanges,upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.VoidChanceEncounter=api;
 })(globalThis);

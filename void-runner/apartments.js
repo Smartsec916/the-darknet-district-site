@@ -213,8 +213,9 @@
     ...HALL.slots.map(sl=>({id:'hall-door-'+sl.i,label:'APARTMENT '+slotNumber(sl.i,st),position:W([sl.x,1.7,sl.z>0?(G.container?.6:.7):(G.container?-.6:-.7)]),action:'apt-hall-door',slot:sl.i,range:1.35}))]
    :[...G.APT_INTERACTIONS.filter(i=>!i.styles||i.styles.includes(st)).map(i=>{const x={...i,position:W(i.position)};delete x.styles;return x;}),...(opts.items||[]).map((it,k)=>({id:'apt-item-'+k,label:'LOOK: '+String(it.label||'item').toUpperCase().slice(0,40),position:W([it.x,1.1,it.z]),action:'apt-item',index:k,range:1.3}))];
   const sp=hall?HALL.spawn:APT.spawn;
+  const clearEntry=!hall&&['street-tacos','street-meat','no-strings','cherry-byte'].includes(opts.visit);
   return {id:'neochinatown',name:name.toUpperCase(),kind:'city',apartment:true,private:true,part:hall?'hall':'flat',style:st,area:hall?'apartment-hall':'apartment',bounds:BOUNDS.slice(),
-   spawn:[sp[0]+ORIGIN[0],1.7,sp[1]+ORIGIN[1]],yaw:hall?HALL.yaw:APT.yaw,color:'#121016',music:'earth',container:G.container,solids:(hall?hallSolids(st):aptSolids(st)).map(worldSolid),interactions,signs:[]};}
+   spawn:[sp[0]+ORIGIN[0],1.7,sp[1]+ORIGIN[1]],yaw:hall?HALL.yaw:APT.yaw,color:'#121016',music:'earth',container:G.container,clearEntry,solids:(hall?hallSolids(st):aptSolids(st)).filter(s=>!clearEntry||s.id!=='apt-table').map(worldSolid),interactions,signs:[]};}
  // Where the player stands in the hallway in front of slot i (coming out of an apartment), facing across the corridor.
  const hallFront=(i,style)=>{const H=geo(style).HALL,s=H.slots[i]||H.slots[0];return {spawn:[s.x+ORIGIN[0],1.7,(s.z>0?.4:-.4)+ORIGIN[1]],yaw:s.z>0?Math.PI:0};};
  // Which hallway slot an instance's door is: a stable pick from its mission and id, the next free one when two instances share a street door.
