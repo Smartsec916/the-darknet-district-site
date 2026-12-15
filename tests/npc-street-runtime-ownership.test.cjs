@@ -116,7 +116,7 @@ test('renderer binds exact scene evidence without enabling acquisition',()=>{
 
 test('staged transfer uses mounted renderer evidence, not caller-supplied evidence',()=>{
  const source=read('void-runner/npc-made.js');
- const a=source.indexOf('  let stagingGateDestination=false,stagedGateDestination=null;'),b=source.indexOf('  const self=',a);
+ const a=source.indexOf('  let stagingGateDestination=false,'),b=source.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
  const stage=new Function('root','ownedDriver','sourceLedger','destinationRegistry','rendererSceneEvidence','gateSourcePolicy','scene','NPL','sessionNow','userNow','mountedSession','mountedUser','mountedAccount','B','quality','A','self',source.slice(a,b)+'return stageGateDestinationTransfer;');
  const user={uid:'pilot'},session={},driver={},ledger={},registry={},engine={},scene={getEngine:()=>engine},self={},evidence={register:()=>true,confirm:()=>true},replacement={register:()=>true,confirm:()=>true};
@@ -134,7 +134,7 @@ test('staged transfer uses mounted renderer evidence, not caller-supplied eviden
 /* Before wiring the staged pump into gameplay, exercise its actual scheduler
  * adapter's authority boundary, including synchronous dependency callbacks. */
 function stagedAuthorityFixture(){
- const source=read('void-runner/npc-made.js'),a=source.indexOf('  let stagingGateDestination=false,stagedGateDestination=null;'),b=source.indexOf('  const self=',a);
+ const source=read('void-runner/npc-made.js'),a=source.indexOf('  let stagingGateDestination=false,'),b=source.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
  const stage=new Function('root','ownedDriver','sourceLedger','destinationRegistry','rendererSceneEvidence','gateSourcePolicy','scene','NPL','sessionNow','userNow','mountedSession','mountedUser','mountedAccount','B','quality','A','self',source.slice(a,b)+'return stageGateDestinationTransfer;');
  const user={uid:'pilot'},session={},driver={},registry={},self={},engine={},controller={},evidence={register:()=>true,confirm:()=>true};
