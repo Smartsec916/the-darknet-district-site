@@ -211,6 +211,39 @@
  const CALL_BURST=10;
  const nextCall=list=>{const ls=Array.isArray(list)?list:[],at=m=>Number(m.at)||0,heard=ls.filter(m=>m&&m.read).reduce((a,m)=>Math.max(a,at(m)),0),un=ls.filter(m=>m&&!m.read&&at(m)>=heard);if(!un.length)return null;
   const top=Math.max(...un.map(at));let pick=null;for(const m of un)if(at(m)>=top-CALL_BURST)pick=m;return pick;};
- const api={STEP_APPS,stepApp,appGoal,openTarget,CALL_LINE,callLine,nextCall,CALL_BURST,NOTIFY,notifyTier,SERIAL,DEVICE_ID,makeSerial,ensureSerial,deviceId,prefixOf,ASSET_VERSION,DEVICES,APPS,STORE_EXTRA,NPC_MODELS,KEY,DEFAULT_SETTINGS,SETTING_VALUES,restore,write,parseSettings,settingsText,storage,storeListing,install,uninstall,appTitle,delayMs,CELL,RADIUS,extent,explore,explored,visible,encode,decode,hash,portraitKey,profile,HANDLE};
+ // Read-only leads from the campaign. Never roll a new offer or request a ledger payment here.
+ function opportunities(s,c,jobs){
+  if(!s)return [];
+  const flags=s.story?.flags||{},missions=s.universe?.missions||{},leads=[];
+  const add=(title,status,detail)=>leads.push({title,status,detail});
+  const loads=flags.quayLoadsPaid||0;
+  if(jobs&&(flags.quayManifest||loads||s.location==='low-quay'||missions['m013-west-quay-delivery']?.completed||missions['m014-two-deliveries']?.acquired)){
+   const job=Object.hasOwn(jobs.routes,flags.quayManifest)&&jobs.routes[flags.quayManifest];
+   if(job){
+    const loaded=!!flags.quayCargoRig;
+    add(job.cargo,job.pay+' CR · '+(loaded?'DELIVERY':'PICKUP'),
+     (loaded?'Take rig '+flags.quayCargoRig+' to '+jobs.names[job.to]:'Collect at '+jobs.names[job.from]+' for '+jobs.names[job.to])+'. Park in the marked bay, step out and use the terminal. Keep the same rig for the whole run.');
+   }else if(!flags.quayManifest){
+    const offers=jobs.offers('low',loads,null,s).map(k=>jobs.routes[k]);
+    if(offers.length)add('Quay dispatch',loads+' DELIVERED',
+     'At the Low Quay freight terminal, ask for '+offers.map(j=>j.cargo.toLowerCase()+' from '+jobs.names[j.from]+' to '+jobs.names[j.to]+' ('+j.pay+' CR)').join(' or ')+'. Check the pickup site before you drive. Use a free rig.');
+    const contacts=Object.entries(jobs.contacts).filter(([id,r])=>jobs.offers(r.site,loads,id,s).length)
+     .map(([,r])=>r.name+' at '+jobs.names[r.site]);
+    if(contacts.length)add('Receiver jobs','RETURN LOADS','Ask '+contacts.join(' or ')+' for a manifest before heading back empty.');
+    else if(missions['m014-two-deliveries']?.acquired)add('Receiver jobs','IN TRAINING','Finish Two Sides of Faith to get work directly from the receivers.');
+   }
+  }
+  const owed=c?.rookOwed?.(s);
+  if(owed)add('Rook · Meridian',owed.amount+' CR · RECEIPT','Return to Rook to settle run #'+owed.number+'. Collect before taking another load.');
+  else if(s.contract==='rook-run'&&c?.rookRun){
+   const r=c.rookRun(s);
+   add('Rook · '+r.cargo,r.payment+' CR · IN TRANSIT','Deliver to '+(c.stations[r.destination]?.name||'the assigned dock')+'. '+(r.payAt==='rook'?'Return to Meridian for payment.':'The receiving dock pays on delivery.'));
+  }else if((flags['rook-first-delivery-done']||flags.rookRuns||flags.rookNavSent)&&c?.rookOpen?.(s)){
+   add('Rook · Meridian',(flags.rookRuns||0)+' DELIVERED',s.contract?'Finish your current contract before visiting Rook.':
+    'Visit Rook’s booth for freight. Check free hold space and where you get paid. Include the return trip when comparing offers.');
+  }
+  return leads;
+ }
+ const api={opportunities,STEP_APPS,stepApp,appGoal,openTarget,CALL_LINE,callLine,nextCall,CALL_BURST,NOTIFY,notifyTier,SERIAL,DEVICE_ID,makeSerial,ensureSerial,deviceId,prefixOf,ASSET_VERSION,DEVICES,APPS,STORE_EXTRA,NPC_MODELS,KEY,DEFAULT_SETTINGS,SETTING_VALUES,restore,write,parseSettings,settingsText,storage,storeListing,install,uninstall,appTitle,delayMs,CELL,RADIUS,extent,explore,explored,visible,encode,decode,hash,portraitKey,profile,HANDLE};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidDeviceV1=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

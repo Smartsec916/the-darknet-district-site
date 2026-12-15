@@ -83,7 +83,7 @@ test('WarFlying app: installing it takes 15% (a stock V1 goes to 90%), it surviv
 });
 test('WarFlying is the app, not a ship module: the scanner listens only when the app is installed and switched on, and never inside the District',()=>{
  const src=require('node:fs').readFileSync('void-runner/warflying-scanner.js','utf8');
- assert.match(src,/const installed=\(\)=>appInstalled\(\)&&state\?\.story\?\.flags\?\.warflyingActive===true;/);assert.doesNotMatch(src,/const installed=\(\)=>P\.utility/);
+ assert.match(src,/const requested=\(\)=>appInstalled\(\)&&state\?\.story\?\.flags\?\.warflyingActive===true;/);assert.doesNotMatch(src,/const installed=\(\)=>P\.utility/);
  assert.match(src,/walkingLocation\.area==='interior'/);assert.match(src,/if\(!installed\(\)\|\|shielded\(\)/,'on foot it stays silent when shielded');
 });
 test('play as Admin: developers only, checked with the server, nothing saved; Admin has no missions, a ship, and the V3 // SHADOW',()=>{

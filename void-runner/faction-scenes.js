@@ -122,7 +122,7 @@
     +button(owned?'OWNED':'BUY · '+price+' CR','admin-buy-weapon:'+w.id,false,owned||state.credits<price)+'</article>');}
   const id='warflying-scrambler',m=P.modules[id],owned=state.progression.equipment.owned.includes(id);
   if(f.warflyingIntro===true||owned)items.push('<article data-admin-item="'+id+'">'+equipmentIcon(m.icon)+'<h2>'+m.name+'</h2><p>'+m.price+' CR · '+P.slotLabel(m.slot)+' slot · all current hulls</p>'
-   +'<p>Interferes with the electronic signatures WarFlying scanners use to identify ships, so new sightings of your ship can’t be tied together. It doesn’t hide you from radar, stop a visual check or an inspection, or remove sightings already uploaded. It can’t be fitted with a WarFlying Module. WarFlying Modules are sold at station outfitters; fit either at a hangar maintenance terminal (they share the one Utility slot).</p>'
+   +'<p>Interferes with the electronic signatures WarFlying scanners use to identify ships, so new sightings of your ship can’t be tied together. It doesn’t hide you from radar, stop a visual check or an inspection, or remove sightings already uploaded. Fit it in the Utility slot at a hangar to pause scanning and uploads. Remove it to use the free WarFlying app again. No scanner module purchase is required.</p>'
    +button(owned?'OWNED':'BUY · '+m.price+' CR','admin-buy:'+id,false,owned||state.credits<m.price)+'</article>');
   for(const [partId,part] of Object.entries(P.modules))if(part.shipUpgrade&&P.soldAt(state,partId,'admin'))items.push(shipModuleCard(partId,'admin'));
   for(const x of globalThis.VoidShipLoadout?.adminItems?.()||[])items.push(x);   // ship missiles M1 / M2 for a pilot (ship-loadout.js, 19 Nov 2026)

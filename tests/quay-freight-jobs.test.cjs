@@ -1,5 +1,27 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const jobs=require('../void-runner/quay-freight-jobs.js'),road=require('../void-runner/quay-freight-road.js');
+test('a missing truck identifier is never a receipt and an unknown site cannot dispatch',()=>{
+ const s={credits:100,story:{flags:{quayManifest:'lowHigh'}}};
+ assert.deepEqual(jobs.offers('unknown',0),[]);
+ for(const key of [undefined,null,'','  ',4]){
+  const save=()=>true;
+  assert.equal(jobs.change(s,'high','deliver',null,{key},save),false);
+  assert.equal(jobs.change(s,'low','load',null,{key},save),false);
+ }
+ assert.deepEqual(s,{credits:100,story:{flags:{quayManifest:'lowHigh'}}});
+});
+test('a thrown save rolls back each transition and permits a single retry',()=>{
+ const s={credits:100,story:{flags:{other:true}}},rig={key:'A',park:'bay'};
+ for(const [site,action] of [['low','accept'],['low','load'],['high','deliver']]){
+  const before=structuredClone(s);
+  assert.equal(jobs.change(s,site,action,'lowHigh',rig,()=>{throw Error('quota');}),false);
+  assert.deepEqual(s,before);
+  assert.ok(jobs.change(s,site,action,'lowHigh',rig,()=>true));
+ }
+ assert.equal(jobs.change(s,'high','deliver',null,rig,()=>true),false);
+ assert.deepEqual(s,{credits:950,story:{flags:{other:true,quayLoadsPaid:1}}});
+});
+
 for(const [key,job] of Object.entries(jobs.routes).filter(([key])=>['lowHigh','highLow','farmLow','farmHigh'].includes(key)))test(key+' requires pickup, the same rig and one signed receipt',()=>{
  const site=key==='highLow'?'high':'low',count=key==='farmLow'?4:1;
  let state={credits:60,story:{flags:{quayLoadsPaid:count}}};

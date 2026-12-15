@@ -1,9 +1,5 @@
-/* WarFlying in play (the owner's doc 11, Stage B). With a WarFlying Module in the Utility slot, the ship
-   listens twice a second while flying: it logs fixed emitters passed on the route and any moving
-   ship it can hear (traffic, pirates, faction battle crews). New identifications score one point and
-   show a short notice. It works with no connection to the Relay and never runs on foot, so nothing
-   is collected inside The Darknet District. The log and leaderboard are in the Mission Log.
-   Rules: warflying-scan.js (scanning, leaderboard), warflying.js (records, scoring), signals.js. */
+/* The V1 scanner operates on foot and in flight. A fitted WarFlying Scrambler
+   suspends collection and Relay transfers without modifying saved preferences or records. */
 (function(){
  const X=VoidWarFlyingScan,W=VoidWarFlying,S=VoidSignals,P=VoidProgression,U=VoidUniverse;
  let tick=0,seconds=0,lastRoute=null,lastProgress=0;
@@ -17,9 +13,11 @@
  /* WarFlying is an app on the personal device now (the owner, 15 Nov 2026), not a module fitted to a ship: it listens when the app is installed AND switched on.
     The old ship module is no longer needed for anything. Inside The Darknet District the building is shielded: nothing is heard there. */
  const appInstalled=()=>String(state?.story?.flags?.deviceApps||'').split(',').includes('warflying');
- const installed=()=>appInstalled()&&state?.story?.flags?.warflyingActive===true;
+ const requested=()=>appInstalled()&&state?.story?.flags?.warflyingActive===true;
+ const scrambled=()=>!!state&&P.utility(state)==='warflying-scrambler';
+ const installed=()=>requested()&&!scrambled();
  const shielded=()=>{try{return !!(typeof walkingLocation!=='undefined'&&walkingLocation&&walkingLocation.id==='neochinatown'&&walkingLocation.area==='interior');}catch{return false;}};
- function setActive(on){if(!state?.story?.flags)return false;if(on&&!appInstalled())return false;if(on)state.story.flags.warflyingActive=true;else delete state.story.flags.warflyingActive;save();return installed();}
+ function setActive(on){if(!state?.story?.flags)return false;if(on&&(!appInstalled()||scrambled()))return false;if(on)state.story.flags.warflyingActive=true;else delete state.story.flags.warflyingActive;save();return installed();}
  // On foot (a street, a landing zone, a station deck) the device hears the place's own transmitter. Never inside the District.
  let footTick=0;
  function scanOnFoot(dt){footTick-=dt;if(footTick>0)return;footTick=2;if(!installed()||shielded()||!state.location)return;const id='station:'+state.location;if(S.source(id))log(id,'confirmed',1);}
@@ -50,6 +48,7 @@
   return contact.signalId=free.length?free[Math.floor(Math.random()*free.length)].id:null;
  }
  function scan(){
+  if(scrambled())return;
   const r=flight.route;
   if(r){
    // A resumed route only counts what is still ahead of it.
@@ -72,15 +71,16 @@
  let transfer=null,wasUp=true,noticedRoute=null;
  const onFoot=()=>!!(typeof walkingLocation!=='undefined'&&walkingLocation);
  const link=()=>M.status(state,{route:mode==='play'?flight.route:null,onFoot:onFoot()});
- const scrambled=()=>P.utility(state)==='warflying-scrambler';
  // Starts a transfer if the link allows one. manual: the player pressed UPLOAD.
  function upload(manual){
+  if(scrambled()||globalThis.VoidFlightSkirmish?.active||mode.includes('skirmish'))return false;
   const db=state?.warflying,st=link();
   if(!db||transfer||!M.canUpload(st))return false;
   const batch=W.beginUpload(db,M.transfer[st.state].batch);if(!batch.length)return false;
   transfer={batch,left:M.transfer[st.state].seconds,manual,sent:0};return true;
  }
  function uplink(dt){
+  if(scrambled()){transfer=null;return;}
   const db=state?.warflying;if(!db||['menu','pause','recovery'].includes(mode))return;
   const st=link(),up=M.canUpload(st);
   // A dropped link interrupts the transfer: the batch is abandoned and its records stay queued.
@@ -107,6 +107,9 @@
  update=function(dt){
   scannerUpdate(dt);
   globalThis.VoidWarFlyingSellers?.tick(dt);
+  if(globalThis.VoidFlightSkirmish?.active||mode.includes('skirmish')){
+   setHudHidden(hudEl,true);return;
+  }
   // Campaign play time paces the leaderboard rivals. FPS Skirmish shares the Campaign state, so its screens never advance it.
   if(state?.warflying&&!['menu','pause','recovery'].includes(mode)&&!mode.includes('skirmish')){seconds+=dt;if(seconds>=1){state.warflying.clock=Math.min(1e9,(state.warflying.clock||0)+Math.floor(seconds));seconds%=1;}}
   uplink(dt);
@@ -135,10 +138,10 @@
   const st=link(),queued=W.queue(db).length,trail=db.trail||{linked:0,unlinked:0,recent:[]};
   const why=st.reason==='premises'?' · no uploads inside The Darknet District':st.reason==='warp'?' · out of satellite range in warp':st.reason==='region'?' · regional outage':'';
   return '<section class="warflying"><h2>WARFLYING</h2>'
-   +(state.story.flags.warflyingIntro?'<p class="journal">Admin’s briefing: WarFlying hobbyists scan ships, stations, satellites and beacons for points, and many upload what they log to The Relay, the shared news and broadcast network. Enough sightings of one ship can show where it travels. A scanner joins in; a scrambler makes your own ship hard to identify. Both use the one Utility slot.</p>':'')
-   +'<p>Scanner: '+(fitted?'<strong>active</strong> · the WarFlying app on your personal device is listening':appInstalled()?'the WarFlying app is installed but switched off · open it on your device and press ACTIVATE':'not installed · get the free WarFlying app from the App Store on your personal device')+'</p>'
+   +(state.story.flags.warflyingIntro?'<p class="journal">Admin’s briefing: WarFlying hobbyists scan ships, stations, satellites and beacons for points, and many upload what they log to The Relay, the shared news and broadcast network. Enough sightings of one ship can show where it travels. A scanner joins in; a scrambler makes your own ship hard to identify. The free device app pauses while the ship’s scrambler is fitted.</p>':'')
+   +'<p>Scanner: '+(scrambled()?'paused by your ship’s scrambler':fitted?'<strong>active</strong> · the WarFlying app on your personal device is listening':appInstalled()?'the WarFlying app is installed but switched off · open it on your device and press ACTIVATE':'not installed · get the free WarFlying app from the App Store on your personal device')+'</p>'
    +'<h3>RELAY LINK</h3><p>'+M.labels[st.state]+why+' · '+queued+' record'+(queued===1?'':'s')+' waiting to upload'+(transfer?' · uploading now':'')+'</p>'
-   +'<p class="relay-actions">'+button('AUTO-UPLOAD: '+(db.autoUpload?'ON':'OFF'),'warflying-auto',true)+button('UPLOAD NOW','warflying-upload',false,!queued||!M.canUpload(st)||!!transfer)+'</p>'
+   +'<p class="relay-actions">'+button('AUTO-UPLOAD: '+(db.autoUpload?'ON':'OFF'),'warflying-auto',true)+button('UPLOAD NOW','warflying-upload',false,scrambled()||!queued||!M.canUpload(st)||!!transfer)+'</p>'
    +'<p>Your discoveries and points are kept aboard and never depend on uploading.</p>'
    +'<h3>YOUR SHIP ON THE RELAY</h3><p>'+(trail.linked+trail.unlinked?'Other pilots have uploaded '+(trail.linked+trail.unlinked)+' sighting'+(trail.linked+trail.unlinked===1?'':'s')+' of your ship: '+trail.linked+' identified as you, '+trail.unlinked+' unidentified.':'No uploaded sightings of your ship yet.')
    +(P.utility(state)==='warflying-scrambler'?' Your scrambler is active: new sightings can’t be tied to your ship. It doesn’t hide you from radar or a direct inspection.':'')+'</p>'
@@ -162,5 +165,5 @@
   }
   return result;
  };
- globalThis.VoidWarFlyingScanner={setActive,get appInstalled(){return appInstalled();},get shielded(){return shielded();},leaderboard:()=>X.leaderboard(state.warflying.clock,W.points(state.warflying),playerName()),standings,playerName,recent:()=>Object.entries(state.warflying.records).filter(([,r])=>r.p===1).sort((a,b)=>b[1].f-a[1].f).slice(0,8).map(([,r])=>({text:label(r)+kind(r),place:placeText(r.places[0]||'')})),scan,section,upload,link,get transfer(){return transfer;},get installed(){return installed();}};
+ globalThis.VoidWarFlyingScanner={setActive,get scrambled(){return scrambled();},get requested(){return requested();},get appInstalled(){return appInstalled();},get shielded(){return shielded();},leaderboard:()=>X.leaderboard(state.warflying.clock,W.points(state.warflying),playerName()),standings,playerName,recent:()=>Object.entries(state.warflying.records).filter(([,r])=>r.p===1).sort((a,b)=>b[1].f-a[1].f).slice(0,8).map(([,r])=>({text:label(r)+kind(r),place:placeText(r.places[0]||'')})),scan,section,upload,link,get transfer(){return transfer;},get installed(){return installed();}};
 })();

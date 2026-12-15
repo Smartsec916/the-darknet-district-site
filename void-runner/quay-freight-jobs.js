@@ -16,23 +16,26 @@
  };
  function offers(site,completed,contact,state){
   if(contact){const c=contacts[contact];return c?.site===site&&state?.universe?.missions?.['m014-two-deliveries']?.completed===true?c.loads:[];}
-  if(site==='farm')return [];
+  if(site!=='low'&&site!=='high')return [];
   const list=[site==='low'?'lowHigh':'highLow'];
   // Every third dispatch has an extra cold-chain manifest. Alternate its destination.
   if(completed%3===1)list.push(Math.floor(completed/3)%2?'farmLow':'farmHigh');
   return list;
  }
  function change(state,site,action,value,rig,save,contact){
-  const f=state.story.flags,job=routes[f.quayManifest],count=f.quayLoadsPaid||0;
+  const f=state.story.flags,count=f.quayLoadsPaid??0;
+  if(!Number.isSafeInteger(count)||count<0||typeof save!=='function')return false;
+  const job=Object.hasOwn(routes,f.quayManifest)?routes[f.quayManifest]:null;
+  const validRig=typeof rig?.key==='string'&&rig.key.trim().length>0;
   const before={...f},credits=state.credits;
-  if(action==='accept'&&!job&&offers(site,count,contact,state).includes(value)){f.quayManifest=value;}
-  else if(action==='load'&&job?.from===site&&!f.quayCargoRig&&rig){
+  if(action==='accept'&&!f.quayManifest&&!f.quayCargoRig&&offers(site,count,contact,state).includes(value)){f.quayManifest=value;}
+  else if(action==='load'&&job&&job.from===site&&!f.quayCargoRig&&validRig){
    f.quayCargoRig=rig.key;f.quayCargoPark=rig.park;
-  }else if(action==='deliver'&&job?.to===site&&rig&&rig.key===f.quayCargoRig){
+  }else if(action==='deliver'&&job&&job.to===site&&validRig&&rig.key===f.quayCargoRig){
    state.credits+=job.pay;f.quayLoadsPaid=count+1;
    delete f.quayManifest;delete f.quayCargoRig;delete f.quayCargoPark;
   }else return false;
-  if(save())return true;
+  try{if(save())return true;}catch{/* Restore the signed load for retry on a storage exception. */}
   for(const k of ['quayManifest','quayCargoRig','quayCargoPark','quayLoadsPaid']){
    if(Object.hasOwn(before,k))f[k]=before[k];else delete f[k];
   }

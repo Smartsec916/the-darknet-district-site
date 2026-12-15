@@ -20,6 +20,22 @@ test('campaign interdiction and skirmish launch build identical ships and cover 
   assert.equal(a.enemies.length,band.enemies);assert.equal(a.flight.battle.rocks.filter(r=>r.major).length,10);
  }
 });
+test('shared editor changes reach both launch paths for every campaign group',async()=>{
+ for(const [id,band] of Object.entries(universe.threatBands)){
+  const campaign=engine(band),practice=engine(band),shield=balance.enemyShield+3;
+  for(const ctx of [campaign,practice])ctx.VOID_BALANCE.enemyShield=shield;
+  vm.runInContext('interdictionWave()',campaign);
+  vm.runInContext(read('flight-skirmish'),practice);
+  practice.click({target:{closest:()=>({dataset:{action:'flight-group:'+id}})}});
+  await practice.VoidFlightSkirmish.start();
+  assert.ok(campaign.enemies.length>0);
+  for(const ctx of [campaign,practice]){
+   assert.equal(ctx.enemies.length,band.enemies);
+   assert.ok(ctx.enemies.every(e=>e.shield===shield),id);
+  }
+  assert.equal(JSON.stringify(snapshot(campaign)),JSON.stringify(snapshot(practice)),id);
+ }
+});
 test('option A, editable armour and shield, asteroid cover, collisions and engagement edge',()=>{
  assert.deepEqual([0,1,2].map(t=>B.enemy(t,3,0,balance).armor),[10,16,24]);
  assert.equal(B.enemy(2,3,1,balance).armor,26);assert.equal(B.enemy(2,3,2,balance).armor,34);

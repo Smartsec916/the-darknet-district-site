@@ -244,8 +244,12 @@
    const category=m=>m.type==='encounter'?'encounters':m.type==='main'||m.type==='tutorial'||/^main story/i.test(m.category||'')?'main':'side';
    const tracked=list.find(m=>m.tracked),trackedTab=tracked?category(tracked):null;
    const tab=stack[1]||trackedTab||'main';
-   const tabs=[['main','Main Mission'],['side','Side Missions'],['encounters','Chance Encounters']];
+   const tabs=[['main','Main Mission'],['side','Side Missions'],['encounters','Chance Encounters'],['work','Opportunities']];
    const navigation='<div class="pd-tabs">'+tabs.map(([id,label])=>'<button type="button" data-sub="'+id+'" aria-pressed="'+(tab===id)+'"'+(trackedTab===id?' data-tracked-mission-tab':'')+'>'+label+'</button>').join('')+'</div>';
+   if(tab==='work'){
+    const leads=D.opportunities(s,C,root.VoidQuayJobs);
+    return navigation+(leads.length?leads.map(l=>'<article class="pd-card" data-work-lead><div class="pd-note">'+esc(l.status)+'</div><h3>'+esc(l.title)+'</h3><p>'+esc(l.detail)+'</p></article>').join(''):'<div class="pd-empty">No freight contacts yet. Complete your first delivery to meet a dispatcher.</div>');
+   }
    list=list.filter(m=>category(m)===tab);
    const active=list.filter(m=>!m.completed),done=list.filter(m=>m.completed);
    return navigation+(active.length?active.map(card).join(''):tab==='encounters'?'<div class="pd-empty">No active chance encounters.</div>':'<div class="pd-empty">No active missions.<br>Missions appear here when someone in the District offers you work.</div>')+(done.length?'<h2>COMPLETED</h2>'+done.map(card).join(''):'');
@@ -344,12 +348,12 @@
   /* WarFlying (the optional app): switch the scanner on and off, see what is logged, send it to the leaderboard. Rules and scanning: warflying-scanner.js. */
   warflying(){
    const W=root.VoidWarFlying,X=root.VoidWarFlyingScanner,s=state_();if(!W||!X||!s?.warflying)return '<div class="pd-empty">WarFlying is not available right now.</div>';
-   const sum=W.summary(s.warflying),on=X.installed,sh=X.shielded,link=X.link(),can=root.VoidComms.canUpload(link),busy_=!!X.transfer;
-   const stateLine=!on?'INACTIVE':sh?'ACTIVE · SHIELDED HERE':'ACTIVE · SCANNING NEARBY FREQUENCIES';
+   const sum=W.summary(s.warflying),on=X.installed,sh=X.shielded,link=X.link(),can=!X.scrambled&&root.VoidComms.canUpload(link),busy_=!!X.transfer;
+   const stateLine=X.scrambled?'SCRAMBLER FITTED':!on?'INACTIVE':sh?'ACTIVE · SHIELDED HERE':'ACTIVE · SCANNING NEARBY FREQUENCIES';
    const board=X.standings(),recent=X.recent();
    return '<section class="pd-storage"><div class="pd-stat"><span>WARFLYING</span><span>'+stateLine+'</span></div>'
-    +(sh?'<div class="pd-note" style="margin-top:6px">The Darknet District interior is shielded from frequency scans. Nothing is heard in here; it will listen again outside.</div>':'')
-    +'<div class="pd-tabs" style="margin:10px 0 0"><button type="button" data-wf="'+(on?'off':'on')+'" aria-pressed="'+on+'">'+(on?'DEACTIVATE':'ACTIVATE')+'</button></div></section>'
+    +(X.scrambled?'<div class="pd-note" data-wf-paused>Scanning and Relay uploads are paused. Remove the WarFlying Scrambler at a hangar to use this app. Your discoveries are safe.'+(X.requested?' Scanning will resume automatically unless you switch it off.':'')+'</div>':sh?'<div class="pd-note" style="margin-top:6px">The Darknet District interior is shielded from frequency scans. Nothing is heard in here; it will listen again outside.</div>':'')
+    +'<div class="pd-tabs" style="margin:10px 0 0"><button type="button" data-wf="'+(X.requested?'off':'on')+'" aria-pressed="'+!!X.requested+'"'+(X.scrambled&&!X.requested?' disabled':'')+'>'+(X.requested?'DEACTIVATE':'ACTIVATE')+'</button></div></section>'
     +'<h2>LOGGED</h2><dl class="pd-kv"><dt>POINTS</dt><dd>'+sum.points+'</dd><dt>FREQUENCIES IDENTIFIED</dt><dd>'+sum.discoveries+'</dd><dt>WAITING TO SEND</dt><dd>'+sum.pending+'</dd></dl>'
     +'<div class="pd-tabs" style="margin:10px 0 0"><button type="button" class="'+(sum.pending?'pd-hot':'')+'" data-wf="send"'+(!sum.pending||!can||busy_?' disabled':'')+'>SUBMIT SCANS</button></div>'
     +'<div class="pd-note">'+(busy_?'Sending now…':!sum.pending?'Nothing waiting to send.':can?sum.pending+' logged '+(sum.pending===1?'frequency is':'frequencies are')+' ready to send.':'Cannot send from here ('+esc(root.VoidComms.labels[link.state]||'no link')+(link.reason==='premises'?': no uploads inside The Darknet District':'')+'). Your log is kept.')+'</div>'
