@@ -534,9 +534,10 @@ test('reserved source asset change or preemption during import prevents late des
 function disposedSourceCleanupFixture(){
  const x=ownedSourceFixture(),s=read('npc-made.js');
  const body=part(s,'  function cleanupGateSources(){','  // Explicit initial ownership admission');
+ const discard=part(s,'  function discardVisibleArrivals(){','  function stageVisibleArrival(');
  let disposed=false;
  const cleanup=new Function('ownedDriver','initialGateSources','sourceLedger','mountedAccount','isDisposed',
-  'let disposed=false;'+body+'return ()=>{disposed=isDisposed();return reconcileDisposedGateSources();};')
+  'let disposed=false;const stagedVisibleArrivals=new Map();'+discard+body+'return ()=>{disposed=isDisposed();return reconcileDisposedGateSources();};')
   (x.driver,new Map([[x.f.id,x.owner]]),x.ledger,'pilot',()=>disposed);
  return {...x,cleanup,disposeScope:()=>{disposed=true;x.setScope(false);x.f.state.disposed=true;}};
 }

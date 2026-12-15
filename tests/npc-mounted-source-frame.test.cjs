@@ -197,10 +197,13 @@ function mountedDisposalFixture(sourceText,{pump=true,stopResult=true,throwOnSto
  assert.ok(start>=0&&end>start);
  const method=sourceText.slice(start,end),events=[],people=new Map([['monk',{}]]),liveFn=()=>{};
  const root={VoidMadeNPCs:{live:liveFn}};
+ const discardStart=sourceText.indexOf('  function discardVisibleArrivals(){'),discardEnd=sourceText.indexOf('  function stageVisibleArrival(',discardStart);
+ assert.ok(discardStart>=0&&discardEnd>discardStart);
+ const discard=sourceText.slice(discardStart,discardEnd);
  const factory=new Function('people','root','liveFn','events','pump','stopResult','throwOnStop',
   'let disposed=false;const stagedGateDestination=pump?{requestStop(){events.push(["stop",disposed,people.has("monk")]);if(throwOnStop)throw Error("stop failed");return stopResult;}}:null;'+
   'const clearRetiredSources=()=>events.push("clear-retired"),leave=id=>{events.push(["leave",id]);people.delete(id);},reconcileDisposedGateSources=()=>events.push("reconcile");'+
-  'return {dispose:({'+method+'}).dispose,isDisposed:()=>disposed};');
+  'const stagedVisibleArrivals=new Map();'+discard+'return {dispose:({'+method+'}).dispose,isDisposed:()=>disposed};');
  const fixture=factory(people,root,liveFn,events,pump,stopResult,throwOnStop);
  return {...fixture,people,root,events};
 }
