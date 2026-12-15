@@ -1,0 +1,64 @@
+[
+  {
+    "id": "garro-repair-column",
+    "kind": "natural-order",
+    "systems": [
+      "natural-order"
+    ],
+    "event": "nexus-humanitarian-crisis",
+    "standing": "opinion",
+    "headline": "Opinion · The Communion put too much in one system",
+    "lines": [
+      "The Communion entrusted a planet’s daily work to one intelligence. Now even household repairs can leave families stranded.",
+      "A machine you can fix at the kitchen table is a form of independence. That matters most when the network fails."
+    ],
+    "draft": true
+  },
+  {
+    "id": "cantor-recovery-desk",
+    "kind": "communion",
+    "systems": [
+      "communion"
+    ],
+    "event": "nexus-humanitarian-crisis",
+    "standing": "opinion",
+    "headline": "The Natural Order struck the Nexus. Families still carry the cost.",
+    "lines": [
+      "The Natural Order damaged the intelligence that connected a planet. Every ordinary task that takes an extra hour now takes that hour from a family.",
+      "Those calling for permanent disconnection should ask the people waiting for help."
+    ],
+    "draft": true
+  },
+  {
+    "id": "quay-trade-desk",
+    "kind": "function",
+    "systems": [
+      "stale"
+    ],
+    "event": "nexus-humanitarian-crisis",
+    "standing": "opinion",
+    "headline": "Function trade desk · The Nexus recovery needs people, too",
+    "lines": [
+      "The Nexus still faces difficulties with repairs and communication. What good is a shipment of parts without someone at the other end who can fit them?",
+      "For carriers weighing a relief run, we recommend confirming a receiving crew before departure."
+    ],
+    "draft": true
+  },
+  {
+    "id": "corridor-independent",
+    "kind": "news",
+    "systems": [
+      "sol",
+      "stale",
+      "erebus"
+    ],
+    "event": "nexus-humanitarian-crisis",
+    "standing": "commentary",
+    "headline": "Independent desk · Who does ‘the Order’ include?",
+    "lines": [
+      "A Natural Order attack severely damaged the Nexus AI. The date of restoration is still unknown.",
+      "That tells us who carried out the attack. It tells us nothing about how many civilians supported it."
+    ],
+    "draft": true
+  }
+]

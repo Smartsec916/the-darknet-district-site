@@ -26,29 +26,35 @@
  const clock=()=>state?.warflying?.clock||0;
  const matches=w=>VoidStory.matches(state,w);
  function show(seg,text){caption.className=seg.kind==='breaking'?'breaking':'';caption.innerHTML='<div class="relay-tag">THE RELAY · '+R.labels[seg.kind]+'</div>'+escapeText(text);caption.hidden=false;}
- function halt(){const p=playing;playing=null;clearTimeout(timer);p?.stop();caption.hidden=true;}
+ function halt(){R.air=null;const p=playing;playing=null;clearTimeout(timer);p?.stop();caption.hidden=true;}
  // Speaks a report's lines in order. Returns a handle; onDone runs once when every line has played.
  function speak(seg,vars,onDone){
-  const texts=R.render(seg,vars),speaker=R.speakerOf(seg),bus=VoidAudio.bus('voice');let index=-1,current=null,stopped=false;
+  const texts=R.render(seg,vars),speaker=R.speakerOf(seg),bus=VoidAudio.bus('voice');let index=-1,current=null,stopped=false,audible=true;
   const handle={stop(){stopped=true;clearTimeout(timer);current?.stop();}};
   const next=()=>{
-   if(stopped)return;index++;if(index>=texts.length){onDone?.(handle);return;}
+   if(stopped)return;index++;if(index>=texts.length){onDone?.(handle,audible);return;}
    const text=texts[index];show(seg,text);
+   if(bus?.node?.gain?.value===0||bus?.node?.context?.state==='suspended')audible=false;
    const clip=bus&&globalThis.VoidVoiceClips?.broadcast(speaker,text,bus.node);
-   const wait=()=>{current=null;timer=setTimeout(next,R.lineTime(text)*1000);};
+   const wait=()=>{audible=false;current=null;timer=setTimeout(next,R.lineTime(text)*1000);};
    if(clip){current=clip;clip.done.then(()=>{if(!stopped)timer=setTimeout(next,R.config.linePause*1000);},()=>{if(!stopped)wait();});}else wait();
   };
   next();return handle;
  }
  function start(seg,vars){
   halt();ended=false;
-  const handle=speak(seg,vars,h=>{if(playing!==h)return;playing=null;ended=true;caption.hidden=true;});playing=handle;
+  const report=R.air={id:seg.id,event:seg.event,started:performance.now()/1000,finished:false};
+  const handle=speak(seg,vars,(h,audible)=>{
+   if(playing!==h)return;
+   playing=null;ended=true;caption.hidden=true;
+   Object.assign(report,{finished:true,audible,end:performance.now()/1000});
+  });playing=handle;
  }
 
  // The radio treats THE RELAY like any other station.
  const tune=radio.tune,category=radio.category,stop=radio.stop;
  const statusGet=Object.getOwnPropertyDescriptor(radio,'status').get,selectionGet=Object.getOwnPropertyDescriptor(radio,'selection').get;
- radio.tune=function(id){if(id==='relay'){tune(null);on=true;relay=R.create();status='THE RELAY / TUNING';return Promise.resolve(true);}on=false;halt();return tune(id);};
+ radio.tune=function(id){if(id==='relay'){halt();tune(null);on=true;relay=R.create();status='THE RELAY / TUNING';return Promise.resolve(true);}on=false;halt();return tune(id);};
  radio.category=function(name){if(!on)return category(name);};
  radio.stop=function(){on=false;halt();return stop();};
  Object.defineProperty(radio,'status',{get(){return on?status:statusGet();},configurable:true});

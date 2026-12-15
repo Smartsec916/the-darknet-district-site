@@ -79432,7 +79432,7 @@
       "spawn"
     ]
   },
-  "revision": "3d9f17c1713eae96",
+  "revision": "499c6908e100bc76",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -95612,37 +95612,49 @@
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 216,
+      "line": 196,
+      "text": "['I still say a prayer when the clinic lights come on.','I thought you’d stopped going.','I stopped paying the upgrades. I haven’t lost my faith.'],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/low-quay-court.js",
+      "line": 267,
       "text": "root.VoidLiveContent?.nearBlocked?.()||root.VoidConversationUI?.isOpen||(typeof speech!=='undefined'&&speech)){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 237,
-      "text": "const api={printedSpecial,gossip,overheard,greetingYaw,SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};",
+      "line": 289,
+      "text": "const api={printedSpecial,audience,gossip,overheard,greetingYaw,SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 274,
+      "line": 312,
+      "text": "root.VoidConversationUI?.isOpen||root.VoidLiveContent?.nearBlocked?.()||(typeof speech!=='undefined'&&speech));",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/low-quay-court.js",
+      "line": 338,
       "text": "- Who: street figures the game already has (PATRON.looks), dressed by crowd.js like the people of the streets; 4, 6 or 8 of them by graphics quality. They are",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 477,
+      "line": 541,
       "text": "['flux','Flux','Android','Opal says I count the beat out loud. Occupational hazard.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 486,
+      "line": 550,
       "text": "['Still the best-looking person on the platform.','And you still know exactly what to say.']",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 710,
+      "line": 774,
       "text": "talk('',[{who:item.name,text:item.line,ambient:true,dismissAfterSpeech:true}],()=>{visitorChat=null;resume();},'CLOSE');",
       "kind": "source-reference"
     },
@@ -101042,7 +101054,7 @@
     },
     {
       "source": "void-runner/relay-radio.js",
-      "line": 87,
+      "line": 93,
       "text": "const priority=['dialogue','pause','menu','recovery','over','mission-log'].includes(mode)||!!(typeof speech!=='undefined'&&speech)",
       "kind": "source-reference"
     },
@@ -103668,7 +103680,7 @@
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "8efb075a01c5f233120af2e2929f8eb839f1c0ecb41e4e1dd265f14758d31b95",
     "void-runner/low-quay-club.js": "14f50395a6ee696036766e9591fead37caffe97a540c049d124cc8830dc14eb3",
-    "void-runner/low-quay-court.js": "c4ccb22978f2e230a0e7db665e2dae5fa2d7890b3e2b4206e47d9f8dd44bc6d1",
+    "void-runner/low-quay-court.js": "a78b3b1a8c7f83fa7e1a56710f4758a97fbfc11048036c0383149d87502267b7",
     "void-runner/low-quay.js": "181a7ba1d07ad9013ae0faa835301d5320f7eb2d86ac6a1f15caffcbaa092178",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "2afec6aabcfe0f5bf54a89478c1a3873244916c31e2acf476f3d44c112d6ebff",
@@ -103795,9 +103807,9 @@
     "void-runner/quay-story-freight.js": "84f2d1fa24e6cf85682be3fc806fd3cf53e033bff2e58e0564317547b17f67e5",
     "void-runner/quay-west-highlands.js": "fbc51abe9ede2f26b7e2a194abc3e353f299aa5909aa527240f9b3caccdee751",
     "void-runner/radio.js": "a9d04c53cfb34748f9c30054ffdb28f02a5fb87114883c71149b691e0ff5c313",
-    "void-runner/relay-radio.js": "99b016e1f7e382db82c9678523bd156468fee3e8934bf9f328571039902b3a1e",
+    "void-runner/relay-radio.js": "178f35eae5e99bd09006b24ac3abfa2c8114c256e76a63a8e32c88e63a485566",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",
-    "void-runner/relay.js": "9d6ddf78aba19d66545431c4eb87d23e974991792851191548039b80f2097b3f",
+    "void-runner/relay.js": "298129fbbfe275e863809de0faa810fcbd2573ce2d45f2aaa1ae9ba415c4002f",
     "void-runner/remote-players.js": "5576cad88bb2c65acff368b9fe944bae6e31bdb95b3c403596c047be0a6a0d0b",
     "void-runner/road-taxi-rules.js": "98532d396bd554ee823666087a394473eb62b5f60aebc793336de1db6b6cd6fd",
     "void-runner/road-taxi-van.js": "0d484de1dd381dc188627395b2292ff33b87b1effd47336759d31064799eb1c3",

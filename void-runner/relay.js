@@ -32,13 +32,13 @@
   communion:{speaker:'communion-spokesperson',perspective:'communion',priority:'routine',systems:['communion'],cooldown:45},
   'natural-order':{speaker:'natural-order-spokesperson',perspective:'natural-order',priority:'routine',systems:['natural-order'],cooldown:45},
   // The Function's broadcasts stay in Tessaly space and stay rare.
-  function:{speaker:'the-function',perspective:'function',priority:'routine',systems:['sol'],cooldown:60}
+  function:{speaker:'the-function',perspective:'function',priority:'routine',systems:['sol','stale'],cooldown:60}
  };
  const labels={news:'NEWS',breaking:'BREAKING',public:'PUBLIC INFORMATION',station:'STATION NOTICE',ad:'ADVERTISEMENT',police:'RECRUITMENT',warflying:'WARFLYING',communion:'THE COMMUNION','natural-order':'THE NATURAL ORDER',function:'THE FUNCTION'};
  const perspectives={neutral:'Relay News','communion':'Communion','natural-order':'Natural Order','function':'The Function',commercial:'Advertisement',sports:'WarFlying coverage'};
  // How much a report can be trusted. Faction claims and propaganda never rewrite the event record.
  const standings={confirmed:'Confirmed',unverified:'Unverified report',claim:'Faction claim',propaganda:'Propaganda',rumor:'Rumour',opinion:'Opinion',advertisement:'Advertisement',commentary:'Commentary'};
- const systemIds=['erebus','sol','communion','natural-order'];
+ const systemIds=['erebus','sol','communion','natural-order','stale'];
  // Leaderboard moments that can trigger WarFlying commentary (moments() below).
  const triggers=['warflying-one-point','warflying-comeback','warflying-new-contender'];
  const idPattern=/^[a-z][a-z0-9-]{0,63}$/;

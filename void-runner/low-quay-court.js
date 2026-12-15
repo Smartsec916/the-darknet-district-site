@@ -186,12 +186,21 @@
  // after the player walked away, changed rooms or started a conversation.
  const overheard={
   'table-0':[
+   ['Fourteen hours on the packing line. I’m seeing pears when I blink.','I thought the Order allowed sorters.','It does. Our foreman likes the sound of his own rules.'],
+   ['You still keeping that battered paper atlas?','Last time the link went down I got six trucks home with it.'],
+   ['I miss the songs after service in Garro.','Even the one with nine verses?','Especially that one. My dad sang the low part.'],
    ['I woke up with somebody’s number written on my arm.','That’s your locker code. You called it twice.'],
    ['He said he cooks.','He puts the hot sauce in before he heats the noodles.']],
   'table-7':[
+   ['They cut my study credits on the last day of term.','Did you pass?','Just. My grandmother taught me the long way.'],
+   ['I still say a prayer when the clinic lights come on.','I thought you’d stopped going.','I stopped paying the upgrades. I haven’t lost my faith.'],
+   ['Two minutes to fit my new wrist. Three weeks learning to play piano again.','You played before?','That was the sales pitch.'],
    ['My date brought her husband.','Oh, good. You’ve been dying to meet him.'],
    ['We said one drink, no shop talk.','How’d that go?','We’re starting a union.']],
   'table-9':[
+   ['He’s in the Order, I’m Communion. We’ve agreed on one thing.','What?','Neither mother gets to pick the wedding music.'],
+   ['Cael Veyran borrowed my field lens again.','The surveyor?','He gave it back with a sketch of every spore on the glass.'],
+   ['They keep talking about winning.','I’d settle for getting my brother home.'],
    ['Night ferry’s running late again.','Good. Means I’m early for work.'],
    ['I had to comp a whole table last night.','Was it the birthday cake?','It was the second birthday cake.']],
   east:[
@@ -207,23 +216,66 @@
    ['Did we ever pay for breakfast?','You paid. I apologized. We’re square.'],
    ['My ex is working the door tonight.','Which door?','That’s what I’m trying to find out.']]
  };
+ // One response per finished radio story, scoped to people in earshot.
+ // No queue across rooms. A pair must hear the opening as well as the end.
+ const reactions={
+  'station-door-repaired':[
+   ['The door got a news bulletin. Did the fitter get paid?','She got a sticker. I saw it on her trolley.'],
+   ['My uncle in Garro would have fixed that door with a file.','Could he have filed the twelve work orders too?']],
+  'missing-cargo-vessel-found':[
+   ['Own hangar. I want to see the face of whoever signed that search order.','I want to see who bills us for it.'],
+   ['Bet they let the routing service expire.','Mine went out in Cantor. Spent half my shift looking for a stairwell.']],
+  'warflying-coffee-maker':[
+   ['Six hours to find a coffee pot.','Did they at least get a cup?'],
+   ['That coffee maker got more airtime than our pay dispute.','Has it got a better agent?']],
+  'tessaly-corridor-comms-disruption':[
+   ['My sister works that corridor. I hate waiting for the call.','Give me her shift code. We can check the arrivals board.'],
+   ['Watch them blame a whole system for that outage.','They haven’t even said what broke yet.']],
+  'nexus-humanitarian-crisis':[
+   ['They said the Order did it. I spent that week hauling grain for relief.','I know. My mum signed for it.'],
+   ['We need the Nexus back. The clinic still needs help.','I agree. I still want somebody on shift who can work without it.']]
+ };
+ function audience({chance=.38,radius=6,cooldown=95,random=Math.random}={}){
+  const recent=new Map();
+  let listening=null,quietUntil=0;
+  return (report,nearby,now,blocked=false)=>{
+   if(blocked||!report||!Object.hasOwn(reactions,report.event)){listening=null;return;}
+   if(report!==listening?.report){
+    if(report.finished||now-report.started>1||now<quietUntil)return;
+    const pair=nearby.find(p=>p.ready&&p.distance<=radius);
+    if(pair)listening={report,index:pair.index};
+    return;
+   }
+   const pair=nearby.find(p=>p.index===listening.index);
+   if(!pair?.ready||pair.distance>radius){listening=null;return;}
+   if(!report.finished)return;
+   listening=null;
+   if(!report.audible||now-report.end>1||random()>=chance)return;
+   const options=reactions[report.event];
+   const last=recent.get(report.event);
+   const index=last==null?Math.floor(random()*options.length):(last+1)%options.length;
+   recent.set(report.event,index);quietUntil=now+cooldown;
+   return {index:pair.index,lines:options[index]};
+  };
+ }
  let turn=null,after=0;
  const cycle=new Map();
- function gossip(key,place,pair,opening){
+ function gossip(key,place,pair,opening,reply){
   const now=performance.now()/1000;
   if(!pair.every(p=>p?.node&&!p.node.isDisposed?.())||typeof mode==='undefined'||mode!=='walking'||
     root.VoidEncounterGame?.active||root.VoidCinematicPresentation?.active||root.VoidPersonalDevice?.isOpen||
     root.VoidLiveContent?.nearBlocked?.()||root.VoidConversationUI?.isOpen||(typeof speech!=='undefined'&&speech)){
    turn=null;return;
   }
+  if(root.VoidRelay?.air&&!root.VoidRelay.air.finished){turn=null;return;}
   if(now<after||root.VoidAudio?.voiceStatus?.active||root.VoidVoice?.speaking?.length)return;
   if(turn&&now>turn.until)turn=null;
   if(turn&&(turn.key!==key||turn.node!==pair[0].node))return;
   if(!turn){
    const options=opening?[opening,...overheard[place]]:overheard[place];
    const n=cycle.get(key)??(opening?0:Math.floor(Math.random()*options.length));
-   cycle.set(key,(n+1)%options.length);
-   turn={key,node:pair[0].node,lines:options[n],i:0};
+   if(!reply)cycle.set(key,(n+1)%options.length);
+   turn={key,node:pair[0].node,lines:reply||options[n],i:0};
   }
   const p=pair[turn.i%2],line=turn.lines[turn.i++];
   (p.anim||p.ctrl)?.playOnce?.('sit-talk','sit');
@@ -234,7 +286,7 @@
   turn.until=after+4;
   return 'speaking';
  }
- const api={printedSpecial,gossip,overheard,greetingYaw,SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
+ const api={printedSpecial,audience,gossip,overheard,greetingYaw,SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
  if(node){module.exports=api;return;}
 
  function stageDiners({scene,parent,Y},seating){
@@ -243,10 +295,22 @@
    [7,['regular-01','Kit','Is this seat taken tomorrow too?'],['cyborg-01','Lio','Depends. Are you asking me back?']],
    [9,['outlaw-01','Rell','Did you see the lights down by the docks?'],['vesper-trader','Paz','From the night ferry. Best view in the Quay.']]
   ].map(([index,...guests])=>({index,table:TABLES[index],turn:0,next:0,guests:guests.map(([look,name,line])=>({look,name,line,retry:0}))}));
+  const listen=audience();
   for(const pair of pairs)pair.guests.forEach((g,i)=>seating?.claim('lq-seat-'+pair.index+(i?'e':'w')+'1','diner:'+g.name));   // the middle stool each side: nobody else is ever given it
 
   return {tick(time,walker){
    if(!walker)return;
+   const air=root.VoidRelay?.air,now=performance.now()/1000;
+   let reply;
+   if(air&&(!air.finished||now-air.end<1)){
+    for(const p of pairs){
+     p.distance=Math.hypot(p.table.x-walker.x,p.table.z-walker.z);
+     p.ready=time>=p.next&&p.guests.every(g=>g.anim&&g.node&&!g.node.isDisposed?.());
+    }
+    reply=listen(air,pairs,now,typeof mode==='undefined'||mode!=='walking'||!!turn||now<after||
+     root.VoidEncounterGame?.active||root.VoidCinematicPresentation?.active||root.VoidPersonalDevice?.isOpen||
+     root.VoidConversationUI?.isOpen||root.VoidLiveContent?.nearBlocked?.()||(typeof speech!=='undefined'&&speech));
+   }
    for(const pair of pairs){
     const t=pair.table,distance=Math.hypot(t.x-walker.x,t.z-walker.z);
     pair.guests.forEach((guest,i)=>{
@@ -260,10 +324,10 @@
      }
      guest.anim?.setActive(distance<40);
     });
-    if(distance>6||time<pair.next||!pair.guests.every(g=>g.anim))continue;
+    if(distance>6||time<pair.next||!pair.guests.every(g=>g.anim)||reply&&reply.index!==pair.index)continue;
     if(typeof mode==='undefined'||mode!=='walking'||root.VoidConversationUI?.isOpen||root.VoidAudio?.voiceStatus?.active)continue;
     const table='table-'+pair.index;
-    if(gossip(table,table,pair.guests,pair.guests.map(g=>g.line))==='finished')pair.next=time+95;
+    if(gossip(table,table,pair.guests,pair.guests.map(g=>g.line),reply?.lines)==='finished')pair.next=time+95;
    }
   },dispose(){for(const pair of pairs)for(const g of pair.guests){g.anim?.dispose();g.node?.dispose(false,false);}}};
  }
