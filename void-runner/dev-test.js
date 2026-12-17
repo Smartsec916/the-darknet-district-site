@@ -56,7 +56,7 @@
   if(!active)throw new Error('Start a test session before jumping.');
   state.location=w.location||'earth';VoidUniverse.visit(state);
   if(!w.walk&&state.location==='earth')w={...w,walk:VoidDistrictArea.KEY.street,quarter:'port'};
-  if(!w.walk)return VoidUniverse.locations[state.location]?.type==='arrival'?launch():dock();
+  if(!w.walk)return VoidUniverse.openSpace(state.location)?launch():dock();
   const inside=w.walk===VoidDistrictArea.KEY.interior;
   if(inside)state.story.flags.area='district';else delete state.story.flags.area;
   const spawn=w.spawn||VoidExplorationData.locations[w.walk]?.spawn;
@@ -152,7 +152,7 @@
   state=build(choice);walkingLocation=walker=null;mode='menu';
   document.getElementById('screen')?.classList.add('hidden');
   if(choice.stage==='district-ship'){await enterPlace({location:choice.location,...(choice.location==='earth'?{walk:VoidDistrictArea.KEY.street,quarter:'port'}:{})});}   // stand on the street beside the pad (the Port quarter)
-  else if(VoidUniverse.locations[choice.location]?.type==='arrival'){
+  else if(VoidUniverse.openSpace(choice.location)){
    C.awardStarterShip(state);state.universe.freeTravel=true;state.location=choice.location;VoidUniverse.visit(state);await launch();
   }else await enterPlace({location:choice.location});
   if(typeof hud==='function')hud();

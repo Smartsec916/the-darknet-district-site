@@ -23,7 +23,7 @@
  function routeSources(origin,destination){
   if(!U.locations[origin]||!U.locations[destination])return [];
   const key=origin+'>'+destination,a=U.system(origin),b=U.system(destination),out=[];
-  const station=id=>Signals.source('station:'+id);
+  const station=id=>Signals.source(U.locations[id].signalId||'station:'+id);
   if(station(origin))out.push({source:station(origin),at:.02});
   for(const [system,from,span] of a===b?[[a,.1,.8]]:[[a,.05,.4],[b,.55,.4]])
    for(const s of Signals.staticSources(system).filter(s=>!s.localContact&&(s.category==='beacon'||s.category==='satellite')))
