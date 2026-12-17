@@ -91,7 +91,7 @@ function keyFrom(b64){const k=Buffer.from(b64||'','base64');if(k.length!==32)thr
 function walk(dir,out=[]){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())walk(p,out);else out.push(p);}return out;}
 
 const remoteAssets=require('../../void-runner/asset-manifest.json');
-const {threshold,validateEntry,cherryVoice}=require('./game-asset-policy.cjs');
+const {threshold,validateEntry,stageVoice}=require('./game-asset-policy.cjs');
 const legacyPacks=new Set(require('./pages-legacy-packs.json'));
 // Named crowd NPCs sent to R2 to keep the Pages site under GitHub's 1 GB limit (neon..nomi: 7 Dec 2026, when two deploys failed at 1024 MB).
 function offloadPack(rel,size){
@@ -118,7 +118,7 @@ function build(licensed,out,key){
    if(hash!==remote.sha256||remote.key!=='sha256/'+hash+'/'+path.basename(f))throw Error('Update the R2 object before publishing '+f);
    continue;
   }
-  if(process.env.HARDWIRED_R2_STAGE && cherryVoice.test(f)){stage(f,fs.readFileSync(f));continue;}
+  if(process.env.HARDWIRED_R2_STAGE && stageVoice(f)){stage(f,fs.readFileSync(f));continue;}
   copy(f,path.join(out,f));
  }
  // Licensed files: only the site's own tree, and never over a tracked file.

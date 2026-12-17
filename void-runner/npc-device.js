@@ -213,7 +213,8 @@
  function lookAt(fig,target,w,body){const h=fig.bones.Head;refresh(h);const hp=P(h);let dir=target.subtract(hp);const flat=Math.hypot(dir.x,dir.z)||1e-6;let pitch=Math.atan2(dir.y,flat),yaw=Math.atan2(dir.x,dir.z)-body.yaw;yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
   pitch=Math.max(-.8,Math.min(.5,pitch));yaw=Math.max(-1.1,Math.min(1.1,yaw));const yw=body.yaw+yaw;dir=new B.Vector3(Math.sin(yw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yw)*Math.cos(pitch));
   let done=0,acc=0;for(const [name,share] of [['Neck',.35],['Head',.65]]){const b=fig.bones[name];acc+=share;const goal=acc*w,frac=done>=1?0:Math.max(0,Math.min(1,(goal-done)/(1-done)));done=goal;if(!frac)continue;
-   refresh(h);const fwd=B.Vector3.TransformNormal(B.Axis.Z,h.getWorldMatrix()).normalize();aimDir(b,fwd,dir,frac);}}
+   keep(b);const delta=root.VoidNPCLook.gazeDelta(h,b,fig.face.front||B.Axis.Z,dir,fig.face.up);
+   B.Quaternion.Slerp(ID,delta,frac).multiplyToRef(b.rotationQuaternion,qT);b.rotationQuaternion.copyFrom(qT);b.computeWorldMatrix(true);}}
  // Lean the chest toward a point (a friend leaning into a selfie).
  function lean(fig,toward,w,k=.22){const s=fig.bones.Spine2;if(!s)return;refresh(s);const up=B.Vector3.TransformNormal(B.Axis.Y,s.getWorldMatrix()).normalize(),side=toward.subtract(P(s));side.y=0;if(side.lengthSquared()<1e-6)return;side.normalize();aimDir(s,up,up.add(side.scale(k)),w);}
  function bodyFrame(node){const m=node.getWorldMatrix(),f=B.Vector3.TransformNormal(B.Axis.Z,m);f.y=0;f.normalize();return {fwd:f,yaw:Math.atan2(f.x,f.z)};}
@@ -227,7 +228,7 @@
   const key=String(m.nightlife||m.club||m.alley||m.character||node.name),person={device:deviceOf(root.VoidDistrictPeople?.npcs?.(),m.character)};
   a={id:key+'#'+f.node.uniqueId,key,f,node,kind,tier:tierFor(key,extra.tier||person?.device),monk:!!(extra.monk||m.monk),pairKey:extra.pair||PAIRS[key]||null,fig:undefined,last:null,speed:0,w:0,pose:null,holo:null,frame:null,swipe:Math.random()*9,yaw:null,off:0,extra};
   agents.set(f,a);return a;}
- function figOf(a){if(a.fig===undefined)a.fig=bonesOf(a.node)?{bones:bonesOf(a.node)}:null;return a.fig;}
+ function figOf(a){if(a.fig===undefined){const bones=bonesOf(a.node);a.fig=bones?{bones,face:root.VoidNPCLook.faceFrame(bones.Head)}:null;}return a.fig;}
  function listAgents(){const out=[];for(const f of root.VoidCrowd?.figures?.()||[]){const a=agentFor(f);if(a&&!a.node.isDisposed())out.push(a);}for(const [f,a] of agents)if(a&&(a.node.isDisposed()||!root.VoidCrowd.figures().has(f))){drop(a);agents.delete(f);sched.forget(a.id);}return out;}
  function drop(a){for(const k of ['cuff','emitter','cone','panel','camera','eye','dish'])if(a['m_'+k]){give(a.pieceTier,k,a['m_'+k]);a['m_'+k]=null;}}
  const byKey=new Map();

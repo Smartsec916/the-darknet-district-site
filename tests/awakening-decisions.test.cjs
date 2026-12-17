@@ -157,6 +157,12 @@ test('Mission 009: the lobby robot crosses both side doors and turns seven metre
  const g=m.combat.armed.find(a=>a.id==='lobby-guard'),room=id=>an.placed.find(p=>p.id===id),l=room('lobby');
  assert.deepEqual(m.combat.armed.map(a=>a.figure),['robot','robot']);assert.equal(g.role,'patrol');assert.equal(g.at,'facility/lobby');
  assert.deepEqual(g.route,[[10,0],[-10,0]]);
+ const Z=require(R('void-runner/zones.js')),ctx={types:M.inventory().types};
+ assert.deepEqual(Z.combatProblems(m,ctx),[]);
+ for(const route of [[[10.1,0]],[[0,10]]]){
+  const copy={...m,combat:{armed:[{...g,route}]}};
+  assert.match(Z.combatProblems(copy,ctx).join(),/patrol route/);
+ }
  for(const [side,socket,sign] of [['west','w1',-1],['east','e1',1]]){
   const h=room(side),door=an.world['lobby.'+socket];
   assert.ok(an.doors.some(d=>[d.a,d.b].includes('lobby.'+socket)&&[d.a,d.b].some(r=>r&&r.startsWith(side+'.'))));
