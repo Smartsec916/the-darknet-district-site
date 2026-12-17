@@ -7997,6 +7997,14 @@
    "voiceId": "fWTJgtqoqr3AyAozLR5l",
    "source": "sable-volt.js"
   },
+  "sable-social-iris-3": {
+   "speaker": "sable-volt",
+   "text": "Sometimes I forget Iris is an android. Then she remembers something I said three months ago.",
+   "file": "extra/sable-social-iris-3.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",
@@ -8816,14 +8824,6 @@
    "source": "zen-chat.js (Zen Zephyr, the Temple)",
    "note": "The owner's words (approved 18 Nov 2026); recorded with ElevenLabs eleven_v4 in the voice the owner chose for Zen Zephyr on 18 Nov 2026, one take. His live effect (monk) is applied in voice-clips.js.",
    "delivery": "[meditative] (eleven_v4 audio tag)"
-  },
-  "sable-social-iris-3": {
-   "speaker": "sable-volt",
-   "text": "Sometimes I forget Iris is an android. Then she remembers something I said three months ago.",
-   "file": "extra/sable-social-iris-3.ogg",
-   "r2": true,
-   "voiceId": "fWTJgtqoqr3AyAozLR5l",
-   "source": "sable-volt.js"
   }
  },
  "translations": {

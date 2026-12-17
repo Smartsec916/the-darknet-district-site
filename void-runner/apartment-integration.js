@@ -89,7 +89,7 @@
  setInterval(()=>{try{const wl=typeof walkingLocation!=='undefined'?walkingLocation:null;if(!wl)return;
    if((wl.area==='street'&&wl.id==='neochinatown')||wl.planet==='low-quay'||wl.id===root.VoidHighQuay?.city){const homes=open(),hacks=hacked(),used=inUse(homes,hacks);
     const unlocked=unlockedStreetDoors(homes,hacks);
-    for(const it of wl.interactions){if(it.action==='apt-door'){const d=A.door(it.door);if(!d)continue;it.label=unlocked.has(d.id)?'ENTER · '+d.name.toUpperCase():d.name.toUpperCase()+' · LOCKED';it.hidden=wl.id!=='vesper-bunker'&&!used.has(d.id)&&!root.VoidConsumableGame?.data?.keycards?.some(c=>c.discoverable===false);}
+    for(const it of wl.interactions){if(it.action==='apt-door'){const d=A.door(it.door);if(!d)continue;it.label=unlocked.has(d.id)?'ENTER · '+d.name.toUpperCase():d.name.toUpperCase()+' · LOCKED';it.hidden=!used.has(d.id)&&wl.id!=='vesper-bunker'&&!root.VoidConsumableGame?.data?.keycards?.some(c=>c.discoverable===false);}
     else if(it.action==='apt-ap'&&/^aptap-/.test(it.id||''))it.hidden=!used.has(it.ap);}}
    else if(wl.apartment&&wl.part==='hall'){const op=new Map((wl.open||[]).map(o=>[o.slot,o]));for(const o of op.values()){const a=(visit?.list||[]).find(x=>x.key===o.key);if(a?.residenceSlot!=null){o.locked=roomLocked(a);root.VoidBabylon?.zone?.doors?.find(d=>d.slot===o.slot)?.set?.({locked:o.locked});}}for(const it of wl.interactions)if(it.action==='apt-hall-door'){const o=op.get(it.slot),num=o&&o.number||A.slotNumber(it.slot,wl.style);it.label=o?(o.locked?'APARTMENT '+num+' · LOCKED (ACCESS POINT)':'ENTER APARTMENT '+num):'APARTMENT '+num+' · LOCKED';}}
    else if(wl.apartment&&wl.part==='flat'){for(const it of wl.interactions){if(it.object==='lights')it.label='LIGHTS · '+(root.VoidBabylon?.zone?.lightsOn===false?'ON':'OFF');if(it.object==='screen')it.label='TURN SCREEN '+(root.VoidBabylon?.zone?.interactive?.screen?.open===false?'ON':'OFF');}}}catch{}},500);
@@ -240,12 +240,18 @@
   await enterHall(d,list);}
  // ---- the hack (a stand-in for a later minigame): a progress bar over a scrolling screen ----
  let hacking=null;
- const css=document.createElement('style');css.textContent='#apt-hack{position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);z-index:55;width:min(440px,86vw);padding:12px 16px;background:rgba(4,10,12,.86);border:1px solid #39ff9c;border-radius:8px;font:12px/1.4 ui-monospace,Consolas,monospace;color:#9af5c8;pointer-events:none}#apt-hack[hidden]{display:none}#apt-hack pre{margin:0 0 8px;height:72px;overflow:hidden;color:#59ff8a;opacity:.85}#apt-hack .bar{height:8px;background:#0c2a1c;border-radius:4px;overflow:hidden}#apt-hack .bar i{display:block;height:100%;width:0;background:#39ff9c}#apt-hack b{color:#e8fff3;letter-spacing:.12em}';document.head.append(css);
- const hud=document.createElement('div');hud.id='apt-hack';hud.hidden=true;hud.setAttribute('role','status');hud.innerHTML='<b>HACKING ACCESS POINT</b><pre></pre><div class="bar"><i></i></div>';document.body.append(hud);
+ const css=document.createElement('style');css.textContent='#apt-hack{position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);z-index:55;width:min(440px,86vw);padding:12px 16px;background:rgba(4,10,12,.86);border:1px solid #39ff9c;border-radius:8px;font:12px/1.4 ui-monospace,Consolas,monospace;color:#9af5c8;pointer-events:none}#apt-hack[hidden]{display:none}#apt-hack pre{margin:0 0 8px;height:72px;overflow:hidden;color:#59ff8a;opacity:.85}#apt-hack .bar{height:8px;background:#0c2a1c;border-radius:4px;overflow:hidden}#apt-hack .bar i{display:block;height:100%;width:0;background:#39ff9c}#apt-hack .clock{float:right;color:#fff;font:700 22px/1 monospace}#apt-hack .hint{margin:6px 0;color:#fff}#apt-hack b{color:#e8fff3;letter-spacing:.12em}';document.head.append(css);
+ const hud=document.createElement('div');hud.id='apt-hack';hud.hidden=true;hud.setAttribute('role','status');hud.innerHTML='<span class="clock" role="timer"></span><b>HACKING ACCESS POINT</b><div class="hint"></div><pre aria-hidden="true"></pre><div class="bar"><i></i></div>';document.body.append(hud);
  function run(job,pos,range=1.8){
   const attempt=hacking={job,pos,t:0},owner=playerState(),scene=typeof walkingLocation==='undefined'?null:walkingLocation;
   hud.hidden=false;const pre=hud.querySelector('pre'),bar=hud.querySelector('i'),lines=[];
-  bar.style.width='0%';
+  const clock=hud.querySelector('.clock'),hint=hud.querySelector('.hint');
+  const countdown=()=>{const seconds=Math.ceil(job.hold-attempt.t);
+   if(attempt.remaining===seconds)return;
+   attempt.remaining=seconds;clock.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+  };
+  hint.textContent=job.stay?'Stay by the panel until the timer ends.':'Connection in progress.';
+  countdown();bar.style.width='0%';
   // An authored hold is elapsed active seconds, not a count of rendered frames or interval callbacks.
   const active=()=>!document.hidden&&typeof mode!=='undefined'&&mode==='walking';
   let last=performance.now(),wasActive=active();
@@ -257,7 +263,7 @@
    if(job.stay&&(typeof walker==='undefined'||!walker||typeof walkingLocation==='undefined'||walkingLocation!==scene||Math.hypot(walker.x-pos[0],walker.z-pos[2])>range)){end(false,'Connection lost: you walked away from the access point. Go back and press E at it to try again.');return;}
    const now=performance.now(),on=active(),dt=wasActive&&on?Math.max(0,now-last):0;last=now;wasActive=on;
    if(!on)return;
-   attempt.ms=(attempt.ms||0)+dt;attempt.t=Math.min(job.hold,attempt.ms/1000);
+   attempt.ms=(attempt.ms||0)+dt;attempt.t=Math.min(job.hold,attempt.ms/1000);countdown();
    lines.push(Array.from({length:6},()=>Math.floor(Math.random()*65536).toString(16).padStart(4,'0')).join(' ')+(Math.random()<.2?'  >> handshake':''));if(lines.length>5)lines.shift();pre.textContent=lines.join('\n');bar.style.width=Math.min(100,attempt.t/job.hold*100)+'%';
    if(attempt.t>=job.hold)end(true);
   },80);

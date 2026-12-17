@@ -53,6 +53,14 @@
   if(!ctx.enabled||!ctx.contact||ctx.busy||ctx.combat)return null;
   const out=l=>{commit(st,l,now);if(st.gap)st.gap.used.add(l.id);return {id:l.id,cat:l.cat,text:l.text,speak:ctx.voice!==false};};
   const cool=now-st.lastAny>=T.globalCooldown;
+  // The exterior keypad can still be on cooldown. These cues follow the server's active clock.
+  if(ctx.hack?.jobKey==='m009-ghost-in-the-network/advanced-hack'&&ctx.hack.hold===20){
+   const {key,t}=ctx.hack;
+   const cue=t>=16&&t<19?'hack-1':t>=10&&t<12?'hack-3':t>=2&&t<5?'joke-3':null;
+   if(!cue||st.hacks.has(key+cue))return null;
+   st.hacks.add(key+cue);
+   return out(BY['iris-bark-'+cue]);
+  }
   // a hack of hackMinHold s or more: one line around the middle
   if(ctx.hack){const h=ctx.hack,f=h.hold>0?h.t/h.hold:0;if(h.hold>=T.hackMinHold&&!st.hacks.has(h.key)&&f>=T.hackFrom&&f<=T.hackTo){st.hacks.add(h.key);const l=choose(of('hack').filter(x=>ready(st,x,now,T)),rnd);if(cool&&l)return out(l);}return null;}
   if(!st.gap||ctx.hostile)return null;

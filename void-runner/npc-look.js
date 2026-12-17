@@ -89,7 +89,13 @@
   // Each bone takes its share of the remaining turn, in its parent's own space (a mirrored glTF root would flip a world-space rotation).
   let done=0,acc=0;
   for(const [name,share] of CHAIN){const b=c.bones[name];acc+=share;if(!b?.rotationQuaternion||!b.parent)continue;const goal=acc*c.weight,frac=done>=1?0:Math.max(0,Math.min(1,(goal-done)/(1-done)));done=goal;if(!frac)continue;
-   const Q=gazeDelta(head,b,c.axis,want,c.frame.up);const d=B.Quaternion.Slerp(ID,Q,frac);d.multiplyToRef(b.rotationQuaternion,qT);b.rotationQuaternion.copyFrom(qT);b.computeWorldMatrix(true);
+   let d;
+   if(c.frame.up)d=B.Quaternion.Slerp(ID,gazeDelta(head,b,c.axis,want,c.frame.up),frac);
+   else{
+    const now=forward();refresh(b);b.parent.getWorldMatrix().invertToRef(M);
+    d=level(B.Vector3.TransformNormal(now,M).normalize(),B.Vector3.TransformNormal(want,M).normalize(),frac);
+   }
+   d.multiplyToRef(b.rotationQuaternion,qT);b.rotationQuaternion.copyFrom(qT);b.computeWorldMatrix(true);
    const prev=c.applied.get(b);c.applied.set(b,prev?d.multiply(prev):d);}
   // how far the face points from the player's eyes after the turn, in degrees (read by the browser test; 0 when looking straight at you)
   const f2=forward(),to=eye.subtract(head.getAbsolutePosition()).normalize();

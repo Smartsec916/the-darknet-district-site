@@ -32,7 +32,7 @@
   const h=root.VoidApartments?.hacking;if(h!==hackObj){hackObj=h;if(h)hackRun++;}
   const trees=(()=>{try{return !!root.VoidLiveContent?.treesOn?.();}catch{return false;}})();
   return {enabled:playerOn&&devOn,contact:contact(),busy:busy(),combat:ex.some(e=>e.alert),hostile:(()=>{try{return root.VoidZoneRun?.current?.()?.zone==='hostile';}catch{return false;}})(),
-   voice:voiceOn(),hack:h&&h.job?{key:'hack#'+hackRun,hold:Number(h.job.hold)||0,t:Number(h.t)||0}:null,
+   voice:voiceOn(),hack:h&&h.job?{key:'hack#'+hackRun,jobKey:h.job.key,hold:Number(h.job.hold)||0,t:Number(h.t)||0}:null,
    gap:trees&&!!s&&ms[R.MISSION_009]?.completed===true&&!ms[R.MISSION_010]?.acquired};}
  function say(line){const text=line.text;try{announce('Iris (Comms): '+text);try{noticeTime=Math.max(noticeTime,Math.min(9,2.5+text.length/16));}catch{}}catch{}
   if(line.speak!==false)try{if(root.VoidVoiceClips?.has?.(R.SPEAKER,text))root.VoidAudio?.speak?.(R.SPEAKER,text);}catch{}

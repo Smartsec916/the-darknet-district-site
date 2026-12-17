@@ -230,16 +230,16 @@
   objectives:[
    {id:'travel',kind:'enter',place:'corporate',via:'comms',label:'Travel to the Corporate District through the Function Gate.',npc:'',item:'',early:[],
     say:[IRIS('The camera feed is on a private network. Once you\'re at the core server, I should be able to establish a connection.'),IRIS('Don\'t touch anything unnecessary. We\'re not here to shut them down.')]},
-   {id:'locate',kind:'observe',npc:'facility-door',near:10,hold:1,label:'Locate the network facility (the maintenance door, back alley).'},
-   {id:'access',kind:'hack',ap:'biz-corp-s-40',hold:8,stay:true,unlock:true,label:'Obtain access to the restricted area (hack the keypad: E, stay until the bar fills).',npc:'',place:'',item:'',say:[],early:[]},
-   {id:'patrols',kind:'sneak',apt:'facility',mod:'servers',label:'Avoid security patrols.'},
-   {id:'server-room',kind:'apt-enter',apt:'facility',mod:'servers',unseen:true,label:'Enter the server room.',npc:'',place:'',item:'',say:[],early:[]},
-   {id:'core',kind:'apt-use',apt:'facility',mod:'servers',object:'core',unseen:true,label:'Locate the core server rack.',npc:'',place:'',item:'',say:[],early:[]},
-   {id:'advanced-hack',kind:'hack',ap:'facility/servers.s1',hold:20,stay:true,unseen:true,label:'Complete an advanced hacking challenge (the server room\'s access point: E, stay 20 seconds).',npc:'',place:'',item:'',say:[],early:[]},
-   {id:'find-br04',kind:'apt-use',apt:'facility',mod:'servers',object:'terminal',unseen:true,label:'Locate camera BR-04 (the server room terminal).',npc:'',place:'',item:'',say:[],early:[]},
-   {id:'remote-access',kind:'apt-use',apt:'facility',mod:'servers',object:'core',unseen:true,via:'comms',label:'Establish remote access through the V1 (E at the core rack).',npc:'',place:'',item:'',early:[],
+   {id:'locate',kind:'observe',npc:'facility-door',near:10,hold:1,label:'Find the marked maintenance door in the back alley.'},
+   {id:'access',kind:'hack',ap:'biz-corp-s-40',hold:8,stay:true,unlock:true,label:'Press E at the outside keypad. Stay beside it for 8 seconds.',npc:'',place:'',item:'',say:[],early:[]},
+   {id:'patrols',kind:'sneak',apt:'facility',mod:'servers',label:'Wait for the robot to enter a side hall. Cross the lobby straight ahead.'},
+   {id:'server-room',kind:'apt-enter',apt:'facility',mod:'servers',unseen:true,label:'Go through the door opposite the maintenance corridor.',npc:'',place:'',item:'',say:[],early:[]},
+   {id:'core',kind:'apt-use',apt:'facility',mod:'servers',object:'core',unseen:true,label:'Take the left aisle. Face the middle row and press E at the core rack.',npc:'',place:'',item:'',say:[],early:[]},
+   {id:'advanced-hack',kind:'hack',ap:'facility/servers.s1',hold:20,stay:true,unseen:true,label:'Face the lobby from inside the server room. Press E at the panel left of the door. Stay there for 20 seconds.',npc:'',place:'',item:'',say:[],early:[]},
+   {id:'find-br04',kind:'apt-use',apt:'facility',mod:'servers',object:'terminal',unseen:true,label:'Press E at the terminal along the same wall to find camera BR-04.',npc:'',place:'',item:'',say:[],early:[]},
+   {id:'remote-access',kind:'apt-use',apt:'facility',mod:'servers',object:'core',unseen:true,via:'comms',label:'Return to the core rack in the middle row. Press E to connect the V1.',npc:'',place:'',item:'',early:[],
     say:[IRIS('That\'s it. I\'ve established a connection to the camera.'),IRIS('The camera isn\'t transmitting yet, but I\'ve configured your device to notify you the moment it becomes active.'),IRIS('Get somewhere safe. When that camera comes online, I want you to record everything.')]},
-   {id:'exit',kind:'apt-leave',apt:'facility',unseen:true,label:'Exit the building.'}],
+   {id:'exit',kind:'apt-leave',apt:'facility',unseen:true,label:'Avoid the patrol. Cross the lobby and follow maintenance back to the alley.'}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
  // The owner's ritual dialogue on the EXISTING Blackrock Cult Room sequence (cult-room.js defaultScene): the same beats and choreography; only the empty line slots
  // carry his words (the six in unison as "All six (together)", Halden as the initiate), three line slots added before the initiate rises; the laugh slot has no words

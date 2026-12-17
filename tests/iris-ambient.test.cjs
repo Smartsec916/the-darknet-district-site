@@ -91,3 +91,14 @@ test('the game wiring: loaded in order, the switches, the build',()=>{
  assert.match(read('void-runner-sw.js').split('\n')[3],/^const BUILD='\d{4}-\d{2}-\d{2}-[a-z0-9-]+';\r?$/);
  assert.doesNotMatch(g,/localStorage\.setItem\([^)]*state/,'nothing saved with the campaign');
 });
+
+test('the server connection has timed Iris cues even when the alley keypad just played',()=>{
+ const st=R.create(),jobKey='m009-ghost-in-the-network/advanced-hack';
+ assert.ok(R.decide(st,{...base,hack:{key:'alley',t:4,hold:8}},100));
+ const line=(t,opts={})=>R.decide(st,{...base,hack:{key:'inside',jobKey,t,hold:20},...opts},110+t);
+ assert.equal(line(1),null);assert.equal(line(2,{enabled:false}),null);
+ assert.equal(line(3).id,'iris-bark-joke-3');assert.equal(line(4),null);
+ assert.equal(line(10,{busy:true}),null);assert.equal(line(10.5).id,'iris-bark-hack-3');
+ assert.equal(line(16,{combat:true}),null);const last=line(17,{voice:false});
+ assert.equal(last.id,'iris-bark-hack-1');assert.equal(last.speak,false);assert.equal(line(19),null);
+});
