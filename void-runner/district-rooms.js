@@ -62,7 +62,76 @@
   'bar-stool':{fit:['y',.85],self:.3},'o2-station':{fit:['y',.34],face:Math.PI,self:.2},'o2-tank':{fit:['y',1.3],face:Math.PI,self:.2,glow:[.09,.5,.5]},'vr-headset':{fit:['x',.21],self:.4},
   pistol:{fit:['x',.19],pose:[Math.PI/2,0,0],self:.42},radio:{fit:['y',.17],face:Math.PI,self:.3},flashlight:{fit:['x',.13],self:.42}};
  const propFile=name=>PROP_DIR+'district-'+name+'.glb';
- const api={CAMPAIGN,campaignAt,MACHINES,machineStock,COUNTER,CASES,STAFF,ITEMS,FOOT,TALL,CASE_CEILING,CASE_CLEAR,fitsTier,SCALE,TIERS,counterItems,BAR,PROPS,PROP_DIR,propFile,build:null};
+ // Cabinet-local +Z faces the customer. Measure the prepared model only after it arrives.
+ // The built dispenser has a 1.48 m header above the lamp. Its face sits at x + .5.
+ function vendingHeader(K,i,x,z,model){
+  const {B,scene,mat,texture,texMat}=K,{label,accent}=MACHINES[i];
+  let width=1.39,height=.154,depth=.055;
+  const housing=new B.Mesh('vend-header-'+i,scene);
+  if(model){
+   const inverse=model.computeWorldMatrix(true).clone().invert();
+   let left=Infinity,right=-Infinity,roof=-Infinity,front=-Infinity;
+   for(const mesh of model.getChildMeshes()){
+    if(!mesh.getTotalVertices())continue;
+    mesh.computeWorldMatrix(true);
+    for(const corner of mesh.getBoundingInfo().boundingBox.vectorsWorld){
+     const p=B.Vector3.TransformCoordinates(corner,inverse);
+     left=Math.min(left,p.x);right=Math.max(right,p.x);roof=Math.max(roof,p.y);front=Math.max(front,p.z);
+    }
+   }
+   if(!Number.isFinite(roof)){housing.dispose();return null;}
+   width=(right-left)*.91;height=.202;depth=.38;
+   housing.parent=model;
+   // Sink the lower lip into the curved roof and set the lens back from the front trim.
+   housing.position.set((left+right)/2,roof+height/2-.054,front-.06);
+  }else{
+   housing.parent=K.target;housing.rotation.y=Math.PI/2;
+   housing.position.set(x+.518,2.022,z);
+  }
+  // Folded metal case, machined rim and recessed lens. One vertex-coloured mesh per housing.
+  const data=new B.VertexData(),positions=[],indices=[],colors=[],normals=[];
+  function ring(inset,d,shade){
+   const w=width/2-inset,h=height/2-inset,r=Math.max(.004,.024-inset*.7),base=positions.length/3;
+   for(const [u,v] of [[-w+r,-h],[w-r,-h],[w,-h+r],[w,h-r],[w-r,h],[-w+r,h],[-w,h-r],[-w,-h+r]]){
+    positions.push(u,v,d);colors.push(shade*.82,shade*.91,shade,1);
+   }
+   if(!base)return;
+   for(let j=0;j<8;j++){
+    const a=base+j,b=base+(j+1)%8;
+    indices.push(a-8,a,b,b,b-8,a-8);
+   }
+  }
+  ring(.012,-depth,.12);ring(0,-depth+.015,.095);
+  if(model){
+   // Recess the service seam just behind the removable front bezel.
+   ring(0,-.056,.095);ring(.004,-.053,.025);ring(.004,-.048,.025);ring(0,-.045,.14);
+  }
+  ring(0,-.012,.14);
+  ring(.009,0,.7);ring(.016,0,.32);ring(.021,-.007,.06);
+  const last=positions.length/3-8;
+  for(let j=1;j<7;j++)indices.push(0,j,j+1,last,last+j+1,last+j);
+  B.VertexData.ComputeNormals(positions,indices,normals);
+  Object.assign(data,{positions,indices,colors,normals});data.applyToMesh(housing);
+  housing.material=mat('vending-bezel','#394353',{rough:.41,metal:.58,glow:'#161b23'});
+  housing.isPickable=false;
+  const w=width-.052,h=height-.046,key='vend-label-'+i;
+  const art=texture(key,1024,Math.round(1024*h/w),(g,W,H)=>{
+   const fade=g.createLinearGradient(0,0,0,H);fade.addColorStop(0,'#07090c');fade.addColorStop(.28,'#172128');fade.addColorStop(1,'#06090f');
+   g.fillStyle=fade;g.fillRect(0,0,W,H);
+   g.fillStyle=accent;g.textAlign='center';g.textBaseline='middle';
+   g.font='bold '+Math.floor(H*.77)+'px "Segoe UI",sans-serif';
+   g.shadowColor=accent;g.shadowBlur=9;g.fillText(label,W/2,H*.47,W*.8);g.shadowBlur=0;
+   for(const u of [24,W-24]){
+    g.fillStyle='#060709';g.beginPath();g.arc(u,H/2,8,0,2*Math.PI);g.fill();
+    g.fillStyle='#58616a';g.fillRect(u-5,H/2-1,10,2);
+   }
+  });
+  const lens=B.MeshBuilder.CreatePlane(key,{width:w,height:h},scene);
+  lens.parent=housing;lens.rotation.y=Math.PI;lens.position.z=-.005;
+  lens.material=texMat(key,art,{glow:true});lens.isPickable=false;
+  return housing;
+ }
+ const api={vendingHeader,CAMPAIGN,campaignAt,MACHINES,machineStock,COUNTER,CASES,STAFF,ITEMS,FOOT,TALL,CASE_CEILING,CASE_CLEAR,fitsTier,SCALE,TIERS,counterItems,BAR,PROPS,PROP_DIR,propFile,build:null};
 
  // =====================================================================================================================================================
  function build(K){
@@ -625,7 +694,7 @@
      if(!rack)box('vr-rack-dock',[.3,.04,.2],[x,1.035,z+.14],black);box('vr-rack-dock-lamp',[.1,.008,.006],[x,1.04,z+(rack ? .249 : .243)],glowC('vend-ok','#6cff9e',1));}
     box('vr-rack-lamp',[2.0,.02,.03],[x0+1.1,rack ? 2.456 : 2.52,z+(rack ? .174 : .06)],glowC('case-led','#dcebff',1.1));if(!low&&!rack){wallGlow('#cfe2ff',2.6,1.8,[x0+1.1,1.9,z-.015],0,.2);}}
   }
-  return {machine,alcove,campaign,bar,store,vr,every(fn){ticks.push(fn);},tick(dt){for(const t of ticks)t(dt);}};
+  return {header:(i,x,z,model)=>vendingHeader(K,i,x,z,model),machine,alcove,campaign,bar,store,vr,every(fn){ticks.push(fn);},tick(dt){for(const t of ticks)t(dt);}};
  }
  api.build=build;
  if(typeof module!=='undefined')module.exports=api;else root.VoidDistrictRooms=api;

@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "4ea8351726f1bff2",
+  "revision": "745b84d69d47b192",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -94514,13 +94514,13 @@
     },
     {
       "source": "void-runner/district-rooms.js",
-      "line": 330,
+      "line": 399,
       "text": "const say=(g,text,a)=>{if(a<=.01)return;let size=Math.round(W*.15);g.font='800 '+size+'px \"Arial Narrow\",Arial,Helvetica,sans-serif';let rows=wrap(g,text,W*.86);while(size>W*.06&&(rows.length*size*1.18>H*.52||rows.some(r=>g.measureText(r).width>W*.9))){size-=2;g.font='800 '+size+'px \"Arial Narrow\",Arial,Helvetica,sans-serif';rows=wrap(g,text,W*.86);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/district-rooms.js",
-      "line": 338,
+      "line": 407,
       "text": "say(g,C.lines[st.from],1-st.mix);say(g,C.lines[st.index],st.mix);",
       "kind": "source-reference"
     },
@@ -99536,13 +99536,13 @@
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 2004,
+      "line": 2007,
       "text": "const podPick=(x,y)=>{   // (x, y) is where the pointer is in the window. The game's picture is drawn smaller than the window and stretched whenever the quality setting says so, so the point is first brought to the picture's own size: without this a click landed beside what was drawn.",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 2407,
+      "line": 2410,
       "text": "const playableGames=new Set((root.VoidNeoChinatown?.arcade||api.arcade).filter(c=>c.playable).map(c=>c.game));   /* a switched-on cabinet invites play; only the placeholders say COMING SOON */",
       "kind": "source-reference"
     },
@@ -103651,7 +103651,7 @@
     "void-runner/district-life.js": "5d52b9f46985e237bc3015a52d630b04d2ca1220cdf4a80c5cf5185e62ef3eeb",
     "void-runner/district-map.js": "3881f4ed193ced2415397791be781ddd28b7d48b2db4cc66b5ebb631e459c51d",
     "void-runner/district-people.js": "14bc80f15ded29f9dc47f4976387d7866bc6aed60322f2356e7b3865407012d7",
-    "void-runner/district-rooms.js": "48df0c5da99bcc5a64eb2639ec8a0921fcd4e822659fe97dd8d0c7b1ce48a612",
+    "void-runner/district-rooms.js": "967f7433c89e0446284cc2ff93918efe2a885a75aa7c9a1086cc11108e5ecb49",
     "void-runner/district-transition.js": "3c06398b2202e008ed84afcf0e15da48df4a80925e20aee5030b69b74eaa1da3",
     "void-runner/district-voice.js": "4c549a456326175ce56172049951f23549da96159a70e1e356511122431f29c1",
     "void-runner/docking-flight.js": "ad43e09d1d0521e6bed792dd151c5c51c054dbbc791eb65e41a7dda0122f030c",
@@ -103781,7 +103781,7 @@
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
     "void-runner/ncz-underground-integration.js": "6aaedd8a183476f21bc9cd17f2da07ed25cdccb0f6bd78b132835e2cb44b62fb",
     "void-runner/ncz-underground.js": "966d3701132f364f9168614fc99d374d1de582bf09a5251f6d03bce9803214d1",
-    "void-runner/neochinatown.js": "52774e75ab5bbd9087e1518d56d2780a582d038195d12ccf107e1113987eecab",
+    "void-runner/neochinatown.js": "e5326d4c1308a44c7599789fb0cd648a5f3139d1a463d63bd9ac9df6fb667a0d",
     "void-runner/network.js": "d48afd15501c869708857ae72525e238eef01cb3b0508cf159e1c3a8f2636f0a",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",
