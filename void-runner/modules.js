@@ -66,6 +66,10 @@
  T('elevator-lobby',{cat:'elevator',style:'corp',name:'Elevator lobby',note:'A small lobby: the lift door (north), a building directory, a bench, plants.',w:3,d:2,ceil:3,sockets:'n1 s1 w0 e0',
   objects:[O('directory','BUILDING DIRECTORY','the building directory'),LIGHTS],furn:[[1.2,2.5,1.5,1.9,.45,'bench'],[-2.8,-2.25,1.3,1.85,1,'plant-a'],[2.35,2.85,-1.9,-1.62,1,'plant-b']],
   inter:[{id:'directory',label:'BUILDING DIRECTORY',pos:[2.75,1.5,.55],object:'directory',range:1.6}],sw:[-.95,'s'],lights:[[0,2.7,0,'#ffe2c0',1.3,9]]});
+ // A deeper lobby keeps both cross-halls clear of the adjacent security room.
+ T('security-lobby',{cat:'hallway',style:'corp',name:'Security lobby',note:'A six-metre lobby with centred doors on all four sides.',w:3,d:3,ceil:3,sockets:'n1 s1 w1 e1',
+  objects:[LIGHTS],furn:[[1.2,2.5,2.5,2.9,.45,'bench'],[-2.8,-2.25,2.3,2.85,1,'plant-a'],[2.35,2.85,-2.9,-2.62,1,'plant-b']],
+  sw:[-.95,'s'],lights:[[0,2.7,0,'#ffe2c0',1.3,9]]});
  // HALLWAYS: 2 m x 8 m, doors at both ends and two on each side.
  const hallInter=()=>[];
  T('hall-office',{cat:'hallway',style:'corp',name:'Office hallway',note:'Carpet, wood and painted panels, a light line in the ceiling, a plant.',w:1,d:4,ceil:2.7,sockets:'s0 n0 w1 e1 w2 e2',

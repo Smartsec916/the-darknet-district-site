@@ -149,3 +149,20 @@ test('the private office: a room type of its own, drawn, with every door place c
 test('Mission 006: one robot in the office; the one by the manager\'s door is gone (the owner, 11 Dec 2026: "remove one of the robots in the office. The one nearest the bosses computer")',()=>{const x=env();
  const m=x.e.trees.flatMap(t=>t.missions).find(m=>m.id===ID6);assert.deepEqual(m.combat.armed.map(a=>a.id),['hall-guard']);
 });
+
+test('Mission 009: the lobby robot crosses both side doors and turns seven metres inside each hall',()=>{
+ const x=env(),M=require(R('void-runner/modules.js'));
+ const m=x.e.trees.flatMap(t=>t.missions).find(m=>m.id==='m009-ghost-in-the-network');
+ const an=M.analyse(m.apartments[0]);assert.deepEqual(an.problems,[]);
+ const g=m.combat.armed.find(a=>a.id==='lobby-guard'),room=id=>an.placed.find(p=>p.id===id),l=room('lobby');
+ assert.deepEqual(m.combat.armed.map(a=>a.figure),['robot','robot']);assert.equal(g.role,'patrol');assert.equal(g.at,'facility/lobby');
+ assert.deepEqual(g.route,[[10,0],[-10,0]]);
+ for(const [side,socket,sign] of [['west','w1',-1],['east','e1',1]]){
+  const h=room(side),door=an.world['lobby.'+socket];
+  assert.ok(an.doors.some(d=>[d.a,d.b].includes('lobby.'+socket)&&[d.a,d.b].some(r=>r&&r.startsWith(side+'.'))));
+  assert.equal(l.cz+g.z,door.z);assert.equal(h.cz,door.z);
+  assert.equal(l.cx+sign*10,h.cx+sign*3);
+  for(const f of h.t.furn||[])assert.ok(f[0]>.35||f[1]<-.35,'rotated hallway centre is clear');
+ }
+ assert.ok(an.doors.some(d=>[d.a,d.b].includes('servers.s1')));
+});

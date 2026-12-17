@@ -220,11 +220,12 @@
     say:[IRIS('BR-04. That\'s our camera.'),IRIS('The feed is routed through a private server facility in the Corporate District. We won\'t be able to access it from here.'),IRIS('But now we know exactly where to look.'),IRIS('I\'ve marked the facility on your map. We\'re going to have to get inside.')]}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
  // The network facility behind the Corporate District's MAINTENANCE DOOR (the back alley; corporate.js corp-back-door; apartments.js CORP_DOORS)
- const FACILITY_LOC={id:'facility',door:'biz-corp-s-40',from:'patrols',entry:'maint.s0',modules:[{id:'maint',type:'maint-corridor',x:10,z:10,rot:0,floor:0},{id:'lobby',type:'elevator-lobby',x:9,z:13,rot:0,floor:0},{id:'hall',type:'hall-office',x:6,z:11,rot:1,floor:0},{id:'security',type:'bar-back',x:11,z:10,rot:0,floor:0},{id:'servers',type:'server-room',x:9,z:15,rot:0,floor:0}]};
+ // Each 8 m hall leaves 1 m beyond the patrol turnaround.
+ const FACILITY_LOC={id:'facility',door:'biz-corp-s-40',from:'patrols',entry:'maint.s0',modules:[{id:'maint',type:'maint-corridor',x:10,z:10,rot:0,floor:0},{id:'lobby',type:'security-lobby',x:9,z:13,rot:0,floor:0},{id:'hall',type:'hall-office',x:6,z:11,rot:1,floor:0},{id:'west',type:'hall-office',x:5,z:14,rot:1,floor:0},{id:'east',type:'hall-office',x:12,z:14,rot:1,floor:0},{id:'security',type:'bar-back',x:11,z:10,rot:0,floor:0},{id:'servers',type:'server-room',x:9,z:16,rot:0,floor:0}]};
  const M009={id:'m009-ghost-in-the-network',number:9,title:'Ghost in the Network',type:'main',category:'Corporate infiltration / Advanced hacking',giver:'iris',location:'corporate',description:'',
   start:{how:'notification',channel:'notify',from:'iris',text:'Blackrock network facility: the Corporate District, the maintenance door on the back alley. Marked on your map.',when:{kind:'after-mission',mission:'m008-private-network'}},
   offer:[],apartments:[FACILITY_LOC],
-  combat:{places:{facility:'neutral'},armed:[{id:'lobby-guard',at:'facility/lobby',figure:'security',role:'patrol',x:-2,z:0,yaw:1.57,route:[[2,0]]},{id:'security-guard',at:'facility/security',figure:'security',role:'guard',x:1.5,z:1.5,yaw:3.14}],onDeath:'retry'},
+  combat:{places:{facility:'neutral'},armed:[{id:'lobby-guard',at:'facility/lobby',figure:'robot',role:'patrol',x:-2,z:0,yaw:1.57,route:[[10,0],[-10,0]]},{id:'security-guard',at:'facility/security',figure:'robot',role:'guard',x:1.5,z:1.5,yaw:3.14}],onDeath:'retry'},
   cast:[{id:'facility-door',name:'Maintenance door',model:'marker',place:'corporate',x:-40,z:-90.4,y:1.2,until:'locate'}],
   objectives:[
    {id:'travel',kind:'enter',place:'corporate',via:'comms',label:'Travel to the Corporate District through the Function Gate.',npc:'',item:'',early:[],
