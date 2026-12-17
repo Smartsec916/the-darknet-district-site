@@ -114,13 +114,17 @@
   }
   async function apply(){
    const my=++seq;
-   if(!st||st.look!==a.look){
+   // Street colourways share a mesh and rig. Keep the instance and its current animation.
+   const next=CAT.looks[a.look];
+   if(st?.lookDef.street&&next.street&&st.model===next.model){
+    st.look=a.look;st.lookDef=next;
+   }else if(!st||st.look!==a.look){
     const old=st;st=null;if(old){destroy(old);}
     const s=await makeLook();if(!s)return;if(my!==seq||disposed){destroy(s);return;}st=s;
    }
    const s=st,look=s.lookDef,CATH=CAT.hair;
    // A street figure (NPC upgrade, 18 Nov 2026) is one mesh: its outfit's colour version, or the chosen clothing colour on its clothes (never the skin), in the shader (npc-variants.js).
-   if(look.street){const V=root.VoidNPCVariants,cc=a.clothingColor&&CAT.clothingColors.find(c=>c.id===a.clothingColor);V?.apply?.(s.made,look.model,cc?V.colour(cc):(look.variant||'orig'));return;}
+   if(look.street){const V=root.VoidNPCVariants,cc=a.clothingColor&&CAT.clothingColors.find(c=>c.id===a.clothingColor);V?.apply?.(s.made,look.model,cc?V.colour(cc):(look.variant||'orig'),{clothesOnly:true});return;}
    faceDetail(s);
    // accessories (meshes that belong to the look): shown only when chosen
    // the gear visor replaces the outfit's own eyewear, and the gear collar its own collar (they would sit in the same place)

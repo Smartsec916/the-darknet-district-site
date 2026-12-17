@@ -37,8 +37,8 @@ function serve(){const types={'.js':'text/javascript','.css':'text/css','.html':
    const click=async(k,v)=>{await page.click(`[data-cc="${k}"][data-v="${v}"]`);await page.waitForTimeout(300);await ready();await page.waitForTimeout(1200);};
    for(const [base,look] of [['female','street-casual-f'],['female','street-office-f'],['female','street-merc'],['male','street-casual-m'],['male','street-office-m'],['male','street-hacker']]){
     await click('base',base);await click('look',look);const st=await page.evaluate(()=>({look:document.querySelector('[data-cc=look][aria-pressed=true]')?.dataset.v,looks:[...document.querySelectorAll('[data-cc=look]')].map(b=>b.dataset.v)}));
-    assert.equal(st.look,look);assert.ok(st.looks.every(l=>/^street-/.test(l)),'only the new bases are offered: '+st.looks);await page.screenshot({path:path.join(shots,'creator-'+look+'-'+tier+'.png')});out.creator.push(look);log('creator '+look);}
-   await click('look','street-hacker-navy');await page.screenshot({path:path.join(shots,'creator-street-hacker-navy-'+tier+'.png')});
+    assert.equal(st.look,look);assert.ok(st.looks.every(l=>/^(street|player)-/.test(l)),'only the new bases are offered: '+st.looks);await page.screenshot({path:path.join(shots,'creator-'+look+'-'+tier+'.png')});out.creator.push(look);log('creator '+look);}
+   await click('style','street-hacker-navy');await page.screenshot({path:path.join(shots,'creator-street-hacker-navy-'+tier+'.png')});
    await click('clothingColor','crimson');await page.screenshot({path:path.join(shots,'creator-street-hacker-navy-crimson-'+tier+'.png')});
    await page.click('[data-cc=confirm]');await page.waitForFunction(()=>mode!=='character-creator',null,{timeout:60000});const saved=await page.evaluate(()=>VoidCharacterCreator.stored());assert.equal(saved.look,'street-hacker-navy');assert.equal(saved.clothingColor,'crimson');out.saved=saved;
   }

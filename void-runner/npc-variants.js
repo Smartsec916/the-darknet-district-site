@@ -53,13 +53,26 @@
   +'let k=vec3f(0.57735);var c=c0*uniforms.vNpcTintA.x+cross(k,c0)*uniforms.vNpcTintA.y+k*dot(k,c0)*(1.0-uniforms.vNpcTintA.x);let l=dot(c,vec3f(0.2126,0.7152,0.0722));c=mix(vec3f(l),c,uniforms.vNpcTintA.z)*uniforms.vNpcTintA.w*uniforms.vNpcTintB.rgb;'
   +'surfaceAlbedo=vec3f(mix(c0,max(c,vec3f(0.0)),(1.0-skin*step(uniforms.vNpcTintB.a,1.5))*min(uniforms.vNpcTintB.a,1.0)));}\n#endif\n';
  function plugin(B){return Plugin??=class NpcTintPlugin extends B.MaterialPluginBase{
-  constructor(material,v){super(material,'NpcTint',220,{NPC_TINT:false});this.u=uniforms(v);this._isEnabled=true;this._enable(true);}   /* _isEnabled is the plugin's own flag (the base class does not set it) */
+  constructor(material,v){super(material,'NpcTint',220,{NPC_TINT:false});this.joints=v.joints;this.u=uniforms(v);this._isEnabled=true;this._enable(true);}
   getClassName(){return 'NpcTintPlugin';}
   isCompatible(){return true;}
   prepareDefines(defines){defines.NPC_TINT=this._isEnabled;}
   getUniforms(){return {ubo:[{name:'vNpcTintA',size:4,type:'vec4'},{name:'vNpcTintB',size:4,type:'vec4'}],fragment:'#ifdef NPC_TINT\nuniform vec4 vNpcTintA;\nuniform vec4 vNpcTintB;\n#endif\n'};}
   bindForSubMesh(ubo){if(!this._isEnabled)return;const [a,b]=this.u;ubo.updateFloat4('vNpcTintA',a[0],a[1],a[2],a[3]);ubo.updateFloat4('vNpcTintB',b[0],b[1],b[2],b[3]);}
-  getCustomCode(type,language){if(type!=='fragment')return null;return {CUSTOM_FRAGMENT_UPDATE_ALPHA:language===B.ShaderLanguage?.WGSL?WGSL:GLSL};   /* right after the albedo is read, in the main PBR shader (the albedo block's own point is inside an include, where plugins cannot reach) */}};}
+  getCustomCode(type,language){
+   const wg=language===B.ShaderLanguage?.WGSL,code=wg?WGSL:GLSL;
+   // Babylon discovers injection points during super(), before this.joints is set.
+   if(!this.joints)return type==='vertex'?{CUSTOM_VERTEX_DEFINITIONS:'',CUSTOM_VERTEX_MAIN_END:''}:{CUSTOM_FRAGMENT_DEFINITIONS:'',CUSTOM_FRAGMENT_UPDATE_ALPHA:code};
+   const varying=wg?'varying vWardrobeMask: f32;':'varying float vWardrobeMask;';
+   if(type==='vertex'){
+    const input=wg?'vertexInputs.':'',out=wg?'vertexOutputs.vWardrobeMask':'vWardrobeMask',vec=wg?'vec4f':'vec4';
+    // Interpolate the weights of the head, neck and hands across clothing seams.
+    const terms=this.joints.map(i=>'dot('+input+'matricesWeights, '+vec+'(1.0)-step('+vec+'(0.5),abs('+input+'matricesIndices-'+vec+'('+i+'.0))))');
+    return {CUSTOM_VERTEX_DEFINITIONS:varying,CUSTOM_VERTEX_MAIN_END:'#if NUM_BONE_INFLUENCERS > 0\n'+out+'=smoothstep(0.05,0.55,'+terms.join('+')+');\n#else\n'+out+'=0.0;\n#endif\n'};
+   }
+   const mask=wg?'fragmentInputs.vWardrobeMask':'vWardrobeMask';
+   return {CUSTOM_FRAGMENT_DEFINITIONS:varying,CUSTOM_FRAGMENT_UPDATE_ALPHA:code.replace('1.0-skin*','1.0-max(skin,'+mask+')*')};
+  }};}
  const TEX=['albedoTexture','bumpTexture','metallicTexture','ambientTexture','emissiveTexture','reflectivityTexture','microSurfaceTexture','opacityTexture'];
  const cache=new WeakMap();let made=0;
  // One material per source material and variant, made once and shared by everyone wearing it; disposed with its source.
@@ -74,10 +87,14 @@
   byId.set(v.id,c);return c;
  }
  /* Dresses one placed figure in a variant (an id from pick(), 'worn', or null for as made). Returns the variant id used. */
- function apply(node,look,id){
+ function apply(node,look,id,{clothesOnly=false}={}){
   const B=root.BABYLON,v=id&&find(look,id);if(!node||!B?.MaterialPluginBase||!v)return v?.id||null;
   for(const m of node.getChildMeshes(false)){const mat=m.material;if(!mat||!(mat instanceof B.PBRMaterial))continue;const base=mat.metadata?.npcVariantOf||mat;
-   if(v.id==='orig'){m.material=base;continue;}const c=variantMaterial(base,v);c.metadata={...(c.metadata||{}),npcVariantOf:base};m.material=c;}
+   if(v.id==='orig'){m.material=base;continue;}
+   // Player outfits use a separate cache entry so NPCs can still vary their hair.
+   const joints=clothesOnly&&!v.albedo&&m.skeleton?.bones.filter(b=>/(^|:)(Head|Neck|LeftHand|RightHand)$/i.test(b.name)).map(b=>b.getIndex()).filter(i=>Number.isInteger(i)&&i>=0);
+   const c=variantMaterial(base,joints?.length?{...v,joints,id:v.id+'-wear-'+joints.join('-')}:v);
+   c.metadata={...(c.metadata||{}),npcVariantOf:base};m.material=c;}
   node.metadata={...(node.metadata||{}),variant:v.id};return v.id;
  }
  const preparedFor=material=>cache.get(material)?.values()||[];
