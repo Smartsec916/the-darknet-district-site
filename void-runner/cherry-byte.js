@@ -43,6 +43,7 @@
  const choose=(stage,settings=published)=>{const rows=(groups?.find(g=>g.stage===stage)?.lines||[]).filter(l=>!settings?.mutedLines?.includes(l.id)),line=rows[Math.floor(Math.random()*rows.length)];return line&&{...line,text:root.VoidMissionContent?.mapLine(root.VoidLiveContent?.env,{who:line.speaker,text:line.text})?.text||line.text};};
  function create(c,court){
   const stopsList=stops(court),start=stopsList[0],pos={x:start.x+2,z:start.z},apiState={node:null,orders:[],windows:new Set()};
+  let reserved=root.VoidAssets.instance(asset,c.parent);reserved?.setEnabled(false);
   let frameSeconds=0,route=[],index=0,ready=0,previous=null,pause=0,walking=null,animation=null,subject=null,interestUntil=0,nextInterest=0,lookAt=null,nextGesture=0,interaction=null;
   // Blending (idle-life.js): walking, standing and gestures crossfade instead of cutting, and while she stands she drifts through the shared idle set.
   // handedOff: an encounter is driving her clips itself; the fader steps aside and picks up from whatever she is doing when she is handed back.
@@ -66,7 +67,7 @@
   apiState.tick=function(time,me){
    if(!me||typeof walkingLocation==='undefined'||!walkingLocation)return;
    frameSeconds=previous===null?0:Math.max(0,time-previous);const dt=Math.min(.12,frameSeconds);previous=time;
-   if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=root.VoidAssets.instance(asset,c.parent);
+   if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=reserved||root.VoidAssets.instance(asset,c.parent);reserved=null;n?.setEnabled(true);
     if(!n)return;   // An unavailable model is retried on the next loading screen.
     apiState.node=n;fade=root.VoidIdleLife?.fader(n.getScene(),n,{paused:()=>handedOff});motion(false);
     life=root.VoidIdleLife?.life({variants:()=>root.VoidIdleLife.VARIANTS.filter(v=>clip(v)),resting:()=>walking===false&&!gesturing&&!subject&&!interestUntil&&mode==='walking'&&!speech,
@@ -129,7 +130,7 @@
    },waitHere(){if(subject===session){route=[];motion(false);}},stop(){if(subject===session){subject=null;handedOff=false;route=[];lookAt=null;walking=null;motion(false);}run.signal.removeEventListener('abort',session.stop);}};
    subject=session;run.signal.addEventListener('abort',session.stop,{once:true});return session;};
   apiState.ready=()=>!!groups&&!!apiState.node;
-  apiState.talk=talk;apiState.dispose=()=>{subject?.stop();apiState.node?.dispose();if(api.live===apiState)api.live=null;};return api.live=apiState;
+  apiState.talk=talk;apiState.dispose=()=>{reserved?.dispose();reserved=null;subject?.stop();apiState.node?.dispose();if(api.live===apiState)api.live=null;};return api.live=apiState;
  }
  api.create=create;
  api.roomLine=(visit,stage)=>apartmentLine(groups,stage,visit.settings,visit.history,visit.returning);

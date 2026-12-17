@@ -35,11 +35,32 @@
   while(node&&node.parent?.metadata?.character===node.metadata.character)node=node.parent;return node;}
  function bodyYawOf(node){const f=B.Vector3.TransformNormal(new B.Vector3(0,0,1),node.getWorldMatrix());return Math.atan2(f.x,f.z);}
  const refresh=b=>{const chain=[];for(let n=b;n;n=n.parent)chain.unshift(n);for(const n of chain)n.computeWorldMatrix(true);};
- function start(node){const bones=bonesOf(node);if(!bones)return null;return {node,bones,weight:0,yaw:0,pitch:0,body:0,axis:null,applied:new Map(),bodySet:null};}
- // Puts each bone back exactly as the clip left it before the look turned it (the pose saved in pose()). Taking the turn off again by its inverse went wrong when
- // something posed the bone in between: Kiko Bloom's clips are stepped by her own code before the frame (goToFrame), and the inverse then bent her fresh pose,
- // so her head jumped by up to 35 degrees in a frame while she looked at you (the owner, 8 Dec 2026: "still having head issues").
- function undo(c=current){if(!c)return;for(const [b,q] of c.applied)b.rotationQuaternion.copyFrom(q);c.applied.clear();
+ // Imported rigs may supply anatomical markers even when their bone axes are tilted.
+ function marker(head,pattern){const p=head.getChildren().find(n=>pattern.test(n.name))?.position;return p?.lengthSquared()>1e-8?p.normalizeToNew():null;}
+ function faceFrame(head){return {front:marker(head,/(^|[-:_])headfront$/i),up:marker(head,/(^|[-:_])(?:headtop[_-]?end|head[_-]end)$/i)};}
+ api.faceFrame=faceFrame;
+ // Matching just a direction leaves roll unconstrained, especially when the animated
+ // face starts nearly opposite its target. Build both frames in the parent's space,
+ // including its handedness, so the brow stays level as the speaker turns.
+ function orientation(f,up){
+  const right=B.Vector3.Cross(up,f);if(right.lengthSquared()<1e-8)return null;
+  return B.Quaternion.RotationQuaternionFromAxis(right.normalize(),B.Vector3.Cross(f,right).normalize(),f);
+ }
+ function turnBetween(fp,wp,up,vertical){
+  const from=orientation(fp,up||vertical),to=orientation(wp,vertical);
+  if(from&&to)return to.multiply(from.conjugate()).normalize();
+  const q=new B.Quaternion();B.Quaternion.FromUnitVectorsToRef(fp,wp,q);return q;
+ }
+ function gazeDelta(head,bone,axis,want,upAxis){
+  initialize();refresh(head);const world=head.getWorldMatrix();
+  bone.parent.getWorldMatrix().invertToRef(M);
+  const inParent=v=>B.Vector3.TransformNormal(v,M).normalize();
+  const fp=inParent(B.Vector3.TransformNormal(axis,world)),wp=inParent(want);
+  return turnBetween(fp,wp,upAxis&&inParent(B.Vector3.TransformNormal(upAxis,world)),inParent(B.Axis.Y));
+ }
+ api.gazeDelta=gazeDelta;
+ function start(node){const bones=bonesOf(node);if(!bones)return null;return {node,bones,weight:0,yaw:0,pitch:0,body:0,frame:faceFrame(bones.Head),axis:null,applied:new Map(),bodySet:null};}
+ function undo(c=current){if(!c)return;for(const [b,q] of c.applied){q.conjugateToRef(qT);qT.multiplyToRef(b.rotationQuaternion,qT);b.rotationQuaternion.copyFrom(qT);}c.applied.clear();
   const n=c.node;if(c.bodySet&&!n.rotationQuaternion&&Math.abs(n.rotation.y-c.bodySet.to)<1e-6)n.rotation.y=c.bodySet.from;c.bodySet=null;}
  function apply(dt){
   const who=wanted(),cam=scene.activeCamera;
@@ -60,6 +81,7 @@
   const yawNow=bodyYawOf(c.node);
   // The head's own forward axis: of its six local axes, the one that points most nearly where the body faces (found once, in the clip's pose).
   // A Mixamo rig (Admin, the crowd and assembler figures) faces along the head bone's own +Z. Measuring it from the pose picked an ear when the idle clip had the head turned.
+  c.axis??=c.frame.front;
   if(!c.axis&&/mixamorig/i.test(head.name))c.axis=new B.Vector3(0,0,1);
   if(!c.axis){refresh(head);const m=head.getWorldMatrix(),f=new B.Vector3(Math.sin(yawNow),0,Math.cos(yawNow));let best=-2;for(const v of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const ax=new B.Vector3(...v),w=B.Vector3.TransformNormal(ax,m).normalize(),d=B.Vector3.Dot(w,f);if(d>best){best=d;c.axis=ax;}}}
   const forward=()=>{refresh(head);return B.Vector3.TransformNormal(c.axis,head.getWorldMatrix()).normalize();};
@@ -67,10 +89,14 @@
   // Each bone takes its share of the remaining turn, in its parent's own space (a mirrored glTF root would flip a world-space rotation).
   let done=0,acc=0;
   for(const [name,share] of CHAIN){const b=c.bones[name];acc+=share;if(!b?.rotationQuaternion||!b.parent)continue;const goal=acc*c.weight,frac=done>=1?0:Math.max(0,Math.min(1,(goal-done)/(1-done)));done=goal;if(!frac)continue;
-   const now=forward();refresh(b);b.parent.getWorldMatrix().invertToRef(M);const fp=B.Vector3.TransformNormal(now,M).normalize(),wp=B.Vector3.TransformNormal(want,M).normalize(),Q=new B.Quaternion();
-   if(!c.applied.has(b))c.applied.set(b,b.rotationQuaternion.clone());   // the clip's own pose, put back by undo()
-   const d=level(fp,wp,frac);d.multiplyToRef(b.rotationQuaternion,qT);b.rotationQuaternion.copyFrom(qT);b.computeWorldMatrix(true);
+   let d;
+   if(c.frame.up)d=B.Quaternion.Slerp(ID,gazeDelta(head,b,c.axis,want,c.frame.up),frac);
+   else{
+    const now=forward();refresh(b);b.parent.getWorldMatrix().invertToRef(M);
+    d=level(B.Vector3.TransformNormal(now,M).normalize(),B.Vector3.TransformNormal(want,M).normalize(),frac);
    }
+   d.multiplyToRef(b.rotationQuaternion,qT);b.rotationQuaternion.copyFrom(qT);b.computeWorldMatrix(true);
+   const prev=c.applied.get(b);c.applied.set(b,prev?d.multiply(prev):d);}
   // how far the face points from the player's eyes after the turn, in degrees (read by the browser test; 0 when looking straight at you)
   const f2=forward(),to=eye.subtract(head.getAbsolutePosition()).normalize();
   c.debug={axis:c.axis.asArray(),yaw:c.yaw,pitch:c.pitch,weight:c.weight,body:c.body,offset:a.offset,miss:Math.acos(Math.max(-1,Math.min(1,B.Vector3.Dot(f2,to))))/DEG};
@@ -92,8 +118,8 @@
   const c=start(node);if(!c)return;
   // Sugar and Spice have a forward marker on the head. Imported replacements can use their standing pose.
   if(focus){
-   const head=c.bones.Head,front=head.getChildren().find(child=>/(^|[-:_])headfront$/i.test(child.name));
-   if(front?.position.lengthSquared()>1e-8)c.axis=front.position.normalizeToNew();
+   const head=c.bones.Head;
+   if(c.frame.front)c.axis=c.frame.front;
    else{
     refresh(head);head.getWorldMatrix().invertToRef(M);
     const forward=B.Vector3.TransformNormal(B.Axis.Z,node.getWorldMatrix());

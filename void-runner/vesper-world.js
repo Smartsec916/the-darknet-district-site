@@ -109,30 +109,116 @@
    const v=p.y+c.cover+c.rise*(lz-c.z0)-c.falloff*Math.max(0,lx<c.x[0]?c.x[0]-lx:lx-c.x[1]);if(v>h)h=v;}return h;}
  // info (optional): filled with {d: distance to the road's centre line (Infinity when far), e: the road's height there, bench, natural (the uncarved height)}.
  function height(x,z,info){const r=Math.hypot(x,z);if(r<=YARD_R){if(info){info.d=Infinity;info.e=0;info.bench=0;info.natural=-.035;}return -.035;}
-  let h=baseHeight(x,z);const n=nearest(x,z);
-  if(info){info.natural=h;info.d=n?n.distance:Infinity;info.e=n?roadYAt(n):0;info.bench=n?benchAt(n.s):0;}
+  let h=baseHeight(x,z);const n=roadNearby(x,z);
+  if(info){info.natural=h;info.d=n?n.distance:Infinity;info.e=n?surface(n):0;info.bench=n?benchAt(n.s):0;}
   // the sites' pads and cuts first (on the natural land), then the road's bench and banks, so the road always wins where they meet
-  {const P=padAt(x,z);if(P.pad){const target=(P.pad.flat!=null?P.pad.flat:n?roadYAt(n):P.pad.y)-FLOOR;h=target+(h-target)*P.t;}}
+  {const P=padAt(x,z);if(P.pad){const target=(P.pad.flat!=null?P.pad.flat:n?surface(n):P.pad.y)-FLOOR;h=target+(h-target)*P.t;}}
   h=cutAt(x,z,h);
-  if(n){const e=roadYAt(n)-FLOOR,b0=benchAt(n.s);if(n.distance<b0+INFL){const t=n.distance<=b0?0:smooth(b0,b0+bankAt(x,z,Math.abs(h-e)),n.distance);h=e+(h-e)*t;}}
+  if(x>1900&&x<2145&&z>2500&&z<2830){const v=branchVillage(),t=smooth(0,24,villageDistance(x,z));h=(v.y-FLOOR)*(1-t)+h*t;}
+  if(n){const e=surface(n)-FLOOR,b0=benchAt(n.s);if(n.distance<b0+INFL){const t=n.distance<=b0?0:smooth(b0,b0+bankAt(x,z,Math.abs(h-e)),n.distance);h=e+(h-e)*t;}}
   if(r<YARD_R+22)h=-.035+(h+.035)*smooth(YARD_R,YARD_R+22,r);
   return Math.max(-.035,h);}
  // The ground a wheel or a foot stands on: the road surface on the carriageway, the terrain elsewhere (the yard: flat 0, the road and parking at SURFACE_Y; vesper.js).
- function groundAt(x,z){const n=nearest(x,z);if(n&&n.distance<=halfWidthAt(n.s))return roadYAt(n);return Math.max(0,height(x,z));}
+ function groundAt(x,z){const n=roadNearby(x,z);if(n&&n.distance<=halfWidthAt(n.s))return surface(n);return Math.max(0,height(x,z));}
+
+ const BRANCH_LEN=2000;
+ const BRANCH_CONTROL=[[1880,663.75],[1880,750],[1918,900],[1975,1080],[2005,1280],[1967,1460],[1920,1650],
+  [1960,1880],[2020,2090],[2008,2310],[2024,2520],[2024,2740]];
+ let branch=null,branchBands=null,settlement=null;
+ function branchLine(){
+  if(branch)return branch;
+  const P=BRANCH_CONTROL,L=[];
+  let distance=0,complete=false;
+  for(let i=0;i<P.length-1&&!complete;i++){
+   const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)],n=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/3);
+   for(let j=0;j<n;j++){
+    const [x,z]=catmull(a,b,c,d,j/n),prev=L.at(-1),delta=prev?Math.hypot(x-prev.x,z-prev.z):0;
+    if(distance+delta>=BRANCH_LEN){
+     const t=(BRANCH_LEN-distance)/delta;
+     L.push({x:prev.x+(x-prev.x)*t,z:prev.z+(z-prev.z)*t,s:BRANCH_LEN});complete=true;break;
+    }
+    distance+=delta;L.push({x,z,s:distance});
+   }
+  }
+  const start=roadYAt(nearest(L[0].x,L[0].z,true));
+  const ending=baseHeight(L.at(-1).x,L.at(-1).z)+.03;
+  const raw=L.map(p=>baseHeight(p.x,p.z)+.03);
+  for(let i=0;i<L.length;i++){
+   const p=L[i],a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],d=Math.hypot(b.x-a.x,b.z-a.z)||1;
+   p.tx=(b.x-a.x)/d;p.tz=(b.z-a.z)/d;
+   const lo=Math.max(0,i-11),hi=Math.min(L.length,i+12);
+   let mean=0;for(let k=lo;k<hi;k++)mean+=raw[k];
+   p.y=p.s<44?start:BRANCH_LEN-p.s<68?ending:
+    start+(mean/(hi-lo)-start)*smooth(44,155,p.s);
+  }
+  const rate=.084;
+  // Hold the approach level at either end and grade-limit the intervening cut in both directions.
+  for(let i=1;i<L.length;i++){
+   const prev=L[i-1],p=L[i],dy=(p.s-prev.s)*rate;
+   p.y=Math.max(prev.y-dy,Math.min(prev.y+dy,p.y));
+  }
+  const endY=L.at(-1).y;
+  for(let i=L.length-2;i>=0;i--){
+   const next=L[i+1],p=L[i],dy=(next.s-p.s)*rate;
+   p.y=BRANCH_LEN-p.s<32?endY:Math.max(next.y-dy,Math.min(next.y+dy,p.y));
+  }
+  branchBands=new Map();
+  for(let i=0;i<L.length-1;i++){
+   const p=L[i],q=L[i+1],lo=Math.floor((Math.min(p.z,q.z)-90)/24),hi=Math.floor((Math.max(p.z,q.z)+90)/24);
+   for(let k=lo;k<=hi;k++){let band=branchBands.get(k);if(!band)branchBands.set(k,band=[]);band.push(i);}
+  }
+  return branch=L;
+ }
+ function branchNearest(x,z){
+  if(x<1760||x>2144||z<654||z>2810)return null;
+  const L=branchLine(),band=branchBands.get(Math.floor(z/24));
+  let best=null,dist=90*90;
+  for(const i of band||[]){
+   const a=L[i],b=L[i+1],dx=b.x-a.x,dz=b.z-a.z;
+   const t=Math.min(1,Math.max(0,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1)));
+   const px=a.x+t*dx,pz=a.z+t*dz,d=(x-px)**2+(z-pz)**2;
+   if(d>=dist)continue;
+   dist=d;best={branch:true,x:px,z:pz,s:a.s+(b.s-a.s)*t,y:a.y+(b.y-a.y)*t,distance:Math.sqrt(d)};
+  }
+  return best;
+ }
+ function branchVillage(){
+  if(settlement)return settlement;
+  const {x,z,y}=branchLine().at(-1);
+  return settlement={x,z,y,rect:[x-50,x+50,z-8,z+94]};
+ }
+ function villageDistance(x,z){
+  const r=branchVillage().rect;
+  return Math.hypot(Math.max(0,r[0]-x,x-r[1]),Math.max(0,r[2]-z,z-r[3]));
+ }
+ function branchWalkable(x,z,r=0){
+  if(x>=1810&&x<=2100&&z>=650&&z<=2800){
+   const q=branchNearest(x,z);if(q&&q.distance+r<=9.2)return true;
+   const b=branchVillage().rect;
+   return x-r>=b[0]&&x+r<=b[1]&&z-r>=b[2]&&z+r<=b[3];
+  }
+  return false;
+ }
+ function roadNearby(x,z){
+  const n=nearest(x,z),q=branchNearest(x,z);
+  if(n&&n.distance<=benchAt(n.s))return n;
+  return q&&(!n||q.distance<n.distance)?q:n;
+ }
+ const surface=n=>n.branch?n.y:roadYAt(n);
 
  /* ---------------- where a person may walk and a vehicle may drive ----------------
     The yard is the layout's rectangle (opening-data.js bounds, unchanged). Beyond it: the road corridor (carriageway, shoulders and WALK_MARGIN of the bench and
     bank foot), from the yard's edge to the end of the road. r: the walker's or a wheel circle's radius (the circle must fit inside). Technical reason: the terrain
     off the road is steep mountain with no collision of its own; the corridor keeps people and the truck on ground that is built and drawn for them. */
  const corridorHalf=s=>halfWidthAt(s)+SHOULDER+WALK_MARGIN;
- function walkable(x,z,r=0){const n=nearest(x,z);if(!n||n.s<usableYard()-30)return false;return n.distance+r<=corridorHalf(n.s);}
+ function walkable(x,z,r=0){if(branchWalkable(x,z,r))return true;const n=nearest(x,z);if(!n||n.s<usableYard()-30)return false;return n.distance+r<=corridorHalf(n.s);}
 
  // Axis-aligned rectangles [x0,x1,z0,z1] covering the corridor between arc lengths s0 and s1 (for places.js: a named stretch of the road), about every `step` metres.
  function corridorRects(s0,s1,step=30){const L=centreline(),out=[];for(let a=Math.max(0,s0);a<Math.min(total(),s1);a+=step){const pts=L.filter(p=>p.s>=a&&p.s<=Math.min(s1,a+step));if(!pts.length)continue;
    const h=corridorHalf(a);out.push([Math.min(...pts.map(p=>p.x))-h,Math.max(...pts.map(p=>p.x))+h,Math.min(...pts.map(p=>p.z))-h,Math.max(...pts.map(p=>p.z))+h].map(v=>Math.round(v*10)/10));}return out;}
  // An approach point on the road at arc length s: [x, eye height above the ground, z] and the yaw that faces along the road (a guide arrow target, a draft-play spawn).
  function approach(s,eye=1.7){const L=centreline(),p=L.find(q=>q.s>=s)||L[L.length-1];return {point:[Math.round(p.x*10)/10,Math.round((groundAt(p.x,p.z)+eye)*100)/100,Math.round(p.z*10)/10],yaw:Math.round(Math.atan2(p.tx,p.tz)*1000)/1000};}
- const api={CONTROL,PEAKS,PASS,WIDTH,SURFACE_Y,SHOULDER,X_LIMIT,MAX_GRADE,YARD_R,WALK_MARGIN,FLOOR,centreline,total,usableYard,halfWidthAt,nearest,baseHeight,roadY,roadYAt,grade,height,groundAt,walkable,corridorHalf,benchAt,padAt,cutAt,sitePads,corridorRects,approach,
-  _reset(){line=null;index=null;profile=null;pads=null;}};
+ const api={CONTROL,PEAKS,PASS,WIDTH,SURFACE_Y,SHOULDER,X_LIMIT,MAX_GRADE,YARD_R,WALK_MARGIN,FLOOR,branchLine,branchNearest,branchVillage,branchWalkable,centreline,total,usableYard,halfWidthAt,nearest,baseHeight,roadY,roadYAt,grade,height,groundAt,walkable,corridorHalf,benchAt,padAt,cutAt,sitePads,corridorRects,approach,
+  _reset(){line=null;index=null;profile=null;pads=null;branch=null;branchBands=null;settlement=null;}};
  if(node)module.exports=api;else root.VoidVesperWorld=api;
 })(globalThis);

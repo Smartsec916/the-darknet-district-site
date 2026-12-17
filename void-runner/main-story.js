@@ -220,25 +220,26 @@
     say:[IRIS('BR-04. That\'s our camera.'),IRIS('The feed is routed through a private server facility in the Corporate District. We won\'t be able to access it from here.'),IRIS('But now we know exactly where to look.'),IRIS('I\'ve marked the facility on your map. We\'re going to have to get inside.')]}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
  // The network facility behind the Corporate District's MAINTENANCE DOOR (the back alley; corporate.js corp-back-door; apartments.js CORP_DOORS)
- const FACILITY_LOC={id:'facility',door:'biz-corp-s-40',from:'patrols',entry:'maint.s0',modules:[{id:'maint',type:'maint-corridor',x:10,z:10,rot:0,floor:0},{id:'lobby',type:'elevator-lobby',x:9,z:13,rot:0,floor:0},{id:'hall',type:'hall-office',x:6,z:11,rot:1,floor:0},{id:'security',type:'bar-back',x:11,z:10,rot:0,floor:0},{id:'servers',type:'server-room',x:9,z:15,rot:0,floor:0}]};
+ // Each 8 m hall leaves 1 m beyond the patrol turnaround.
+ const FACILITY_LOC={id:'facility',door:'biz-corp-s-40',from:'patrols',entry:'maint.s0',modules:[{id:'maint',type:'maint-corridor',x:10,z:10,rot:0,floor:0},{id:'lobby',type:'security-lobby',x:9,z:13,rot:0,floor:0},{id:'hall',type:'hall-office',x:6,z:11,rot:1,floor:0},{id:'west',type:'hall-office',x:5,z:14,rot:1,floor:0},{id:'east',type:'hall-office',x:12,z:14,rot:1,floor:0},{id:'security',type:'bar-back',x:11,z:10,rot:0,floor:0},{id:'servers',type:'server-room',x:9,z:16,rot:0,floor:0}]};
  const M009={id:'m009-ghost-in-the-network',number:9,title:'Ghost in the Network',type:'main',category:'Corporate infiltration / Advanced hacking',giver:'iris',location:'corporate',description:'',
   start:{how:'notification',channel:'notify',from:'iris',text:'Blackrock network facility: the Corporate District, the maintenance door on the back alley. Marked on your map.',when:{kind:'after-mission',mission:'m008-private-network'}},
   offer:[],apartments:[FACILITY_LOC],
-  combat:{places:{facility:'neutral'},armed:[{id:'lobby-guard',at:'facility/lobby',figure:'security',role:'patrol',x:-2,z:0,yaw:1.57,route:[[2,0]]},{id:'security-guard',at:'facility/security',figure:'security',role:'guard',x:1.5,z:1.5,yaw:3.14}],onDeath:'retry'},
+  combat:{places:{facility:'neutral'},armed:[{id:'lobby-guard',at:'facility/lobby',figure:'robot',role:'patrol',x:-2,z:0,yaw:1.57,route:[[10,0],[-10,0]]},{id:'security-guard',at:'facility/security',figure:'robot',role:'guard',x:1.5,z:1.5,yaw:3.14}],onDeath:'retry'},
   cast:[{id:'facility-door',name:'Maintenance door',model:'marker',place:'corporate',x:-40,z:-90.4,y:1.2,until:'locate'}],
   objectives:[
    {id:'travel',kind:'enter',place:'corporate',via:'comms',label:'Travel to the Corporate District through the Function Gate.',npc:'',item:'',early:[],
     say:[IRIS('The camera feed is on a private network. Once you\'re at the core server, I should be able to establish a connection.'),IRIS('Don\'t touch anything unnecessary. We\'re not here to shut them down.')]},
-   {id:'locate',kind:'observe',npc:'facility-door',near:10,hold:1,label:'Locate the network facility (the maintenance door, back alley).'},
-   {id:'access',kind:'hack',ap:'biz-corp-s-40',hold:8,stay:true,unlock:true,label:'Obtain access to the restricted area (hack the keypad: E, stay until the bar fills).',npc:'',place:'',item:'',say:[],early:[]},
-   {id:'patrols',kind:'sneak',apt:'facility',mod:'servers',label:'Avoid security patrols.'},
-   {id:'server-room',kind:'apt-enter',apt:'facility',mod:'servers',unseen:true,label:'Enter the server room.',npc:'',place:'',item:'',say:[],early:[]},
-   {id:'core',kind:'apt-use',apt:'facility',mod:'servers',object:'core',unseen:true,label:'Locate the core server rack.',npc:'',place:'',item:'',say:[],early:[]},
-   {id:'advanced-hack',kind:'hack',ap:'facility/servers.s1',hold:20,stay:true,unseen:true,label:'Complete an advanced hacking challenge (the server room\'s access point: E, stay 20 seconds).',npc:'',place:'',item:'',say:[],early:[]},
-   {id:'find-br04',kind:'apt-use',apt:'facility',mod:'servers',object:'terminal',unseen:true,label:'Locate camera BR-04 (the server room terminal).',npc:'',place:'',item:'',say:[],early:[]},
-   {id:'remote-access',kind:'apt-use',apt:'facility',mod:'servers',object:'core',unseen:true,via:'comms',label:'Establish remote access through the V1 (E at the core rack).',npc:'',place:'',item:'',early:[],
+   {id:'locate',kind:'observe',npc:'facility-door',near:10,hold:1,label:'Find the marked maintenance door in the back alley.'},
+   {id:'access',kind:'hack',ap:'biz-corp-s-40',hold:8,stay:true,unlock:true,label:'Press E at the outside keypad. Stay beside it for 8 seconds.',npc:'',place:'',item:'',say:[],early:[]},
+   {id:'patrols',kind:'sneak',apt:'facility',mod:'servers',label:'Wait for the robot to enter a side hall. Cross the lobby straight ahead.'},
+   {id:'server-room',kind:'apt-enter',apt:'facility',mod:'servers',unseen:true,label:'Go through the door opposite the maintenance corridor.',npc:'',place:'',item:'',say:[],early:[]},
+   {id:'core',kind:'apt-use',apt:'facility',mod:'servers',object:'core',unseen:true,label:'Take the left aisle. Face the middle row and press E at the core rack.',npc:'',place:'',item:'',say:[],early:[]},
+   {id:'advanced-hack',kind:'hack',ap:'facility/servers.s1',hold:20,stay:true,unseen:true,label:'Face the lobby from inside the server room. Press E at the panel left of the door. Stay there for 20 seconds.',npc:'',place:'',item:'',say:[],early:[]},
+   {id:'find-br04',kind:'apt-use',apt:'facility',mod:'servers',object:'terminal',unseen:true,label:'Press E at the terminal along the same wall to find camera BR-04.',npc:'',place:'',item:'',say:[],early:[]},
+   {id:'remote-access',kind:'apt-use',apt:'facility',mod:'servers',object:'core',unseen:true,via:'comms',label:'Return to the core rack in the middle row. Press E to connect the V1.',npc:'',place:'',item:'',early:[],
     say:[IRIS('That\'s it. I\'ve established a connection to the camera.'),IRIS('The camera isn\'t transmitting yet, but I\'ve configured your device to notify you the moment it becomes active.'),IRIS('Get somewhere safe. When that camera comes online, I want you to record everything.')]},
-   {id:'exit',kind:'apt-leave',apt:'facility',unseen:true,label:'Exit the building.'}],
+   {id:'exit',kind:'apt-leave',apt:'facility',unseen:true,label:'Avoid the patrol. Cross the lobby and follow maintenance back to the alley.'}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
  // The owner's ritual dialogue on the EXISTING Blackrock Cult Room sequence (cult-room.js defaultScene): the same beats and choreography; only the empty line slots
  // carry his words (the six in unison as "All six (together)", Halden as the initiate), three line slots added before the initiate rises; the laugh slot has no words

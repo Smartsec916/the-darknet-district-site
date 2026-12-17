@@ -335,6 +335,98 @@
     }
   };
   root.VoidLook = look;
+  // Prepare real submeshes, including the sources of later clones. The engine polls
+  // KHR_parallel_shader_compile where available. Completion can still trigger driver
+  // reflection, so finish binding each program while the loading cover is present.
+  async function prepareQuayMaterials(task, models) {
+    const sources=new Set(models.flatMap(model=>model?.meshes||[]));
+    const meshes=new Set([...scene.meshes,...sources]),originalLimits=new Map(),swapping=new Map();
+    const glow=scene.effectLayers?.find(layer=>layer.name==='void-glow');
+    async function compile(entries,glowPass=false){
+      let pending=entries;
+      while(pending.length){
+        task.check();
+        const engine=scene.getEngine(),previousPass=engine.currentRenderPassId;
+        try{
+          if(glowPass)engine.currentRenderPassId=glow._thinEffectLayer.objectRenderer.renderPassId;
+          pending=pending.filter(({mesh,sub,material,instances})=>{
+            if(mesh.isDisposed())return false;
+            if(glowPass)return !glow.isReady(sub,instances);
+            const ready=material._storeEffectOnSubMeshes?material.isReadyForSubMesh(mesh,sub,instances):material.isReady(mesh,instances);
+            return !ready;
+          });
+        }finally{engine.currentRenderPassId=previousPass;}
+        if(pending.length)await new Promise(resolve=>setTimeout(resolve,16));
+      }
+    }
+    const entries=[],figures=[],probes=[],streamed=[],preparedGeometry=new Map();
+    function probeFor(entry,material,rendering=entry.mesh){
+      const {sub,mesh}=entry;
+      const probe=new (B().SubMesh)(sub.materialIndex,sub.verticesStart,sub.verticesCount,sub.indexStart,sub.indexCount,mesh,mesh,false,false);
+      probe.getMaterial=()=>material;probe.getRenderingMesh=()=>rendering;probes.push(probe);
+      return {...entry,sub:probe,material};
+    }
+    roomRoot.onDisposeObservable.addOnce(()=>{for(const probe of probes)probe.resetDrawCache();});
+    for(const mesh of meshes){
+      if(mesh.sourceMesh||!mesh.subMeshes?.length)continue;
+      // Detached glTF sources have no scene lights. Match the real clone's lighting
+      // before compiling so its skinned material doesn't require a new program.
+      if(sources.has(mesh))mesh._resyncLightSources?.();
+      for(const sub of mesh.subMeshes){
+        const material=sub.getMaterial();if(!material)continue;
+        const entry={mesh,sub,material,instances:!!(mesh.hasInstances||mesh.hasThinInstances)};
+        entries.push(entry);
+        // glTF also checks readiness before a streamed primitive owns its index
+        // buffer. Babylon keys that program separately, even on WebGL2. Describe
+        // that import stage to a private probe without changing the actual geometry.
+        if(sources.has(mesh)&&mesh.skeleton&&mesh.geometry?.getIndexBuffer()){
+          const rendering=Object.create(mesh),geometry=Object.create(mesh.geometry);
+          geometry.getIndexBuffer=()=>null;Object.defineProperty(rendering,'geometry',{value:geometry});
+          const unindexed=probeFor(entry,material,rendering);
+          entries.push(unindexed);figures.push(unindexed);streamed.push(entry,unindexed);
+        }
+        // A later crowd visit can select another already-built outfit. Use a detached
+        // submesh with the same indexed geometry so this never dresses the visible actor.
+        for(const variant of root.VoidNPCVariants?.preparedFor(material.metadata?.npcVariantOf||material)||[]){
+          if(variant===material||!mesh.geometry)continue;
+          let seen=preparedGeometry.get(variant);if(!seen){seen=new Set();preparedGeometry.set(variant,seen);}
+          if(seen.has(mesh.geometry))continue;seen.add(mesh.geometry);
+          const extra=probeFor(entry,variant);entries.push(extra);figures.push(extra);
+          if(!swapping.has(variant))swapping.set(variant,variant.allowShaderHotSwapping);
+          if(!originalLimits.has(variant))originalLimits.set(variant,variant.maxSimultaneousLights);
+        }
+        if(!swapping.has(material))swapping.set(material,material.allowShaderHotSwapping);
+        if(material.maxSimultaneousLights!==undefined){
+          figures.push(entry);originalLimits.set(material,material.maxSimultaneousLights);
+        }
+      }
+    }
+    try{
+      for(const material of swapping.keys())material.allowShaderHotSwapping=false;
+      await compile(entries);
+      if(glow?._thinEffectLayer?.objectRenderer?.renderPassId!=null)await compile(entries,true);
+      // The loader can increase an imported material's light slots on the next import.
+      // Compile both genuine configurations and restore each original material value.
+      for(const slots of [4,scene.voidModelLightLimit||8]){
+        for(const material of originalLimits.keys())material.maxSimultaneousLights=slots;
+        // A material dirties only registered scene meshes. Streaming containers and
+        // unattached outfit probes also need their light and geometry defines refreshed.
+        for(const {sub} of figures){
+          const draw=sub._drawWrapper;
+          draw?.defines?.markAllAsDirty?.();
+          if(draw)draw._wasPreviouslyReady=false;
+        }
+        scene.incrementRenderId();await compile(figures);
+      }
+      // A fresh import can also start directly at the area's eight-slot budget.
+      const fresh=streamed.map(entry=>probeFor(entry,entry.material,entry.sub.getRenderingMesh()));
+      scene.incrementRenderId();await compile(fresh);
+    }finally{
+      for(const [material,slots] of originalLimits)material.maxSimultaneousLights=slots;
+      for(const [material,original] of swapping)material.allowShaderHotSwapping=original;
+      scene.incrementRenderId();
+    }
+  }
   async function initialize(task) {
     if (!task) return VoidPreparation.run(t=>initialize(t));
     if (engine && diagnostics.ready) return;
@@ -892,6 +984,7 @@
     await initialize(task);
     scene.getLightByName('ambient').intensity=.48;scene.getLightByName('sun').intensity=1.5;
     task.check();
+    const place=VoidUniverse.locations[id];
     const needsRelay=id==='earth'&&typeof state!=='undefined'&&!!state?.story?.flags?.districtFreight;
     if (activeLocation === id && spaceRoot && diagnostics.exteriorReady && (!needsRelay||relayPrepared)) {
       spaceRoot.setEnabled(true);
@@ -910,7 +1003,8 @@
     scene.clearColor = new b.Color4(.008, .018, .035, 1);
     await task.wait('assets',()=>VoidAssets.prepare(scene, {
       ...extraModels,
-      ...(needsRelay?{
+      ...(place?.patrol?{'patrol:hull':{src:'assets/models/patrol-stations/function-patrol-station-exterior.glb'}}:{}),
+      ...(needsRelay||place?.type==='relay'?{
         'relay:functional':{src:'assets/models/relay/relay-t07-functional.glb'},
         'relay:damaged':{src:'assets/models/relay/relay-t07-damaged.glb'}
       }:{}),
@@ -1001,7 +1095,22 @@
       surfaceHandle.ship.setEnabled(false); // The player is now inside this ship.
       sky.setEnabled(false);planet.setEnabled(false);
       for(const mesh of spaceRoot.getChildMeshes())if(mesh.name==='star')mesh.setEnabled(false);
-    // open-space arrival points and places on the ground (Low Quay, NeoChinatown, Vantor...) have no space station: a planetside flight ends in its descent (planet-landing.js)
+    }else if(place?.type==='relay'){
+      station=new b.TransformNode(id,scene);station.parent=spaceRoot;
+      const offline=id==='relay-t07'&&typeof state!=='undefined'&&state.story?.flags?.districtRelayOffline;
+      const relay=VoidAssets.instance(offline?'relay:damaged':'relay:functional',station);
+      if(!relay)throw Error('Missing relay model for '+id);
+      relay.position.set(12,8,55);
+      for(const group of relay.metadata.animationGroups)group.start(true);
+    }else if(place?.patrol){
+      station=new b.TransformNode(id,scene);station.parent=spaceRoot;
+      const hull=VoidAssets.instance('patrol:hull',station);
+      if(!hull)throw Error('Missing patrol hull for '+id);
+      // Align the authored H01 berth at Blender x=-38 with the standard docking frame.
+      hull.rotation.y=Math.PI;hull.position.set(38,0,-11);
+      for(const mesh of hull.getChildMeshes()){
+        if(Math.abs(mesh.position.x+38)<6&&/^patrol:hull-(Player courier|Cockpit canopy|Engine nacelle|Thruster inset|Landing strut)(\.|$)/.test(mesh.name))mesh.setEnabled(false);
+      }
     }else if(VoidUniverse.locations[id]?.type==='arrival'||VoidUniverse.planetside?.(id)){
       station=new b.TransformNode('open-space-origin',scene);station.parent=spaceRoot;
     }else station = stationModel(id, spaceRoot,true);
@@ -1225,7 +1334,8 @@
       const approach=Math.max(0,Math.min(1,(snapshot.approach||0)/VoidWarp.config.approachSeconds));
       const dockPose=root.VoidDockingFlight?.stationPose(snapshot.route,Math.min(1,reveal)); // stations: the docking movement places the port (docking-flight.js)
       if(dockPose)station.position.copyFrom(vector(dockPose));else station.position.set(0,-4,arrival?120-105*approach:1500-reveal*1380);
-    } else if(atOrigin){station.rotation.y=Math.PI;station.position.copyFrom(vector(snapshot.departureStation || {x:0,y:4,z:-15}));}
+    } else if(atOrigin&&VoidUniverse.locations[activeLocation]?.type==='relay'){station.rotation.y=0;station.position.copyFrom(vector(snapshot.departureStation||{x:0,y:0,z:0}));}
+    else if(atOrigin){station.rotation.y=Math.PI;station.position.copyFrom(vector(snapshot.departureStation || {x:0,y:4,z:-15}));}
     station.metadata?.arrays?.forEach((n,i)=>n.rotation.z=.14+Math.sin(snapshot.time*.015+i*.2)*.08);
     if(station.metadata?.doors)station.metadata.doors.forEach((d,i)=>d.position.x=(i?1:-1)*(5+10*(phase==='departure'?Math.min(1,(snapshot.route.departure||0)/1.2):1)));
     if(surfaceHandle){
@@ -1424,6 +1534,56 @@
       }
     },'street arrival');
   }
+  // One renderer-owned ledger spans gameplay street replacements. Preview,
+  // guest, interior and unpartitioned builds keep their original behavior.
+  let streetOwnership=null,lastStreetSweep=0;
+  function sweepStreetOwnership(force=false){
+    if(!streetOwnership?.retainedCount())return;
+    const now=performance.now();
+    if(force||now-lastStreetSweep>=1000){lastStreetSweep=now;streetOwnership.sweep();}
+  }
+  function buildDistrictWithStreetOwnership(def,options){
+    const user=root.VoidAccount?.user,session=options.state,account=user?.uid;
+    if(def.area!=='street'||!def.quarter||typeof account!=='string'||!account.trim()||
+       !session||typeof session!=='object'||typeof state==='undefined'||state!==session||
+       !root.VoidNpcOwnership?.createStreetOwnershipLifecycle)
+      return VoidNeoChinatown.build(options);
+    streetOwnership ||= root.VoidNpcOwnership.createStreetOwnershipLifecycle({createDestinationRegistry:root.VoidNpcDestination?.createSessionDestinationRegistry});
+    sweepStreetOwnership(true);
+    let pair=null,handle=null;
+    try{
+      handle=VoidNeoChinatown.build({...options,startStreetPair:o=>{
+        if(pair||root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+        // Only the actual renderer can bind the source scene to its audit.
+        // A missing audit must not break ordinary walking, but cannot stage travel.
+        let rendererSceneEvidence=null;
+        try{
+          if(o.scene===scene&&scene?.getEngine?.()===engine)
+            rendererSceneEvidence=root.VoidNpcDestination?.createRendererSceneDisposalEvidence?.({engine,sourceScene:scene})||null;
+        }catch{}
+        if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+        pair=streetOwnership.mountPair(account,session,p=>{
+          // Registry initialization is a synchronous callback boundary too.
+          if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+          return root.VoidStreetPair.start(p);
+        },{...o,rendererSceneEvidence});
+        // A factory can change scope while constructing the exact mounted pair.
+        // The outer catch retires this attached pair before returning to gameplay.
+        if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+        return pair;
+      }});
+      // The builder may run more callbacks after attaching the street pair.
+      // Do not publish the returned district handle if its owner has changed.
+      if(pair&&(root.VoidAccount?.user!==user||user.uid!==account||state!==session))throw Error('NPC street mount scope changed');
+      return handle;
+    }catch(error){
+      // Retire the returned district first if it exists; its disposal normally
+      // retires the pair. Fall back to the exact pair if the builder or cleanup fails.
+      try{handle?.dispose?.();}catch{}
+      try{pair?.dispose?.();}catch{}
+      throw error;
+    }
+  }
   async function prepareRoom(def, task) {
     if(!task)return VoidPreparation.run(t=>prepareRoom(def,t));
     if(def.kind==='station')return prepareStation(def,task);
@@ -1434,6 +1594,11 @@
     roomRoot = new b.TransformNode('room', scene);
     room = def;
     camera.unfreezeProjectionMatrix();
+    if(def.vesperBunker&&root.VoidVesper?.buildBunker){
+      zoneHandle=root.VoidVesper.buildBunker({scene,parent:roomRoot,quality,def});
+      await task.wait('area',()=>scene.whenReadyAsync(),def.id);
+      diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
+    }
     if(def.kind==='workshop'){
       crowdLocation='vesper';root.VoidCrowd?.begin();const definitions={...(root.VoidCrowd?.models('vesper',quality)||{}),...(root.VoidVesper?.models(quality)||{}),...Object.fromEntries(Object.entries(VoidOpening.hooks).filter(([,d])=>d.src).map(([id,d])=>['opening:'+id,d]))};
       if(VoidAssets.models.ships.starter)definitions['ship:starter']=VoidAssets.models.ships.starter;
@@ -1460,7 +1625,7 @@
       for(const id of Object.keys(deferred))delete definitions[id];
       const request=podEntry?id=>{if(deferred[id])VoidAssets.requestModel(id,deferred[id],scene);}:null;
       await task.wait('assets',()=>VoidAssets.prepare(scene,definitions,task),'district models');
-      districtHandle=VoidNeoChinatown.build({scene,parent:roomRoot,quality,characterModel,shipModel,request,kiosks:def.kiosks,state:typeof state!=='undefined'?state:{},area:def.area||'all',quarter:def.quarter||null,instance:(id,parent,only)=>VoidAssets.instance(id,parent,only)});landBoarding(def);
+      districtHandle=buildDistrictWithStreetOwnership(def,{scene,parent:roomRoot,quality,characterModel,shipModel,request,kiosks:def.kiosks,state:typeof state!=='undefined'?state:{},area:def.area||'all',quarter:def.quarter||null,instance:(id,parent,only)=>VoidAssets.instance(id,parent,only)});landBoarding(def);
       await districtHandle.prepare?.();   // NULL and the street's light slots, behind the loading screen (neochinatown.js prepare; bounded, never throws)
       if(task.checkpointExit&&def.area==='street'&&def.quarter==='oldtown'){
         // The player arrives between the closed doors. Distant scenery and NPC textures
@@ -1475,14 +1640,34 @@
       else await task.wait('scene',()=>scene.whenReadyAsync(),'neochinatown');
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
-    if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();await task.wait('assets',()=>VoidAssets.prepare(scene,{...(root.VoidCrowd?.models(def.planet,quality)||{}),...(root.VoidLowQuay?.models(def.planet,quality)||{}),...kestrel},task),'crowd models');
+    if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();
+      const quayModels=root.VoidLowQuay?.models(def.planet,quality)||{};
+      const definitions={...(root.VoidCrowd?.models(def.planet,quality)||{}),...quayModels,...kestrel};
+      // The food court and both clubs use these actors on every visit. Leave other
+      // optional scenery on its existing stream. Avoid two imports of a cast member.
+      const arrivalModels=[];
+      const cast=Object.entries(quayModels).filter(([key])=>key.startsWith('crowd:')||key==='quay-story:plugplay-nia');
+      for(const [key] of cast)delete definitions[key];
+      await task.wait('assets',()=>VoidAssets.prepare(scene,definitions,task),'crowd models');
+      for(let i=0;i<cast.length;i+=4){
+        task.check();
+        arrivalModels.push(...await Promise.all(cast.slice(i,i+4).map(([key,model])=>root.VoidPreparation.prepareModel(key,model,scene,task))));
+      }
       if(def.planet==='low-quay'){
-        await root.VoidCherryByte?.prepareArrival(scene,task);
         await root.VoidKikoBloom?.prepareArrival(scene,task);
-        await root.VoidLowQuayClub?.prepareArrival(scene,task);
+        arrivalModels.push(await root.VoidCherryByte?.prepareArrival(scene,task));
+        arrivalModels.push(await root.VoidLowQuayClub?.prepareArrival(scene,task));
+        // The streamed court cast uses six PBR layouts, including transformed UVs. Prepare a real source
+        // of each. A later proximity load takes ownership of the ready source.
+        const samples=root.VoidLowQuayCourt.materialSamples,receiver=root.VoidLowQuay.receiver;
+        arrivalModels.push(...await Promise.all(samples.map(src=>root.VoidPreparation.prepareModel(src,{src},scene,task))));
+        const receiverFile=root.VoidMadeNPCs?.fileOf(receiver.model);
+        if(receiverFile)arrivalModels.push(await root.VoidPreparation.prepareModel(receiver.id,{src:receiverFile},scene,task));
+        for(const key of Object.keys(definitions))arrivalModels.push(VoidAssets.container(key));
       }
       planetHandle=VoidPlanets.build(def.planet,{scene,parent:roomRoot,quality,characterModel,shipModel,state:typeof state!=='undefined'?state:{}});landBoarding(def);
       await task.wait('scene',()=>scene.whenReadyAsync(),'homeworld');
+      if(def.planet==='low-quay')await task.wait('area',()=>prepareQuayMaterials(task,arrivalModels),'Low Quay materials');
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
     // VR arcade simulations (vr-core.js): each experience builds its own world here.
@@ -1641,7 +1826,7 @@
     roomRoot?.metadata?.art?.dispose?.();
     roomRoot?.metadata?.exterior?.metadata?.dispose?.();
     openingHandle?.dispose();openingHandle=null;root.VoidCrowd?.release();
-    derelictHandle?.dispose();derelictHandle=null;zoneHandle?.dispose?.();zoneHandle=null;districtHandle?.dispose();districtHandle=null;planetHandle?.dispose();planetHandle=null;vrHandle?.dispose?.();vrHandle=null;
+    derelictHandle?.dispose();derelictHandle=null;zoneHandle?.dispose?.();zoneHandle=null;districtHandle?.dispose();districtHandle=null;sweepStreetOwnership(true);planetHandle?.dispose();planetHandle=null;vrHandle?.dispose?.();vrHandle=null;
     for (const s of signs) {
       s.texture.dispose();
       s.material.dispose();
@@ -1668,6 +1853,7 @@
   }
   function renderRoom(player, width, height, time, allowed = () => true) {
     if (!roomRoot) return null;
+    sweepStreetOwnership();
     cockpit?.setEnabled(false);
     resize(width, height);
     camera.unfreezeProjectionMatrix();

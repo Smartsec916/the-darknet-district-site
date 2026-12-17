@@ -134,8 +134,10 @@
     if(!inside(a.x,a.z))out.push(w+': they must stand inside the room'+(b?' (x '+b[0]+'..'+b[1]+', z '+b[2]+'..'+b[3]+')':'')+'.');
     // a route point may reach REACH metres past the room's own walls (the owner, 10 Dec 2026: a patrol that "also walks into" a side office): through a door into the room next to it.
     // Where there is no door the walls stop the walker as they stop the player; where they stand (x, z) is still inside their own room.
-    const near=(x,z)=>num(x)&&num(z)&&(!b||(x>=b[0]-REACH&&x<=b[1]+REACH&&z>=b[2]-REACH&&z<=b[3]+REACH));
-    if(a.route!=null){if(!Array.isArray(a.route)||a.route.length>LIMIT.route||a.route.some(p=>!Array.isArray(p)||p.length!==2||!near(p[0],p[1])))out.push(w+': a patrol route is up to '+LIMIT.route+' points inside the room (a point may reach '+REACH+' m into the room next door).');}
+    // The security lobby has two 8 m side halls. Keep the final metre free for turning.
+    const sideHall=r.type==='security-lobby';
+    const near=(x,z)=>num(x)&&num(z)&&(!b||((sideHall?Math.abs(x)<=10:x>=b[0]-REACH&&x<=b[1]+REACH)&&z>=b[2]-REACH&&z<=b[3]+REACH));
+    if(a.route!=null){if(!Array.isArray(a.route)||a.route.length>LIMIT.route||a.route.some(p=>!Array.isArray(p)||p.length!==2||!near(p[0],p[1])))out.push(w+': a patrol route is up to '+LIMIT.route+' points inside the room (a point may reach '+REACH+' m into the room next door'+(sideHall?' or 7 m into a side hall':'')+').');}
     if(a.role==='patrol'&&!(Array.isArray(a.route)&&a.route.length>=1))out.push(w+': a patrol needs at least one route point.');}}
   return out;}
  const r2=v=>Math.round(v*100)/100;

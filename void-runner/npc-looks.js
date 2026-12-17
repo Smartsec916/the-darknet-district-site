@@ -122,45 +122,128 @@
  function loadData(){return dataP??=(async()=>{const get=u=>fetch(new URL(u,document.baseURI||location.href)).then(r=>{if(!r.ok)throw Error(u+' HTTP '+r.status);return r.json();});
   const [fit,bind]=await Promise.all([get('void-runner/assets/models/gear/gear-fit.json'),get('void-runner/assets/models/parts/bind-data.json')]);const bases={};for(const l of Object.values((root.VoidCharacterAppearance&&root.VoidCharacterAppearance.CATALOG||{}).looks||{}))if(!l.street&&l.model)bases[l.model]=l.base;
   return {fit,bind,bases,fitBodies:Object.keys(fit.bodies||{}),bindBodies:Object.keys(bind.bodies||{})};})().catch(e=>{dataP=null;throw e;});}
- const templates=new Map();
- function cached(scene,key,make){const k=scene.uid+'|'+key;if(!templates.has(k)){if(!scene.__npcLooks){scene.__npcLooks=true;scene.onDisposeObservable.addOnce(()=>{for(const [x,p] of templates)if(x.startsWith(scene.uid+'|')){templates.delete(x);p.then(t=>t.dispose(),()=>{});}});}
-  const p=make();templates.set(k,p);p.catch(()=>templates.delete(k));}return templates.get(k);}
+ // Cache by actual scene identity, not a reusable uid. A trusted owner may
+ // drain after disposing its actor copies, before releasing the scene lease.
+ const templates=new WeakMap();
+ function sceneCache(scene){
+  let state=templates.get(scene);
+  if(!state){
+   state={entries:new Map(),failures:[],closing:null};templates.set(scene,state);
+   scene.onDisposeObservable.addOnce(()=>{disposeSceneTemplates(scene).catch(e=>{try{console.warn('[VOID//RUNNER npc looks] cleanup',e);}catch{}});});
+  }
+  return state;
+ }
+ function cached(scene,key,make){
+  const state=sceneCache(scene);
+  if(state.closing||scene.isDisposed===true)throw Error('NPC template scene is closing');
+  if(!state.entries.has(key)){
+   // Register before invoking the loader so a reentrant close sees the import.
+   const p=Promise.resolve().then(make);state.entries.set(key,p);
+   p.catch(e=>{
+    if(!state.closing&&state.entries.get(key)===p){
+     state.entries.delete(key);
+     // A fit whose cleanup threw must never be silently certified clean.
+     if(e instanceof AggregateError)state.failures.push(e);
+    }
+   });
+  }
+  return state.entries.get(key);
+ }
+ // Idempotent barrier. A rejection means the caller must keep ownership
+ // quarantined until trusted cleanup verification; it is not a retry signal.
+ function disposeSceneTemplates(scene){
+  let state=templates.get(scene);
+  if(!state){state={entries:new Map(),failures:[],closing:Promise.resolve()};templates.set(scene,state);}
+  if(state.closing)return state.closing;
+  const pending=[...state.entries.values()];
+  state.closing=Promise.allSettled(pending.map(async p=>{const template=await p;template.dispose();})).then(results=>{
+   const errors=[...state.failures,...results.filter(x=>x.status==='rejected').map(x=>x.reason)];
+   state.entries.clear();state.failures.length=0;
+   if(errors.length)throw new AggregateError(errors,'NPC scene template cleanup not confirmed');
+  });
+  return state.closing;
+ }
+ // A failed fit must release the caller-owned container and every clone already
+ // allocated, even when a later clone or geometry operation throws.
+ function fittedTemplate(container,build){
+  const meshes=[];
+  const dispose=()=>{
+   const errors=[];
+   for(const mesh of meshes)try{mesh.dispose();}catch(e){errors.push(e);}
+   try{container.dispose();}catch(e){errors.push(e);}
+   if(errors.length)throw new AggregateError(errors,'NPC template cleanup failed');
+  };
+  try{
+   build(meshes);
+   if(!meshes.length)throw Error('NPC piece has no mesh');
+   return {meshes,dispose};
+  }catch(error){
+   try{dispose();}catch(cleanup){throw new AggregateError([error,cleanup],String(error?.message||error)+'; NPC template cleanup failed');}
+   throw error;
+  }
+ }
  const GEAR_FIT={visor:['Head','headW'],collar:['Neck','headW'],pauldron_L:['LeftArm','span'],pauldron_R:['RightArm','span'],chest_line:['Spine2','span','chestFront']};   // character-assembler.js GEAR_FIT
  /* One gear piece fitted to one model, once per scene: {meshes (disabled templates), dispose}. Copies share their geometry. */
  function gearTemplate(part,base,asset,scene,data){return cached(scene,'gear|'+part+'|'+base+'|'+asset,async()=>{const B=root.BABYLON,key=part+'_'+(base==='female'?'f':'m');
-  const c=await root.VoidAssets.loadContainer({src:'assets/models/gear/gear_'+key+'.glb'},scene,null,'npclook-gear:'+key),ref=data.fit.bodies[data.fit.reference[base]],tgt=data.fit.bodies[asset],out=[];
-  for(const m of c.meshes.filter(m=>m.getTotalVertices()>0)){const t=m.clone('npc-look-gear:'+asset+':'+m.name,null);
+  const c=await root.VoidAssets.loadContainer({src:'assets/models/gear/gear_'+key+'.glb'},scene,null,'npclook-gear:'+key),ref=data.fit.bodies[data.fit.reference[base]],tgt=data.fit.bodies[asset];
+  return fittedTemplate(c,out=>{
+  for(const m of c.meshes.filter(m=>m.getTotalVertices()>0)){const t=m.clone('npc-look-gear:'+asset+':'+m.name,null);if(!t)throw Error('NPC gear clone failed');out.push(t);
    if(ref&&tgt&&ref!==tgt){const [jn,sk,depth]=GEAR_FIT[part],sc=tgt[sk]/ref[sk],Jr=ref.joints[jn],Jt=tgt.joints[jn];t.makeGeometryUnique();const pos=Float32Array.from(t.getVerticesData(B.VertexBuffer.PositionKind));
     for(let i=0;i<pos.length;i+=3){pos[i]=Jt[0]+sc*(pos[i]-Jr[0]);pos[i+1]=Jt[1]+sc*(pos[i+1]-Jr[1]);pos[i+2]=depth?tgt[depth]+(pos[i+2]-ref[depth]):Jt[2]+sc*(pos[i+2]-Jr[2]);}t.setVerticesData(B.VertexBuffer.PositionKind,pos,false);}
-   t.setEnabled(false);t.isPickable=false;out.push(t);}
-  return {meshes:out,dispose(){for(const t of out)t.dispose();c.dispose();}};});}
+   t.setEnabled(false);t.isPickable=false;}
+  });});}
  /* One hairstyle fitted to one model's head, once per scene (the creator's own fit: character-fit.js). */
  function hairTemplate(style,asset,scene,data){return cached(scene,'hair|'+style+'|'+asset,async()=>{const B=root.BABYLON,F=root.VoidCharacterFit,p=data.bind.parts[style],body=data.bind.bodies[asset];if(!F||!p||!body)throw Error('no fit data');
   const f=F.headFit(p.headDims,body.headDims);if(f.mismatch>F.FIT_LIMIT)throw Error('hairstyle does not fit this head');
-  const c=await root.VoidAssets.loadContainer({src:'assets/models/parts/hair-'+style+'.glb'},scene,null,'npclook-hair:'+style),m=c.meshes.find(x=>x.name==='hair-'+style&&x.getTotalVertices()>0);if(!m)throw Error('hair part has no mesh');
+  const c=await root.VoidAssets.loadContainer({src:'assets/models/parts/hair-'+style+'.glb'},scene,null,'npclook-hair:'+style);
+  return fittedTemplate(c,out=>{const m=c.meshes.find(x=>x.name==='hair-'+style&&x.getTotalVertices()>0);if(!m)throw Error('hair part has no mesh');
   const r=F.refit({positions:Array.from(m.getVerticesData(B.VertexBuffer.PositionKind)),normals:Array.from(m.getVerticesData(B.VertexBuffer.NormalKind)),joints:Array.from(m.getVerticesData(B.VertexBuffer.MatricesIndicesKind)),weights:Array.from(m.getVerticesData(B.VertexBuffer.MatricesWeightsKind))},p.ibm,body.ibm,f.scale);
-  const t=m.clone('npc-look-hair:'+asset+':'+style,null);t.makeGeometryUnique();t.setVerticesData(B.VertexBuffer.PositionKind,Float32Array.from(r.positions),false);t.setVerticesData(B.VertexBuffer.NormalKind,Float32Array.from(r.normals),false);t.setEnabled(false);t.isPickable=false;
-  return {meshes:[t],dispose(){t.dispose();c.dispose();}};});}
+  const t=m.clone('npc-look-hair:'+asset+':'+style,null);if(!t)throw Error('NPC hair clone failed');out.push(t);t.makeGeometryUnique();t.setVerticesData(B.VertexBuffer.PositionKind,Float32Array.from(r.positions),false);t.setVerticesData(B.VertexBuffer.NormalKind,Float32Array.from(r.normals),false);t.setEnabled(false);t.isPickable=false;
+  });});}
  /* Puts the look's pieces on a figure (after its colours and parts). A newer look on the same figure cancels this one. */
- async function addPieces(node,asset,look,st,scene){if(LICENSED.test(asset)||STREET.includes(asset))return;const data=await loadData();if(node.metadata?.npcLookState!==st)return;
-  const base=data.bases[asset],meshes=node.getChildMeshes(false),body=meshes.find(m=>m.skeleton&&/(^|[.-])body$/.test(partName(m.name)))||meshes.find(m=>m.skeleton);if(!body)return;
+ async function addPieces(node,asset,look,st,scene,strict=false){
+  const current=()=>node.metadata?.npcLookState===st&&!node.isDisposed()&&scene.isDisposed!==true&&!templates.get(scene)?.closing;
+  if(LICENSED.test(asset)||STREET.includes(asset)){if(strict)throw Error('NPC pieces are not permitted for this asset');return;}
+  const data=await loadData();if(!current())return;
+  const base=data.bases[asset],meshes=node.getChildMeshes(false),body=meshes.find(m=>m.skeleton&&/(^|[.-])body$/.test(partName(m.name)))||meshes.find(m=>m.skeleton);
+  if(strict&&((look.gear||[]).some(g=>!GEAR[g])||((look.gear||[]).length&&(!base||!data.fitBodies.includes(asset)))||
+     (look.hair&&(!HAIR[look.hair]||!base||!data.bindBodies.includes(asset)))))throw Error('NPC pieces do not fit this asset');
+  if(!body){if(strict)throw Error('NPC pieces require a rigged body');return;}
   const put=t=>{const c=t.clone(t.name+'#'+node.uniqueId,null);c.skeleton=body.skeleton;c.parent=body.parent;c.isPickable=false;c.alwaysSelectAsActiveMesh=true;c.setEnabled(true);st.added.push(c);return c;};
-  if(base&&data.fitBodies.includes(asset))for(const g of look.gear||[])for(const part of (GEAR[g]||{parts:[]}).parts){const T=await gearTemplate(part,base,asset,scene,data);if(node.metadata?.npcLookState!==st||node.isDisposed())return;T.meshes.forEach(put);}
-  if(look.hair&&HAIR[look.hair]&&base&&data.bindBodies.includes(asset)){const T=await hairTemplate(look.hair,asset,scene,data);if(node.metadata?.npcLookState!==st||node.isDisposed())return;
-   for(const m of node.getChildMeshes(false))if(classify(partName(m.name).split('-').pop())==='hair'&&!st.added.includes(m)&&m.isEnabled(false)){m.setEnabled(false);st.hidden.push(m);}T.meshes.forEach(put);}
-  st.pieces=true;}
+  const putTemplate=T=>{if(strict&&!T.meshes.length)throw Error('NPC piece has no mesh');T.meshes.forEach(put);};
+  if(base&&data.fitBodies.includes(asset))for(const g of look.gear||[])for(const part of (GEAR[g]||{parts:[]}).parts){const T=await gearTemplate(part,base,asset,scene,data);if(!current())return;putTemplate(T);}
+  if(look.hair&&HAIR[look.hair]&&base&&data.bindBodies.includes(asset)){const T=await hairTemplate(look.hair,asset,scene,data);if(!current())return;
+   for(const m of node.getChildMeshes(false))if(classify(partName(m.name).split('-').pop())==='hair'&&!st.added.includes(m)&&m.isEnabled(false)){m.setEnabled(false);st.hidden.push(m);}putTemplate(T);}
+  if(current())st.pieces=true;}
  /* Takes a figure back to how it was before any look (parts shown, its own materials, pieces removed). */
  function reset(node){const st=node&&node.metadata&&node.metadata.npcLookState;if(!st)return;for(const m of st.hidden)if(!m.isDisposed())m.setEnabled(true);for(const [m,mat] of st.mats)if(!m.isDisposed())m.material=mat;for(const m of st.added)m.dispose();node.metadata.npcLookState=null;node.metadata.npcLook=null;}
  /* Dresses one figure (a game copy, or the editor's preview) in a look; null / no look: as made. Returns the look id. */
- function applyLook(node,asset,look,opts={}){if(!node||!root.BABYLON)return null;reset(node);if(!look)return null;const B=root.BABYLON,V=root.VoidNPCVariants,st={hidden:[],mats:[],added:[]};
+ function beginLook(node,asset,look,opts={},strict=false){if(!node||!root.BABYLON)return null;reset(node);if(!look)return {id:null,state:null,pending:null};const B=root.BABYLON,V=root.VoidNPCVariants,st={hidden:[],mats:[],added:[]};
   node.metadata={...(node.metadata||{}),npcLookState:st,npcLook:look.id};const meshes=node.getChildMeshes(false),street=STREET.includes(asset);
   const hide=new Set(street?[]:look.hide||[]),known=[...hide];
   for(const m of meshes){const n=partName(m.name,known);if(n&&hideable(n,m.material&&m.material.name)&&m.isEnabled(false)){m.setEnabled(false);st.hidden.push(m);}}
   const col=look.colour||{},keys=Object.keys(col);
   if(keys.length&&V&&V.variantMaterial)for(const m of meshes){const mat=m.material;if(!mat||!(mat instanceof B.PBRMaterial))continue;const base=(mat.metadata&&mat.metadata.npcVariantOf)||mat,key=col['*']?'*':keys.find(k=>k===base.name||base.name.endsWith('-'+k)||base.name.endsWith('.'+k));
    if(!key||(key!=='*'&&['body','face'].includes(classify(key))))continue;let c;try{c=V.variantMaterial(base,variant(col[key],key!=='*'));}catch(e){continue;}if(!c||c===base)continue;c.metadata={...(c.metadata||{}),npcVariantOf:base};st.mats.push([m,mat]);m.material=c;}
-  if(!street&&((look.gear||[]).length||look.hair))addPieces(node,asset,look,st,opts.scene||node.getScene()).catch(e=>{try{console.warn('[VOID//RUNNER npc looks] pieces',e&&e.message||e);}catch{}});
-  return look.id;}
+  const requested=!!((look.gear||[]).length||look.hair);
+  const pending=requested&&(!street||strict)?addPieces(node,asset,look,st,opts.scene||node.getScene(),strict):null;
+  return {id:look.id,state:st,pending};}
+ // Ordinary NPCs keep their immediate return and background piece loading.
+ function applyLook(node,asset,look,opts={}){const started=beginLook(node,asset,look,opts);if(!started)return null;
+  started.pending?.catch(e=>{try{console.warn('[VOID//RUNNER npc looks] pieces',e&&e.message||e);}catch{}});return started.id;}
+ // Trusted destination staging can await accessory completion without changing
+ // the ordinary caller contract. False means superseded or disposed; loader
+ // and unsupported-fit errors propagate to the caller for guarded cleanup.
+ // This is a readiness barrier, not permission to enable or transfer an NPC.
+ async function applyLookReady(node,asset,look,opts={}){
+  const scene=opts.scene||node?.getScene?.();
+  const live=()=>!!node&&!!scene&&scene.isDisposed===false&&node.getScene?.()===scene&&node.isDisposed?.()===false&&!templates.get(scene)?.closing;
+  if(!live())return false;
+  const started=beginLook(node,asset,look,{...opts,scene},true);if(!started)return false;
+  if(started.pending)await started.pending;
+  if(!live())return false;
+  return started.state?node.metadata?.npcLookState===started.state&&(!started.pending||started.state.pieces===true):!node.metadata?.npcLookState;
+ }
  /* The look the published content (or the draft being played) gives this figure, applied. */
  function dressIn(node,asset,key){const L=lookFor(asset,key==null?node.metadata?.character||node.metadata?.alley||node.uniqueId:key);if(!L)return null;return applyLook(node,asset,L);}
  // Every NPC figure goes through VoidCrowd.animate (and the street people through VoidCrowd.dress first): a look is put on there. Player figures are never touched.
@@ -168,6 +251,6 @@
   C.animate=function(node,look){const r=an.apply(this,arguments);try{if(node&&!node.metadata?.npcLook&&!isPlayer(node))dressIn(node,look);}catch(e){}return r;};
   if(dr)C.dress=function(node,look,key){try{if(node&&!isPlayer(node)){const id=dressIn(node,look,key);if(id)return id;}}catch(e){}return dr.apply(this,arguments);};}
  const api={ID,LIMIT,LICENSED,STREET,GEAR,HAIR,W,tokens,classify,hideable,partName,label,metaFromGlb,metaFromGltf,metaFromContainer,fits,capabilities,summary,entryProblems,problems,clean,pick,variant,inventory,hash,
-  lookFor,isPlayer,loadData,applyLook,reset,dressIn,install};
+  lookFor,isPlayer,loadData,applyLook,applyLookReady,disposeSceneTemplates,reset,dressIn,install};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else{root.VoidNPCLooks=api;install();}
 })(typeof globalThis!=='undefined'?globalThis:this);

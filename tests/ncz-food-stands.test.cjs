@@ -109,7 +109,7 @@ test('vendor menus and both maps resolve the physical counter in every surface q
 });
 
 test('frontage furniture preserves the 99 existing street entrance records',()=>{
- const doors=require('../void-runner/apartments.js').doors().filter(d=>!['low-quay','high-quay'].includes(d.quarter));
+ const doors=require('../void-runner/apartments.js').doors().filter(d=>!['low-quay','high-quay','vesper-bunker'].includes(d.quarter));
  assert.equal(doors.length,99);
  // Container 22 is the sole intentional relocation: its old approach is now in the range stairwell.
  const moved=doors.find(d=>d.id==='apt-yard-e-22');

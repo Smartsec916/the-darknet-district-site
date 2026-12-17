@@ -36,9 +36,11 @@ test('an overheard line waits for its own late recording and stays bounded',()=>
 });
 
 test('street entry waits for every local solid even after the distant streaming grace period',async()=>{
- const body=source('babylon-renderer').split('async function waitForStreet')[1].split('async function prepareRoom')[0];
+ // Extract only the declaration: other renderer helpers may sit before prepareRoom.
+ const declaration=source('babylon-renderer').match(/^  (async function waitForStreet\(task,spawn\)\{[\s\S]*?^  \})/m);
+ assert.ok(declaration,'Missing waitForStreet declaration');
  let elapsed=0,checks=0,local=[];
- const wait=vm.runInNewContext('(async function waitForStreet'+body+')',{
+ const wait=vm.runInNewContext('('+declaration[1]+')',{
   scene:{incrementRenderId(){},isReady:()=>false},arrivalMeshes:()=>local,
   performance:{now:()=>elapsed},setTimeout:cb=>{elapsed+=500;cb()}});
  const task={wait:(stage,cb)=>cb(),check(){if(++checks>10)throw Error('stalled')}};

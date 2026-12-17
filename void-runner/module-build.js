@@ -307,7 +307,7 @@
    tatami=()=>VM.ta??=P('tatami',{c:'#b8a878',dyn:TX.tatami(),tile:1,rough:1}),rug=()=>VM.rg??=P('rug',{c:'#5a2a22',dyn:TX.weave('#4a2018'),tile:.8,rough:1}),leather=()=>VM.le??=P('leather',{c:'#1c1a1a',rough:.45}),
    shoji=()=>{if(VM.sj)return VM.sj;const tx=TX.shoji(),m=P('shoji',{c:'#c8b490',dyn:tx,tile:1,rough:.9,emTex:tx});m.emissiveColor=new B.Color3(.55,.44,.3);return VM.sj=m;},
    esd=()=>VM.es??=P('esd-mat',{c:'#2a4a5a',rough:.8}),pipeM=c=>P('mpipe'+c,{c,tex:'ncz/metal-leaks-color.jpg',nrm:'ncz/metal-leaks-normal.jpg',tile:1,rough:.5,metal:.65});
-  const styleOf=type=>type==='elevator'?'cab':type==='elevator-lobby'?'lobby':type==='maint-corridor'?'maint':type==='clinic'?'clinic':(M.TYPES[type]&&M.TYPES[type].style)||'corp';
+  const styleOf=type=>type==='elevator'?'cab':(type==='elevator-lobby'||type==='security-lobby')?'lobby':type==='maint-corridor'?'maint':type==='clinic'?'clinic':(M.TYPES[type]&&M.TYPES[type].style)||'corp';
   // per module: its own fixture material (lights on / off per module) and screen material (screens on / off)
   const modState={};
   const lampOf=id=>{const st=modState[id];return st.lamp??=P(NET?'lamp-net-'+st.sty:'lamp-'+id,{em:STY[st.sty].lamp||'#eef',unlit:true});};
@@ -498,6 +498,9 @@
     const fd=floorDisplay();drawFloor(fd,mod.floor);modState[mod.id].display=fd;plane(P('floordisp-'+mod.id,{dyn:fd,unlit:true}),.3,.11,[0,2.38,-.89],PI);
     (C.floors||[]).forEach((f,k)=>{cyl(f===mod.floor?S.ledA:S.steel,.05,.015,[.895,1.05+.2*k-(C.floors.filter(x=>x!==mod.floor).indexOf(f)>=0?0:0),-.42],14,0,HALF);});
     box2(P('cab-cam',{c:'#101010',rough:.2}),-.85,-.75,2.35,2.45,.75,.85);},
+   'security-lobby'(){
+    box2(S.wood,1.2,2.5,.4,.46,2.5,2.88);for(const x of [1.3,2.4])box2(S.steel,x-.03,x+.03,0,.4,2.53,2.85);
+    plant(-2.52,2.57,1.4,'milked/milked-bamboo.glb');plant(2.6,-2.76,1.1);},
    'elevator-lobby'(mod,t){const lamp=lampOf(mod.id);// the lift surround (north wall, round the door), floor display, call panel
     const hd=t.d*M.GRID/2-M.WALL;box2(S.steel,-.85,-.68,0,2.5,hd-.06,hd);box2(S.steel,.68,.85,0,2.5,hd-.06,hd);box2(S.steel,-.85,.85,2.32,2.5,hd-.06,hd);
     const fd=floorDisplay();drawFloor(fd,mod.floor);modState[mod.id].display=fd;plane(P('floordisp-'+mod.id,{dyn:fd,unlit:true}),.34,.12,[0,2.65,hd-.012],0);

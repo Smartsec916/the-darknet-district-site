@@ -11,7 +11,7 @@
  const D=root.VoidDocking;if(!D)return;
  const M=D.math;let sim=null,owner=null,view={pitch:0,yaw:0,roll:0,shake:0},revealPlan=null,throttleHome=.8,fx=null,clock=0,lastPhase='';
  const stations=()=>root.VoidStationLayouts?.meridianClass||[];
- const applies=id=>stations().includes(id)&&!root.VoidUniverse?.planetside?.(id)&&root.VoidGraphics?.renderer!=='legacy';
+ const applies=id=>(stations().includes(id)||root.VoidUniverse?.locations[id]?.patrol)&&!root.VoidUniverse?.planetside?.(id)&&root.VoidGraphics?.renderer!=='legacy';
  function config(id){const craft=root.VoidFlightCraft,ship=craft?.ship?.()?.id||'starter';return D.resolve(root.VoidStationLayouts?.docking,id,ship,craft?.stats?.().flight);}
  const sound=name=>{try{root.VoidAudio?.event(name,root.VoidFlightCraft?.stats?.().ship);}catch{}};
  // The simulation's attitude and velocity become the flight's own.

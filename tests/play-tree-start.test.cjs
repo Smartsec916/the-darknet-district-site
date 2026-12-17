@@ -16,10 +16,12 @@ test('apartments.js: the door list is pure data and an early call (before ncz-qu
  context.VoidQuarters=require('../void-runner/ncz-quarters.js');
  context.VoidContainers=require('../void-runner/ncz-containers.js');
  context.VoidLowQuay=require('../void-runner/low-quay.js');
+ context.VoidVesper=require('../void-runner/vesper.js');
  context.VoidHighQuay=require('../void-runner/high-quay.js');
  const complete=context.VoidApartments.doors();
  assert(complete.length>early);
  assert(complete.some(d=>d.quarter==='low-quay'));
+ assert(complete.some(d=>d.quarter==='vesper-bunker'));
  assert.equal(complete,context.VoidApartments.doors());});
 test('PLAY FROM THE START OF THIS TREE: on the tree header and beside every PLAY THIS DRAFT; it plays the first mission with nothing of the tree done and a clean session',()=>{
  assert.match(s,/if\(raw\.missions\.length\)\{const r=el\('div','','me-row me-actions',\{'data-me-tree-start-row':t\.id\}\);r\.append\(startBtn\(raw\),hint\(HELP\.playStart\)\)/);
