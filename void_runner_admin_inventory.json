@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "60742a74d47616f1",
+  "revision": "4ea8351726f1bff2",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -95144,103 +95144,109 @@
     },
     {
       "source": "void-runner/iris-ambient.js",
-      "line": 13,
-      "text": "{id:'iris-bark-hack-1',cat:'hack',text:'Almost there.'},",
+      "line": 12,
+      "text": "const serverStay={id:'iris-bark-server-stay',cat:'hack',text:'Stay by the panel. I need twenty seconds to make the connection.'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
       "line": 14,
-      "text": "{id:'iris-bark-hack-2',cat:'hack',text:'Just a little longer.'},",
+      "text": "{id:'iris-bark-hack-1',cat:'hack',text:'Almost there.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
       "line": 15,
-      "text": "{id:'iris-bark-hack-3',cat:'hack',text:'Steady. You\\'re halfway through.'},",
+      "text": "{id:'iris-bark-hack-2',cat:'hack',text:'Just a little longer.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
       "line": 16,
-      "text": "{id:'iris-bark-hack-4',cat:'hack',text:'Keep your hand still. Nearly done.'},",
+      "text": "{id:'iris-bark-hack-3',cat:'hack',text:'Steady. You\\'re halfway through.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
       "line": 17,
-      "text": "{id:'iris-bark-sneak-1',cat:'sneak',text:'Easy. Don\\'t rush it.'},",
+      "text": "{id:'iris-bark-hack-4',cat:'hack',text:'Keep your hand still. Nearly done.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
       "line": 18,
-      "text": "{id:'iris-bark-sneak-2',cat:'sneak',text:'He hasn\\'t seen you. Let\\'s keep it that way.'},",
+      "text": "{id:'iris-bark-sneak-1',cat:'sneak',text:'Easy. Don\\'t rush it.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
       "line": 19,
-      "text": "{id:'iris-bark-spotted-1',cat:'spotted',text:'That happens. Try again, a little slower.'},",
+      "text": "{id:'iris-bark-sneak-2',cat:'sneak',text:'He hasn\\'t seen you. Let\\'s keep it that way.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
       "line": 20,
-      "text": "{id:'iris-bark-wait-1',cat:'wait',text:'Nothing yet. I\\'ll tell you the moment it changes.'},",
+      "text": "{id:'iris-bark-spotted-1',cat:'spotted',text:'That happens. Try again, a little slower.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
       "line": 21,
-      "text": "{id:'iris-bark-joke-1',cat:'joke',text:'For the record, I calculated your odds. I\\'ve decided not to share them.'},",
+      "text": "{id:'iris-bark-wait-1',cat:'wait',text:'Nothing yet. I\\'ll tell you the moment it changes.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
       "line": 22,
-      "text": "{id:'iris-bark-joke-2',cat:'joke',text:'I\\'d come and help, but someone has to mind the counter.'},",
+      "text": "{id:'iris-bark-joke-1',cat:'joke',text:'For the record, I calculated your odds. I\\'ve decided not to share them.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
       "line": 23,
-      "text": "{id:'iris-bark-joke-3',cat:'joke',text:'You\\'re doing fine. Statistically, someone has done this worse.'},",
+      "text": "{id:'iris-bark-joke-2',cat:'joke',text:'I\\'d come and help, but someone has to mind the counter.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
       "line": 24,
-      "text": "{id:'iris-bark-store-1',cat:'store',text:'Have you seen the new T-shirts in the store? You\\'d look a lot cooler doing this in one.'},",
+      "text": "{id:'iris-bark-joke-3',cat:'joke',text:'You\\'re doing fine. Statistically, someone has done this worse.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
       "line": 25,
+      "text": "{id:'iris-bark-store-1',cat:'store',text:'Have you seen the new T-shirts in the store? You\\'d look a lot cooler doing this in one.'},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/iris-ambient.js",
+      "line": 26,
       "text": "{id:'iris-bark-store-2',cat:'store',text:'If you\\'re going to break into places, you might as well look good doing it. The store has new shirts.'}];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
-      "line": 44,
+      "line": 45,
       "text": "enabled (the player's \"Iris chatter\" setting and the developer switch), contact (Iris is a contact), busy (conversation, call, cutscene, feed, voice, menu, dev play-test),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
-      "line": 48,
+      "line": 49,
       "text": "Returns null or {id, cat, text, speak} (already recorded: say it now). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
-      "line": 54,
+      "line": 55,
       "text": "const out=l=>{commit(st,l,now);if(st.gap)st.gap.used.add(l.id);return {id:l.id,cat:l.cat,text:l.text,speak:ctx.voice!==false};};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/iris-ambient.js",
-      "line": 77,
+      "line": 78,
       "text": "function force(st,cat,ctx={},now=0,opt={}){if(ctx.busy)return null;const rnd=opt.random||Math.random,l=choose(of(cat),rnd);if(!l)return null;commit(st,l,now);return {id:l.id,cat:l.cat,text:l.text,speak:ctx.voice!==false};}",
       "kind": "source-reference"
     },
@@ -103699,7 +103705,7 @@
     "void-runner/input-state.js": "f64f8788a0494ba27ab857be8ac7bcacc79ba9150f1f90eeb85c50848e108883",
     "void-runner/input.js": "8ae0e2231d5729f0ad34fa9186f9242e998bd6f5322c147d1f7f18a607721f74",
     "void-runner/iris-ambient-game.js": "733e8eec71d50a135ca188f3e8c7646c1cbf9dd96eac589493507154d8ef9d15",
-    "void-runner/iris-ambient.js": "f6ecfdf499e15219236efcb593a1d1a5ce7deea963a25ca9dd07ba68accb7b73",
+    "void-runner/iris-ambient.js": "7c4bf7a590735ff81ed167e4a63ae00843c47d21376fef4a4b18720410876dc6",
     "void-runner/item-catalog-editor.js": "93ac314724ad8abde7e8d4669e1ae3303ebd20f4de891b973dcefb5448acdd35",
     "void-runner/kestrel-model.js": "35bdc8435d7964ca6455213d035a7237ee7b6bd8bef57b4b7879f990e73d01ac",
     "void-runner/keymap.js": "b23df7d5bc5f5fcfed2711e419889ef59efcddb075c91444e60b0d326c3fa602",

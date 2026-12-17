@@ -96,8 +96,11 @@ test('the server connection has timed Iris cues even when the alley keypad just 
  const st=R.create(),jobKey='m009-ghost-in-the-network/advanced-hack';
  assert.ok(R.decide(st,{...base,hack:{key:'alley',t:4,hold:8}},100));
  const line=(t,opts={})=>R.decide(st,{...base,hack:{key:'inside',jobKey,t,hold:20},...opts},110+t);
- assert.equal(line(1),null);assert.equal(line(2,{enabled:false}),null);
- assert.equal(line(3).id,'iris-bark-joke-3');assert.equal(line(4),null);
+ assert.equal(line(0,{enabled:false}),null);assert.equal(line(.1,{busy:true}),null);
+ const start=line(.5);assert.equal(start.id,'iris-bark-server-stay');assert.equal(line(4),null);
+ const clip=JSON.parse(read('void-runner/assets/audio/voice/extra/manifest.json')).lines[start.id];
+ assert.equal(clip.text,start.text);assert.equal(clip.voiceId,'CvD6hF1BJzAFN428j1cO');
+ assert.match(start.text,/Stay by the panel/);assert.ok(fs.existsSync(path.join(root,'void-runner/assets/audio/voice',clip.file)));
  assert.equal(line(10,{busy:true}),null);assert.equal(line(10.5).id,'iris-bark-hack-3');
  assert.equal(line(16,{combat:true}),null);const last=line(17,{voice:false});
  assert.equal(last.id,'iris-bark-hack-1');assert.equal(last.speak,false);assert.equal(line(19),null);

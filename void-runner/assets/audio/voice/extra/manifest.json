@@ -1715,6 +1715,15 @@
    "source": "iris-ambient.js",
    "note": "owner-approved 21 Nov 2026; Iris's ambient Comms line (hack). Recorded with ElevenLabs eleven_v4, one take, sent dry: her android effect is applied live in voice-clips.js."
   },
+  "iris-bark-server-stay": {
+   "speaker": "iris",
+   "text": "Stay by the panel. I need twenty seconds to make the connection.",
+   "file": "extra/iris-bark-server-stay.ogg",
+   "voice": "Kristen (ElevenLabs)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "iris-ambient.js",
+   "note": "Mission 009 connection reminder. Recorded dry with ElevenLabs eleven_v4 for the live Iris effect."
+  },
   "iris-bark-sneak-1": {
    "speaker": "iris",
    "text": "Easy. Don't rush it.",
