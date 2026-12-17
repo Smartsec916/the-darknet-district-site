@@ -649,6 +649,8 @@
   function onLoaded(listener){listeners.add(listener);const off=()=>listeners.delete(listener);off.isSubscribed=()=>listeners.has(listener);return off;}
   const pending=()=>jobs.size+queue.length+[...scheduled].reduce((n,b)=>n+b.items.length,0);
 
+  // Transfer a prepared single-owner source to the proximity streamer, which will dispose it.
+  function takeContainer(id){const item=containers.get(id);if(!item)return null;containers.delete(id);return item.container;}
   function unload(id){const item=containers.get(id);if(item){item.container.dispose();containers.delete(id);}}
   // Told just before the loaded models are let go (a change of place), so whoever still shows a copy of one can take it down first: a copy left standing for one more
   // frame is drawn without its model and breaks that frame (Mission 006's security robot, riding the elevator down; the owner, 11 Dec 2026).
@@ -666,7 +668,7 @@
   // The loaded container for an id (for builders that place many copies themselves), or null.
   function container(id){return containers.get(id)?.container||null;}
   const api = {
-    models,unload,container,requestModel,loadContainer,createSceneModelProvider,loadPlugin,ownInstance,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,onLoaded,onRelease,get pending(){return pending();},get failed(){return new Map(failed);},
+    models,unload,container,takeContainer,requestModel,loadContainer,createSceneModelProvider,loadPlugin,ownInstance,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,onLoaded,onRelease,get pending(){return pending();},get failed(){return new Map(failed);},
     validate,
     leadInEnd,leadOutStart,trimLeadIn,keepTrim,
     unpack,

@@ -95590,7 +95590,7 @@
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 136,
+      "line": 146,
       "text": "free:()=>SEATS.filter(q=>!held.has(q.id)),at:table=>SEATS.filter(q=>q.table===table&&held.has(q.id)).map(q=>({seat:q,who:held.get(q.id)})),",
       "kind": "source-reference"
     },
@@ -103763,7 +103763,7 @@
     "void-runner/pod-playlist.js": "551f33d389b5090865394f22b1607761e72e711cdc5625e822a60b96f0fb77c1",
     "void-runner/police-patrol.js": "97e6f52dfaab4797addd3ed3184ce321b9f314b894d6cf69a8dbf51571b8839b",
     "void-runner/police-patrols.js": "57614ddd295db94f323c7dca1674392443cf43441c1c57d638b9aacc05064e1b",
-    "void-runner/preparation.js": "0ff6ed15f2e3d6a980f867b0fd3eabe2dc84b25bc07d8dadf2012e2c5063836b",
+    "void-runner/preparation.js": "b54284533e1d3af709097f17874d4b476b6b8a454dc62a88909c95eecaf6fe7f",
     "void-runner/progression.js": "327a4a30cc91f074c62286d4919b9bcfbe41e890737f3f375c4042e38e07b896",
     "void-runner/prologue-integration.js": "1ec8d1fcf97178c9a94dba4d62622928d1dfee597b359d08e4b5eb5d90d66fb7",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",

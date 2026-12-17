@@ -80,6 +80,7 @@
    if(v.id==='orig'){m.material=base;continue;}const c=variantMaterial(base,v);c.metadata={...(c.metadata||{}),npcVariantOf:base};m.material=c;}
   node.metadata={...(node.metadata||{}),variant:v.id};return v.id;
  }
- const api={VARIANTS,WORN,variantsOf,pick,find,colour,uniforms,apply,variantMaterial,GLSL,WGSL};
+ const preparedFor=material=>cache.get(material)?.values()||[];
+ const api={preparedFor,VARIANTS,WORN,variantsOf,pick,find,colour,uniforms,apply,variantMaterial,GLSL,WGSL};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNPCVariants=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

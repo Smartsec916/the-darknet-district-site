@@ -22,7 +22,7 @@
   try{return await action(task);}catch(error){controller.abort(error);throw error;}finally{tasks.delete(task);if(current===task)current=tasks.has(previous)?previous:null;}
  }
  async function prepareModel(asset,model,scene,task){
-  if(root.VoidAssets.container(asset))return;
+  const existing=root.VoidAssets.container(asset);if(existing)return existing;
   try{await run(async load=>{
    let pending;const cancel=()=>load.cancel();task.signal.addEventListener('abort',cancel,{once:true});
    try{task.check();await load.wait('assets',()=>pending=root.VoidAssets.load(asset,model,scene,load),model.src);}
@@ -32,6 +32,7 @@
    }
   });}
   catch(error){task.check();console.warn('[VOID optional model] '+asset+' unavailable on arrival',error.message);}
+  return root.VoidAssets.container(asset);
  }
  const api={limits,run,prepareModel,cancel(){for(const task of tasks)task.cancel();},get current(){return current;}};
  if(typeof module!=='undefined')module.exports=api;else root.VoidPreparation=api;
