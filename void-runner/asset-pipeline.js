@@ -184,16 +184,58 @@
   // Clones own skeletons (including their bone textures) and animation groups; materials stay with the container.
   // A copy's own face shapes (morph targets). instantiateModelsToScene gives each copied mesh its own manager, and each manager holds a GPU texture that disposing the
   // mesh does not free: every visit to an area with characters left a pair of them behind (site audit, 9 Dec 2026). Managers a mesh outside the copy still uses are left alone.
-  function ownMorphs(result) {
+  function ownMorphs(result,owner) {
     const meshes=new Set((result.rootNodes||[]).flatMap(n=>[n,...(n.getChildMeshes?.()||[])])),own=new Set();
     for(const m of meshes)if(m.morphTargetManager&&!m.isAnInstance)own.add(m.morphTargetManager);
-    return ()=>{if(!own.size)return;
+    // Keep exact manager identity evidence separate from animation and skeleton cleanup.
+    const retained=new Set();let finished=false,verify=()=>false;
+    try{
+      const scene=owner.getScene?.(),registry=scene?.morphTargetManagers,originalMeshes=scene?.meshes,tracked=[...own];
+      const valid=Array.isArray(result.rootNodes)&&result.rootNodes.every(n=>typeof n.getChildMeshes==='function')&&
+        Array.isArray(registry)&&Array.isArray(originalMeshes)&&tracked.every(manager=>registry.includes(manager)&&manager.getScene?.()===scene)&&
+        [...meshes].every(m=>!own.has(m.morphTargetManager)||originalMeshes.includes(m));
+      verify=()=>finished&&valid&&Array.isArray(scene.morphTargetManagers)&&Array.isArray(scene.meshes)&&tracked.every(manager=>{
+        const current=scene.morphTargetManagers;
+        if(retained.has(manager))return registry.includes(manager)&&current.includes(manager)&&
+          scene.meshes.some(m=>!meshes.has(m)&&!m.isDisposed()&&m.morphTargetManager===manager);
+        return !registry.includes(manager)&&!current.includes(manager);
+      });
+    }catch(e){}
+    const dispose=()=>{if(own.size){
       const scene=[...own][0].getScene?.();
-      for(const m of scene?.meshes||[])if(!meshes.has(m)&&!m.isDisposed()&&own.has(m.morphTargetManager))own.delete(m.morphTargetManager);
-      for(const manager of own)manager.dispose();own.clear();};
+      for(const m of scene?.meshes||[])if(!meshes.has(m)&&!m.isDisposed()&&own.has(m.morphTargetManager)){
+        retained.add(m.morphTargetManager);own.delete(m.morphTargetManager);
+      }
+      for(const manager of own)manager.dispose();own.clear();
+    }finished=true;};
+    dispose.verified=()=>{try{return verify()===true;}catch(e){return false;}};
+    return dispose;
+  }
+  const instanceMorphEvidence=new WeakMap();
+  function instanceMorphCleanupVerified(owner){
+    try{return instanceMorphEvidence.get(owner)?.()===true;}catch(e){return false;}
+  }
+  // Separate exact registry evidence for the copy's animation groups and skeletons. A callback returning is not proof of removal.
+  const instanceAnimationEvidence=new WeakMap();
+  function instanceAnimationCleanupVerified(owner){
+    try{return instanceAnimationEvidence.get(owner)?.()===true;}catch(e){return false;}
   }
   function ownInstance(result, owner) {
-    let disposed=false;const morphs=ownMorphs(result);
+    let disposed=false;const morphs=ownMorphs(result,owner);
+    try{
+      const previous=instanceMorphEvidence.get(owner);
+      instanceMorphEvidence.set(owner,()=>disposed&&(!previous||previous())&&morphs.verified());
+    }catch(e){instanceMorphEvidence.set(owner,()=>false);}
+    try{
+      const previous=instanceAnimationEvidence.get(owner);
+      const scene=owner.getScene?.(),kinds=['animationGroups','skeletons'];
+      const tracked=kinds.map(key=>({key,registry:scene?.[key],items:Array.isArray(result[key])?result[key].slice():null}));
+      const valid=tracked.every(({registry,items})=>Array.isArray(registry)&&items!==null&&items.every(item=>item&&registry.includes(item)));
+      instanceAnimationEvidence.set(owner,()=>disposed&&valid&&(!previous||previous())&&tracked.every(({key,registry,items})=>{
+        const current=scene[key];
+        return Array.isArray(current)&&items.every(item=>!registry.includes(item)&&!current.includes(item));
+      }));
+    }catch(e){instanceAnimationEvidence.set(owner,()=>false);}
     const dispose=()=>{if(disposed)return;disposed=true;
       for(const g of result.animationGroups||[]){g.stop();g.dispose();}
       for(const s of result.skeletons||[])s.dispose();
@@ -206,6 +248,9 @@
   function instance(id, parent, only) {
     const item = containers.get(id);
     if (!item) return null;
+    return instantiateOwned(item,id,parent,only);
+  }
+  function instantiateOwned(item,id,parent,only) {
     const result = keepTrim(item.container, item.container.instantiateModelsToScene(name => id + '-' + name, false)),
       node = new BABYLON.TransformNode(id + '-model', parent.getScene()),
       asset = new BABYLON.TransformNode(id + '-asset', parent.getScene());
@@ -225,6 +270,325 @@
     ownInstance(result,node);
     return node;
   }
+  // Private guard asset pool for a single isolated scene. It uses the same
+  // validated importer and clone bookkeeping as ordinary assets, but never
+  // registers a container, request or listener in the shared scene cache.
+  // Close only after the gate releases its clones and subscriptions. A
+  // completed drain is not independent renderer/scene disposal evidence.
+  function createSceneModelProvider(scene,{load=loadContainer,verifyTextureDisposal=false,verifyOriginalAssetDisposal=false,verifyTextureCacheDisposal=false}={}){
+    if(!scene||scene.isDisposed!==false||typeof load!=='function')throw Error('Invalid private model scene');
+    const requests=new Map(),ready=new Map(),failed=new Map(),listeners=new Set(),instances=new Set(),disposeFailed=new Set();
+    let closing=false,uncertain=false,creating=false,draining=false;
+    if(typeof verifyTextureDisposal!=='boolean')throw Error('Invalid private texture audit option');
+    if(typeof verifyOriginalAssetDisposal!=='boolean')throw Error('Invalid private original asset audit option');
+    if(typeof verifyTextureCacheDisposal!=='boolean'||(verifyTextureCacheDisposal&&!verifyTextureDisposal))
+      throw Error('Invalid private texture cache audit option');
+    // Engine cache identities are bookkeeping evidence, not physical GPU memory.
+    // Never evict or dispose an engine cache entry directly. Attribute only
+    // handles observed on our own original wrappers after the pool baseline.
+    const cacheEngine=verifyTextureCacheDisposal?scene.getEngine?.():null;
+    const cacheReader=cacheEngine?.getLoadedTexturesCache;
+    const observedCacheHandles=new Set();
+    function readCache(){
+      if(!cacheEngine||typeof cacheReader!=='function'||cacheEngine.getLoadedTexturesCache!==cacheReader)
+        throw Error('Missing original private engine cache reader');
+      const list=cacheReader.call(cacheEngine);
+      if(!Array.isArray(list))throw Error('Invalid private engine cache registry');
+      return new Set(list);
+    }
+    function liveForeignWrappers(){
+      if(!Array.isArray(cacheEngine.scenes))throw Error('Invalid engine scene registry');
+      const wrappers=[];
+      for(const other of cacheEngine.scenes){
+        if(other===scene||other.isDisposed===true)continue;
+        if(other.isDisposed!==false||!Array.isArray(other.textures))throw Error('Unconfirmed foreign scene textures');
+        for(const wrapper of other.textures){
+          if(typeof wrapper?.getInternalTexture!=='function')throw Error('Unconfirmed foreign texture handle');
+          const handle=wrapper.getInternalTexture();
+          if(handle)wrappers.push({other,wrapper,handle});
+        }
+      }
+      return wrappers;
+    }
+    const cacheBaseline=verifyTextureCacheDisposal?readCache():null;
+    const preservedCache=verifyTextureCacheDisposal?liveForeignWrappers().filter(row=>cacheBaseline.has(row.handle)):[];
+    function observeCacheHandles(rows){
+      if(!verifyTextureCacheDisposal)return;
+      const cache=readCache();
+      for(const {texture} of rows){
+        if(typeof texture.getInternalTexture!=='function')throw Error('Unconfirmed private texture handle');
+        const handle=texture.getInternalTexture();
+        if(handle&&cache.has(handle)&&!cacheBaseline.has(handle))observedCacheHandles.add(handle);
+      }
+    }
+    function confirmTextureCacheDisposal(){
+      if(!verifyTextureCacheDisposal||!closing||uncertain||ready.size||scene.isDisposed!==true)return false;
+      try{
+        const cache=readCache(),foreign=liveForeignWrappers(),handles=new Set(foreign.map(row=>row.handle));
+        // A genuinely shared handle may remain cached, but only while a
+        // surviving foreign scene wrapper still owns the exact same identity.
+        if([...observedCacheHandles].some(handle=>cache.has(handle)&&!handles.has(handle)))return false;
+        // Preserve baseline handles still referenced by the same live foreign
+        // wrapper. Natural source-scene retirement or texture replacement is
+        // not a private-pool leak.
+        return preservedCache.every(row=>!foreign.some(now=>now.other===row.other&&now.wrapper===row.wrapper&&now.handle===row.handle)||cache.has(row.handle));
+      }catch{return false;}
+    }
+    const textureOwners=new WeakMap(),originalAssetOwners=new WeakMap();
+    const originalAssetKeys=['meshes','transformNodes','materials'];
+    const originalRigKeys=['skeletons','animationGroups'],originalRigOwners=new WeakMap();
+    const live=()=>scene.isDisposed===false;
+    const failure=(id,error)=>{failed.set(id,String(error?.message||error));uncertain=true;return false;};
+    function container(id){return !closing&&live()?ready.get(id)?.container||null:null;}
+    function requestModel(id,def,requestedScene=scene){
+      if(closing||!live()||requestedScene!==scene||typeof id!=='string'||!id.trim()||typeof def?.src!=='string'||!def.src.trim())return Promise.resolve(false);
+      const spec=Object.freeze({src:def.src,scale:def.scale||1,yaw:def.yaw||0});
+      if(!Number.isFinite(spec.scale)||spec.scale<=0||!Number.isFinite(spec.yaw))return Promise.resolve(false);
+      const previous=requests.get(id);
+      if(previous)return previous.spec.src===spec.src&&previous.spec.scale===spec.scale&&previous.spec.yaw===spec.yaw?previous.promise:Promise.resolve(false);
+      const record={spec,pending:true,promise:null};
+      // Register before calling the importer, including synchronous reentry.
+      record.promise=Promise.resolve().then(async()=>{
+        if(closing||!live())return false;
+        let c;
+        try{
+          c=await load(spec,scene,undefined,id);
+          if(!c||c.scene!==scene||typeof c.dispose!=='function'||[...ready.values()].some(item=>item.container===c))
+            return failure(id,'Unconfirmed private model ownership');
+          const item={container:c,def:spec,registeredTextures:new Set(),textureRegistry:null,textureRegistrationFailed:false,textureAudit:null,originalAssetAuditFailed:false,originalAssetAudit:null,originalRigAudit:null};
+          ready.set(id,item);
+          if(verifyTextureDisposal){
+            try{armTextureAudit(item);}catch(e){item.textureRegistrationFailed=true;return failure(id,e);}
+          }
+          if(verifyOriginalAssetDisposal){
+            try{armOriginalAssetAudit(item);armOriginalRigAudit(item);}catch(e){item.originalAssetAuditFailed=true;return failure(id,e);}
+          }
+          if(closing||!live())return false;
+          for(const listener of [...listeners])if(!closing&&live()&&listeners.has(listener))try{listener(id,true);}catch(e){}
+          return !closing&&live();
+        }catch(e){return failure(id,e);}
+      }).finally(()=>{record.pending=false;});
+      requests.set(id,record);
+      return record.promise;
+    }
+    function onLoaded(listener){
+      if(!closing&&live()&&typeof listener==='function')listeners.add(listener);
+      const off=()=>listeners.delete(listener);off.isSubscribed=()=>listeners.has(listener);return off;
+    }
+    // Strict private destination pools preserve original detached wrapper
+    // identities at import, before clone or registry mutation. A successful
+    // container.dispose() return is not independent disposal evidence.
+    function armTextureAudit(item){
+      const list=item.container.textures;
+      if(!Array.isArray(list)||new Set(list).size!==list.length)throw Error('Unconfirmed original private texture list');
+      const rows=list.map(texture=>{
+        if(!texture||texture.getScene?.()!==scene||typeof texture.dispose!=='function')throw Error('Unconfirmed original private texture owner');
+        const other=textureOwners.get(texture);
+        if(other){other.textureRegistrationFailed=true;throw Error('Original private texture claimed twice');}
+        const observable=texture.onDisposeObservable;
+        if(typeof observable?.addOnce!=='function'||!Array.isArray(observable.observers))throw Error('Missing original private texture disposal observable');
+        return {texture,observable,observer:null,disposed:false};
+      });
+      item.textureAudit={list,rows};
+      observeCacheHandles(rows);
+      for(const row of rows){
+        textureOwners.set(row.texture,item);
+        row.observer=row.observable.addOnce(()=>{row.disposed=true;});
+        if(!row.observer||!row.observable.observers.includes(row.observer)||row.disposed)throw Error('Cannot observe original private texture disposal');
+      }
+    }
+    function requireTextureAudit(item){
+      const audit=item.textureAudit,list=item.container.textures;
+      if(!audit||list!==audit.list||!Array.isArray(list)||list.length!==audit.rows.length||
+        new Set(list).size!==list.length||audit.rows.some(row=>!list.includes(row.texture)||
+        row.texture.getScene?.()!==scene||textureOwners.get(row.texture)!==item||row.disposed||
+        row.texture.onDisposeObservable!==row.observable||!Array.isArray(row.observable.observers)||
+        !row.observable.observers.includes(row.observer)))throw Error('Original private texture ownership changed before disposal');
+      observeCacheHandles(audit.rows);
+    }
+    // Observe original detached mesh, node and material identities before
+    // instantiation. Clearing a container list alone is not disposal proof.
+    function armOriginalAssetAudit(item){
+      const seen=new Set();
+      const groups=originalAssetKeys.map(key=>{
+        const list=item.container[key];
+        if(!Array.isArray(list)||!Array.isArray(scene[key]))throw Error('Unconfirmed original private '+key+' registry');
+        const rows=list.map(asset=>{
+          if(!asset||asset.getScene?.()!==scene||typeof asset.dispose!=='function'||seen.has(asset))
+            throw Error('Unconfirmed original private '+key+' ownership');
+          seen.add(asset);
+          const other=originalAssetOwners.get(asset);
+          if(other){other.originalAssetAuditFailed=true;throw Error('Original private asset claimed twice');}
+          const observable=asset.onDisposeObservable;
+          if(typeof observable?.addOnce!=='function'||!Array.isArray(observable.observers))
+            throw Error('Missing original private asset disposal observable');
+          return {asset,observable,observer:null,disposed:false};
+        });
+        return {key,list,rows};
+      });
+      item.originalAssetAudit=groups;
+      for(const {rows} of groups)for(const row of rows){
+        originalAssetOwners.set(row.asset,item);
+        row.observer=row.observable.addOnce(()=>{row.disposed=true;});
+        if(!row.observer||!row.observable.observers.includes(row.observer)||row.disposed)
+          throw Error('Cannot observe original private asset disposal');
+      }
+    }
+    function requireOriginalAssetAudit(item){
+      const groups=item.originalAssetAudit;
+      if(!groups||groups.some(({key,list,rows})=>item.container[key]!==list||
+        !Array.isArray(scene[key])||list.length!==rows.length||new Set(list).size!==list.length||
+        rows.some(row=>!list.includes(row.asset)||row.asset.getScene?.()!==scene||
+          originalAssetOwners.get(row.asset)!==item||row.disposed||
+          row.asset.onDisposeObservable!==row.observable||!Array.isArray(row.observable.observers)||
+          !row.observable.observers.includes(row.observer))))
+        throw Error('Original private asset ownership changed');
+    }
+    function originalAssetsDisposed(item){
+      return item.originalAssetAudit?.every(({key,rows})=>Array.isArray(scene[key])&&
+        rows.every(row=>row.disposed&&!scene[key].includes(row.asset)))===true;
+    }
+    // Detached rigs do not consistently expose disposal observables. Observe the
+    // exact original method, rather than treating registry removal as proof.
+    function rigScene(rig){return typeof rig.getScene==='function'?rig.getScene():rig._scene;}
+    function armOriginalRigAudit(item){
+      const seen=new Set();
+      const groups=originalRigKeys.map(key=>{
+        const list=item.container[key];
+        if(!Array.isArray(list)||!Array.isArray(scene[key]))throw Error('Unconfirmed original private '+key+' registry');
+        const rows=list.map(rig=>{
+          if(!rig||rigScene(rig)!==scene||typeof rig.dispose!=='function'||seen.has(rig))
+            throw Error('Unconfirmed original private '+key+' ownership');
+          seen.add(rig);
+          const other=originalRigOwners.get(rig);
+          if(other){other.originalAssetAuditFailed=true;throw Error('Original private rig claimed twice');}
+          return {rig,release:rig.dispose,calls:0,completed:0,foreign:0,wrapper:null};
+        });
+        return {key,list,rows};
+      });
+      item.originalRigAudit=groups;
+      for(const {rows} of groups)for(const row of rows){
+        originalRigOwners.set(row.rig,item);
+        row.wrapper=function(...args){
+          row.calls++;
+          if(this!==row.rig){row.foreign++;return row.release.apply(this,args);}
+          const result=row.release.apply(this,args);
+          if(result!==false)row.completed++;
+          return result;
+        };
+        row.rig.dispose=row.wrapper;
+        if(row.rig.dispose!==row.wrapper)throw Error('Cannot observe original private rig disposal');
+      }
+    }
+    function requireOriginalRigAudit(item,beforeMount=false){
+      const groups=item.originalRigAudit;
+      if(!groups||groups.some(({key,list,rows})=>item.container[key]!==list||
+        !Array.isArray(scene[key])||list.length!==rows.length||new Set(list).size!==list.length||
+        rows.some(row=>!list.includes(row.rig)||rigScene(row.rig)!==scene||
+          originalRigOwners.get(row.rig)!==item||row.calls!==0||
+          typeof row.rig.dispose!=='function'||(beforeMount&&row.rig.dispose!==row.wrapper))))
+        throw Error('Original private rig ownership changed');
+    }
+    function originalRigsDisposed(item){
+      return item.originalRigAudit?.every(({key,rows})=>Array.isArray(scene[key])&&
+        rows.every(row=>row.calls===1&&row.completed===1&&row.foreign===0&&!scene[key].includes(row.rig)))===true;
+    }
+    // Babylon 8.26 registers shared materials when instantiating a detached
+    // container, but not their texture wrappers. Register only the exact
+    // private container textures before mounting; never add source nodes.
+    function registerPrivateTextures(item){
+      const textures=item.container.textures??[];
+      if(!Array.isArray(textures))throw Error('Unconfirmed private texture list');
+      if(!textures.length)return;
+      const registry=scene.textures;
+      if(!Array.isArray(registry)||typeof scene.addTexture!=='function'||
+        (item.textureRegistry&&item.textureRegistry!==registry))throw Error('Unconfirmed private texture registry');
+      const exact=new Set(textures);
+      for(const texture of exact){
+        if(!texture||texture.getScene?.()!==scene||typeof texture.dispose!=='function')
+          throw Error('Unconfirmed private texture ownership');
+        for(const other of ready.values())if(other!==item&&other.container.textures?.includes(texture)){
+          other.textureRegistrationFailed=true;
+          throw Error('Private texture claimed by another container');
+        }
+      }
+      item.textureRegistry=registry;
+      for(const texture of exact){
+        item.registeredTextures.add(texture);
+        if(!registry.includes(texture))scene.addTexture(texture);
+        if(scene.textures!==registry||registry.filter(t=>t===texture).length!==1)
+          throw Error('Unconfirmed private texture registration');
+      }
+    }
+    function instance(id,parent){
+      if(closing||creating||!live()||parent?.getScene?.()!==scene||parent.isDisposed?.()!==false)return null;
+      const item=ready.get(id);if(!item||item.container.scene!==scene)return null;
+      if(item.textureRegistrationFailed||item.originalAssetAuditFailed)return null;
+      creating=true;
+      try{
+        try{if(verifyOriginalAssetDisposal){requireOriginalAssetAudit(item);requireOriginalRigAudit(item,true);}}catch(error){
+          item.originalAssetAuditFailed=true;failure(id,error);return null;
+        }
+        try{if(verifyTextureDisposal)requireTextureAudit(item);registerPrivateTextures(item);}catch(error){
+          item.textureRegistrationFailed=true;failure(id,error);return null;
+        }
+        const node=instantiateOwned(item,id,parent);
+        if(!node||node.getScene?.()!==scene){uncertain=true;return null;}
+        instances.add(node);
+        if(closing||!live()){node.dispose(false,false);return null;}
+        return node;
+      }catch(e){uncertain=true;return null;}
+      finally{creating=false;}
+    }
+    function dispose(){
+      closing=true;
+      if(draining||creating||!live()||listeners.size||[...requests.values()].some(r=>r.pending))return false;
+      draining=true;
+      try{
+        // Refuse to release shared-within-this-pool materials under a live
+        // guard, or under a clone whose rig/morph cleanup is unconfirmed.
+        for(const node of instances)if(node.isDisposed?.()!==true||
+          !instanceAnimationCleanupVerified(node)||!instanceMorphCleanupVerified(node))return false;
+        for(const [id,item] of ready){
+          if(disposeFailed.has(item.container)||item.textureRegistrationFailed||item.originalAssetAuditFailed)continue;
+          try{
+            const c=item.container;
+            if(c.scene!==scene)throw Error('Unconfirmed private container ownership');
+            if(verifyTextureDisposal)requireTextureAudit(item);
+            if(verifyOriginalAssetDisposal){requireOriginalAssetAudit(item);requireOriginalRigAudit(item);}
+            // Older Babylon AssetContainer scene-disposal observers can call
+            // dispose again even after explicit drain. Protect only this owned
+            // container, not the scene observer list or the shared cache.
+            const release=c.dispose;
+            let invoked=false,finished=false,result;
+            const once=function(){
+              if(invoked)return finished?result:false;
+              invoked=true;
+              result=release.call(c);
+              finished=true;
+              return result;
+            };
+            c.dispose=once;
+            if(c.dispose!==once||once()===false)throw Error('Unconfirmed private container disposal');
+            if(item.textureRegistry&&(scene.textures!==item.textureRegistry||
+              [...item.registeredTextures].some(t=>item.textureRegistry.includes(t))))
+              throw Error('Private container retained registered textures');
+            if(verifyTextureDisposal&&(!Array.isArray(scene.textures)||item.textureAudit.rows.some(row=>!row.disposed||scene.textures.includes(row.texture))))
+              throw Error('Original private texture disposal not independently observed');
+            if(verifyOriginalAssetDisposal&&!originalAssetsDisposed(item))
+              throw Error('Original private asset disposal not independently observed');
+            if(verifyOriginalAssetDisposal&&!originalRigsDisposed(item))
+              throw Error('Original private rig disposal not independently observed');
+            ready.delete(id);
+          }catch(e){disposeFailed.add(item.container);failure(id,e);}
+        }
+        return !uncertain&&ready.size===0;
+      }catch(e){uncertain=true;return false;}
+      finally{draining=false;}
+    }
+    return Object.freeze({ownsScene:target=>target===scene&&live()&&!closing,container,requestModel,onLoaded,instance,dispose,confirmTextureCacheDisposal,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,get failed(){return new Map(failed);}});
+  }
+
   async function prepare(scene, definitions, task) {
     release();const gen=generation,later=[],missed=[];
     await Promise.all(Object.entries(definitions).map(async ([id,def])=>{
@@ -282,7 +646,7 @@
     pump();
   }
   // Called with a model id whenever a background model becomes available for the current scene.
-  function onLoaded(listener){listeners.add(listener);return ()=>listeners.delete(listener);}
+  function onLoaded(listener){listeners.add(listener);const off=()=>listeners.delete(listener);off.isSubscribed=()=>listeners.has(listener);return off;}
   const pending=()=>jobs.size+queue.length+[...scheduled].reduce((n,b)=>n+b.items.length,0);
 
   function unload(id){const item=containers.get(id);if(item){item.container.dispose();containers.delete(id);}}
@@ -302,7 +666,7 @@
   // The loaded container for an id (for builders that place many copies themselves), or null.
   function container(id){return containers.get(id)?.container||null;}
   const api = {
-    models,unload,container,requestModel,loadContainer,loadPlugin,ownInstance,onLoaded,onRelease,get pending(){return pending();},get failed(){return new Map(failed);},
+    models,unload,container,requestModel,loadContainer,createSceneModelProvider,loadPlugin,ownInstance,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,onLoaded,onRelease,get pending(){return pending();},get failed(){return new Map(failed);},
     validate,
     leadInEnd,leadOutStart,trimLeadIn,keepTrim,
     unpack,

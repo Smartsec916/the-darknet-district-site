@@ -72,7 +72,7 @@ test('the office mission and the North Gate are guarded by the robot (the owner,
  const story=read('void-runner/main-story.js');for(const id of ['hall-guard'])assert.match(story,new RegExp("\\{id:'"+id+"',at:'veyra/office',figure:'robot',"),id+' is a robot');
  assert.equal(Q.GATES.find(g=>g.id==='north').guard,'robot');
  const gates=read('void-runner/ncz-gates.js');assert.match(gates,/p\.kind==='function'\|\|p\.kind==='robot'/,'a robot gate is built by the one robot builder');
- const zi=read('void-runner/zone-integration.js');assert.match(zi,/F\.model==='robot'&&root\.VoidCorporateActors\?\.wear/);assert.match(zi,/wearing\?\.dispose\(\);\}catch\{\}node\.dispose\(false,true\)/,'the shared model is released before the figure disposes its own materials');
+ const zi=read('void-runner/zone-integration.js');assert.match(zi,/F\.model==='robot'&&root\.VoidCorporateActors\?\.wear/);assert.match(zi,/wearing\?\.dispose\(\);\}catch\{\}node\.dispose\(false,false\)/,'the shared model is released before the figure root disposes geometry without shared materials');
 });
 
 test('the robots carry a rifle (the owner, 10 Dec 2026: "Give the robots a rifle"): one registry entry, the game\'s own rifle model, in the right hand',()=>{
@@ -81,7 +81,7 @@ test('the robots carry a rifle (the owner, 10 Dec 2026: "Give the robots a rifle
  assert.ok(fs.existsSync(path.join(root,'void-runner',H.src)),'the rifle model is in the repository: '+H.src);
  assert.equal(H.pos.length,3);assert.equal(H.quat.length,4);assert.ok(Math.abs(Math.hypot(...H.quat)-1)<.01,'a unit rotation');assert.equal(H.muzzle.length,3);assert.ok(H.muzzle[2]>.8&&H.muzzle[1]>1.3,'the barrel ends in front of the robot at shoulder height while it aims');
  // a robot model without `held` is simply unarmed, and a builder can ask for an unarmed robot: nothing forces the rifle
- const act=read('void-runner/corporate-actors.js');assert.match(act,/if\(gone\|\|gun\|\|!node\|\|!H\|\|r\.unarmed\)return;/);
+ const act=read('void-runner/corporate-actors.js');assert.match(act,/if\(gone\|\|observerStopRequested\|\|gun\|\|!node\|\|!H\|\|r\.unarmed\)return;/);
  for(const f of fs.readdirSync(path.join(root,'void-runner')).filter(f=>f.endsWith('.js')&&f!=='crowd.js'))assert.ok(!read('void-runner/'+f).includes("'robot:rifle'"),f+' does not name the rifle asset: the registry does');
  assert.match(read('void-runner/zone-integration.js'),/robotModel\?\.\(\)\.held\?\.muzzle/,'an armed robot fires from its rifle\'s muzzle');
 });
