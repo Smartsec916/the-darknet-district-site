@@ -151,3 +151,16 @@ Keep separate commits, update this handoff at each completed stage, and do not c
 
 ## 22 Nov — collapsed room editor checkpoint
 - Added optional Advanced room dialogue controls using canonical place options; room-only drafts accepted; existing exact audio matching preserved. 9 Node checks and 3 Python schema tests passed. Runtime adapter, room boundary/occlusion, playback, multiplayer and real browser verification still required. Do not deploy this draft. Crowd-density increment separated into PR #501.
+
+
+## December 17, 2026 — scheduled queue checkpoint
+
+**Stage 1 remains in progress. #671 implementation checklist: 3/5 (60%); release verification: 0%.** The exact candidate `572aaebe14d56d54d6ab95c205c0d6ca3a918716` completed native Tests run `46444859869` with all six jobs successful: Node unit tests, Python API tests, Babylon stabilization smoke, NPC rig repair, food-stand browser integration, and Chromium/Firefox visual editor. Associated Pages workflow `46444859521` completed its build successfully; its deploy job was **skipped** because this is a pull-request run. Do not describe that workflow as a production deployment.
+
+The passing suite validates the current mounted-node pin/lifecycle regression candidate and existing integration suites. It does **not** validate autonomous physical gate traversal or persistent itinerary continuation, which remain unimplemented. Remaining work: (4) implement approach, physical door entry, collision-verified crossing and destination receipt under current scene/controller/scanner authority, including cancellation, account/scene invalidation and safe teardown; (5) persist and resume ordered multi-stop Tier 2/3 itineraries/residence visits without teleporting, mission bypass or Tier 1 cross-area wandering. Then run real Babylon traversal and authenticated two-client contention/mission-priority tests. Preserve published content, player data, ordinary NPC interaction isolation and current mission priority.
+
+**Production deployment state:** current main commit `bff67549cda06721bb56202d8cf3b382902bf9fb` has successful push Tests run `49424339842` and site workflow `49424339843`; the latter's build and deploy jobs both succeeded. This is main's existing deployment, not a deployment of #671. No #671 merge or deployment occurred in this checkpoint. Public authenticated gameplay was not independently exercised here.
+
+**Owner additions reconciled:** #715 is merged and `tests/interdiction-hud.test.cjs` covers both three-second red INTERDICTED and green INTERDICTION CLEAR transitions, including successful warp escape and interrupted escape. The multiplayer skirmish handoff says PR #717 is live and records a two-account private-lobby/chat/team-battle/score/respawn test. Neither item should be rebuilt as duplicate work. Skirmish lobby implementation is therefore marked complete pending any later regression request; achievements/reward integration remains separate and must not be inferred from skirmish match completion.
+
+Next action remains Stage 1 physical traversal/receipt and itinerary continuation. No paid AI usage, credential assumption, player-data mutation or live release was made.
