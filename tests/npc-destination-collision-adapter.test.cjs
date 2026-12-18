@@ -55,3 +55,34 @@ test('throwing or non-boolean collision result never allows a step',()=>{
  }
  assert.equal(f.check(NaN,0,f.scope),true);
 });
+
+ // Exercise the real authored quarter layouts, not just the small synthetic fixture.
+ const Q=require('../void-runner/ncz-quarters.js');
+ const city=require('../void-runner/neochinatown.js');
+ const routes=Q.GATES.filter(g=>!g.shut&&g.ends.lo?.quarter&&g.ends.hi?.quarter&&g.ends.lo.quarter!==g.ends.hi.quarter)
+  .flatMap(g=>Q.lanesOf(g.id).filter(l=>l.kind==='foot').flatMap(l=>['lo','hi'].map(end=>({g,l,end}))));
+ test('authored inter-quarter foot routes include both directions of the current eight lanes',()=>{
+  assert.ok(routes.length>=16);
+ });
+ for(const {g,l,end} of routes){
+  const quarter=g.ends[end].quarter;
+  test('authored destination collision: '+l.key+' into '+quarter,()=>{
+   const layout=city.layout('street',quarter),solids=Q.solids(quarter),door=l.doors[end],scope={quarter,solids};
+   const check=createDestinationCollision({Q,layoutFor:q=>city.layout('street',q),collision:blocked});
+   assert.equal(check(door.x,door.z,scope),true,'closed exit must block');
+   const gateDoor=solids.find(s=>s.id===door.id);
+   assert.ok(gateDoor);
+   gateDoor.open=true;
+   const sign=end==='lo'?-1:1,x=door.x+(g.axis==='x'?1.1*sign:0),z=door.z+(g.axis==='z'?1.1*sign:0);
+   const n=Math.ceil(Math.hypot(x-l.mid[0],z-l.mid[1])/.12);
+   for(let i=0;i<=n;i++){
+    const px=l.mid[0]+(x-l.mid[0])*i/n,pz=l.mid[1]+(z-l.mid[1])*i/n;
+    assert.equal(check(px,pz,scope),false,'blocked authored exit sample '+i+' of '+n);
+   }
+   const far=l.doors[end==='lo'?'hi':'lo'];
+   assert.equal(check(far.x,far.z,scope),true,'far door must stay shut');
+   assert.equal(layout.solids.find(s=>s.id===door.id).open,false,'authored layout must remain unchanged');
+   gateDoor.open=false;
+   assert.equal(check(door.x,door.z,scope),true,'reclosed exit must block');
+  });
+ }
