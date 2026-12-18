@@ -68,7 +68,8 @@ body :is(button, [role="button"], input[type="button"], input[type="submit"], .p
 }
 
 :is(button,a[role="button"])[data-choice-key]:not([data-choice-key=""])::before {
-  content: "[" attr(data-choice-key) "] ";
+  /* aria-keyshortcuts carries the key. Keep the badge out of the button name. */
+  content: "[" attr(data-choice-key) "] " / "";
   font-variant-numeric: tabular-nums;
 }
 #campaign-save-status{position:fixed;right:1rem;top:4.5rem;z-index:300;padding:.35rem .65rem;background:#0c1b23;color:#c9ebed;border-left:2px solid #61eee9;font:12px monospace;pointer-events:none}
