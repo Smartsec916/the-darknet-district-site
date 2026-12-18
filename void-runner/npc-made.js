@@ -990,12 +990,26 @@
   // No tick, scan, asset import or automatic acquisition is initiated here.
   let stagingGateDestination=false,stagedGateDestination=null,stagedGateApi=null,stagedGateFrameBusy=false,stagedGateStopRequested=false;
   function stageGateDestinationTransfer(deps={}){
-   if(stagingGateDestination||stagedGateDestination||!ownedDriver||!sourceLedger||!destinationRegistry||
+   if(stagingGateDestination||!ownedDriver||!sourceLedger||!destinationRegistry||
       typeof rendererSceneEvidence?.register!=='function'||typeof rendererSceneEvidence?.confirm!=='function')return null;
+   const previous=stagedGateDestination;
    stagingGateDestination=true;
    try{
     const api=root.VoidNpcDestination;
-    const current=()=>gateSourcePolicy()===ownedDriver&&root.VoidNpcDestination===api;
+    // A completed pump may be replaced only by a fresh explicit renderer
+    // request while its exact promoted owner is safely retained and the
+    // source driver has no outstanding claim or settlement.
+    const bound=()=>!disposed&&stagedGateDestination===previous&&
+     (!previous||(stagedGateApi===api&&stagedGateOptedIn()&&!stagedGateFrameBusy&&!stagedGateStopRequested))&&
+     gateSourcePolicy()===ownedDriver&&root.VoidNpcDestination===api;
+    if(!bound()||(previous&&previous.status()!=='retained'))return null;
+    const retained=previous?.retainedOwner?.();
+    const settled=()=>!previous||!!retained&&retained.account===mountedAccount&&retained.session===mountedSession&&
+     previous.status()==='retained'&&previous.retainedOwner()===retained&&
+     ownedDriver.hasOutstandingSourceWork?.()===false&&
+     destinationRegistry.retainedOwner?.(retained.actor)===retained&&sourceLedger.read(mountedAccount,retained.actor)===retained&&
+     ownedDriver.hasOutstandingSourceWork?.()===false&&previous.status()==='retained';
+    const current=()=>bound()&&settled()&&bound();
     if(!current()||typeof api?.createReservedDestinationController!=='function'||
        typeof api.createReservedDestinationTransfer!=='function')return null;
     const {Q,buildGate,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement}=deps;
@@ -1011,13 +1025,14 @@
     if(!current())return null;
     const transfer=api.createReservedDestinationTransfer({sourceDriver:ownedDriver,controller,registry:destinationRegistry,sourceActors:self});
     if(!current()){transfer.requestStop();return null;}
-    // Until verified cleanup and onward-leg admission exist, this mount
-    // must not replace an existing pump even when it reports blocked.
+    // Never replace a blocked, active or ambiguous pump. A retained
+    // destination remains owned by its session registry, not the new pump.
     stagedGateDestination=transfer;stagedGateApi=api;
     return transfer;
    }catch{return null;}finally{stagingGateDestination=false;}
   }
-  // Drive only a single-use pump explicitly staged by the trusted mount.
+  // Drive only the current single-use pump explicitly staged by the trusted mount.
+  // A completed pump can be explicitly rearmed, never automatically on a tick.
   // No ordinary street enables acquisition: its generation remains null.
   function stagedGateOptedIn(){
    return Number.isSafeInteger(sourceGeneration)&&sourceGeneration>0;

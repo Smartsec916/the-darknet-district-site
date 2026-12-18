@@ -85,14 +85,16 @@ test('refused owned cancellation never falls back to raw controller release',()=
 function stagedDestinationFixture(sourceText,{registry=true,evidence=true,generation=1}={}){
  const a=sourceText.indexOf('  let stagingGateDestination=false,'),b=sourceText.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
- const ownedDriver={},self={},session={},user={uid:'pilot'},engine={},B={},A={},looks={},destinationRegistry=registry?{}:null;
+ let outstanding=false,retained=null;
+ const ownedDriver={hasOutstandingSourceWork:()=>outstanding},self={},session={},user={uid:'pilot'},engine={},B={},A={},looks={},destinationRegistry=registry?{retainedOwner:()=>retained}:null;
  let actualSession=session,actualUser=user,active=true,controllerCalls=0,transferCalls=0,stops=0,controllerHook=()=>{},transferHook=()=>{};
- const owner={account:'pilot',actor:'monk',session},sourceLedger={read:(account,actor)=>account==='pilot'&&actor==='monk'?owner:null};
+ const owner={account:'pilot',actor:'monk',session};let row=owner;
+ const sourceLedger={read:(account,actor)=>account==='pilot'&&actor==='monk'?row:null};
  let controllerOptions,transferOptions,phase='waiting',advanceHook=()=>phase;
  const frames=[];
- const controller={},transfer={requestStop(){stops++;},status:()=>phase,advance(dt,time){frames.push([dt,time]);return advanceHook();}};
- const api={createReservedDestinationController(o){controllerCalls++;controllerOptions=o;controllerHook();return controller;},
-  createReservedDestinationTransfer(o){transferCalls++;transferOptions=o;transferHook();return transfer;}};
+ const controller={},transfer={requestStop(){stops++;},status:()=>phase,retainedOwner:()=>phase==='retained'?owner:null,advance(dt,time){frames.push([dt,time]);return advanceHook();}};
+ const api={createReservedDestinationController(o){controllerCalls++;controllerOptions=o;controllerHook();return controllerCalls===1?controller:{};},
+  createReservedDestinationTransfer(o){transferCalls++;transferOptions=o;transferHook();return transferCalls===1?transfer:{requestStop(){stops++;},status:()=> 'waiting',advance(dt,time){frames.push([dt,time]);return 'waiting';}};}};
  const root={VoidNpcDestination:api},scene={getEngine:()=>engine};
  const rendererSceneEvidence=evidence?Object.freeze({register:()=>true,confirm:()=>true}):null;
  const dependencies={ownedDriver,sourceLedger,destinationRegistry,rendererSceneEvidence,root,gateSourcePolicy:()=>active?ownedDriver:null,scene,NPL:()=>looks,
@@ -100,7 +102,8 @@ function stagedDestinationFixture(sourceText,{registry=true,evidence=true,genera
  const {stage,ready,frame}=new Function(...Object.keys(dependencies),sourceText.slice(a,b)+'return {stage:stageGateDestinationTransfer,ready:stagedGateMayAcquire,frame:advanceStagedGateDestination};')(...Object.values(dependencies));
  return {stage,ready,frame,frames,phase:v=>phase=v,advanceHook:f=>advanceHook=f,ownedDriver,self,sourceLedger,destinationRegistry,rendererSceneEvidence,controller,transfer,engine,B,A,looks,owner,root,user,
   controllerOptions:()=>controllerOptions,transferOptions:()=>transferOptions,counts:()=>[controllerCalls,transferCalls,stops],
-  controllerHook:f=>controllerHook=f,transferHook:f=>transferHook=f,active:v=>active=v,session:v=>actualSession=v,userNow:v=>actualUser=v};
+  controllerHook:f=>controllerHook=f,transferHook:f=>transferHook=f,active:v=>active=v,session:v=>actualSession=v,userNow:v=>actualUser=v,
+  retained:v=>retained=v,row:v=>row=v,outstanding:v=>outstanding=v};
 }
 test('mounted destination staging binds the actual source actor, driver, registry and scene assets',()=>{
  const f=stagedDestinationFixture(source),fake={},Q={},buildGate=()=>{};
@@ -189,6 +192,40 @@ test('mounted scheduler polls admission only with a waiting staged pump and driv
  const tick=source.slice(a,b);
  assert.ok(tick.includes('discardVisibleArrivals(true);sync();cleanupGateSources();if(stagedGateMayAcquire())tryAcquireGateDeparture();'));
  assert.ok(tick.indexOf('step(p,dt,cam)')<tick.indexOf('advanceStagedGateDestination(dt,clock)'));
+});
+
+test('completed mounted transfer can be explicitly rearmed with exact retained ownership after its frame settles',async()=>{
+ const f=stagedDestinationFixture(source);assert.equal(f.stage({}),f.transfer);
+ let resolve;f.advanceHook(()=>new Promise(r=>resolve=r));
+ assert.equal(f.frame(.08,1),true);f.phase('retained');f.retained(f.owner);
+ assert.equal(f.stage({}),null);assert.deepEqual(f.counts(),[1,1,0]);
+ resolve('retained');await Promise.resolve();
+ assert.equal(f.ready(),false);
+ const next=f.stage({});assert.ok(next);assert.notEqual(next,f.transfer);assert.equal(f.ready(),true);
+ assert.deepEqual(f.counts(),[2,2,0]);assert.equal(f.frame(.08,2),true);await Promise.resolve();
+ assert.deepEqual(f.frames,[[.08,1],[.08,2]]);
+});
+test('mounted transfer cannot rearm a nonterminal or blocked pump or an uncertain retained owner',()=>{
+ for(const phase of ['waiting','crossing','settling','blocked']){
+  const f=stagedDestinationFixture(source);f.stage({});f.phase(phase);f.retained(f.owner);
+  assert.equal(f.stage({}),null);assert.deepEqual(f.counts(),[1,1,0]);
+ }
+ for(const reject of [f=>f.retained(null),f=>f.retained({...f.owner}),f=>f.row({...f.owner}),f=>f.outstanding(true),f=>f.active(false),f=>f.root.VoidNpcDestination={}]){
+  const f=stagedDestinationFixture(source);f.stage({});f.phase('retained');f.retained(f.owner);reject(f);
+  assert.equal(f.stage({}),null);assert.deepEqual(f.counts(),[1,1,0]);
+ }
+ const ordinary=stagedDestinationFixture(source,{generation:null});ordinary.stage({});ordinary.phase('retained');ordinary.retained(ordinary.owner);
+ assert.equal(ordinary.stage({}),null);assert.deepEqual(ordinary.counts(),[1,1,0]);
+});
+test('rearming revalidates retained ownership across factories and preserves the old terminal pump on refusal',()=>{
+ const f=stagedDestinationFixture(source);f.stage({});f.phase('retained');f.retained(f.owner);
+ f.controllerHook(()=>{assert.equal(f.stage({}),null);f.row({...f.owner});});
+ assert.equal(f.stage({}),null);assert.deepEqual(f.counts(),[2,1,0]);assert.equal(f.ready(),false);
+ f.row(f.owner);f.controllerHook(()=>{});
+ f.transferHook(()=>f.outstanding(true));
+ assert.equal(f.stage({}),null);assert.deepEqual(f.counts(),[3,2,1]);assert.equal(f.ready(),false);
+ f.outstanding(false);f.transferHook(()=>{});
+ assert.ok(f.stage({}));assert.deepEqual(f.counts(),[4,3,1]);assert.equal(f.ready(),true);
 });
 
 function mountedDisposalFixture(sourceText,{pump=true,stopResult=true,throwOnStop=false}={}){
