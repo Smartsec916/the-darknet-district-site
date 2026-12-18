@@ -44,11 +44,17 @@ test('the hub still refuses an unknown accessory, a duplicate and too many',()=>
  for(const acc of [['gear-wings'],['gear-visor','gear-visor'],[...GEAR,'hat','eyewear','mask','collar','x']])assert(!HubA.validate({...base,accessories:acc}),acc.join());
 });
 test('size: the largest valid appearance is small, and a player never sends an appearance to the hub',()=>{
- let max=0;for(const [id,l] of Object.entries(C.looks))for(const acc of subsets(Object.keys(l.accessories)))for(const hair of ['native',...l.hairOk]){const a={v:1,base:l.base,look:id,hair,hairColor:C.hairColors.at(-1).id,clothingColor:C.clothingColors.at(-1).id,accessories:acc};if(A.validate(a))max=Math.max(max,JSON.stringify(a).length);}
+ const choices=l=>{
+  const ids=Object.keys(l.accessories);
+  if(!l.street)return subsets(ids);
+  const options=slot=>[null,...ids.filter(id=>C.accessories[id].slot===slot)];
+  return options('locks').flatMap(h=>options('wear').map(w=>[h,w].filter(Boolean)));
+ };
+ let max=0;for(const [id,l] of Object.entries(C.looks))for(const acc of choices(l))for(const hair of ['native',...l.hairOk]){const a={v:1,base:l.base,look:id,hair,hairColor:l.street?null:C.hairColors.at(-1).id,clothingColor:C.clothingColors.at(-1).id,accessories:acc};if(A.validate(a))max=Math.max(max,JSON.stringify(a).length);}
  assert(max<300,'largest appearance is '+max+' bytes');
  const {parse}=require('../tools/district-hub/protocol.cjs');
  assert(!parse(JSON.stringify({t:'hello',token:'x',room:'district-interior',appearance:{}})),'a hello cannot carry an appearance');assert(!parse(JSON.stringify({t:'refresh',token:'x',appearance:{}})),'neither can a refresh');
- assert(Object.keys(C.looks).every(id=>Object.keys(C.looks[id].accessories).length<=8),'no outfit offers more accessories than the validator allows');
+ assert(Object.keys(C.looks).every(id=>choices(C.looks[id]).every(acc=>acc.length<=8)),'every combination fits the accessory limit');
 });
 test('every gear part file exists for both bodies, is a small self-contained GLB, and the fit data covers all 11 outfits',()=>{
  const m=JSON.parse(fs.readFileSync(path.join(ROOT,'void-runner/assets/models/gear/gear-manifest.json'),'utf8')),fit=JSON.parse(fs.readFileSync(path.join(ROOT,'void-runner/assets/models/gear/gear-fit.json'),'utf8'));

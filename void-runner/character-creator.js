@@ -25,6 +25,7 @@
 #character-creator h2{margin:16px 0 6px;font-size:11px;letter-spacing:.18em;color:#ff3fb4;border-bottom:1px solid rgba(255,63,180,.25);padding-bottom:3px}
 #character-creator .cc-row{display:flex;flex-wrap:wrap;gap:6px}
 #character-creator button{font:inherit;font-size:11px;letter-spacing:.08em;color:#d9fbff;background:rgba(10,24,34,.9);border:1px solid rgba(56,232,255,.35);padding:8px 10px;cursor:pointer;min-height:34px}
+#character-creator select{width:100%;margin-top:6px;padding:8px;background:#071720;color:#9efaf0;border:1px solid #30676f;font:inherit}
 #character-creator button:hover,#character-creator button:focus-visible{outline:2px solid #38e8ff;outline-offset:1px;background:rgba(20,50,66,.95)}
 #character-creator button[aria-pressed=true]{background:#0f4a52;border-color:#58ffe1;color:#fff;box-shadow:0 0 10px rgba(88,255,225,.35)}
 #character-creator button[disabled]{opacity:.38;cursor:not-allowed}
@@ -41,6 +42,7 @@
   if(ui)return ui;
   const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
   const el=document.createElement('section');el.id='character-creator';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Character creator');document.body.appendChild(el);
+  el.addEventListener('change',e=>{if(e.target.dataset.slot)act(e.target.dataset.slot,e.target.value);});
   el.addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b&&!b.disabled)act(b.dataset.cc,b.dataset.v);});
   el.addEventListener('pointerdown',e=>{if(e.target.closest('.cc-panel,.cc-bar,.cc-spin'))return;drag={x:e.clientX};auto=false;el.setPointerCapture?.(e.pointerId);});
   el.addEventListener('pointermove',e=>{if(drag){spin+=(e.clientX-drag.x)*.01;drag.x=e.clientX;}});
@@ -66,7 +68,11 @@
    const ids=o.layers.filter(id=>CAT.accessories[id].slot===slot);
    if(!ids.length)return '';
    const picked=ids.find(id=>draft.accessories.includes(id));
-   return `<h2>${title}</h2><div class="cc-row">${btn(slot,'','ORIGINAL',!picked)}${ids.map(id=>btn(slot,id,CAT.accessories[id].label,id===picked)).join('')}</div>`;
+   const source=id=>CAT.accessories[id].source;
+   const donors=ids.filter(source);
+   const options=donors.map(id=>`<option value="${id}"${picked===id?' selected':''}>${CAT.accessories[id].label}</option>`).join('');
+   return `<h2>${title}</h2><div class="cc-row">${btn(slot,'','ORIGINAL',!picked)}${ids.filter(id=>!source(id)).map(id=>btn(slot,id,CAT.accessories[id].label,id===picked)).join('')}</div>
+   <select aria-label="${title} from another model" data-slot="${slot}"><option value="" disabled${!donors.includes(picked)?' selected':''}>Choose from all models…</option>${options}</select>`;
   };
   ui.innerHTML=`<div class="cc-panel"><h1>${ctx.context==='first'||ctx.context==='multiplayer-setup'?'CREATE YOUR CHARACTER':'WARDROBE'}</h1><p class="cc-sub">${ctx.context==='first'||ctx.context==='multiplayer-setup'?'You can change all of this later, free, in the Sleeping Pod wardrobe.':'Free and unlimited. Your location, inventory, credits and missions are not affected.'}</p>
   <h2>BODY</h2><div class="cc-row">${Object.entries(CAT.bases).map(([id,b])=>btn('base',id,b.label,draft.base===id)).join('')}</div>

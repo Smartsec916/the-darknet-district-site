@@ -144,6 +144,17 @@ for j in range(35):
     sweep('locks-sweep','hair' if j%5 else 'shine',
       [(x,-.4,z),(x,.01,z-.03),(x*.9,h*.6,z-.16),(x*.78,h,z-.59),(x*.57,h-.09,z-1.02)],
       [.11,.155,.14,.078,.004])
+# Inner scalp under original cuts, with a temple return and a narrow sealed nape.
+def lining(a,t):
+    phi=(2.86-.47*sin(a)**2-1.47*max(0,cos(a))**2)*(1-t)
+    return (.666*sin(phi)*sin(a),.98*(cos(phi)-1)-.155,.756*sin(phi)*cos(a)-.017)
+surface('lining','hair:hair',[[lining(j*pi/24,t/14) for j in range(48)] for t in range(15)])
+surface('lining','seal:trim',[[(w*sin(a),t-slope*cos(a),d*cos(a)) for a in [j*pi/20 for j in range(40)]] for t,w,d,slope in [
+    (-1.16,.152,.137,.05),(-.76,.181,.154,.05),(-.58,.185,.156,.05),(-.45,.171,.15,.05),(-.32,.147,.138,.05),
+    (.04,.11,.102,.05),(.22,.089,.09,.09),(.64,.071,.071,.25),
+    (1.55,.069,.067,.75),(1.92,.058,.056,.76)]])
+lining=pieces.pop('lining')
 out=Path(__file__).resolve().parents[2]/'void-runner'/'wardrobe-layers.js'
-out.write_text('// Generated in Blender by tools/assets/build-wardrobe-layers.py\nglobalThis.VoidWardrobeLayers='+json.dumps(pieces,separators=(',',':'))+';\n',newline='\n')
+cuts=Path(__file__).with_name('wardrobe-cuts.json').read_text()
+out.write_text('// Generated in Blender by tools/assets/build-wardrobe-layers.py\nglobalThis.VoidWardrobeLayers='+json.dumps(pieces,separators=(',',':'))+';\nglobalThis.VoidWardrobeLining='+json.dumps(lining,separators=(',',':'))+';\nglobalThis.VoidWardrobeCuts='+json.dumps(json.loads(cuts),separators=(',',':'))+';\n',newline='\n')
 print('Wardrobe surfaces',len(bpy.data.objects),out.stat().st_size)

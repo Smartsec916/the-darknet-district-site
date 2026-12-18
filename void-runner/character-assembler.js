@@ -1,8 +1,5 @@
 /* Builds a player character in the scene from an appearance (character-appearance.js). BROWSER ONLY.
-   What is really swapped at runtime, and what is not (see docs/development/CHARACTER_CREATOR.md):
-     - REAL: hairstyle (any of nine, re-fitted onto the body's head), hair colour, outfit colour, accessories on/off, standard height.
-     - NOT SWAPPABLE: outfit and shoes. They are part of each complete character file (the body under them is cut away), so a "look" is a whole file.
-   Every character uses the same 52-joint skeleton and clips, so the existing animation code (VoidCrowd.animate) drives them unchanged.
+   Street models use Blender polygon selections and the receiving character's skeleton.
    Never loads anything but ids from the catalog; paths are built here from fixed folders.                                                                          */
 (function(root){
  'use strict';
@@ -112,6 +109,106 @@
     g.receiveShadows=false;g.setEnabled(true);g.refreshBoundingInfo?.();s.gearMeshes.push(g);
    }
   }
+  // Each run stores a count minus one and two bits of Blender membership.
+  // Donor geometry and UVs stay in the normal asset container.
+  const selections=new Map();
+  function selection(mesh,model){
+   const [vertices,n,encoded]=root.VoidWardrobeCuts[model];
+   if(vertices!==mesh.getTotalVertices()||n*3!==mesh.getTotalIndices())throw Error('Rebuild wardrobe cuts for '+model);
+   if(!selections.has(model)){
+    const groups=new Uint8Array(n);
+    let i=0;
+    for(const b of atob(encoded)){
+     const v=b.charCodeAt(0),end=i+1+(v>>2);
+     groups.fill(v&3,i,end);i=end;
+    }
+    if(i!==n)throw Error('Invalid wardrobe cut for '+model);
+    selections.set(model,groups);
+   }
+   return selections.get(model);
+  }
+  const hairLift=model=>/malik|rafael|bouncer/.test(model) ? .033 :
+   /dev-arin|solene|samurai|respirator|kenji|casual-m|office-m/.test(model) ? .016 :
+   /office-f|cyber-exec|courier|merc|casual-f|cyber-pvc/.test(model) ? .018 : 0;
+  const sourceLook=id=>CAT.looks[CAT.accessories[id]?.source];
+  function borrow(body,s,id,color){
+   const look=sourceLook(id),hair=CAT.accessories[id].slot==='locks';
+   const src=root.VoidAssets.container('crowd:'+look.model).meshes.find(m=>m.skeleton&&m.getTotalVertices());
+   const groups=selection(src,look.model),indices=src.getIndices();
+   const data=new B.VertexData(),pos=[],uv=[],idx=[],bones=[],weights=[];
+   const p=src.getVerticesData('position'),tex=src.getVerticesData('uv');
+   const joint=src.getVerticesData('matricesIndices'),weight=src.getVerticesData('matricesWeights');
+   const bind=b=>b.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
+   const name=b=>b.name.split(':').pop();
+   const donor=new Map(src.skeleton.bones.map(b=>[name(b),bind(b)]));
+   const target=new Map(body.skeleton.bones.map(b=>[name(b),b]));
+   const ratio=s.lookDef.topY/look.topY,head=target.get('Head');
+   const refs=src.skeleton.bones.map(b=>{
+    const k=name(b),from=donor.get(k),to=bind(target.get(k));
+    const next=k.replace(/ForeArm$|UpLeg$|Arm$|Leg$|Foot$/,v=>({ForeArm:'Hand',UpLeg:'Leg',Arm:'ForeArm',Leg:'Foot',Foot:'ToeBase'})[v]);
+    const entry={from,to,index:target.get(k).getIndex()};
+    if(k!==next){
+     const a=donor.get(next).subtract(from),z=bind(target.get(next)).subtract(to);
+     entry.stretch=z.length()/a.length()-ratio;
+     entry.axis=a.normalize();
+     entry.rotation=B.Quaternion.FromUnitVectorsToRef(entry.axis,z.normalize(),new B.Quaternion());
+    }
+    return entry;
+   });
+   const center=donor.get('Head'),central=[];
+   for(let i=0;i<p.length;i+=3){
+    const t=(p[i+1]-center.y)/(look.topY-center.y);
+    if(t>.3&&t<.62&&Math.abs(p[i]-center.x)<.041)central.push(p[i+2]);
+   }
+   central.sort((a,b)=>a-b);
+   const cz=central[Math.floor(.986*central.length)]-.116*look.topY/1.8;
+   const adjust=hairLift(s.model)-hairLift(look.model);
+   const remap=new Int32Array(src.getTotalVertices()).fill(-1);
+   const tmp=new B.Vector3(),delta=new B.Vector3(),v=new B.Vector3();
+   function vertex(i){
+    if(remap[i]>=0)return remap[i];
+    const index=remap[i]=pos.length/3;
+    B.Vector3.FromArrayToRef(p,i*3,tmp);
+    if(hair){
+     v.set(s.fit.H.x+(tmp.x-center.x)*ratio*1.035,s.lookDef.topY+(tmp.y-look.topY)*ratio+.003+adjust*Math.max(0,Math.min(1,(tmp.z-cz)*10)),s.fit.cz+(tmp.z-cz)*ratio*1.045);
+     bones.push(head.getIndex(),0,0,0);weights.push(1,0,0,0);
+    }else{
+     v.setAll(0);
+     for(let j=i*4;j<i*4+4;j++){
+      const w=weight[j],r=refs[joint[j]];
+      bones.push(w?r.index:0);weights.push(w);
+      if(!w)continue;
+      tmp.subtractToRef(r.from,delta);
+      const along=r.axis?B.Vector3.Dot(delta,r.axis)*r.stretch:0;
+      delta.scaleInPlace(ratio);
+      if(r.axis){
+       r.axis.scaleAndAddToRef(along,delta);
+       delta.rotateByQuaternionToRef(r.rotation,delta);
+      }
+      delta.addInPlace(r.to).scaleAndAddToRef(w,v);
+     }
+    }
+    pos.push(v.x,v.y,v.z);uv.push(tex[i*2],tex[i*2+1]);return index;
+   }
+   for(let i=0;i<groups.length;i++)if(groups[i]===(hair?2:1)){
+    for(let k=i*3;k<i*3+3;k++)idx.push(vertex(indices[k]));
+   }
+   data.positions=pos;data.indices=idx;data.uvs=uv;data.matricesIndices=bones;data.matricesWeights=weights;
+   data.normals=[];B.VertexData.ComputeNormals(pos,idx,data.normals);
+   const m=new B.Mesh('wardrobe:'+id,scene);
+   data.applyToMesh(m);m.skeleton=body.skeleton;m.parent=body.parent;m.isPickable=false;m.alwaysSelectAsActiveMesh=true;
+   const V=root.VoidNPCVariants,swatch=CAT.clothingColors.find(c=>c.id===color);
+   const tint=!hair&&V&&(swatch?V.colour(swatch):V.find(s.model,color));
+   m.material=tint&&color!=='orig'&&!tint.albedo?V.variantMaterial(src.material,tint):src.material;
+   m.metadata={style:color,borrowed:true};
+   return m;
+  }
+  function dropLayer(m){
+   if(m.metadata?.borrowed){
+    m.metadata.seal?.dispose(false,true);
+    m.dispose(false,false);
+   }else m.dispose(false,true);
+  }
   // Only touch the player's copy. Keep the shared asset and its original triangle
   // order intact so restoring either slot never changes an NPC or another player.
   function tailor(body,s){
@@ -120,7 +217,6 @@
    const bone=k=>joints.get(k).getIndex(),mix=B.Vector3.Lerp;
    const h=s.lookDef.topY,H=point('Head'),N=point('Neck'),P=point('Hips'),scale=h/1.8;
    const p=body.getVerticesData('position'),original=body.getIndices().slice();
-   const arms=['Left','Right'].map(side=>[point(side+'Hand'),point(side+'Hand').subtract(point(side+'ForeArm')).normalize()]);
    const width=(point('LeftArm').x-point('RightArm').x)*.5;
    const radius=Math.max(.091,Math.min(.108,width*.53));
    const headHeight=h-H.y,central=[];
@@ -130,34 +226,9 @@
    }
    central.sort((a,b)=>a-b);
    const front=central[Math.floor(.986*central.length)]??H.z+.125;
-   const cz=front-.116*scale,cy=h-.123*scale;
-   const longHair=/casual-f|merc|cyber-pvc|noor|cyber-exec|respirator/.test(s.model);
-   const lift=/malik|rafael|bouncer/.test(s.model) ? .033 :
-    /dev-arin|solene|samurai|respirator|kenji|casual-m|office-m/.test(s.model) ? .016 : 0;
-   const fringe=/ivo|tamsin|noor|freya|hacker|respirator/.test(s.model);
-   const locksAtJaw=longHair||/tamsin|freya/.test(s.model);
-   const hairline=s.model==='npc-office-f' ? .02 : /cyber-exec|courier|merc|casual-f|cyber-pvc/.test(s.model) ? .018 : lift;
-   const chin=/malik|kenji/.test(s.model) ? -.112 : -.133;
-   const highCollar=/malik|courier|samurai/.test(s.model);
-   const shape=new Uint8Array(original.length/3);
-   for(let i=0;i<original.length;i+=3){
-    const a=original[i]*3,b=original[i+1]*3,c=original[i+2]*3;
-    const avg=j=>(p[a+j]+p[b+j]+p[c+j])/3;
-    const x=avg(0),y=avg(1),z=avg(2),dx=(x-H.x)/scale,dz=(z-cz)/scale,dy=(y-cy)/scale;
-    const hand=arms.some(([w,u])=>{
-     const a=x-w.x,b=y-w.y,c=z-w.z;
-     return a*a+b*b+c*c<.053&&Math.abs(a)<.16&&a*u.x+b*u.y+c*u.z>-.016;
-    });
-    const upper=y>H.y-.008*scale&&Math.abs(dx)<.165;
-    const face=upper&&dy>chin&&dy<(fringe ? .012 : .035)+hairline&&dz>-.018&&
-     Math.abs(dx)<(locksAtJaw ? .067 : .077)&&(dy>-.10||dz>.024)&&
-     (!fringe||dy<-.021||dz<.112-3*dx*dx);
-    const crown=upper&&(dy>(highCollar ? -.028 : -.054)&&dx*dx+dz*dz<.02||dx*dx+dz*dz<.009&&dy>-.089||
-     (locksAtJaw||/dev-arin/.test(s.model))&&dz<.08&&Math.abs(dx)<.154);
-    // Slot 3 is the seam where the atlas fuses the nape into the jacket.
-    const seam=y>N.y-(longHair ? .065 : .012)*scale&&Math.abs(dx)<.161;
-    shape[i/3]=hand||face?0:crown?2:seam?3:1;
-   }
+   const cz=front-.116*scale;
+   const hairline=hairLift(s.model);
+   const shape=selection(body,s.model);
    body.makeGeometryUnique();
    // Some exports have centimetre-scale bind bounds outside the portrait camera.
    body.alwaysSelectAsActiveMesh=true;
@@ -213,13 +284,18 @@
     if(t>1.76)return [center,ids[1],ids[2],Math.min(1,(t-1.76)/.24)];
     return [center,ids[0],ids[1],frac];
    }
-   return {fit,cut};
+   return {fit,cut,H,cz};
   }
-  function wardrobe(s){
-   const chosen=a.accessories.filter(id=>CAT.accessories[id]?.slot);
+  async function wardrobe(s,my){
+   const chosen=a.accessories.filter(id=>CAT.accessories[id]?.slot&&sourceLook(id)?.model!==s.model);
+   const sources=chosen.map(sourceLook).filter(Boolean);
+   if(sources.length){
+    await Promise.all(sources.map(l=>ensureLook(l.model,scene)));
+    if(disposed||my!==seq)return;
+   }
    s.layers??=new Map();
    const wear=chosen.find(id=>CAT.accessories[id].slot==='wear'),locks=chosen.find(id=>CAT.accessories[id].slot==='locks');
-   for(const [id,m] of s.layers)if(!chosen.includes(id)){m.dispose(false,true);s.layers.delete(id);}
+   for(const [id,m] of s.layers)if(!chosen.includes(id)){dropLayer(m);s.layers.delete(id);}
    if(!chosen.length&&!s.fit)return;
    const body=s.made.getChildMeshes().find(m=>m.skeleton&&m.getTotalVertices()>0&&!m.name.startsWith('wardrobe:'));
    s.fit??=tailor(body,s);
@@ -227,17 +303,22 @@
    if(key!==s.cut){s.fit.cut(wear,locks);s.cut=key;}
    for(const id of chosen){
     const hair=id===locks;
-    const color=hair?'':a.clothingColor||s.lookDef.variant;
+    const color=hair?(sourceLook(id)&&sourceLook(wear)?'scalp':''):a.clothingColor||s.lookDef.variant;
     if(s.layers.has(id)){
      const current=s.layers.get(id);
      if(current.metadata?.style===color)continue;
-     current.dispose(false,true);s.layers.delete(id);
+     dropLayer(current);s.layers.delete(id);
     }
+    const borrowed=sourceLook(id)&&borrow(body,s,id,color);
+    if(borrowed)s.layers.set(id,borrowed);
     const data=new B.VertexData(),pos=[],idx=[],weights=[],joints=[],colors=[];
     const palette={cloth:'#363b48',denim:'#20232e',plate:'#515968',metal:'#c0996a',edge:'#5cebd9',trim:'#111721',hair:'#231920',shine:'#422c36'};
     const shade=CAT.clothingColors.find(c=>c.id===color)?.hex||({classic:'#777c82',wine:'#683345',warm:'#80523b',olive:'#4e5a3c',slate:'#505967',dusk:'#503d58'})[color];
     if(shade){palette.cloth=shade;palette.plate=shade;}
-    for(const [group,[points,faces]] of Object.entries(root.VoidWardrobeLayers[id])){
+    if(borrowed&&hair)palette.hair=/kenji|freya|cyber-exec/.test(id)?'#827c76':'#231f20';
+    const panels=borrowed?root.VoidWardrobeLining:root.VoidWardrobeLayers[id];
+    for(const [group,[points,faces]] of Object.entries(panels)){
+     if(borrowed&&(!hair&&group.startsWith('hair:')||hair&&sourceLook(wear)&&group.startsWith('seal:')))continue;
      const [part,tone]=group.includes(':')?group.split(':'):[hair?'hair':'core',group];
      const c=B.Color3.FromHexString(palette[tone]).toLinearSpace();
      for(const side of ['arm','leg','boot'].includes(part)?['Left','Right']:['']){
@@ -251,12 +332,13 @@
      }
     }
     const m=new B.Mesh('wardrobe:'+id,scene),mat=new B.PBRMaterial('wardrobe:'+id,scene);
-    mat.metallic=hair ? .04 : .38;mat.roughness=hair ? .48 : .57;mat.backFaceCulling=false;mat.twoSidedLighting=true;
+    mat.metallic=borrowed ? 0 : hair ? .04 : .38;mat.roughness=borrowed ? .91 : hair ? .48 : .57;mat.backFaceCulling=false;mat.twoSidedLighting=true;
     data.positions=pos;data.indices=idx;data.colors=colors;data.normals=[];
     B.VertexData.ComputeNormals(pos,idx,data.normals);
     data.matricesIndices=joints;data.matricesWeights=weights;data.applyToMesh(m);
     m.material=mat;m.skeleton=body.skeleton;m.parent=body.parent;m.isPickable=false;m.alwaysSelectAsActiveMesh=true;
-    m.metadata={style:color};s.layers.set(id,m);
+    if(borrowed){m.name+=':seal';borrowed.metadata.seal=m;}
+    else{m.metadata={style:color};s.layers.set(id,m);}
    }
   }
   async function apply(){
@@ -274,7 +356,7 @@
    if(look.street){
     const V=root.VoidNPCVariants,cc=a.clothingColor&&CAT.clothingColors.find(c=>c.id===a.clothingColor);
     V?.apply?.(s.made,look.model,cc?V.colour(cc):(look.variant||'orig'),{clothesOnly:true});
-    wardrobe(s);return;
+    await wardrobe(s,my);return;
    }
    faceDetail(s);
    // accessories (meshes that belong to the look): shown only when chosen
@@ -301,7 +383,7 @@
   }
   // Eyebrows and eyelashes (2 of about 9 draw calls, a few hundred triangles) cannot be seen from across a room: hidden beyond a distance, shown again when close.
   const faceDetail=s=>{for(const m of s.holder.getChildMeshes())if(/\.(eyebrow001|eyelashes01)$/.test(m.name))m.setEnabled(near);};
-  function destroy(s){for(const m of s.layers?.values()||[])m.dispose(false,true);for(const m of [...s.tinted.keys()])untint(s,m);s.hairMesh?.dispose();for(const m of s.gearMeshes||[])m.dispose();s.ctrl?.dispose?.();s.holder.dispose();}
+  function destroy(s){for(const m of s.layers?.values()||[])dropLayer(m);for(const m of [...s.tinted.keys()])untint(s,m);s.hairMesh?.dispose();for(const m of s.gearMeshes||[])m.dispose();s.ctrl?.dispose?.();s.holder.dispose();}
   const api={
    get appearance(){return a;},get node(){return st?.holder||null;},get ready(){return !!st;},
    async set(next){if(!A.validate(next))return false;a=A.normalize(next);await apply();return true;},

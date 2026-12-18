@@ -182,6 +182,11 @@ const server=http.createServer((req,res)=>{
  assert.equal(await page.locator('[data-cc=style][aria-pressed=true]').getAttribute('data-v'),'street-office-f-navy');
  assert.equal(await page.locator('[data-cc=clothingColor][aria-pressed=true]').count(),0);
  await shot('outfit');
+ for(const [slot,source] of [['locks','street-merc'],['wear','street-office-m']]){
+  await page.selectOption('select[data-slot="'+slot+'"]',slot+'-'+source);
+  await ready();
+ }
+ await shot('originals',15);
  await click('rotl');await shot('turn',60);
  await page.evaluate(()=>{window.gaps=[];let t=performance.now();window.obs=VoidBabylon.scene.onAfterRenderObservable.add(()=>{let now=performance.now();gaps.push(now-t);t=now})});
  const t1=Date.now();
@@ -190,7 +195,7 @@ const server=http.createServer((req,res)=>{
  metrics.wake=Date.now()-t1;
  assert.deepEqual(await page.evaluate(()=>[state.credits,state.location,JSON.stringify(state.inventory)]),before);
  assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored().look),'street-office-f-navy');
- assert.deepEqual(await page.evaluate(()=>VoidCharacterCreator.stored().accessories.sort()),['locks-sweep','wear-aegis']);
+ assert.deepEqual(await page.evaluate(()=>VoidCharacterCreator.stored().accessories.sort()),['locks-street-merc','wear-street-office-m']);
  await shot('wake',90);
  if(process.env.PODS==='1'||process.env.AISLE==='1'){
   await page.keyboard.press('q'); await shot('controls');
@@ -584,7 +589,7 @@ const server=http.createServer((req,res)=>{
  await page.waitForFunction(()=>mode==='pod-waking'||mode==='walking'||mode==='character-creator');
  assert.equal(await page.evaluate(()=>VoidCharacterCreator.isOpen),false);
  assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored().look),'street-office-f-navy');
- assert.deepEqual(await page.evaluate(()=>[...VoidCharacterCreator.stored().accessories].sort()),['locks-sweep','wear-aegis']);
+ assert.deepEqual(await page.evaluate(()=>[...VoidCharacterCreator.stored().accessories].sort()),['locks-street-merc','wear-street-office-m']);
  metrics.missing=[...missing];metrics.sizes=sizes;
  fs.writeFileSync(path.join(out,label+'.json'),JSON.stringify(metrics));
  assert.deepEqual(errors,[]);
