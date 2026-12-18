@@ -1,17 +1,24 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'..','void-runner/npc-made.js'),'utf8');
-function fixture(){
+function fixture({nativeScene=null,makeNode=null}={}){
  const a=source.indexOf('  const stagedVisibleArrivals=new Map()'),b=source.indexOf('  function sync()',a);
  assert.ok(a>=0&&b>a);
- const scene={isDisposed:false},session={},owner=Object.freeze({actor:'monk',account:'pilot',session,generation:4,leg:1,quarter:'avenue',x:10,z:20}),gates={quarter:'avenue'};
+ const scene=nativeScene||{isDisposed:false},session={},owner=Object.freeze({actor:'monk',account:'pilot',session,generation:4,leg:1,quarter:'avenue',x:10,z:20}),gates={quarter:'avenue'};
  const character={model:'monk',name:'Monk'},people=new Map(),retired=new Map(),driver={},here=new Set(['avenue']),plan={area:'avenue',entry:{x:10,z:20},why:'schedule',key:'sched:1',mode:'stay',x:15,z:24,yaw:1,actions:['idle']};
  let row=owner,retained=owner,active=true,preempt=false,loaded=true,asked=0,clones=0,disposeFails=false,disableFails=false,cloneHook=()=>{},lookHook=()=>{},released=0,adoptions=0,pending=false,adoptHook=()=>{},enableHook=()=>{};
  const nodes=[];
  const root={VoidBabylon:{district:{gates}},VoidLiveContent:{scheduledTravelPlan:()=>preempt?null:plan},VoidNPCEscort:{mayEnter:()=>({ok:true})},
   VoidCrowd:{animate:()=>({has:c=>c==='idle',setActive(){},dispose(){}})}};
  const X={scheduledScenePlan:(id,p)=>p};
- const A={instance(){clones++;let enabled=true,dead=false;const mesh={isVisible:true,visibility:1,setEnabled(v){this.enabled=v;},enabled:true};
+ const A={instance(){clones++;
+  if(makeNode){
+   const n=makeNode(scene),setEnabled=n.setEnabled.bind(n),dispose=n.dispose.bind(n);
+   n.setEnabled=v=>{if(!v&&disableFails)throw Error('renderer disable failed');setEnabled(v);if(v)enableHook();};
+   n.dispose=(...args)=>{if(!disposeFails)return dispose(...args);};
+   nodes.push(n);cloneHook();return n;
+  }
+  let enabled=true,dead=false;const mesh={isVisible:true,visibility:1,setEnabled(v){this.enabled=v;},enabled:true};
   const n={metadata:{},position:{set(x,y,z){Object.assign(this,{x,y,z});}},rotation:{},
   getChildMeshes:()=>[mesh],getScene:()=>scene,isEnabled:()=>enabled,setEnabled:v=>{if(!v&&disableFails)throw Error('renderer disable failed');enabled=v;if(v)enableHook();},isDisposed:()=>dead,
   dispose(){if(!disposeFails)dead=true;}};nodes.push(n);cloneHook();return n;}};
@@ -254,4 +261,37 @@ test('rejected enabled clone hides its own meshes when root disable fails withou
  assert.equal(f.discardVisibleArrivals(true),0);
  f.failDisable(false);f.failDispose(false);assert.equal(f.discardVisibleArrivals(true),1);
  assert.equal(f.row(),null);assert.equal(f.released(),1);
+});
+
+test('Babylon scene quarantine hides only the rejected clone and retains its exact cleanup obligation',()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js'),engine=new B.NullEngine(),scene=new B.Scene(engine);
+ let f=null;
+ try{
+  const unrelated=B.MeshBuilder.CreateBox('unrelated actor',{},scene);
+  f=fixture({nativeScene:scene,makeNode(s){
+   const n=new B.TransformNode('staged NPC',s);
+   const body=B.MeshBuilder.CreateBox('NPC body',{},s);body.parent=n;
+   const prop=B.MeshBuilder.CreateBox('NPC nested prop',{},s);prop.parent=body;
+   return n;
+  }});
+  const arrival=f.stageVisibleArrival(f.owner,(_o,_c,enabled)=>!enabled);
+  assert.ok(arrival);const owner=arrival.adopt();assert.ok(owner);
+  const node=arrival.candidate.identity,meshes=node.getChildMeshes(false);
+  assert.equal(meshes.length,2);assert.equal(node.isEnabled(),false);
+  f.onEnable(()=>{f.failDisable(true);f.failDispose(true);});
+  assert.equal(arrival.publish(),null);
+  assert.equal(node.isEnabled(),true);assert.equal(node.isDisposed(),false);
+  for(const m of meshes){
+   assert.equal(m.isVisible,false);assert.equal(m.visibility,0);assert.equal(m.isEnabled(),false);
+   assert.equal(m.isDisposed(),false);assert.ok(scene.meshes.includes(m));
+  }
+  assert.equal(unrelated.isVisible,true);assert.equal(unrelated.isEnabled(),true);
+  assert.equal(f.people.size,0);assert.equal(f.row(),owner);assert.equal(f.released(),0);
+  assert.equal(f.discardVisibleArrivals(true),0);
+  f.failDisable(false);f.failDispose(false);
+  assert.equal(f.discardVisibleArrivals(true),1);
+  assert.equal(node.isDisposed(),true);assert.equal(f.row(),null);assert.equal(f.released(),1);
+  for(const m of meshes){assert.equal(m.isDisposed(),true);assert.equal(scene.meshes.includes(m),false);}
+  assert.equal(unrelated.isDisposed(),false);assert.equal(unrelated.isEnabled(),true);
+ }finally{if(f){f.failDisable(false);f.failDispose(false);}engine.dispose();}
 });
