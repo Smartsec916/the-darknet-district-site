@@ -11,8 +11,9 @@ function fixture(){
  const root={VoidBabylon:{district:{gates}},VoidLiveContent:{scheduledTravelPlan:()=>preempt?null:plan},VoidNPCEscort:{mayEnter:()=>({ok:true})},
   VoidCrowd:{animate:()=>({has:c=>c==='idle',setActive(){},dispose(){}})}};
  const X={scheduledScenePlan:(id,p)=>p};
- const A={instance(){clones++;let enabled=true,dead=false;const n={metadata:{},position:{set(x,y,z){Object.assign(this,{x,y,z});}},rotation:{},
-  getChildMeshes:()=>[],getScene:()=>scene,isEnabled:()=>enabled,setEnabled:v=>{if(!v&&disableFails)throw Error('renderer disable failed');enabled=v;if(v)enableHook();},isDisposed:()=>dead,
+ const A={instance(){clones++;let enabled=true,dead=false;const mesh={isVisible:true,visibility:1,setEnabled(v){this.enabled=v;},enabled:true};
+  const n={metadata:{},position:{set(x,y,z){Object.assign(this,{x,y,z});}},rotation:{},
+  getChildMeshes:()=>[mesh],getScene:()=>scene,isEnabled:()=>enabled,setEnabled:v=>{if(!v&&disableFails)throw Error('renderer disable failed');enabled=v;if(v)enableHook();},isDisposed:()=>dead,
   dispose(){if(!disposeFails)dead=true;}};nodes.push(n);cloneHook();return n;}};
  const args={root,scene,parent:{},cfg:{blend:.1},where:{scene:'street',quarter:'avenue'},sourceGeneration:5,ownedDriver:driver,
   sourceLedger:{read:()=>row,releaseDisposedRebound:o=>{if(o!==row||!o.identity.isDisposed())return false;row=null;released++;return true;}},
@@ -223,4 +224,34 @@ test('recovery from rejected activation with uncertain disposal never releases a
  f.failDisable(false);f.failDispose(false);
  assert.equal(f.discardVisibleArrivals(),1);assert.equal(s.candidate.identity.isDisposed(),true);
  assert.equal(f.row(),successor);assert.equal(f.released(),0);assert.equal(f.discardVisibleArrivals(),0);
+});
+
+
+test('cancelled disabled clone cannot be adopted or published while disposal is unresolved',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);
+ f.failDispose(true);assert.equal(s.discard(),false);
+ assert.equal(s.current(),false);assert.equal(s.adopt(),null);assert.equal(s.publish(),null);
+ assert.equal(f.adoptions(),0);assert.equal(f.people.size,0);assert.equal(f.row(),f.owner);
+ f.failDispose(false);assert.equal(f.discardVisibleArrivals(true),1);
+ assert.equal(s.candidate.identity.isDisposed(),true);assert.equal(f.row(),f.owner);
+});
+test('mounted cleanup retries only rejected clones, not valid staging or pending adoption',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);
+ f.pending(true);assert.equal(s.adopt(),null);assert.equal(f.discardVisibleArrivals(true),0);
+ assert.equal(s.current(),true);assert.equal(s.candidate.identity.isDisposed(),false);
+ f.pending(false);const o=s.adopt();assert.ok(o);assert.equal(f.discardVisibleArrivals(true),0);
+ f.failDispose(true);assert.equal(s.discard(),false);assert.equal(s.reboundCurrent(),false);
+ assert.equal(s.publish(),null);assert.equal(f.row(),o);assert.equal(f.people.size,0);
+ f.failDispose(false);assert.equal(f.discardVisibleArrivals(true),1);assert.equal(f.row(),null);
+});
+test('rejected enabled clone hides its own meshes when root disable fails without claiming disposal',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,(_o,_c,enabled)=>!enabled);assert.ok(s);const o=s.adopt();assert.ok(o);
+ const mesh=s.candidate.identity.getChildMeshes(false)[0];assert.equal(mesh.isVisible,true);
+ f.onEnable(()=>{f.failDisable(true);f.failDispose(true);});
+ assert.equal(s.publish(),null);assert.equal(s.candidate.identity.isEnabled(),true);
+ assert.equal(mesh.isVisible,false);assert.equal(mesh.visibility,0);assert.equal(mesh.enabled,false);
+ assert.equal(f.people.size,0);assert.equal(f.row(),o);assert.equal(f.released(),0);
+ assert.equal(f.discardVisibleArrivals(true),0);
+ f.failDisable(false);f.failDispose(false);assert.equal(f.discardVisibleArrivals(true),1);
+ assert.equal(f.row(),null);assert.equal(f.released(),1);
 });

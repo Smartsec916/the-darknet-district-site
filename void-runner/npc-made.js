@@ -717,19 +717,34 @@
   const stagedVisibleArrivals=new Map(),stagingVisibleArrivals=new Set();
   const publishedVisibleArrivals=new Map();
   function discardVisibleArrival(record){
-   if(!record||stagedVisibleArrivals.get(record.owner.actor)!==record)return false;
+   if(!record||stagedVisibleArrivals.get(record.owner.actor)!==record||record.discarding)return false;
+   // Cancellation is terminal for this clone even if renderer disposal needs retry.
+   record.discardRequested=true;record.discarding=true;
    const p=record.person,n=p.node;
    try{
-    if(n.isDisposed?.()!==true){try{n.setEnabled(false);}catch{}destroyMountedActor(p);}
+    if(n.isDisposed?.()!==true){
+     try{n.setEnabled(false);}catch{}
+     let disabled=false;try{disabled=n.isEnabled?.()===false;}catch{}
+     // Best-effort quarantine of this clone's own meshes if root disable fails.
+     // Hiding is not disposal evidence: retain the exact cleanup obligation.
+     if(!disabled)try{
+      for(const m of n.getChildMeshes(false)){
+       try{m.isVisible=false;}catch{}
+       try{m.visibility=0;}catch{}
+       try{m.setEnabled?.(false);}catch{}
+      }
+     }catch{}
+     destroyMountedActor(p);
+    }
     if(n.isDisposed?.()!==true)return false;
     const row=sourceLedger.read(mountedAccount,record.owner.actor);
     if(row?.identity===n&&sourceLedger.releaseDisposedRebound?.(row)!==true)return false;
     stagedVisibleArrivals.delete(record.owner.actor);return true;
-   }catch{return false;}
+   }catch{return false;}finally{record.discarding=false;}
   }
-  function discardVisibleArrivals(){
+  function discardVisibleArrivals(rejectedOnly=false){
    let count=0;
-   for(const r of stagedVisibleArrivals.values())if(discardVisibleArrival(r))count++;
+   for(const r of stagedVisibleArrivals.values())if((!rejectedOnly||r.discardRequested)&&discardVisibleArrival(r))count++;
    return count;
   }
   // Published actors participate in the ordinary people/retired lifecycle.
@@ -811,8 +826,8 @@
     // authored route or the actor's position. Never publish on this step.
     let adopting=false,publishing=false,adopted=null;
     const stagedCurrent=(expected=owner,retained=owner,enabled=false)=>{
-     try{return stagedVisibleArrivals.get(id)===record&&current(candidate,expected,retained,enabled)&&
-      stagedVisibleArrivals.get(id)===record;}catch{return false;}
+     try{return !record.discardRequested&&stagedVisibleArrivals.get(id)===record&&current(candidate,expected,retained,enabled)&&
+      !record.discardRequested&&stagedVisibleArrivals.get(id)===record;}catch{return false;}
     };
     const reboundCurrent=()=>!!adopted&&stagedCurrent(adopted,null);
     function adopt(){
@@ -871,7 +886,7 @@
      if(has(c.model)){away.delete(id);arrive(id,c,P);}else ask(c.model);}}
    if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going&&!sourceSuppressed(id)&&!gatePinned(p);if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
    nameCards();}
-  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{ownedDriver?.reconcileAbandonedClaim?.();ownedDriver?.stepSettlement?.();sync();cleanupGateSources();if(stagedGateMayAcquire())tryAcquireGateDeparture();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}advanceStagedGateDestination(dt,clock);}
+  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{ownedDriver?.reconcileAbandonedClaim?.();ownedDriver?.stepSettlement?.();discardVisibleArrivals(true);sync();cleanupGateSources();if(stagedGateMayAcquire())tryAcquireGateDeparture();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}advanceStagedGateDestination(dt,clock);}
   // Explicitly injected ledger enables construction. Automatic acquisition also
   // requires a trusted caller's explicit positive mount generation.
   const ownedDriver=sourceOwnership===null&&sourceLedger&&where.scene==='street'
