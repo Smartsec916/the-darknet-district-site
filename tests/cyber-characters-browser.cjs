@@ -31,9 +31,10 @@ function serve(){const types={'.js':'text/javascript','.css':'text/css','.html':
    const click=async(k,v)=>{await page.click(`[data-cc="${k}"][data-v="${v}"]`);await page.waitForTimeout(300);await ready();await page.waitForTimeout(1500);};
    for(const [bs,look] of [['female','street-cyber-exec'],['female','street-cyber-pvc'],['female','street-cyber-courier'],['male','street-cyber-samurai'],['male','street-cyber-respirator'],['male','street-cyber-bouncer']]){
     await click('base',bs);await click('look',look);const st=await page.evaluate(()=>({look:document.querySelector('[data-cc=look][aria-pressed=true]')?.dataset.v,cyber:[...document.querySelectorAll('.cc-cyber [data-cc=look]')].map(b=>b.dataset.v),heads:[...document.querySelectorAll('#character-creator h2')].map(h=>h.textContent)}));
-    assert.equal(st.look,look);assert.ok(st.heads.includes('CYBERPUNK PRESETS'));assert.equal(st.cyber.length,9,'nine presets per body: '+st.cyber);await page.screenshot({path:path.join(shots,'creator-'+look+'-'+tier+'.png')});out.creator.push(look);log('creator '+look);}
-   await click('look','street-cyber-bouncer-dusk');await page.screenshot({path:path.join(shots,'creator-street-cyber-bouncer-dusk-'+tier+'.png')});
-   await click('base','female');await click('look','street-cyber-pvc-navy');await click('clothingColor','crimson');await page.screenshot({path:path.join(shots,'creator-street-cyber-pvc-navy-crimson-'+tier+'.png')});
+    assert.equal(st.look,look);assert.ok(st.heads.includes('CYBERPUNK PRESETS'));assert.equal(st.cyber.length,3);
+    assert.equal(await page.locator('[data-cc=style]').count(),3);await page.screenshot({path:path.join(shots,'creator-'+look+'-'+tier+'.png')});out.creator.push(look);log('creator '+look);}
+   await click('style','street-cyber-bouncer-dusk');await page.screenshot({path:path.join(shots,'creator-street-cyber-bouncer-dusk-'+tier+'.png')});
+   await click('base','female');await click('look','street-cyber-pvc');await click('style','street-cyber-pvc-navy');await click('clothingColor','crimson');await page.screenshot({path:path.join(shots,'creator-street-cyber-pvc-navy-crimson-'+tier+'.png')});
    await page.click('[data-cc=confirm]');await page.waitForFunction(()=>mode!=='character-creator',null,{timeout:60000});const saved=await page.evaluate(()=>VoidCharacterCreator.stored());assert.equal(saved.look,'street-cyber-pvc-navy');assert.equal(saved.clothingColor,'crimson');out.saved=saved;
   }
   if(only.includes('street')){

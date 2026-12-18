@@ -19,7 +19,7 @@ test('catalog integrity: counts, ids, files, colours',()=>{
   assert.ok(CAT.bases[l.base]);
   if(l.packed)assert.match(l.model,/^player-meshy-[a-z0-9-]+$/,id);
   else assert.ok(fs.existsSync(path.join(ROOT,'void-runner/assets/models/crowd',l.model+'.glb')),id);
-  if(l.street){assert.deepEqual(l.hairOk,[]);assert.deepEqual(l.accessories,{});assert.deepEqual(l.defaultAccessories,[]);assert.ok(l.topY>1.4&&l.topY<2,id);assert.ok(!l.retired,id);continue;}   // a street figure (one Meshy mesh): its own hair, no extras
+  if(l.street){assert.deepEqual(l.hairOk,[]);assert.deepEqual(Object.keys(l.accessories).sort(),['locks-knot','locks-sweep','wear-aegis','wear-rider']);assert.deepEqual(l.defaultAccessories,[]);assert.ok(l.topY>1.4&&l.topY<2,id);assert.ok(!l.retired,id);continue;}
   assert.ok(BIND.bodies[l.model],'no bind data for '+id);
   const names=parseGlb(path.join(ROOT,'void-runner/assets/models/crowd',l.model+'.glb')).json.materials.map(m=>m.name);   // runtime mesh names are the material names
   assert.ok(names.includes(l.outfit)&&names.includes(l.body)&&(!l.shoes||names.includes(l.shoes))&&(!l.nativeHair||names.includes(l.nativeHair)),id+' mesh names');   // armoured looks (OUTLAW, CYBORG) have no separate shoes, and CYBORG has no native hair

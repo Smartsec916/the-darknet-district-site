@@ -137,7 +137,26 @@ const server=http.createServer((req,res)=>{
  const click=async(k,v)=>{console.log(k,v);await page.locator('[data-cc="'+k+'"]'+(v?'[data-v="'+v+'"]':'')).click();await ready()};
  await shot('first',+process.env.FRAMES||150);
  assert.ok(metrics.shots[0].objects.includes('fitting-bay'));
- for(const [k,v] of [['base','female'],['look','street-office-f-navy']])await click(k,v);
+ for(const [k,v] of [['base','female'],['look','street-office-f']])await click(k,v);
+ const figure=await page.evaluateHandle(()=>VoidBabylon.scene.getTransformNodeByName('character:street-office-f'));
+ assert.ok(await figure.evaluate(node=>!!node));
+ await click('locks','locks-knot');await click('wear','wear-rider');
+ await shot('rider',10);
+ await click('wear','wear-aegis');
+ assert.ok(await figure.evaluate(n=>n.getChildMeshes().some(m=>m.name==='wardrobe:locks-knot')));
+ await click('locks','locks-sweep');
+ assert.ok(await figure.evaluate(n=>n.getChildMeshes().some(m=>m.name==='wardrobe:wear-aegis')));
+ await click('clothingColor','crimson');
+ assert.equal(await page.locator('.cc-sw[aria-pressed=true] span').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(140, 31, 43)');
+ await page.evaluate(()=>VoidBabylon.scene.whenReadyAsync());
+ await shot('custom',10);
+ assert.ok(await figure.evaluate(node=>node.getChildMeshes().some(m=>m.material?.pluginManager?.getPlugin('NpcTint')?.joints?.length>=4)),'protect head, neck and both hands');
+ await click('style','street-office-f-navy');
+ await page.evaluate(()=>VoidBabylon.scene.whenReadyAsync());
+ assert.ok(await figure.evaluate(node=>!node.isDisposed()&&node.getChildMeshes().length>0));
+ await figure.dispose();
+ assert.equal(await page.locator('[data-cc=style][aria-pressed=true]').getAttribute('data-v'),'street-office-f-navy');
+ assert.equal(await page.locator('[data-cc=clothingColor][aria-pressed=true]').count(),0);
  await shot('outfit');
  await click('rotl');await shot('turn',60);
  await page.evaluate(()=>{window.gaps=[];let t=performance.now();window.obs=VoidBabylon.scene.onAfterRenderObservable.add(()=>{let now=performance.now();gaps.push(now-t);t=now})});
@@ -147,6 +166,7 @@ const server=http.createServer((req,res)=>{
  metrics.wake=Date.now()-t1;
  assert.deepEqual(await page.evaluate(()=>[state.credits,state.location,JSON.stringify(state.inventory)]),before);
  assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored().look),'street-office-f-navy');
+ assert.deepEqual(await page.evaluate(()=>VoidCharacterCreator.stored().accessories.sort()),['locks-sweep','wear-aegis']);
  await shot('wake',90);
  if(process.env.PODS==='1'||process.env.AISLE==='1'){
   await page.keyboard.press('q'); await shot('controls');

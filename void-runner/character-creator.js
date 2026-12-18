@@ -28,8 +28,9 @@
 #character-creator button:hover,#character-creator button:focus-visible{outline:2px solid #38e8ff;outline-offset:1px;background:rgba(20,50,66,.95)}
 #character-creator button[aria-pressed=true]{background:#0f4a52;border-color:#58ffe1;color:#fff;box-shadow:0 0 10px rgba(88,255,225,.35)}
 #character-creator button[disabled]{opacity:.38;cursor:not-allowed}
-#character-creator .cc-sw{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
-#character-creator .cc-sw[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #38e8ff}
+#character-creator .cc-sw{width:40px;height:40px;padding:0;display:grid;place-items:center}
+#character-creator .cc-sw span{width:24px;height:24px;border:1px solid #ffffff52;border-radius:50%;pointer-events:none}
+#character-creator .cc-sw[aria-pressed=true] span{border-color:white;box-shadow:0 0 0 2px #38e8ff}
 #character-creator .cc-note{font-size:10px;color:#8fb3bd;margin:6px 0 0;line-height:1.5}
 #character-creator .cc-bar{pointer-events:auto;position:absolute;left:0;bottom:0;width:min(440px,100%);box-sizing:border-box;display:flex;gap:8px;padding:12px 18px;background:rgba(2,6,12,.97);border-top:1px solid rgba(56,232,255,.25)}
 #character-creator .cc-bar button{flex:1;min-height:42px;font-size:12px}#character-creator .cc-ok{background:#0f5a52;border-color:#58ffe1}
@@ -46,7 +47,7 @@
   el.addEventListener('pointerup',()=>{drag=null;});
   return ui=el;
  }
- const swatch=(kind,c,sel)=>`<button class="cc-sw" data-cc="${kind}" data-v="${c.id}" style="background:${c.hex}" aria-pressed="${sel}" aria-label="${c.label}" title="${c.label}"></button>`;
+ const swatch=(kind,c,sel)=>`<button class="cc-sw" data-cc="${kind}" data-v="${c.id}" aria-pressed="${sel}" aria-label="${c.label}" title="${c.label}"><span style="background-color:${c.hex}"></span></button>`;
  let previewState='loading',framePaused=false;
  // A renderer exception must not dispose the room underneath a pending assembly.
  function pausePreview(){
@@ -58,15 +59,28 @@
  function render(){
   if(!ui)return;const o=A.options(draft),look=CAT.looks[draft.look],keep=ui.querySelector('.cc-panel')?.scrollTop||0,focus=document.activeElement?.dataset?.cc?document.activeElement.dataset.cc+'|'+(document.activeElement.dataset.v||''):null;
   const btn=(k,v,label,sel,en=true,why='')=>`<button data-cc="${k}" data-v="${v}" aria-pressed="${sel}"${en?'':' disabled'}${why?` title="${why}"`:''}>${label}</button>`;
+  const models=group=>o.looks.filter(l=>l.group===group&&(!CAT.looks[l.id].street||CAT.looks[l.id].variant==='orig')).map(l=>
+   btn('look',l.id,l.label.split(' · ')[0],CAT.looks[l.id].model===look.model)).join('');
+  const styles=o.looks.filter(l=>CAT.looks[l.id].model===look.model);
+  const layers=(slot,title)=>{
+   const ids=o.layers.filter(id=>CAT.accessories[id].slot===slot);
+   if(!ids.length)return '';
+   const picked=ids.find(id=>draft.accessories.includes(id));
+   return `<h2>${title}</h2><div class="cc-row">${btn(slot,'','ORIGINAL',!picked)}${ids.map(id=>btn(slot,id,CAT.accessories[id].label,id===picked)).join('')}</div>`;
+  };
   ui.innerHTML=`<div class="cc-panel"><h1>${ctx.context==='first'||ctx.context==='multiplayer-setup'?'CREATE YOUR CHARACTER':'WARDROBE'}</h1><p class="cc-sub">${ctx.context==='first'||ctx.context==='multiplayer-setup'?'You can change all of this later, free, in the Sleeping Pod wardrobe.':'Free and unlimited. Your location, inventory, credits and missions are not affected.'}</p>
   <h2>BODY</h2><div class="cc-row">${Object.entries(CAT.bases).map(([id,b])=>btn('base',id,b.label,draft.base===id)).join('')}</div>
-  <h2>PLAYER CHARACTERS</h2><div class="cc-row">${o.looks.filter(l=>l.group==='player').map(l=>btn('look',l.id,l.label,draft.look===l.id)).join('')}</div>
-  <h2>OUTFIT</h2><div class="cc-row">${o.looks.filter(l=>l.group!=='cyber'&&l.group!=='player').map(l=>btn('look',l.id,l.label,draft.look===l.id)).join('')}</div>
-  ${o.looks.some(l=>l.group==='cyber')?`<h2>CYBERPUNK PRESETS</h2><div class="cc-row cc-cyber">${o.looks.filter(l=>l.group==='cyber').map(l=>btn('look',l.id,l.label,draft.look===l.id)).join('')}</div>`:''}
-  <p class="cc-note">${look.street?'Each outfit is a whole figure with its own hair, shoes and details; the colour versions are listed beside it.':'Each outfit comes with its own shoes. Swapping outfits and shoes separately needs extra character files that are not made yet.'}</p>
-  <h2>CLOTHING COLOUR</h2><div class="cc-row">${btn('clothingColor','','ORIGINAL',draft.clothingColor===null)}${CAT.clothingColors.map(c=>swatch('clothingColor',c,draft.clothingColor===c.id)).join('')}</div>
-  <h2>HAIRSTYLE</h2><div class="cc-row">${o.hair.map(h=>btn('hair',h.id,h.label,draft.hair===h.id,h.enabled,h.reason||'')).join('')}</div>
-  <h2>HAIR COLOUR</h2>${o.hairColor===false?'<p class="cc-note">This outfit\'s hair is part of the figure: its colour cannot be changed yet.</p>':`<div class="cc-row">${btn('hairColor','','ORIGINAL',draft.hairColor===null)}${CAT.hairColors.map(c=>swatch('hairColor',c,draft.hairColor===c.id)).join('')}</div>`}
+  <p class="cc-note">Changing body or model replaces the whole character, including face, hair and outfit.</p>
+  <h2>PLAYER MODELS</h2><div class="cc-row">${models('player')}</div>
+  <h2>STREET MODELS</h2><div class="cc-row">${models('street')}</div>
+  <h2>CYBERPUNK PRESETS</h2><div class="cc-row cc-cyber">${models('cyber')}</div>
+  ${layers('locks','HAIRSTYLE')}${layers('wear','OUTERWEAR')}
+  <h2>STYLE · ${look.label.split(' · ')[0]}</h2>
+  <div class="cc-row">${look.street?styles.map(l=>btn('style',l.id,l.label.split(' · ')[1]||'ORIGINAL',draft.look===l.id&&!draft.clothingColor)).join(''):btn('clothingColor','','ORIGINAL',!draft.clothingColor)}</div>
+  <p class="cc-note">CUSTOM COLOUR${draft.clothingColor?' · '+CAT.clothingColors.find(c=>c.id===draft.clothingColor).label:''}</p>
+  <div class="cc-row">${CAT.clothingColors.map(c=>swatch('clothingColor',c,draft.clothingColor===c.id)).join('')}</div>
+  ${o.hairColor===false?'':`<h2>HAIRSTYLE</h2><div class="cc-row">${o.hair.map(h=>btn('hair',h.id,h.label,draft.hair===h.id,h.enabled,h.reason||'')).join('')}</div>
+  <h2>HAIR COLOUR</h2><div class="cc-row">${btn('hairColor','','ORIGINAL',draft.hairColor===null)}${CAT.hairColors.map(c=>swatch('hairColor',c,draft.hairColor===c.id)).join('')}</div>`}
   ${o.accessories.filter(a=>!a.gear).length?`<h2>EXTRAS</h2><div class="cc-row">${o.accessories.filter(a=>!a.gear).map(a=>btn('acc',a.id,a.label+(draft.accessories.includes(a.id)?' · ON':' · OFF'),draft.accessories.includes(a.id))).join('')}</div>`:''}
   ${o.accessories.some(a=>a.gear)?`<h2>CYBER GEAR</h2><div class="cc-row">${o.accessories.filter(a=>a.gear).map(a=>btn('acc',a.id,a.label+(draft.accessories.includes(a.id)?' · ON':' · OFF'),draft.accessories.includes(a.id))).join('')}</div><p class="cc-note">Each piece switches on or off on its own. The visor replaces eyewear and the tech collar replaces a collar.</p>`:''}
   <p class="cc-note">Height is standard for each body (${CAT.bases.male.height} m / ${CAT.bases.female.height} m).</p></div>
@@ -107,10 +121,19 @@
   if(kind==='confirm')return close(true);if(kind==='cancel')return close(false);
   if(kind==='rotl'){spin-=.5;auto=false;return render();}if(kind==='rotr'){spin+=.5;auto=false;return render();}if(kind==='auto'){auto=!auto;return render();}
   const d={...draft,accessories:[...draft.accessories]};
+  if(kind==='wear'||kind==='locks'){
+   d.accessories=d.accessories.filter(id=>CAT.accessories[id].slot!==kind);
+   if(v)d.accessories.push(v);
+   return apply(d);
+  }
   // changing body or outfit keeps the gear that was chosen (every outfit offers all of it); the new outfit's own default pieces come with it, minus any the gear replaces
   const gearOn=d.accessories.filter(x=>CAT.accessories[x]?.gear);
   if(kind==='base'){if(v===d.base)return;const n=plain(A.DEFAULT_LOOK[v]||Object.keys(CAT.looks).find(id=>CAT.looks[id].base===v&&!CAT.looks[id].retired));remember(n,gearOn);return apply(carry(n,gearOn,d));}
-  if(kind==='look'){if(v===d.look)return;const n=plain(v);remember(n,gearOn);return apply(carry(n,gearOn,d));}
+  if(kind==='look'){if(CAT.looks[v].model===CAT.looks[d.look].model)return;const n=plain(v);remember(n,gearOn);return apply(carry(n,gearOn,d));}
+  if(kind==='style'){
+   if(!CAT.looks[d.look].street||CAT.looks[v]?.model!==CAT.looks[d.look].model)return;
+   return apply({...d,look:v,clothingColor:null});
+  }
   if(kind==='hair'){d.hair=v;}
   if(kind==='hairColor')d.hairColor=v||null;if(kind==='clothingColor')d.clothingColor=v||null;
   if(kind==='acc'){const i=d.accessories.indexOf(v);if(i>=0){d.accessories.splice(i,1);if(taken[v]&&CAT.looks[d.look].accessories[taken[v]]&&!d.accessories.includes(taken[v]))d.accessories.push(taken[v]);delete taken[v];}else{d.accessories.push(v);for(const [x,y] of Object.entries(REPLACES)){if(v===x){const j=d.accessories.indexOf(y);if(j>=0){d.accessories.splice(j,1);taken[x]=y;}}else if(v===y){const j=d.accessories.indexOf(x);if(j>=0){d.accessories.splice(j,1);delete taken[x];}}}if(v==='hat'&&d.hair!=='native'&&d.hair!=='none'&&!CAT.hair[d.hair].hatOk)d.hair='native';}}

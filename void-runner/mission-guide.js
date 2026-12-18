@@ -62,7 +62,7 @@
   const ap=x.ap?A.apOf(x.ap):null,aid=x.a||(ap&&ap.apt)||null,mis=((LC()?.env?.trees)||[]).flatMap(t=>t.missions||[]).find(m=>m.id===x.m),rec=mis&&(mis.apartments||[]).find(a=>a&&a.id===aid);
   // a lift's buttons: the goal is the middle of the cab (Awakening QA 20 Nov 2026: the arrow faded with the player in the cab's doorway, where the wall hides the buttons' E prompt)
   const cabOf=p=>{const c=((wl.cluster||{}).mods||[]).filter(m=>m&&m.type==='elevator'&&Number.isFinite(m.cx)).sort((a,b)=>Math.hypot(a.cx-p[0],a.cz-p[2])-Math.hypot(b.cx-p[0],b.cz-p[2]))[0];return c&&Math.hypot(c.cx-p[0],c.cz-p[2])<3?[c.cx,1.7,c.cz]:p;};
-  const here=f=>{const i=(wl.interactions||[]).find(f);return i?{position:i.action==='mod-elev'?cabOf(i.position.slice()):i.position.slice(),route:true,label:g.label||i.label||''}:null;};
+  const here=f=>{const i=(wl.interactions||[]).find(f);return i?{targetItem:i,position:i.action==='mod-elev'?cabOf(i.position.slice()):i.position.slice(),route:true,label:g.label||i.label||''}:null;};
   const front=id=>{const d=A.door(id),exit=d&&sceneExit(d.scene||'neochinatown',g.label);if(exit)return exit;return d&&d.front?{position:[d.front[0],1.7,d.front[1]],route:true,quarter:d.quarter,label:g.label||''}:null;};
   const door=ap&&ap.door?ap.door:rec&&rec.door;
   // on a fire escape's landing beside this apartment's window (ncz-backalleys.js; night QA 20 Nov 2026: the arrow pointed round the block to the street door): the window
@@ -185,7 +185,7 @@
  // Resolve only controls for the current objective, using the same photo checks as submission.
  function clickTargets(cur,device,missionSpeech){
   const all=selector=>Array.from(document.querySelectorAll(selector)).filter(el=>!el.disabled&&!el.closest('[hidden]'));
-  if(missionSpeech?.guideMission||missionSpeech?.offer?.mission)return all(missionSpeech.guidePrimary||missionSpeech.offer?'#screen #speech-next':'#screen #speech-next, #screen [data-talk-choice]');
+  if(missionSpeech?.guideMission||missionSpeech?.offer?.mission)return all(missionSpeech.choices?.[0]?.disabled?'#screen [data-talk-choice]:enabled':missionSpeech.guidePrimary||missionSpeech.offer?'#screen #speech-next':'#screen #speech-next, #screen [data-talk-choice]');
   if(!cur?.mission||!cur.step)return [];
   const step=cur.step;
   if(root.VoidDeviceCamera?.active)return step.kind==='photo'?all('#pd-camera .pc-aperture, #pd-camera .pc-hint'):[];

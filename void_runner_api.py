@@ -214,9 +214,15 @@ def clean_appearance(value):
     acc = value['accessories']
     if not isinstance(acc, list) or len(acc) > 8 or len(set(map(str, acc))) != len(acc):
         bad()
+    slots = set()
     for a in acc:
         if not ident(a) or a not in look['accessories']:
             bad()
+        slot = cat['accessories'][a].get('slot')
+        if slot in slots:
+            bad()
+        if slot:
+            slots.add(slot)
     if 'hat' in acc and hair not in ('native', 'none') and not cat['hair'][hair]['hatOk']:
         bad()
     return {'v': 1, 'base': value['base'], 'look': value['look'], 'hair': hair, 'hairColor': value['hairColor'],

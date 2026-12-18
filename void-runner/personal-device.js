@@ -401,6 +401,7 @@
   const def=D.DEVICES[dev.model],app=stack[0];
   el.querySelector('.pd-brand').textContent=def.name.split(' ')[0];el.querySelector('.pd-tag').textContent=def.tagline;el.classList.toggle('expanded',expanded);el.classList.toggle('fx',dev.settings.scan==='1'&&!reduced());el.classList.toggle('pd-still',reduced());
   el.querySelector('[data-do=expand]').textContent=expanded?'COLLAPSE':'EXPAND';el.querySelector('[data-do=expand]').setAttribute('aria-label',expanded?'Collapse device':'Expand device');
+  el.querySelector('[data-do=close]').textContent='CLOSE · '+keyLabel();
   el.querySelector('[data-do=back]').hidden=!app;el.querySelector('.pd-title').textContent=label();clockNow();
  }
  // The in-game time on the V1 (game-clock.js; the owner, 17 Nov 2026: 1 real minute of walking or flight = 12 in-game minutes), e.g. "21:40 · DAY 1". Refreshed while open.
@@ -481,7 +482,7 @@
   if(t.dataset.hangup){endCall();return;}
   if(t.dataset.callOpen){if(stack[0]!=='comms')go(['comms'],'open');return;}   // the call bar: back to the full call in Comms
   if(t.hasAttribute('data-revisit-awakening')){if(root.VoidMissionContent?.revisitAwakening(state_())){save();render({keepScroll:true});}return;}
-  if(t.dataset.track||t.dataset.untrack){const s=state_(),V=root.VoidMissions;try{if(t.dataset.track)V.track(s,t.dataset.track,C);else V.untrack(s);if(typeof save==='function')save();}catch{}render({keepScroll:true});return;}
+  if(t.dataset.track||t.dataset.untrack){const s=state_(),V=root.VoidMissions;try{V.changeTracking(s,C,t.dataset.track,t.dataset.untrack,()=>{if(typeof save==='function')save();});}catch{}render({keepScroll:true});return;}
   if(t.dataset.set){dev.settings[t.dataset.set]=t.dataset.value;if(t.dataset.set==='size')expanded=t.dataset.value==='expanded';commit();render({keepScroll:true});return;}
   if(t.dataset.act==='block'||t.dataset.act==='report'){
    const pk=String(t.dataset.profile||'').replace(/^player:/,''),r=rp();if(!r)return;const peer=r.peers.find(p=>p.id===pk);
@@ -561,7 +562,12 @@
   }
   if(code==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(typing&&e.target.value){e.target.value='';return;}back();return;}
   if(code===(root.VoidInput?.bindings?.missionLog||'KeyL')&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)setOpen(false);return;}
-  if(typing)return;   // the input's own handler keeps the key inside the box
+  if(typing||e.target?.isContentEditable)return;
+  if(!rebinding&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&/^(Digit|Numpad)0$/.test(code)){
+   e.preventDefault();e.stopImmediatePropagation();
+   if(!e.repeat){const cancel=el.querySelector('[data-attach-cancel]');if(cancel)cancel.click();else back();}
+   return;
+  }
   if(WALK.has(code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(suppressed.has(code))e.stopImmediatePropagation();return;}   // walking with the device open: the game gets the key (one held through a text box waits for a fresh press)
   if(MOVE.has(code))suppressed.add(code);
   if(code!=='Tab')e.stopImmediatePropagation();   // the game never sees the key (a button still activates: its default action is not cancelled)

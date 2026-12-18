@@ -1934,6 +1934,8 @@ ${lampFunctions}`,
        mesh.name='district-stock-'+i;receivers.push(mesh);
       }
      });
+     const header=rooms.header(i,x,z);
+     if(shell)header.setParent(shell);
      const cabinet={i,x,z,receivers};
      if(lightCase)lightCase(cabinet);else pendingCases.push(cabinet);
     }
@@ -1943,18 +1945,19 @@ ${lampFunctions}`,
      // The dispensary machine is always the built one (the owner, 16 Nov 2026: it was a flat picture laid over a machine). The other two are the licensed Neon Urban Utility machine
      // (Astral-3D; docs/VOID_RUNNER_ASSET_LICENSES.md) where that file is present, and the same built machine with their own stock where it is not.
      if(i===1||!request){
-      if(i===1||!instance('vending-neon',[-6.4,0,z],Math.PI/2))buildCase(i,x,z);
+      const n=i===1?null:instance('vending-neon',[-6.4,0,z],Math.PI/2);
+      if(n)rooms.header(i,x,z,n);else buildCase(i,x,z);
      }else{
       const home=target,key='district:vending-neon';
       whenNear(x,z,()=>{
-       const place=()=>{const n=modelInstance(key,home);if(!n)return false;n.position.set(-6.4,0,z);n.rotation.y=Math.PI/2;return true;};
+       const place=()=>{const n=modelInstance(key,home);if(!n)return false;n.position.set(-6.4,0,z);n.rotation.y=Math.PI/2;rooms.header(i,x,z,n);return true;};
        if(place())return;
        const off=root.VoidAssets.onLoaded((id,ok)=>{if(id!==key)return;off();if(disposed||ok&&place())return;
         const previous=target;try{target=home;buildCase(i,x,z);}finally{target=previous;}});
        owned.push({dispose:off});request(key);
       });
      }
-     neon('vend-label-'+i,[['DRINKS','DISPENSARY','NEUROHACKERS'][i]],[['#38e8ff','#ff5bd0','#ffb347'][i]],[1.1,1.1,1.3][i],.22,[x+.52,2.03,z],-Math.PI/2,'rgba(8,8,12,.92)');}
+    }
     rooms.alcove();box('vend-bin',[.5,.8,.5],[-3.6,.4,52],pipe);
 
     // Sleep pods: two stacked rows with ring-lit hatches and numbers.

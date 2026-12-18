@@ -16,6 +16,7 @@
    const o=speech.offer;if(o&&last&&!screen.querySelector('[data-talk-offer]')){const money=o.cost?'COST '+o.cost+' CR · '+(o.costWhen&&o.costWhen!=='accept'?'paid at a later step':'paid when you press '+(o.yes||'ACCEPT')):o.reward?'REWARD '+o.reward+' CR':'';
     box.insertAdjacentHTML('beforebegin','<div class="talk-offer" data-talk-offer="'+esc(o.mission)+'"><b>'+esc(o.title)+'</b>'+(o.description?'<span>'+esc(o.description)+'</span>':'')+(money?'<span class="talk-offer-money'+(o.cost?' cost':'')+'" data-talk-offer-money>'+esc(money)+'</span>':'')+(o.need?'<span class="talk-offer-need" data-talk-offer-need>You need '+esc(o.need)+' CR</span>':'')+'</div>');}
    if(!last||box.querySelector('[data-talk-choice]'))return;
+   if(speech.choices[0]?.disabled&&!speech.menu)box.querySelector('#speech-next').disabled=true;
    if(speech.menu){box.classList.add('talk-menu');const th=screen.querySelector('.conversation-thread');if(th)requestAnimationFrame(()=>{th.scrollTop=th.scrollHeight;});   // the latest line (his quote) in view above the list
 const next=box.querySelector('#speech-next');if(next)next.style.display='none';
     speech.choices.forEach((c,i)=>box.insertAdjacentHTML('beforeend','<button type="button" class="talk-menu-choice'+(c.leave?' quiet':'')+'" data-talk-choice="'+i+'" data-action="talk-choice">'+esc(c.label)+'</button>'));return;}

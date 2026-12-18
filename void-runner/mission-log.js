@@ -215,6 +215,12 @@
   return {kind:U.route(s.location,hop).kind,label:(U.system(s.location)!==U.system(hop)?'INTERSTELLAR / ':'LOCAL / ')+(U.locations[hop]?.name||hop).toUpperCase(),destination:hop};
  }
  function metadata(s,C,id){return {availability:{},giver:null,source:null,start:null,end:null,prerequisites:[],storyFlags:{},factionFlags:{},completion:null,...description(s,C,id)};}
- const api={closed,live,definitions,trainingIds,groundIds,stationIds,combatIds,tutorials,define,available,metadata,acquire,complete,sync,all,active,tracked,track,untrack,guidance,nextMission};
+ function changeTracking(s,C,id,stop,persist){
+  if(id){if(!track(s,id,C))return false;}
+  else if(stop&&tracked(s,C)?.id===stop)untrack(s);
+  else return false;
+  persist();return true;
+ }
+ const api={changeTracking,closed,live,definitions,trainingIds,groundIds,stationIds,combatIds,tutorials,define,available,metadata,acquire,complete,sync,all,active,tracked,track,untrack,guidance,nextMission};
  if(typeof module!=='undefined')module.exports=api;else root.VoidMissions=api;
 })(globalThis);

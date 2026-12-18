@@ -32,10 +32,36 @@ test('nothing in a display case stands through its glass: every item clears the 
 });
 test('each hallway machine is stocked from the pod vending list under its own label',()=>{
  const src=read('void-runner/neochinatown.js'),all=JSON.parse(/const POD_VENDING=(\[\[.*?\]\])\.map/s.exec(src)[1]).map(d=>({name:d[0],category:d[1],price:d[2],kind:d[3]}));
- assert.deepEqual(R.MACHINES.map(m=>m.label),['DRINKS','DISPENSARY','NEUROHACKERS']);for(const m of R.MACHINES)assert.ok(src.includes("'"+m.label+"'"),'the label is the game\'s own');
+ assert.deepEqual(R.MACHINES.map(m=>m.label),['DRINKS','DISPENSARY','NEUROHACKERS']);assert.doesNotMatch(src,/neon\('vend-label-/);
  R.MACHINES.forEach((m,i)=>{const stock=R.machineStock(all,i);assert.ok(stock.length>=4,m.label+' has stock');for(const d of stock)assert.ok(all.includes(d));});
  assert.ok(R.machineStock(all,1).every(d=>d.category==='DISPENSARY'||/GREEN NEON|MIDNIGHT KUSH/.test(d.name)));
- assert.ok(src.includes("if(i===1||!instance('vending-neon'"),'the dispensary machine is always the built one; the others keep the licensed model where it is present');
+ assert.ok(src.includes("const n=i===1?null:instance('vending-neon'"),'the dispensary machine is always the built one; the others keep the licensed model where it is present');
+});
+test('vending bezels overlap their cabinets and the lens stays recessed as the machine moves',()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js'),engine=new B.NullEngine(),scene=new B.Scene(engine);
+ try{
+  const target=new B.TransformNode('room',scene);target.rotation.y=Math.PI;target.position.set(12,0,8);
+  const K={B,scene,target,mat:()=>null,texture:()=>null,texMat:()=>null};
+  for(const i of [0,1,2]){
+   const h=R.vendingHeader(K,i,-6.3,49.5);
+   assert.equal(h.parent,target);
+   assert.ok(h.position.x+h.getBoundingInfo().minimum.z< -6.3+.48,'rear of plate seats in the built header');
+   assert.ok(h.position.y-h.getBoundingInfo().maximum.y>1.92,'stock bay stays clear');
+  }
+  const cabinet=new B.TransformNode('case',scene);cabinet.parent=target;cabinet.rotation.y=Math.PI/2;
+  const body=B.MeshBuilder.CreateBox('shell',{height:1.95,width:1.2,depth:1.1},scene);
+  body.parent=cabinet;body.position.y=.975;
+  const header=R.vendingHeader(K,2,0,0,cabinet),lens=header.getChildMeshes()[0];
+  assert.equal(header.parent,cabinet);
+  assert.ok(header.position.y+header.getBoundingInfo().minimum.y<1.95);
+  assert.ok(header.getBoundingInfo().maximum.x<.6);
+  assert.ok(lens.position.z<0&&lens.position.z>-.007);
+  assert.ok(!header.isPickable&&!lens.isPickable);
+  lens.computeWorldMatrix(true);const before=lens.absolutePosition.clone();
+  cabinet.position.z+=1.9;lens.computeWorldMatrix(true);
+  assert.ok(Math.abs(B.Vector3.Distance(before,lens.absolutePosition)-1.9)<1e-5);
+  cabinet.dispose();assert.ok(header.isDisposed()&&lens.isDisposed());
+ }finally{engine.dispose();}
 });
 test('the oxygen bar keeps to its counter, its seats and its allowed wording',()=>{
  const L=N.layout('interior'),counter=L.solids.find(s=>s.id==='bar-counter'),B=R.BAR;

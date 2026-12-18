@@ -32,6 +32,7 @@
   apronRadius:.9,     // m: an apron counts as reached this close
   apronTurn:.6,       // rad (about 35 degrees): a door gets an apron when the next leg turns more than this from straight through it
   backtrack:2,        // m: how far back through a passed doorway before the route returns to it
+  turnTime:.06,      // fast handoff around solid corners and narrow doors
   smoothTime:.2,      // s: the arrow settles on a new direction in about this long (95%)
   snapFade:.18,       // s: fade-in after a snap
   nearHide:1.5,       // m: closer than this to the goal (horizontally) the arrow is hidden
@@ -390,13 +391,17 @@
     if(nav.corner){t={x:nav.x,z:nav.z,id:'clear:'+nav.x+','+nav.z,kind:'corner'};route=[t,...route];}}
    const corners=nav?[]:steer(p,t,o.solids);
    if(corners?.length){route=[...route.slice(0,i),...corners,...route.slice(corners[corners.length-1].approach?i+1:i)];t=route[i];}
-   const d=Math.hypot(t.x-p.x,t.z-p.z),raw=nav||d>TUNE.hold?bearing(p,t):(Number.isFinite(ang)?ang:bearing(p,t));
-   if(snap||!Number.isFinite(ang)){ang=wrap(raw);fade=0;}else ang=smoothAngle(ang,raw,dt);fade=snap?0:Math.min(1,fade+(TUNE.snapFade>0?dt/TUNE.snapFade:1));
+   const d=Math.hypot(t.x-p.x,t.z-p.z),raw=nav||(!o.quarter&&t.kind==='corner')||d>TUNE.hold?bearing(p,t):(Number.isFinite(ang)?ang:bearing(p,t));
+   if(snap||!Number.isFinite(ang)){ang=wrap(raw);fade=0;}else{
+    // Underground stairs and cross-quarter gates need the wider settling arc to clear their rails.
+    const turn=o.quarter!=='underground'&&(!o.quarter||o.quarter===goal.quarter)&&o.solids?.length&&(t.kind==='corner'||out?.waypoint.kind==='corner'||t.id!==out?.waypoint.id||Math.abs(wrap(raw-ang))>.18);
+    ang=smoothAngle(ang,raw,dt,turn?TUNE.turnTime:TUNE.smoothTime);
+   }fade=snap?0:Math.min(1,fade+(TUNE.snapFade>0?dt/TUNE.snapFade:1));
    if(nav&&Math.abs(wrap(ang-raw))>1e-8){const lead=Math.min(d,.55);
     if(!walk.clear(p,{x:p.x+lead*Math.sin(ang),z:p.z+lead*Math.cos(ang)}))ang=raw;}
    let length=d;for(let j=i+1;j<route.length;j++)length+=Math.hypot(route[j].x-route[j-1].x,route[j].z-route[j-1].z);
    const gd=Math.hypot(goal.x-p.x,goal.z-p.z);
-   out={waypoint:t,index:i,route,bearing:ang,raw,alpha:Math.min(fade,nearAlpha(length)),length,goalDistance:gd,final:i===route.length-1,snapped:snap,key};return out;}
+   out={waypoint:t,index:i,route,bearing:ang,raw,alpha:Math.min(fade,i===route.length-1?nearAlpha(length):1),length,goalDistance:gd,final:i===route.length-1,snapped:snap,key};return out;}
   return {update,reset,get last(){return out;}};}
 
  const node=typeof module!=='undefined'&&module.exports;
