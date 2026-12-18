@@ -187,7 +187,7 @@ test('staged destination frame prevents reentry and stops on rejected work',asyn
 test('mounted scheduler polls admission only with a waiting staged pump and drives it after actor frames',()=>{
  const a=source.indexOf('  function tick(dt){if(disposed)return;'),b=source.indexOf('  const ownedDriver=',a);
  const tick=source.slice(a,b);
- assert.ok(tick.includes('sync();cleanupGateSources();if(stagedGateMayAcquire())tryAcquireGateDeparture();'));
+ assert.ok(tick.includes('discardVisibleArrivals(true);sync();cleanupGateSources();if(stagedGateMayAcquire())tryAcquireGateDeparture();'));
  assert.ok(tick.indexOf('step(p,dt,cam)')<tick.indexOf('advanceStagedGateDestination(dt,clock)'));
 });
 
@@ -197,7 +197,7 @@ function mountedDisposalFixture(sourceText,{pump=true,stopResult=true,throwOnSto
  assert.ok(start>=0&&end>start);
  const method=sourceText.slice(start,end),events=[],people=new Map([['monk',{}]]),liveFn=()=>{};
  const root={VoidMadeNPCs:{live:liveFn}};
- const discardStart=sourceText.indexOf('  function discardVisibleArrivals(){'),discardEnd=sourceText.indexOf('  function stageVisibleArrival(',discardStart);
+ const discardStart=sourceText.indexOf('  function discardVisibleArrivals(rejectedOnly=false){'),discardEnd=sourceText.indexOf('  function stageVisibleArrival(',discardStart);
  assert.ok(discardStart>=0&&discardEnd>discardStart);
  const discard=sourceText.slice(discardStart,discardEnd);
  const factory=new Function('people','root','liveFn','events','pump','stopResult','throwOnStop',

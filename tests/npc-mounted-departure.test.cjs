@@ -413,7 +413,7 @@ test('mounted scheduler binds the trusted settlement to its own actual actor ada
  assert.equal(api.finishGateSettlement(handle),true);policy=null;
  assert.equal(api.beginGateSettlement('walker',{mount,receipt,destinationIdentity:identity}),null);
  assert.equal(api.finishGateSettlement(handle),false);assert.equal(calls,1);
- assert.ok(s.includes('ownedDriver?.stepSettlement?.();sync();'));
+ assert.ok(s.includes('ownedDriver?.stepSettlement?.();discardVisibleArrivals(true);sync();'));
 });
 
 function automaticAdmissionFixture(generation){
@@ -534,7 +534,7 @@ test('reserved source asset change or preemption during import prevents late des
 function disposedSourceCleanupFixture(){
  const x=ownedSourceFixture(),s=read('npc-made.js');
  const body=part(s,'  function cleanupGateSources(){','  // Explicit initial ownership admission');
- const discard=part(s,'  function discardVisibleArrivals(){','  // Published actors participate');
+ const discard=part(s,'  function discardVisibleArrivals(rejectedOnly=false){','  // Published actors participate');
  let disposed=false;
  const cleanup=new Function('ownedDriver','initialGateSources','sourceLedger','mountedAccount','isDisposed','cleanupPublishedVisibleArrivals',
   'let disposed=false;const stagedVisibleArrivals=new Map();'+discard+body+'return ()=>{disposed=isDisposed();return reconcileDisposedGateSources();};')
