@@ -278,6 +278,11 @@
     const d=boxes(scene,'made-device',[[.09,.016,.13,0,0,0]]);pending.push(d);d.material=mat(scene,'made-prop-device','#15181d');const s=boxes(scene,'made-device-screen',[[.075,.004,.1,0,.01,0]]);pending.push(s);s.material=mat(scene,'made-prop-screen','#0a2a33','#39d0ff');
     const at=hp.add(fwd.scale(.06)).add(new B.Vector3(0,-.02,0));onBone(d,h,at,yaw);onBone(s,h,at,yaw);out.push(d,s);}}catch(e){disposePropMeshes(pending);try{console.warn('[VOID//RUNNER made givers] prop',e&&e.message||e);}catch{}}}
   return out;}
+ // Deferred accessory allocation belongs only to the exact still-mounted actor.
+ function installDeferredProps(p,isCurrent){const n=p.node;if(!isCurrent()||p.node!==n)return false;
+  const meshes=props(n,p.c);let committed=false;
+  try{if(!isCurrent()||p.node!==n)return false;p.props=meshes;committed=true;return true;}
+  finally{if(!committed)disposePropMeshes(meshes);}}
  // ---- one scene's figures (every street quarter and the District interior)
  let returnSuspensions=null;
  function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null,sourceLedger=null,sourceGeneration=null,destinationRegistry=null,rendererSceneEvidence=null}={}){
@@ -335,7 +340,7 @@
    try{NPL()?.applyLook?.(n,c.model,c.look?{id:'made-'+id,name:c.name,...c.look}:null,{scene});}catch{}   // her own look (or the model as made), never the model's crowd look
    {const an=((env()&&env().npcPlans)||{})[id]?.anims||[];if(an.length&&NPX()?.applyAnims)NPX().applyAnims(n,c.model,an).catch(()=>{});}
    if(DEVICES[c.device])try{root.VoidNPCDevice?.enlist?.(n,{kind:'walker',tier:c.device,state:()=>({moving:p.s.mode==='plan-go'||p.s.mode==='esc',can:p.s.sub!=='chat'}),force:()=>p.node===n?p.s.device:null});}catch{}
-   setTimeout(()=>{if(!n.isDisposed())p.props=props(n,c);},0);}
+   setTimeout(()=>{try{installDeferredProps(p,()=>!disposed&&people.get(id)===p&&p.node===n&&mountedSession===sessionNow()&&mountedUser===userNow()&&n.getScene?.()===scene&&!scene.isDisposed&&!n.isDisposed());}catch(e){try{console.warn('[VOID//RUNNER made givers] deferred prop',e&&e.message||e);}catch{}}},0);}
   // talking to her: a conversation opened from her prompt (latched until it closes)
   const convo=()=>!!root.VoidConversationUI?.isOpen||(typeof mode!=='undefined'&&mode==='dialogue');let chatSeen=false,chatWho=null;
   // A nearby prompt is not the dialogue origin: an automatic conversation can open while the player targets another NPC.
