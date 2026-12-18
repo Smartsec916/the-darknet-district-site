@@ -15,6 +15,186 @@
   }
  },
  "looks": {
+  "player-ivo-kade": {
+   "base": "male",
+   "model": "player-meshy-ivo-kade",
+   "label": "Ivo Kade",
+   "group": "player",
+   "street": true,
+   "packed": true,
+   "variant": "orig",
+   "topY": 1.83,
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
+   "defaultAccessories": [],
+   "hairOk": []
+  },
+  "player-malik-oran": {
+   "base": "male",
+   "model": "player-meshy-malik-oran",
+   "label": "Malik Oran",
+   "group": "player",
+   "street": true,
+   "packed": true,
+   "variant": "orig",
+   "topY": 1.88,
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
+   "defaultAccessories": [],
+   "hairOk": []
+  },
+  "player-kenji-ro": {
+   "base": "male",
+   "model": "player-meshy-kenji-ro",
+   "label": "Kenji Ro",
+   "group": "player",
+   "street": true,
+   "packed": true,
+   "variant": "orig",
+   "topY": 1.82,
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
+   "defaultAccessories": [],
+   "hairOk": []
+  },
+  "player-rafael-sola": {
+   "base": "male",
+   "model": "player-meshy-rafael-sola",
+   "label": "Rafael Sola",
+   "group": "player",
+   "street": true,
+   "packed": true,
+   "variant": "orig",
+   "topY": 1.8,
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
+   "defaultAccessories": [],
+   "hairOk": []
+  },
+  "player-dev-arin": {
+   "base": "male",
+   "model": "player-meshy-dev-arin",
+   "label": "Dev Arin",
+   "group": "player",
+   "street": true,
+   "packed": true,
+   "variant": "orig",
+   "topY": 1.88,
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
+   "defaultAccessories": [],
+   "hairOk": []
+  },
+  "player-alba-serrat": {
+   "base": "female",
+   "model": "player-meshy-alba-serrat",
+   "label": "Alba Serrat",
+   "group": "player",
+   "street": true,
+   "packed": true,
+   "variant": "orig",
+   "topY": 1.68,
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
+   "defaultAccessories": [],
+   "hairOk": []
+  },
+  "player-tamsin-ko": {
+   "base": "female",
+   "model": "player-meshy-tamsin-ko",
+   "label": "Tamsin Ko",
+   "group": "player",
+   "street": true,
+   "packed": true,
+   "variant": "orig",
+   "topY": 1.68,
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
+   "defaultAccessories": [],
+   "hairOk": []
+  },
+  "player-solene-ayo": {
+   "base": "female",
+   "model": "player-meshy-solene-ayo",
+   "label": "Solene Ayo",
+   "group": "player",
+   "street": true,
+   "packed": true,
+   "variant": "orig",
+   "topY": 1.75,
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
+   "defaultAccessories": [],
+   "hairOk": []
+  },
+  "player-noor-basri": {
+   "base": "female",
+   "model": "player-meshy-noor-basri",
+   "label": "Noor Basri",
+   "group": "player",
+   "street": true,
+   "packed": true,
+   "variant": "orig",
+   "topY": 1.7,
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
+   "defaultAccessories": [],
+   "hairOk": []
+  },
+  "player-freya-linn": {
+   "base": "female",
+   "model": "player-meshy-freya-linn",
+   "label": "Freya Linn",
+   "group": "player",
+   "street": true,
+   "packed": true,
+   "variant": "orig",
+   "topY": 1.72,
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
+   "defaultAccessories": [],
+   "hairOk": []
+  },
   "district-smuggler": {
    "base": "male",
    "model": "district-smuggler",
@@ -416,7 +596,12 @@
    "street": true,
    "variant": "orig",
    "topY": 1.69,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -427,7 +612,12 @@
    "street": true,
    "variant": "classic",
    "topY": 1.69,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -438,7 +628,12 @@
    "street": true,
    "variant": "wine",
    "topY": 1.69,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -449,7 +644,12 @@
    "street": true,
    "variant": "orig",
    "topY": 1.68,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -460,7 +660,12 @@
    "street": true,
    "variant": "navy",
    "topY": 1.68,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -471,7 +676,12 @@
    "street": true,
    "variant": "warm",
    "topY": 1.68,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -482,7 +692,12 @@
    "street": true,
    "variant": "orig",
    "topY": 1.72,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -493,7 +708,12 @@
    "street": true,
    "variant": "slate",
    "topY": 1.72,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -504,7 +724,12 @@
    "street": true,
    "variant": "warm",
    "topY": 1.72,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -515,7 +740,12 @@
    "street": true,
    "variant": "orig",
    "topY": 1.8,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -526,7 +756,12 @@
    "street": true,
    "variant": "classic",
    "topY": 1.8,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -537,7 +772,12 @@
    "street": true,
    "variant": "olive",
    "topY": 1.8,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -548,7 +788,12 @@
    "street": true,
    "variant": "orig",
    "topY": 1.8,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -559,7 +804,12 @@
    "street": true,
    "variant": "slate",
    "topY": 1.8,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -570,7 +820,12 @@
    "street": true,
    "variant": "warm",
    "topY": 1.8,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -581,7 +836,12 @@
    "street": true,
    "variant": "orig",
    "topY": 1.76,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -592,7 +852,12 @@
    "street": true,
    "variant": "olive",
    "topY": 1.76,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -603,7 +868,12 @@
    "street": true,
    "variant": "navy",
    "topY": 1.76,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -615,7 +885,12 @@
    "group": "cyber",
    "variant": "orig",
    "topY": 1.78,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -627,7 +902,12 @@
    "group": "cyber",
    "variant": "wine",
    "topY": 1.78,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -639,7 +919,12 @@
    "group": "cyber",
    "variant": "navy",
    "topY": 1.78,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -651,7 +936,12 @@
    "group": "cyber",
    "variant": "orig",
    "topY": 1.66,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -663,7 +953,12 @@
    "group": "cyber",
    "variant": "wine",
    "topY": 1.66,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -675,7 +970,12 @@
    "group": "cyber",
    "variant": "navy",
    "topY": 1.66,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -687,7 +987,12 @@
    "group": "cyber",
    "variant": "orig",
    "topY": 1.71,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -699,7 +1004,12 @@
    "group": "cyber",
    "variant": "navy",
    "topY": 1.71,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -711,7 +1021,12 @@
    "group": "cyber",
    "variant": "wine",
    "topY": 1.71,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -723,7 +1038,12 @@
    "group": "cyber",
    "variant": "orig",
    "topY": 1.81,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -735,7 +1055,12 @@
    "group": "cyber",
    "variant": "dusk",
    "topY": 1.81,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -747,7 +1072,12 @@
    "group": "cyber",
    "variant": "navy",
    "topY": 1.81,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -759,7 +1089,12 @@
    "group": "cyber",
    "variant": "orig",
    "topY": 1.75,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -771,7 +1106,12 @@
    "group": "cyber",
    "variant": "olive",
    "topY": 1.75,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -783,7 +1123,12 @@
    "group": "cyber",
    "variant": "navy",
    "topY": 1.75,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -795,7 +1140,12 @@
    "group": "cyber",
    "variant": "orig",
    "topY": 1.88,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -807,7 +1157,12 @@
    "group": "cyber",
    "variant": "olive",
    "topY": 1.88,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   },
@@ -819,7 +1174,12 @@
    "group": "cyber",
    "variant": "dusk",
    "topY": 1.88,
-   "accessories": {},
+   "accessories": {
+    "wear-rider": [],
+    "wear-aegis": [],
+    "locks-knot": [],
+    "locks-sweep": []
+   },
    "defaultAccessories": [],
    "hairOk": []
   }
@@ -852,6 +1212,22 @@
   "gear-chest": {
    "label": "CHEST LIGHT",
    "gear": true
+  },
+  "wear-rider": {
+   "label": "RIDER VEST",
+   "slot": "wear"
+  },
+  "wear-aegis": {
+   "label": "AEGIS ARMOUR",
+   "slot": "wear"
+  },
+  "locks-knot": {
+   "label": "TOPKNOT",
+   "slot": "locks"
+  },
+  "locks-sweep": {
+   "label": "SWEPT CREST",
+   "slot": "locks"
   }
  },
  "hair": {
