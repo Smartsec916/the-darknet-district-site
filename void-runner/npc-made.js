@@ -716,6 +716,19 @@
   // a subsequent verified ownership transaction publishes it.
   const stagedVisibleArrivals=new Map(),stagingVisibleArrivals=new Set();
   const publishedVisibleArrivals=new Map();
+  function quarantineVisibleArrival(n){
+   try{n.setEnabled(false);}catch{}
+   let disabled=false;try{disabled=n.isEnabled?.()===false;}catch{}
+   // Best-effort quarantine of this clone's own meshes if root disable fails.
+   // Hiding is not disposal evidence: retain the exact cleanup obligation.
+   if(!disabled)try{
+    for(const m of n.getChildMeshes(false)){
+     try{m.isVisible=false;}catch{}
+     try{m.visibility=0;}catch{}
+     try{m.setEnabled?.(false);}catch{}
+    }
+   }catch{}
+  }
   function discardVisibleArrival(record){
    if(!record||stagedVisibleArrivals.get(record.owner.actor)!==record||record.discarding)return false;
    // Cancellation is terminal for this clone even if renderer disposal needs retry.
@@ -723,17 +736,7 @@
    const p=record.person,n=p.node;
    try{
     if(n.isDisposed?.()!==true){
-     try{n.setEnabled(false);}catch{}
-     let disabled=false;try{disabled=n.isEnabled?.()===false;}catch{}
-     // Best-effort quarantine of this clone's own meshes if root disable fails.
-     // Hiding is not disposal evidence: retain the exact cleanup obligation.
-     if(!disabled)try{
-      for(const m of n.getChildMeshes(false)){
-       try{m.isVisible=false;}catch{}
-       try{m.visibility=0;}catch{}
-       try{m.setEnabled?.(false);}catch{}
-      }
-     }catch{}
+     quarantineVisibleArrival(n);
      destroyMountedActor(p);
     }
     if(n.isDisposed?.()!==true)return false;
@@ -755,7 +758,7 @@
     const p=record.person,n=p.node;
     try{
      if(people.get(id)===p||retired.get(id)?.person===p)continue;
-     if(n.isDisposed?.()!==true){try{n.setEnabled(false);}catch{}destroyMountedActor(p);}
+     if(n.isDisposed?.()!==true){quarantineVisibleArrival(n);destroyMountedActor(p);}
      if(n.isDisposed?.()!==true)continue;
      const row=sourceLedger.read(mountedAccount,id);
      if(row===record.rebound){if(sourceLedger.releaseDisposedRebound?.(row)!==true)continue;}

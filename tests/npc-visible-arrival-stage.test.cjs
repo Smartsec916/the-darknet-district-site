@@ -263,6 +263,24 @@ test('rejected enabled clone hides its own meshes when root disable fails withou
  assert.equal(f.row(),null);assert.equal(f.released(),1);
 });
 
+
+test('detached published arrival hides its own meshes when disable and disposal fail without releasing ownership',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);assert.ok(s.adopt());const o=s.publish();assert.ok(o);
+ const p=f.people.get('monk'),mesh=p.node.getChildMeshes(false)[0];
+ f.failDisable(true);f.failDispose(true);
+ assert.equal(f.cleanupPublishedVisibleArrivals(),0);assert.equal(mesh.isVisible,true);
+ f.people.delete('monk');f.retired.set('monk',{person:p});
+ assert.equal(f.cleanupPublishedVisibleArrivals(),0);assert.equal(mesh.isVisible,true);
+ f.retired.delete('monk');
+ assert.equal(f.cleanupPublishedVisibleArrivals(),0);assert.equal(p.node.isEnabled(),true);
+ assert.equal(mesh.isVisible,false);assert.equal(mesh.visibility,0);assert.equal(mesh.enabled,false);
+ assert.equal(f.row(),o);assert.equal(f.released(),0);
+ assert.equal(f.cleanupPublishedVisibleArrivals(),0);assert.equal(f.row(),o);
+ f.failDisable(false);f.failDispose(false);
+ assert.equal(f.cleanupPublishedVisibleArrivals(),1);assert.equal(p.node.isDisposed(),true);
+ assert.equal(f.row(),null);assert.equal(f.released(),1);
+});
+
 test('Babylon scene quarantine hides only the rejected clone and retains its exact cleanup obligation',()=>{
  const B=require('../void-runner/vendor/babylon-8.26.0.js'),engine=new B.NullEngine(),scene=new B.Scene(engine);
  let f=null;
