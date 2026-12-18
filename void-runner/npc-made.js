@@ -261,18 +261,22 @@
  function atHome(c){if(c===root.VoidApartments.sable)return residentOuting('sable-volt',c)?.phase==='home';for(const [id,record] of Object.entries(root.VoidApartments?.districtPair||{}))if(record===c)return root.VoidPixelNeon?.commute?.(id)?.phase==='home';if(c&&['patch','tacta'].some(id=>c===env()?.characters?.[id]&&residentOuting(id,c)))return false;return residenceAtHome(c?.residence,root.VoidClock?.now?.(typeof state!=='undefined'?state:null)?.minuteOfDay);}
  // ---- props: a holstered pistol and a hand-held device, built from boxes (one merged mesh, one shared material each per scene), on the figure's own bones
  function mat(scene,name,hex,glow){const B=root.BABYLON;let m=scene.getMaterialByName(name);if(m)return m;m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(hex);m.metallic=.55;m.roughness=.45;if(glow){m.emissiveColor=B.Color3.FromHexString(glow);m.emissiveIntensity=1.4;}return m;}
- function boxes(scene,name,parts){const B=root.BABYLON,ms=parts.map(([w,h,d,x,y,z],i)=>{const b=B.MeshBuilder.CreateBox(name+'-'+i,{width:w,height:h,depth:d},scene);b.position.set(x,y,z);return b;});return B.Mesh.MergeMeshes(ms,true,true);}
+ function disposePropMeshes(meshes){for(const m of meshes)try{if(m?.isDisposed?.()!==true)m?.dispose?.();}catch{}}
+ function boxes(scene,name,parts){const B=root.BABYLON,ms=[];
+  try{for(const [i,[w,h,d,x,y,z]] of parts.entries()){const b=B.MeshBuilder.CreateBox(name+'-'+i,{width:w,height:h,depth:d},scene);ms.push(b);b.position.set(x,y,z);}
+   const merged=B.Mesh.MergeMeshes(ms,true,true);if(!merged)throw Error('NPC prop merge failed');return merged;
+  }catch(e){disposePropMeshes(ms);throw e;}}
  function boneOf(n,b){for(const t of n.getDescendants(false))if(t.name===b||t.name.endsWith(':'+b)||t.name.endsWith('-'+b))return t;return null;}
  /* Put mesh m on bone t so that it sits at world position p, turned with the figure (yaw): the bone's own scale and turn are taken out once. */
  function onBone(m,t,p,yaw){const B=root.BABYLON;t.computeWorldMatrix(true);const want=B.Matrix.Compose(new B.Vector3(1,1,1),B.Quaternion.RotationYawPitchRoll(yaw,0,0),p),inv=t.getWorldMatrix().clone().invert(),loc=want.multiply(inv),s=new B.Vector3(),r=new B.Quaternion(),x=new B.Vector3();loc.decompose(s,r,x);
   m.parent=t;m.scaling.copyFrom(s);m.rotationQuaternion=r;m.position.copyFrom(x);m.isPickable=false;}
  function props(n,c){const out=[],scene=n.getScene(),B=root.BABYLON,yaw=n.rotation.y||0,right=new B.Vector3(-Math.cos(yaw),0,Math.sin(yaw)),fwd=new B.Vector3(Math.sin(yaw),0,Math.cos(yaw));n.computeWorldMatrix(true);
-  for(const i of (c.items||[]))if(i.show&&SHOW[i.id]){try{
+  for(const i of (c.items||[]))if(i.show&&SHOW[i.id]){const pending=[];try{
    if(SHOW[i.id]==='hip'){const h=boneOf(n,'Hips');if(!h)continue;h.computeWorldMatrix(true);const hp=h.getAbsolutePosition();
-    const g=boxes(scene,'made-pistol',[[.045,.17,.06,0,0,0],[.05,.05,.17,0,.1,.04],[.03,.06,.05,0,.04,-.04]]);g.material=mat(scene,'made-prop-pistol','#1b1e22');onBone(g,h,hp.add(right.scale(.19)).add(new B.Vector3(0,-.12,0)).add(fwd.scale(.02)),yaw);out.push(g);}
+    const g=boxes(scene,'made-pistol',[[.045,.17,.06,0,0,0],[.05,.05,.17,0,.1,.04],[.03,.06,.05,0,.04,-.04]]);pending.push(g);g.material=mat(scene,'made-prop-pistol','#1b1e22');onBone(g,h,hp.add(right.scale(.19)).add(new B.Vector3(0,-.12,0)).add(fwd.scale(.02)),yaw);out.push(g);}
    else{const h=boneOf(n,'LeftHand');if(!h)continue;h.computeWorldMatrix(true);const hp=h.getAbsolutePosition();
-    const d=boxes(scene,'made-device',[[.09,.016,.13,0,0,0]]);d.material=mat(scene,'made-prop-device','#15181d');const s=boxes(scene,'made-device-screen',[[.075,.004,.1,0,.01,0]]);s.material=mat(scene,'made-prop-screen','#0a2a33','#39d0ff');
-    const at=hp.add(fwd.scale(.06)).add(new B.Vector3(0,-.02,0));onBone(d,h,at,yaw);onBone(s,h,at,yaw);out.push(d,s);}}catch(e){try{console.warn('[VOID//RUNNER made givers] prop',e&&e.message||e);}catch{}}}
+    const d=boxes(scene,'made-device',[[.09,.016,.13,0,0,0]]);pending.push(d);d.material=mat(scene,'made-prop-device','#15181d');const s=boxes(scene,'made-device-screen',[[.075,.004,.1,0,.01,0]]);pending.push(s);s.material=mat(scene,'made-prop-screen','#0a2a33','#39d0ff');
+    const at=hp.add(fwd.scale(.06)).add(new B.Vector3(0,-.02,0));onBone(d,h,at,yaw);onBone(s,h,at,yaw);out.push(d,s);}}catch(e){disposePropMeshes(pending);try{console.warn('[VOID//RUNNER made givers] prop',e&&e.message||e);}catch{}}}
   return out;}
  // ---- one scene's figures (every street quarter and the District interior)
  let returnSuspensions=null;
