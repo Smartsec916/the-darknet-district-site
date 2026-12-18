@@ -6,13 +6,13 @@ function fixture(){
  assert.ok(a>=0&&b>a);
  const scene={isDisposed:false},session={},owner=Object.freeze({actor:'monk',account:'pilot',session,generation:4,leg:1,quarter:'avenue',x:10,z:20}),gates={quarter:'avenue'};
  const character={model:'monk',name:'Monk'},people=new Map(),retired=new Map(),driver={},here=new Set(['avenue']),plan={area:'avenue',entry:{x:10,z:20},why:'schedule',key:'sched:1',mode:'stay',x:15,z:24,yaw:1,actions:['idle']};
- let row=owner,retained=owner,active=true,preempt=false,loaded=true,asked=0,clones=0,disposeFails=false,cloneHook=()=>{},lookHook=()=>{},released=0,adoptions=0,pending=false,adoptHook=()=>{},enableHook=()=>{};
+ let row=owner,retained=owner,active=true,preempt=false,loaded=true,asked=0,clones=0,disposeFails=false,disableFails=false,cloneHook=()=>{},lookHook=()=>{},released=0,adoptions=0,pending=false,adoptHook=()=>{},enableHook=()=>{};
  const nodes=[];
  const root={VoidBabylon:{district:{gates}},VoidLiveContent:{scheduledTravelPlan:()=>preempt?null:plan},VoidNPCEscort:{mayEnter:()=>({ok:true})},
   VoidCrowd:{animate:()=>({has:c=>c==='idle',setActive(){},dispose(){}})}};
  const X={scheduledScenePlan:(id,p)=>p};
  const A={instance(){clones++;let enabled=true,dead=false;const n={metadata:{},position:{set(x,y,z){Object.assign(this,{x,y,z});}},rotation:{},
-  getChildMeshes:()=>[],getScene:()=>scene,isEnabled:()=>enabled,setEnabled:v=>{enabled=v;if(v)enableHook();},isDisposed:()=>dead,
+  getChildMeshes:()=>[],getScene:()=>scene,isEnabled:()=>enabled,setEnabled:v=>{if(!v&&disableFails)throw Error('renderer disable failed');enabled=v;if(v)enableHook();},isDisposed:()=>dead,
   dispose(){if(!disposeFails)dead=true;}};nodes.push(n);cloneHook();return n;}};
  const args={root,scene,parent:{},cfg:{blend:.1},where:{scene:'street',quarter:'avenue'},sourceGeneration:5,ownedDriver:driver,
   sourceLedger:{read:()=>row,releaseDisposedRebound:o=>{if(o!==row||!o.identity.isDisposed())return false;row=null;released++;return true;}},
@@ -22,7 +22,7 @@ function fixture(){
   NPL:()=>({applyLook(){lookHook();}}),destroyMountedActor:p=>{p.anim?.dispose();p.node.dispose();}};
  const impl=new Function(...Object.keys(args),source.slice(a,b)+'return {stageVisibleArrival,discardVisibleArrivals,cleanupPublishedVisibleArrivals};')(...Object.values(args));
  return {...impl,owner,people,retired,plan,nodes,clones:()=>clones,asked:()=>asked,released:()=>released,
-  preempt:v=>{preempt=v;},active:v=>{active=v;},loaded:v=>{loaded=v;},failDispose:v=>{disposeFails=v;},
+  preempt:v=>{preempt=v;},active:v=>{active=v;},loaded:v=>{loaded=v;},failDispose:v=>{disposeFails=v;},failDisable:v=>{disableFails=v;},
   onClone:f=>{cloneHook=f;},onLook:f=>{lookHook=f;},rebind:n=>{row={...owner,identity:n};retained=null;},
   row:()=>row,adoptions:()=>adoptions,pending:v=>{pending=v;},onAdopt:f=>{adoptHook=f;},onEnable:f=>{enableHook=f;},replaceRow:o=>{row=o;}};
 }
@@ -194,4 +194,33 @@ test('renderer cancellation at enabled attestation cannot republish a disposed s
  assert.equal(s.candidate.identity.isDisposed(),true);assert.equal(s.candidate.identity.isEnabled(),false);
  assert.equal(f.row(),null);assert.equal(f.released(),1);assert.equal(s.publish(),null);
  assert.equal(f.discardVisibleArrivals(),0);assert.equal(f.cleanupPublishedVisibleArrivals(),0);
+});
+
+test('rejected activation retains exact cleanup obligation through repeated disable and disposal failures',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,(_o,_c,enabled)=>!enabled);
+ assert.ok(s);const o=s.adopt();assert.ok(o);
+ f.onEnable(()=>{f.failDisable(true);f.failDispose(true);});
+ assert.equal(s.publish(),null);assert.equal(f.people.size,0);
+ assert.equal(f.row(),o);assert.equal(f.released(),0);
+ assert.equal(s.candidate.identity.isDisposed(),false);
+ // Physical visibility is not assured until renderer quarantine is integrated.
+ assert.equal(f.discardVisibleArrivals(),0);assert.equal(f.discardVisibleArrivals(),0);
+ assert.equal(f.stageVisibleArrival(f.owner,()=>true),null);assert.equal(f.clones(),1);
+ assert.equal(f.row(),o);assert.equal(f.released(),0);
+ f.failDisable(false);f.failDispose(false);
+ assert.equal(f.discardVisibleArrivals(),1);assert.equal(s.candidate.identity.isDisposed(),true);
+ assert.equal(s.candidate.identity.isEnabled(),false);assert.equal(f.row(),null);assert.equal(f.released(),1);
+ assert.equal(f.discardVisibleArrivals(),0);
+});
+test('recovery from rejected activation with uncertain disposal never releases a successor row',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,(_o,_c,enabled)=>!enabled);
+ assert.ok(s);const o=s.adopt();assert.ok(o);
+ f.onEnable(()=>{f.failDisable(true);f.failDispose(true);});
+ assert.equal(s.publish(),null);assert.equal(f.row(),o);
+ const successor=Object.freeze({...o,leg:o.leg+1,identity:{}});
+ f.replaceRow(successor);assert.equal(f.discardVisibleArrivals(),0);
+ assert.equal(f.people.size,0);assert.equal(f.released(),0);assert.equal(f.row(),successor);
+ f.failDisable(false);f.failDispose(false);
+ assert.equal(f.discardVisibleArrivals(),1);assert.equal(s.candidate.identity.isDisposed(),true);
+ assert.equal(f.row(),successor);assert.equal(f.released(),0);assert.equal(f.discardVisibleArrivals(),0);
 });
