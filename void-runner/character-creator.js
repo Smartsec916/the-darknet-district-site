@@ -70,11 +70,11 @@
   };
   ui.innerHTML=`<div class="cc-panel"><h1>${ctx.context==='first'||ctx.context==='multiplayer-setup'?'CREATE YOUR CHARACTER':'WARDROBE'}</h1><p class="cc-sub">${ctx.context==='first'||ctx.context==='multiplayer-setup'?'You can change all of this later, free, in the Sleeping Pod wardrobe.':'Free and unlimited. Your location, inventory, credits and missions are not affected.'}</p>
   <h2>BODY</h2><div class="cc-row">${Object.entries(CAT.bases).map(([id,b])=>btn('base',id,b.label,draft.base===id)).join('')}</div>
-  <p class="cc-note">Changing body or model replaces the whole character, including face, hair and outfit.</p>
+  <p class="cc-note">Your hairstyle and outfit carry over when you switch models. ORIGINAL uses the selected model's own hair or clothes.</p>
   <h2>PLAYER MODELS</h2><div class="cc-row">${models('player')}</div>
   <h2>STREET MODELS</h2><div class="cc-row">${models('street')}</div>
   <h2>CYBERPUNK PRESETS</h2><div class="cc-row cc-cyber">${models('cyber')}</div>
-  ${layers('locks','HAIRSTYLE')}${layers('wear','OUTERWEAR')}
+  ${layers('locks','HAIRSTYLE')}${layers('wear','OUTFIT')}
   <h2>STYLE · ${look.label.split(' · ')[0]}</h2>
   <div class="cc-row">${look.street?styles.map(l=>btn('style',l.id,l.label.split(' · ')[1]||'ORIGINAL',draft.look===l.id&&!draft.clothingColor)).join(''):btn('clothingColor','','ORIGINAL',!draft.clothingColor)}</div>
   <p class="cc-note">CUSTOM COLOUR${draft.clothingColor?' · '+CAT.clothingColors.find(c=>c.id===draft.clothingColor).label:''}</p>
@@ -111,7 +111,7 @@
  const remember=(n,gearOn)=>{taken={};for(const [g,native] of Object.entries(REPLACES))if(gearOn.includes(g)&&n.accessories.includes(native))taken[g]=native;};
  const withoutCovered=(acc)=>acc.filter(x=>!Object.entries(REPLACES).some(([g,n])=>n===x&&acc.includes(g)));
  // What carries over to a new body or outfit: the gear it offers, the hair colour where the new figure takes one, the clothing colour. A street figure (one mesh) has none of the extras.
- const carry=(n,gearOn,d)=>{const street=!!CAT.looks[n.look].street,gear=gearOn.filter(g=>CAT.looks[n.look].accessories[g]);return {...n,accessories:street?[]:withoutCovered([...n.accessories,...gear]),hairColor:street?null:d.hairColor,clothingColor:d.clothingColor};};
+ const carry=(n,gearOn,d)=>{const street=!!CAT.looks[n.look].street,gear=gearOn.filter(g=>CAT.looks[n.look].accessories[g]);return {...n,accessories:street?d.accessories.filter(id=>CAT.accessories[id]?.slot):withoutCovered([...n.accessories,...gear]),hairColor:street?null:d.hairColor,clothingColor:d.clothingColor};};
  function act(kind,v){
   if(kind==='retry'&&framePaused){
    framePaused=false;

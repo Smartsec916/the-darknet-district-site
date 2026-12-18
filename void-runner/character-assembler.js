@@ -112,56 +112,142 @@
     g.receiveShadows=false;g.setEnabled(true);g.refreshBoundingInfo?.();s.gearMeshes.push(g);
    }
   }
+  // Only touch the player's copy. Keep the shared asset and its original triangle
+  // order intact so restoring either slot never changes an NPC or another player.
+  function tailor(body,s){
+   const joints=new Map(body.skeleton.bones.map(b=>[b.name.split(':').pop(),b]));
+   const point=k=>joints.get(k).getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
+   const bone=k=>joints.get(k).getIndex(),mix=B.Vector3.Lerp;
+   const h=s.lookDef.topY,H=point('Head'),N=point('Neck'),P=point('Hips'),scale=h/1.8;
+   const p=body.getVerticesData('position'),original=body.getIndices().slice();
+   const arms=['Left','Right'].map(side=>[point(side+'Hand'),point(side+'Hand').subtract(point(side+'ForeArm')).normalize()]);
+   const width=(point('LeftArm').x-point('RightArm').x)*.5;
+   const radius=Math.max(.091,Math.min(.108,width*.53));
+   const headHeight=h-H.y,central=[];
+   for(let i=0;i<p.length;i+=3){
+    const y=(p[i+1]-H.y)/headHeight;
+    if(y>.3&&y<.62&&Math.abs(p[i]-H.x)<.041)central.push(p[i+2]);
+   }
+   central.sort((a,b)=>a-b);
+   const front=central[Math.floor(.986*central.length)]??H.z+.125;
+   const cz=front-.116*scale,cy=h-.123*scale;
+   const longHair=/casual-f|merc|cyber-pvc|noor|cyber-exec|respirator/.test(s.model);
+   const lift=/malik|rafael|bouncer/.test(s.model) ? .033 :
+    /dev-arin|solene|samurai|respirator|kenji|casual-m|office-m/.test(s.model) ? .016 : 0;
+   const fringe=/ivo|tamsin|noor|freya|hacker|respirator/.test(s.model);
+   const locksAtJaw=longHair||/tamsin|freya/.test(s.model);
+   const hairline=s.model==='npc-office-f' ? .02 : /cyber-exec|courier|merc|casual-f|cyber-pvc/.test(s.model) ? .018 : lift;
+   const chin=/malik|kenji/.test(s.model) ? -.112 : -.133;
+   const highCollar=/malik|courier|samurai/.test(s.model);
+   const shape=new Uint8Array(original.length/3);
+   for(let i=0;i<original.length;i+=3){
+    const a=original[i]*3,b=original[i+1]*3,c=original[i+2]*3;
+    const avg=j=>(p[a+j]+p[b+j]+p[c+j])/3;
+    const x=avg(0),y=avg(1),z=avg(2),dx=(x-H.x)/scale,dz=(z-cz)/scale,dy=(y-cy)/scale;
+    const hand=arms.some(([w,u])=>{
+     const a=x-w.x,b=y-w.y,c=z-w.z;
+     return a*a+b*b+c*c<.053&&Math.abs(a)<.16&&a*u.x+b*u.y+c*u.z>-.016;
+    });
+    const upper=y>H.y-.008*scale&&Math.abs(dx)<.165;
+    const face=upper&&dy>chin&&dy<(fringe ? .012 : .035)+hairline&&dz>-.018&&
+     Math.abs(dx)<(locksAtJaw ? .067 : .077)&&(dy>-.10||dz>.024)&&
+     (!fringe||dy<-.021||dz<.112-3*dx*dx);
+    const crown=upper&&(dy>(highCollar ? -.028 : -.054)&&dx*dx+dz*dz<.02||dx*dx+dz*dz<.009&&dy>-.089||
+     (locksAtJaw||/dev-arin/.test(s.model))&&dz<.08&&Math.abs(dx)<.154);
+    // Slot 3 is the seam where the atlas fuses the nape into the jacket.
+    const seam=y>N.y-(longHair ? .065 : .012)*scale&&Math.abs(dx)<.161;
+    shape[i/3]=hand||face?0:crown?2:seam?3:1;
+   }
+   body.makeGeometryUnique();
+   // Some exports have centimetre-scale bind bounds outside the portrait camera.
+   body.alwaysSelectAsActiveMesh=true;
+   function cut(wear,hair){
+    const active=[];
+    for(let i=0;i<original.length;i+=3){
+     const slot=shape[i/3];
+     if((slot&1)&&wear||(slot&2)&&hair)continue;
+     active.push(original[i],original[i+1],original[i+2]);
+    }
+    body.setIndices(active);
+   }
+   // Fit Blender's panel coordinates along the actual bind joints. Blend over
+   // elbows, knees and ankles, rather than attaching a rigid part at each joint.
+   const axes={};
+   for(const side of ['Left','Right']){
+    for(const limb of ['arm','leg']){
+     const keys=(limb==='arm'?['Arm','ForeArm','Hand']:['UpLeg','Leg','Foot']).map(key=>side+key);
+     const [a,b,c]=keys.map(point),u=b.subtract(a).normalize(),v=c.subtract(b).normalize();
+     axes[side+limb]={a,b,c,u,v,ids:keys.map(bone)};
+    }
+   }
+   const spine=['Hips','Spine','Spine1','Spine2','Neck','Head'].map(bone);
+   function fit(part,x,t,z,side){
+    if(part==='hair')return [new B.Vector3(H.x+x*.112*scale,h+(t*.106-.007+hairline*Math.max(0,z))*scale,cz+z*.127*scale),spine[5],0,0];
+    if(part==='seal'){
+     const v=mix(N,H,Math.min(1,t));
+     v.x+=x*scale;v.z+=(cz-H.z)*Math.min(1,t)+z*scale;
+     v.y=N.y+(H.y-N.y)*t;
+     return [v,spine[4],spine[5],Math.min(1,Math.max(0,t-.3))];
+    }
+    if(part==='neck'){
+     const v=mix(N,H,t);v.x+=x*scale;v.z+=z*scale+(cz-H.z)*Math.min(1,t);
+     v.y-=z*Math.max(0,t-1)*.88;
+     return [v,spine[4],spine[5],Math.min(1,Math.max(0,t-.15))];
+    }
+    if(part==='core'){
+     const v=mix(P,N,t),f=Math.min(3,Math.max(0,t*3.65)),j=Math.min(2,Math.floor(f));
+     v.x+=x*width*(s.lookDef.base==='female' ? .92 : .96);
+     v.z+=z*radius*(1.14+.12*Math.sin(t*Math.PI));
+     return [v,spine[j],spine[j+1],f-j];
+    }
+    if(part==='boot'){
+     const {c,ids}=axes[side+'leg'],v=c.clone();
+     v.y=c.y*t;v.x+=x*scale;v.z+=z*scale;
+     return [v,ids[2],0,0];
+    }
+    const {a,b,c,u,v,ids}=axes[side+part],frac=Math.max(0,Math.min(1,(t-.76)/.48));
+    const center=t<1?mix(a,b,t):mix(b,c,t-1);
+    const tangent=mix(u,v,frac).normalize(),right=B.Vector3.Cross(B.Axis.Z,tangent).normalize();
+    const forward=B.Vector3.Cross(tangent,right);
+    center.addInPlace(right.scale(x*scale)).addInPlace(forward.scale(z*scale));
+    if(t>1.76)return [center,ids[1],ids[2],Math.min(1,(t-1.76)/.24)];
+    return [center,ids[0],ids[1],frac];
+   }
+   return {fit,cut};
+  }
   function wardrobe(s){
    const chosen=a.accessories.filter(id=>CAT.accessories[id]?.slot);
    s.layers??=new Map();
+   const wear=chosen.find(id=>CAT.accessories[id].slot==='wear'),locks=chosen.find(id=>CAT.accessories[id].slot==='locks');
    for(const [id,m] of s.layers)if(!chosen.includes(id)){m.dispose(false,true);s.layers.delete(id);}
-   if(!chosen.length)return;
-   const body=s.made.getChildMeshes().find(m=>m.skeleton&&m.getTotalVertices()>0);
-   const bones=body.skeleton.bones;
-   const joint=name=>bones.find(b=>b.name.split(':').pop()===name)?.getIndex();
-   const head=joint('Head'),spine=['Hips','Spine','Spine1','Spine2'].map(joint);
-   if(!s.fit){
-    // Sample the original bind mesh, never the animated bounding box or another layer.
-    const p=body.getVerticesData('position'),h=s.lookDef.topY;
-    const rows=Array.from({length:11},()=>[]),crown=[];
-    for(let i=0;i<p.length;i+=3){
-     const x=p[i],y=p[i+1]/h,z=p[i+2];
-     if(y>.955&&Math.abs(x)<.09*h)crown.push(z);
-     const k=Math.round((y-.555)/.028);
-     if(k>=0&&k<=10&&Math.abs(x)<.107*h)rows[k].push([Math.abs(x),z]);
-    }
-    const median=arr=>arr.sort((a,b)=>a-b)[arr.length>>1]||0;
-    const sections=rows.map(row=>{
-     const width=Math.max(h*.084,...row.map(v=>v[0]))+.012;
-     const front=Math.max(h*.052,...row.map(v=>v[1]))+.018;
-     const back=Math.min(-h*.05,...row.map(v=>v[1]))-.018;
-     return [width,(front-back)/2,(front+back)/2];
-    });
-    s.fit={sections,h,z:median(crown)};
-   }
-   const {sections,h,z:cz}=s.fit;
+   if(!chosen.length&&!s.fit)return;
+   const body=s.made.getChildMeshes().find(m=>m.skeleton&&m.getTotalVertices()>0&&!m.name.startsWith('wardrobe:'));
+   s.fit??=tailor(body,s);
+   const key=(wear?1:0)+(locks?2:0);
+   if(key!==s.cut){s.fit.cut(wear,locks);s.cut=key;}
    for(const id of chosen){
-    if(s.layers.has(id))continue;
-    const hair=CAT.accessories[id].slot==='locks';
+    const hair=id===locks;
+    const color=hair?'':a.clothingColor||s.lookDef.variant;
+    if(s.layers.has(id)){
+     const current=s.layers.get(id);
+     if(current.metadata?.style===color)continue;
+     current.dispose(false,true);s.layers.delete(id);
+    }
     const data=new B.VertexData(),pos=[],idx=[],weights=[],joints=[],colors=[];
-    const palette={cloth:'#242730',plate:'#454958',metal:'#be9564',edge:'#5cebd9',trim:'#10141c',hair:'#211820',shine:'#412b31'};
-    for(const [tone,[points,faces]] of Object.entries(root.VoidWardrobeLayers[id])){
-     const c=B.Color3.FromHexString(palette[tone]).toLinearSpace(),offset=pos.length/3;
-     for(const f of faces)idx.push(f+offset);
-     for(let i=0;i<points.length;i+=3){
-      const x=points[i]/1000,y=points[i+1]/1000,z=points[i+2]/1000;
-      if(hair){
-       pos.push(x*h*.063,h*(.993+y*.063),cz+z*h*.063);
-       joints.push(head,0,0,0);weights.push(1,0,0,0);
-      }else{
-       const t=Math.min(10,y*10),k=Math.min(9,Math.floor(t));
-       const [w,d,mid]=sections[k].map((v,j)=>v+(sections[k+1][j]-v)*(t-k));
-       pos.push(x*w,h*(.555+y*.28),mid+z*d);
-       const u=Math.min(3,y*3.55),j=Math.min(2,Math.floor(u));
-       joints.push(spine[j],spine[j+1],0,0);weights.push(1-(u-j),u-j,0,0);
+    const palette={cloth:'#363b48',denim:'#20232e',plate:'#515968',metal:'#c0996a',edge:'#5cebd9',trim:'#111721',hair:'#231920',shine:'#422c36'};
+    const shade=CAT.clothingColors.find(c=>c.id===color)?.hex||({classic:'#777c82',wine:'#683345',warm:'#80523b',olive:'#4e5a3c',slate:'#505967',dusk:'#503d58'})[color];
+    if(shade){palette.cloth=shade;palette.plate=shade;}
+    for(const [group,[points,faces]] of Object.entries(root.VoidWardrobeLayers[id])){
+     const [part,tone]=group.includes(':')?group.split(':'):[hair?'hair':'core',group];
+     const c=B.Color3.FromHexString(palette[tone]).toLinearSpace();
+     for(const side of ['arm','leg','boot'].includes(part)?['Left','Right']:['']){
+      const offset=pos.length/3;
+      for(const f of faces)idx.push(f+offset);
+      for(let i=0;i<points.length;i+=3){
+       const [v,j,k,w]=s.fit.fit(part,points[i]/1000,points[i+1]/1000,points[i+2]/1000,side);
+       pos.push(v.x,v.y,v.z);joints.push(j,k,0,0);weights.push(1-w,w,0,0);
+       colors.push(c.r,c.g,c.b,1);
       }
-      colors.push(c.r,c.g,c.b,1);
      }
     }
     const m=new B.Mesh('wardrobe:'+id,scene),mat=new B.PBRMaterial('wardrobe:'+id,scene);
@@ -169,8 +255,8 @@
     data.positions=pos;data.indices=idx;data.colors=colors;data.normals=[];
     B.VertexData.ComputeNormals(pos,idx,data.normals);
     data.matricesIndices=joints;data.matricesWeights=weights;data.applyToMesh(m);
-    m.material=mat;m.skeleton=body.skeleton;m.parent=body.parent;m.isPickable=false;
-    s.layers.set(id,m);
+    m.material=mat;m.skeleton=body.skeleton;m.parent=body.parent;m.isPickable=false;m.alwaysSelectAsActiveMesh=true;
+    m.metadata={style:color};s.layers.set(id,m);
    }
   }
   async function apply(){

@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "e7032324bb0c257d",
+  "revision": "b27a54e99107b356",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103610,9 +103610,9 @@
     "void-runner/chance-encounter-game.js": "550420672efd257eeab317fcd21465ce7ab6159fa8e84eb6928fbb539d59f13b",
     "void-runner/chance-encounter.js": "d70f11fb783d94b6a12401fa6fd7116feba8368be9c9f46310db0719135e5dae",
     "void-runner/character-appearance.js": "f76ab92408f493893e2b93ead88d933770de9e9fcbe728c70795e36c5a631dfa",
-    "void-runner/character-assembler.js": "0707060060bfd0238c982e90f318357edee8f30b095f5fd48078079c5341e85f",
-    "void-runner/character-catalog.js": "5af8e89c6b30a62031af6bfced6e8387f52f54a7603e44b6fa9ccef288f2e723",
-    "void-runner/character-creator.js": "cb00ed02111d06da60fa9f15bc48373a0e1fff25b884b19512e56511df88681a",
+    "void-runner/character-assembler.js": "2b5ef0c6874f47e999f1dafa3f25f2e690156fac744bca26b26a7f2610b2d8e6",
+    "void-runner/character-catalog.js": "e375d43257aad43a4a65aa2b21d83f3633aa9b9b4f39d4115dc41b22b407f45f",
+    "void-runner/character-creator.js": "80ad91e6439f8828f075cdc344df2a9021c815291fe596e4d0eff8d32fe407e5",
     "void-runner/character-finish.js": "d4d8daa9647ab98f8b86de1e3ae504d1749e24ede3a5cc8906d34891cdc7a185",
     "void-runner/character-fit.js": "ee63772c43aa17513e8325b03ee8fee759e3fbf2407fa9adc3912921a6efcbc9",
     "void-runner/cherry-byte.js": "dd5faaff44e6a969115f278bffda399dba67e5afb886e873d01db6ed1457c631",
@@ -103936,7 +103936,7 @@
     "void-runner/vr-suite-room.js": "90da4f894d8a4e32bfceed70974fd899aee6bd237e401dc2bd72fed99425af22",
     "void-runner/vr-suite.js": "6f8cee432ccc458476ded6a06a473646082e090155e11482afb34634a20c5c12",
     "void-runner/vr-tropical.js": "093635e6848f8b2dea73bc2fb9031e4158ac613363d2e337f1b7a8610175055b",
-    "void-runner/wardrobe-layers.js": "bda2432d28a087d5dba5e81f26812ccccc9438728eb32fbcf53c35ba32beddb3",
+    "void-runner/wardrobe-layers.js": "a1a9bb0ac049cdc7ceb43d9348482421f3d376f224683316a6f97355fbec2429",
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
     "void-runner/warflying-scan.js": "8596be1118995ad2d20e46302cbeb005cecc416a0e0015ed37eb6030a34063d2",
     "void-runner/warflying-scanner.js": "34ca2c823eb674e40cebe2c2892b9bfe1148591833be404e3550e3ab4f818112",
