@@ -941,11 +941,11 @@
     return admitted;
    }catch{return null;}
   }
-  function claimGateDeparture(id){
+  function claimGateDeparture(id,expectedOwner){
    try{
     if(!ownedDriver||gateSourcePolicy()!==ownedDriver)return null;
     const candidate=gateDepartureCandidate(id),owner=sourceLedger.read(mountedAccount,id),g=root.VoidBabylon?.district?.gates;
-    if(!candidate||!owner||owner.identity!==candidate.identity||owner.controller!==g||owner.session!==mountedSession||
+    if(!candidate||!owner||(expectedOwner!==undefined&&owner!==expectedOwner)||owner.identity!==candidate.identity||owner.controller!==g||owner.session!==mountedSession||
        owner.account!==mountedAccount||owner.quarter!==where.quarter||gateSourcePolicy()!==ownedDriver)return null;
     return ownedDriver.claim(owner,candidate);
    }catch{return null;}
@@ -961,9 +961,15 @@
     if(!available())return null;
     for(const id of people.keys()){
      if(!available())return null;
-     const owner=registerGateSource(id,sourceGeneration);
+     // A visible rebound already owns its itinerary; never register it as leg zero.
+     // The destination mount generation is not the original itinerary generation.
+     const arrival=publishedVisibleArrivals.get(id),rebound=arrival?.rebound;
+     const owner=arrival?
+      (arrival.person===people.get(id)&&Number.isSafeInteger(rebound?.leg)&&rebound.leg>0&&
+       sourceLedger.read(mountedAccount,id)===rebound?rebound:null):
+      registerGateSource(id,sourceGeneration);
      if(!owner||!available())continue;
-     const token=claimGateDeparture(id);
+     const token=claimGateDeparture(id,owner);
      if(token)return token;
     }
     return null;

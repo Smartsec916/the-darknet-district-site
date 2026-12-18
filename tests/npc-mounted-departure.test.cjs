@@ -420,15 +420,20 @@ function automaticAdmissionFixture(generation){
  const f=fixture(),{createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js'),ledger=createOwnershipLedger();
  const s=read('npc-made.js'),a=s.indexOf('  const ownedDriver=sourceOwnership===null'),b=s.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
- const token={};let busy=false,active=true,calls=0,hook=()=>{};
+ const token={},publishedVisibleArrivals=new Map();let busy=false,active=true,calls=0,hook=()=>{},expectedGeneration=generation,expectedLeg=0;
  const driver={canAcquire:()=>active&&!busy,claim(owner,candidate){
-  calls++;assert.equal(ledger.read('pilot',f.id),owner);assert.equal(owner.generation,generation);assert.equal(owner.identity,candidate.identity);
+  calls++;assert.equal(ledger.read('pilot',f.id),owner);assert.equal(owner.generation,expectedGeneration);assert.equal(owner.leg,expectedLeg);assert.equal(owner.identity,candidate.identity);
   hook();busy=true;return token;
  }};
  f.root.VoidNpcOwnership={createMountedSourceOwnership:()=>driver};
  const body=s.slice(a,b)+'return {tryAcquireGateDeparture:typeof tryAcquireGateDeparture==="function"?tryAcquireGateDeparture:null};';
- const api=new Function('sourceOwnership','sourceLedger','sourceGeneration','where','root','gateSourcePolicy','gateDepartureCandidate','mountedAccount','mountedSession','people',body)(null,ledger,generation,{scene:'street',quarter:'avenue'},f.root,()=>active?driver:null,()=>f.candidate(),'pilot',f.session,f.people);
- return {f,ledger,token,poll:()=>api.tryAcquireGateDeparture?.(),calls:()=>calls,disable:()=>active=false,setHook:v=>hook=v};
+ const api=new Function('sourceOwnership','sourceLedger','sourceGeneration','where','root','gateSourcePolicy','gateDepartureCandidate','mountedAccount','mountedSession','people','publishedVisibleArrivals',body)(null,ledger,generation,{scene:'street',quarter:'avenue'},f.root,()=>active?driver:null,()=>f.candidate(),'pilot',f.session,f.people,publishedVisibleArrivals);
+ function installRebound(g=3,leg=2){
+  const owner=ledger.register({account:'pilot',actor:f.id,session:f.session,generation:g,leg,quarter:'avenue',identity:f.node,controller:f.root.VoidBabylon.district.gates});
+  assert.ok(owner);expectedGeneration=g;expectedLeg=leg;
+  publishedVisibleArrivals.set(f.id,{person:f.p,rebound:owner});return owner;
+ }
+ return {f,ledger,token,publishedVisibleArrivals,installRebound,poll:()=>api.tryAcquireGateDeparture?.(),calls:()=>calls,disable:()=>active=false,setHook:v=>hook=v};
 }
 test('automatic gate admission remains inactive without explicit positive generation',()=>{
  for(const g of [null,undefined,0,-1,1.2,'1',Infinity]){const x=automaticAdmissionFixture(g);assert.equal(x.poll(),null);assert.equal(x.calls(),0);assert.equal(x.ledger.read('pilot',x.f.id),null);}
@@ -443,6 +448,27 @@ test('automatic acquisition respects fresh mission priority, foreign ownership, 
   const x=automaticAdmissionFixture(7);change(x);assert.equal(x.poll(),null);assert.equal(x.calls(),0);assert.equal(x.ledger.read('pilot',x.f.id),null);
  }
  const x=automaticAdmissionFixture(7);x.setHook(()=>assert.equal(x.poll(),null));assert.equal(x.poll(),x.token);assert.equal(x.calls(),1);
+});
+test('automatic acquisition of an exact published rebound retains its original generation and nonzero leg',()=>{
+ const x=automaticAdmissionFixture(7),owner=x.installRebound(3,2);
+ assert.equal(x.poll(),x.token);assert.equal(x.calls(),1);
+ assert.equal(x.ledger.read('pilot',x.f.id),owner);assert.equal(x.poll(),null);
+});
+test('automatic rebound acquisition refuses missing or replaced publication records and inactive mounts',()=>{
+ for(const change of [x=>x.publishedVisibleArrivals.set(x.f.id,{person:{...x.f.p},rebound:x.ledger.read('pilot',x.f.id)}),
+  x=>{const row=x.ledger.read('pilot',x.f.id);assert.equal(x.ledger.invalidate(row),true);assert.ok(x.ledger.register({...row,generation:9}));},
+  x=>{const row=x.ledger.read('pilot',x.f.id);assert.equal(x.ledger.invalidate(row),true);},
+  x=>{x.f.state.mission=true;}]){
+  const x=automaticAdmissionFixture(7);x.installRebound();change(x);
+  const before=x.ledger.read('pilot',x.f.id);assert.equal(x.poll(),null);assert.equal(x.calls(),0);assert.equal(x.ledger.read('pilot',x.f.id),before);
+ }
+ const inactive=automaticAdmissionFixture(null),owner=inactive.installRebound();
+ assert.equal(inactive.poll(),null);assert.equal(inactive.calls(),0);assert.equal(inactive.ledger.read('pilot',inactive.f.id),owner);
+});
+test('automatic claim cannot substitute a successor row during a fresh physical observation',()=>{
+ const x=automaticAdmissionFixture(7),owner=x.installRebound();let successor=null;
+ x.f.hook(()=>{if(!successor){assert.equal(x.ledger.invalidate(owner),true);successor=x.ledger.register({...owner,generation:9});assert.ok(successor);}});
+ assert.equal(x.poll(),null);assert.ok(successor);assert.equal(x.calls(),0);assert.equal(x.ledger.read('pilot',x.f.id),successor);
 });
 test('mounted driver admits automatic acquisition only while idle in the original scope',()=>{
  const x=ownedSourceFixture(),d=x.driver;
