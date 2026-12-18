@@ -1,0 +1,22 @@
+name: Assemble District Signal 46
+on:
+  push:
+    branches: [district-signal-downloads]
+    paths: ['.github/workflows/assemble-ds46.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Reconstruct and verify the signed release
+        run: |
+          python3 .ds46/assemble.py
+      - name: Publish verified APK to the download branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- c8f9be1844f0a932ae8f85abdb6adb96f5dfc938734c6665fda19ddc29343945/District-Signal-0.46.0-test.apk
+          git commit -m 'Publish signed District Signal build 46'
+          git push origin HEAD:refs/heads/district-signal-downloads
