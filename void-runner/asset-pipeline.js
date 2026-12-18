@@ -142,6 +142,28 @@
     // Every accepted model is self-contained. Import the bytes we validated, including on a cold HTTP cache.
     const container = await BABYLON.SceneLoader.LoadAssetContainerAsync('',new Uint8Array(prepared),scene,null,'.glb');
     if(task?.signal.aborted){container.dispose();task.check();}
+    // The Casual F bake has split, inward-facing cheek normals. Smooth only
+    // the facial oval in bind space, including the duplicate speech vertices.
+    // Preserve UVs, indices, speech targets, skin weights and source bytes.
+    if(url.pathname.endsWith('/npc-casual-f.glb')){
+      for(const mesh of container.meshes){
+        const p=mesh.getVerticesData?.('position'),n=mesh.getVerticesData?.('normal')?.slice();
+        if(!p||!n||mesh.material?.name==='Mouth interior')continue;
+        for(let i=0;i<p.length;i+=3){
+          const x=p[i]+.0036,y=p[i+1]-1.546,z=p[i+2];
+          if(z<.008||Math.abs(x)>.082||y<-.108||y>.09)continue;
+          const t=Math.min(1,(z-.008)/.023,(.082-Math.abs(x))/.016,(y+.108)/.018,(.09-y)/.014);
+          const nose=Math.exp(-((x/.017)**2+((y+.011)/.029)**2));
+          const nx=x*(9+40*nose),ny=y*5.7+(y+.011)*22*nose,nz=1;
+          const w=t/Math.hypot(nx,ny,nz);
+          n[i]=n[i]*(1-t)+nx*w;n[i+1]=n[i+1]*(1-t)+ny*w;n[i+2]=n[i+2]*(1-t)+nz*w;
+          const length=Math.hypot(n[i],n[i+1],n[i+2])||1;
+          n[i]/=length;n[i+1]/=length;n[i+2]/=length;
+        }
+        mesh.setVerticesData('normal',n);
+        if(mesh.material?.bumpTexture)mesh.material.bumpTexture.level=.18;
+      }
+    }
     root.VoidLipSync?.labelFaceParts?.(container,url);
     // Container-owned materials may sit outside scene.materials. Also cover a previously cached loader.
     for(const m of [...container.materials,...scene.materials])if(m.maxSimultaneousLights>scene.voidModelLightLimit)m.maxSimultaneousLights=scene.voidModelLightLimit;
