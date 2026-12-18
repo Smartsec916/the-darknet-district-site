@@ -89,7 +89,7 @@
  /* Dresses one placed figure in a variant (an id from pick(), 'worn', or null for as made). Returns the variant id used. */
  function apply(node,look,id,{clothesOnly=false}={}){
   const B=root.BABYLON,v=id&&find(look,id);if(!node||!B?.MaterialPluginBase||!v)return v?.id||null;
-  for(const m of node.getChildMeshes(false)){const mat=m.material;if(!mat||!(mat instanceof B.PBRMaterial))continue;const base=mat.metadata?.npcVariantOf||mat;
+  for(const m of node.getChildMeshes(false)){if(m.name?.startsWith('wardrobe:'))continue;const mat=m.material;if(!mat||!(mat instanceof B.PBRMaterial))continue;const base=mat.metadata?.npcVariantOf||mat;
    if(v.id==='orig'){m.material=base;continue;}
    // Player outfits use a separate cache entry so NPCs can still vary their hair.
    const joints=clothesOnly&&!v.albedo&&m.skeleton?.bones.filter(b=>/(^|:)(Head|Neck|LeftHand|RightHand)$/i.test(b.name)).map(b=>b.getIndex()).filter(i=>Number.isInteger(i)&&i>=0);

@@ -27,6 +27,7 @@ function advanceSpeech(){
  const line=speech.lines[speech.index];
  if(speech.shown<line.text.length&&!(speech.auto&&speech.index<speech.lines.length-1)){speech.shown=line.text.length;updateSpeech(0);return;}
  if(speech.index<speech.lines.length-1){speech.index++;renderLine();return;}
+ if(speech.choices?.[0]?.disabled&&!speech.menu)return;
  const done=speech.done;speech=null;globalThis.VoidAudio?.cancel();done();
 }
 function setSpeechText(id,text){const el=$(id);if(el&&el.textContent!==text)el.textContent=text;}

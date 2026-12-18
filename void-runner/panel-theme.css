@@ -67,7 +67,7 @@ body :is(button, [role="button"], input[type="button"], input[type="submit"], .p
   }
 }
 
-button[data-choice-key]:not([data-choice-key=""])::before {
+:is(button,a[role="button"])[data-choice-key]:not([data-choice-key=""])::before {
   content: "[" attr(data-choice-key) "] ";
   font-variant-numeric: tabular-nums;
 }

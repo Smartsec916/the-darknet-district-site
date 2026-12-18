@@ -62,12 +62,19 @@
   const models=group=>o.looks.filter(l=>l.group===group&&(!CAT.looks[l.id].street||CAT.looks[l.id].variant==='orig')).map(l=>
    btn('look',l.id,l.label.split(' · ')[0],CAT.looks[l.id].model===look.model)).join('');
   const styles=o.looks.filter(l=>CAT.looks[l.id].model===look.model);
+  const layers=(slot,title)=>{
+   const ids=o.layers.filter(id=>CAT.accessories[id].slot===slot);
+   if(!ids.length)return '';
+   const picked=ids.find(id=>draft.accessories.includes(id));
+   return `<h2>${title}</h2><div class="cc-row">${btn(slot,'','ORIGINAL',!picked)}${ids.map(id=>btn(slot,id,CAT.accessories[id].label,id===picked)).join('')}</div>`;
+  };
   ui.innerHTML=`<div class="cc-panel"><h1>${ctx.context==='first'||ctx.context==='multiplayer-setup'?'CREATE YOUR CHARACTER':'WARDROBE'}</h1><p class="cc-sub">${ctx.context==='first'||ctx.context==='multiplayer-setup'?'You can change all of this later, free, in the Sleeping Pod wardrobe.':'Free and unlimited. Your location, inventory, credits and missions are not affected.'}</p>
   <h2>BODY</h2><div class="cc-row">${Object.entries(CAT.bases).map(([id,b])=>btn('base',id,b.label,draft.base===id)).join('')}</div>
   <p class="cc-note">Changing body or model replaces the whole character, including face, hair and outfit.</p>
   <h2>PLAYER MODELS</h2><div class="cc-row">${models('player')}</div>
   <h2>STREET MODELS</h2><div class="cc-row">${models('street')}</div>
   <h2>CYBERPUNK PRESETS</h2><div class="cc-row cc-cyber">${models('cyber')}</div>
+  ${layers('locks','HAIRSTYLE')}${layers('wear','OUTERWEAR')}
   <h2>STYLE · ${look.label.split(' · ')[0]}</h2>
   <div class="cc-row">${look.street?styles.map(l=>btn('style',l.id,l.label.split(' · ')[1]||'ORIGINAL',draft.look===l.id&&!draft.clothingColor)).join(''):btn('clothingColor','','ORIGINAL',!draft.clothingColor)}</div>
   <p class="cc-note">CUSTOM COLOUR${draft.clothingColor?' · '+CAT.clothingColors.find(c=>c.id===draft.clothingColor).label:''}</p>
@@ -114,6 +121,11 @@
   if(kind==='confirm')return close(true);if(kind==='cancel')return close(false);
   if(kind==='rotl'){spin-=.5;auto=false;return render();}if(kind==='rotr'){spin+=.5;auto=false;return render();}if(kind==='auto'){auto=!auto;return render();}
   const d={...draft,accessories:[...draft.accessories]};
+  if(kind==='wear'||kind==='locks'){
+   d.accessories=d.accessories.filter(id=>CAT.accessories[id].slot!==kind);
+   if(v)d.accessories.push(v);
+   return apply(d);
+  }
   // changing body or outfit keeps the gear that was chosen (every outfit offers all of it); the new outfit's own default pieces come with it, minus any the gear replaces
   const gearOn=d.accessories.filter(x=>CAT.accessories[x]?.gear);
   if(kind==='base'){if(v===d.base)return;const n=plain(A.DEFAULT_LOOK[v]||Object.keys(CAT.looks).find(id=>CAT.looks[id].base===v&&!CAT.looks[id].retired));remember(n,gearOn);return apply(carry(n,gearOn,d));}

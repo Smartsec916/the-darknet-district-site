@@ -55,14 +55,20 @@
  function project(p,h){const s=globalThis.VoidBabylon?.scene,cam=s?.activeCamera,B=globalThis.BABYLON;if(!cam||!B)return null;const v=new B.Vector3(p[0],h,p[2]);if(B.Vector3.TransformCoordinates(v,cam.getViewMatrix()).z<.4)return null;const sp=B.Vector3.Project(v,B.Matrix.Identity(),s.getTransformMatrix(),cam.viewport.toGlobal(W,H));return sp.x<-40||sp.x>W+40||sp.y<-40||sp.y>H+40?null:sp;}
  function diamond(x,y,r,fill,glyph){ctx.save();ctx.translate(x,y);ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillStyle=fill;ctx.strokeStyle='#0b0f17';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r,0);ctx.lineTo(0,r);ctx.lineTo(-r,0);ctx.closePath();ctx.stroke();ctx.fill();ctx.shadowBlur=0;if(glyph){ctx.fillStyle='#0b0f17';ctx.font='bold '+Math.round(r*1.15)+'px Consolas, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(glyph,0,1);}ctx.restore();}
  function label(x,y,text,color){ctx.save();ctx.font='bold 11px Consolas, monospace';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillStyle=color;ctx.fillText(text,x,y);ctx.restore();}
+  function projectGoal(item){
+   const p=item.visualPosition||item.position;
+   const point=project(p,item.character?2.35:Math.max(.25,p[1]||.25));
+   return point&&point.x>=14&&point.x<W-14&&point.y>=14&&point.y<H-30?point:null;
+  }
+  globalThis.VoidGuideProject=projectGoal;
   function drawMarkers(){
   if(mode!=='walking'||!walker||!walkingLocation?.interactions){setHudHidden(card,true);return;}
   const goal=typeof trackedWalkWaypoint!=='undefined'?trackedWalkWaypoint:null,Y=goal?.encounter?VoidGuideRoute.ENCOUNTER_COLOR:globalThis.VoidGuideRoute?.COLOR||{hex:'#ffd678'},t=performance.now()/1000,guide=topic(),step=guide&&safe(()=>guide.steps());
   for(const item of walkingLocation.interactions){
    const p=item.visualPosition||item.position,d=Math.hypot(p[0]-walker.x,p[2]-walker.z),person=!!item.character;
-   const isGoal=goal&&(goal===item||(goal.position[0]===item.position[0]&&goal.position[2]===item.position[2])),isGuide=step?.target&&(item.action===step.target||item.id===step.target);
+   const isGoal=goal&&(goal.targetItem?goal.targetItem===item:goal===item||(goal.position[0]===item.position[0]&&goal.position[2]===item.position[2])),isGuide=step?.target&&(item.action===step.target||item.id===step.target);
    if(!isGoal&&!isGuide&&d>(person?32:14))continue;
-   const sp=project(p,person?2.35:2.15);if(!sp)continue;const r=Math.max(7,Math.min(13,180/Math.max(d,1)));
+   const sp=isGoal?projectGoal(item):project(p,person?2.35:2.15);if(!sp)continue;const r=Math.max(7,Math.min(13,180/Math.max(d,1)));
    if(isGuide){const pulse=.5+.5*Math.sin(t*5);ctx.save();ctx.strokeStyle='rgba(127,240,255,'+(.55+.4*pulse)+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(sp.x,sp.y,r+8+pulse*4,0,Math.PI*2);ctx.stroke();ctx.restore();label(sp.x,sp.y-r-14,'GUIDE · '+VoidUnits.fmtDist(d),'#7ff0ff');}
    if(isGoal){const route=globalThis.VoidGuideRoute?.live;if(route?.final){diamond(sp.x,sp.y,r+2,Y.hex,'');label(sp.x,sp.y+r+16,VoidUnits.fmtDist(route.length),Y.hex);}}
    else if(person&&hasWork(item))diamond(sp.x,sp.y,r,VoidGuideRoute.COLOR.hex,'!');

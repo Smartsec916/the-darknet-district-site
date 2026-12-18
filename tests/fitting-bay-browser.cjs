@@ -140,6 +140,12 @@ const server=http.createServer((req,res)=>{
  for(const [k,v] of [['base','female'],['look','street-office-f']])await click(k,v);
  const figure=await page.evaluateHandle(()=>VoidBabylon.scene.getTransformNodeByName('character:street-office-f'));
  assert.ok(await figure.evaluate(node=>!!node));
+ await click('locks','locks-knot');await click('wear','wear-rider');
+ await shot('rider',10);
+ await click('wear','wear-aegis');
+ assert.ok(await figure.evaluate(n=>n.getChildMeshes().some(m=>m.name==='wardrobe:locks-knot')));
+ await click('locks','locks-sweep');
+ assert.ok(await figure.evaluate(n=>n.getChildMeshes().some(m=>m.name==='wardrobe:wear-aegis')));
  await click('clothingColor','crimson');
  assert.equal(await page.locator('.cc-sw[aria-pressed=true] span').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(140, 31, 43)');
  await page.evaluate(()=>VoidBabylon.scene.whenReadyAsync());
@@ -160,6 +166,7 @@ const server=http.createServer((req,res)=>{
  metrics.wake=Date.now()-t1;
  assert.deepEqual(await page.evaluate(()=>[state.credits,state.location,JSON.stringify(state.inventory)]),before);
  assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored().look),'street-office-f-navy');
+ assert.deepEqual(await page.evaluate(()=>VoidCharacterCreator.stored().accessories.sort()),['locks-sweep','wear-aegis']);
  await shot('wake',90);
  if(process.env.PODS==='1'||process.env.AISLE==='1'){
   await page.keyboard.press('q'); await shot('controls');

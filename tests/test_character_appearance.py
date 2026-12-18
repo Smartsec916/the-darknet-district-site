@@ -8,6 +8,17 @@ GOOD = {'v': 1, 'base': 'male', 'look': 'hacker-01', 'hair': 'bob01', 'hairColor
 
 
 class AppearanceValidation(unittest.TestCase):
+    def test_independent_wardrobe_slots(self):
+        for key, look in CAT['looks'].items():
+            if not look.get('street'):
+                continue
+            a = dict(GOOD, base=look['base'], look=key, hair='native', hairColor=None,
+                     accessories=['wear-rider', 'locks-sweep'])
+            self.assertEqual(api.clean_appearance(a), a)
+            for conflict in ['wear-aegis', 'locks-knot']:
+                with self.assertRaises(api.ApiError):
+                    api.clean_appearance(dict(a, accessories=a['accessories'] + [conflict]))
+
     def test_valid(self):
         self.assertEqual(api.clean_appearance(copy.deepcopy(GOOD)), GOOD)   # a retired look (18 Nov 2026) is still valid and stored as sent
         # ... and the game (and hub) show it as the street figure that replaced it, keeping its clothing colour

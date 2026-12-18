@@ -158,7 +158,7 @@
   const pick=yes=>()=>{askOpen=null;let x=null;try{x=MC.treeEvent(state,env,{type:yes?'ask-yes':'ask-no',step:a.key},M,Cp);}catch{}if(!x){try{resumeWalking();}catch{}return;}
    if(x.ended){try{announce('MISSION ENDED · '+title(x.mission)+(x.refund?'  ·  +'+x.refund+' credits back':''));save();hud();}catch{}}else if(x.back){const o=root.VoidMissions?.definitions?.[x.mission]?.objectives?.find(y=>y.id===x.back);try{announce('MISSION UPDATED · '+title(x.mission)+' · back to: '+(o?o.label:x.back));save();hud();}catch{}}else report(x);
    deliver(x);if(followUp(x))return;try{resumeWalking();}catch{}};
-  const yes={label:a.ask.accept,run:pick(true)},no={label:a.ask.decline,run:pick(false)},choices=a.afford?[yes,no]:[no,{label:yes.label+' · YOU NEED '+a.need+' CR',disabled:true,run:()=>{}}];
+  const choices=offerChoices({label:a.ask.accept,run:pick(true)},{label:a.ask.decline,run:pick(false)},a.afford?0:a.need);
   const o=a.price&&!a.paid?{mission:a.mission,title:a.title,description:'',cost:a.price,costWhen:'accept',yes:a.ask.accept,need:a.need}:a.gain?{mission:a.mission,title:a.title,description:'',reward:a.gain,yes:a.ask.accept}:null;askOpen=a.key;
   const ls=lead&&lead.length?lead:a.lines;if(!root.talkChoice(merge(ls.map(l=>MC.mapLine(env,l))),choices,'',{offer:o,guideMission:a.mission})){askOpen=null;return false;}if(typeof speech!=='undefined'&&speech)speech.askStep=a.key;return true;}catch{askOpen=null;return false;}}
  /* A player reply that is a choice (mission-content.js CHOICE: an inline ask right after the step whose lines were just said). */
@@ -173,14 +173,17 @@
   const after=r&&r.hear?heard(r):()=>{try{resumeWalking();}catch{}};talk('',merge(lines.map(l=>MC.mapLine(env,l))),()=>{after();contactBanner(r);},'CONTINUE');
   if(r?.mission&&typeof speech!=='undefined'&&speech)speech.guideMission=r.mission;
   const g=r&&r.mission&&MSx()?.GESTURES?.[r.mission+'/'+r.objective];if(g&&typeof speech!=='undefined'&&speech){speech.gesture=g;gestureNow();}return true;}catch{return false;}};
+ function offerChoices(yes,no,need){
+  return [need?{label:yes.label+' · YOU NEED '+need+' CR',disabled:true}:yes,no];
+ }
  /* An offer with ACCEPT / DENY (talk-choice.js; the owner's labels, default ACCEPT / DENY): the window shows the mission's name, short description and its cost or reward
     (r.offer, mission-content.js offerOf). ACCEPT takes the mission (Mission Log, tracked, the arrow) and charges a cost at ACCEPT once; when the player has too few credits
-    ACCEPT is greyed ("YOU NEED N CR") and DENY is the main button. DENY: mission-content.js MONEY (offered again, never, or another mission instead) and the owner's
+    ACCEPT is greyed ("YOU NEED N CR") and DENY stays second. DENY: mission-content.js MONEY (offered again, never, or another mission instead) and the owner's
     DENY lines if any. Without the choice window (it failed to load) the offer is not shown and nothing is taken. */
  function ask(r){if(typeof root.talkChoice!=='function'||!r.lines.length)return false;const a=r.ask,o=r.offer||null,M=root.VoidMissions,Cp=root.C||root.VoidCampaign;
   const pick=type=>()=>{let x=null;try{x=MC.treeEvent(state,env,{type,mission:a.mission},M,Cp);report(x);deliver(x);if(x&&x.declined)declined(x);}catch{}if(x&&followUp(x))return;try{resumeWalking();}catch{}};
   const yes={label:a.accept||'ACCEPT',run:pick('accept')},no={label:a.decline||'DENY',run:pick('decline')};
-  const choices=o&&o.afford===false?[no,{label:yes.label+' · YOU NEED '+o.need+' CR',disabled:true,run:()=>{}}]:[yes,no];
+  const choices=offerChoices(yes,no,o?.afford===false?o.need:0);
   return root.talkChoice(merge(r.lines.map(l=>MC.mapLine(env,l))),choices,'',{offer:o,guideMission:a.mission});}
  /* DENY said: one short notice of when it comes back (the mission's DENY setting). */
  function declined(x){try{const w=x.denyWait,t=title(x.mission);announce('DECLINED · '+t+(Number.isInteger(w)?' · offered again after '+w+' min of play':w==='pod'?' · offered again after you next leave your Sleeping Pod':x.deny==='never'?' · it will not be offered again':x.deny==='start'?'':''));save();}catch{}}

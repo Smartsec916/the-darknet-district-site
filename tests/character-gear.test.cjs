@@ -8,7 +8,7 @@ const GEAR=['gear-visor','gear-collar','gear-shoulders','gear-chest'],MH=Object.
 test('the four gear ids exist, are flagged, and every outfit offers all of them with no mesh names; none is a default',()=>{
  for(const g of GEAR){assert.equal(C.accessories[g].gear,true,g);assert.match(g,/^[a-z0-9][a-z0-9-]{0,39}$/);}
  assert.equal(Object.keys(MH).length,11);
- for(const [id,l] of Object.entries(C.looks).filter(([,l])=>l.street))assert.deepEqual(l.accessories,{},id+' offers no gear');
+ for(const [id,l] of Object.entries(C.looks).filter(([,l])=>l.street))assert.ok(Object.keys(l.accessories).every(k=>!C.accessories[k].gear),id+' offers no legacy gear');
  for(const [id,l] of Object.entries(MH)){for(const g of GEAR)assert.deepEqual(l.accessories[g],[],id+' '+g);assert(!l.defaultAccessories.some(x=>GEAR.includes(x)),id+' defaults');assert(!A.defaults(id).accessories.some(x=>GEAR.includes(x)),id+' A.defaults');}
 });
 test('every combination of the four pieces is valid on every outfit with every hairstyle, with and without the native accessories',()=>{

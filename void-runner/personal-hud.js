@@ -16,9 +16,9 @@
  // ---- Sections ----
  function missionsHtml(){
   if(VoidMissions.closed(state))return '<p class="hud-note">No missions are available yet.</p>';
-  const all=VoidMissions.sync(state,C),card=m=>'<article class="hud-card"><h3>'+esc(m.title)+' <small class="hud-tag '+(m.completed?'done':m.tracked?'tracked':'')+'">'+(m.completed?'COMPLETE':m.tracked?'TRACKED':'ACTIVE')+'</small></h3><p>'+esc(m.description)+'</p><p class="hud-meta">'+esc(m.type.toUpperCase())+(m.destination?' · '+esc(C.stations[m.destination]?.name||m.destination):'')+(m.rewards?' · '+esc(m.rewards)+' CR':'')+'</p><ul>'+m.objectives.map(o=>'<li class="'+(o.complete?'complete':'pending')+'">'+(o.complete?'✓ ':'○ ')+esc(o.label)+'</li>').join('')+'</ul>'+(m.completed?'':m.tracked?'<button type="button" data-hud-untrack="'+esc(m.id)+'" data-hud-key="m-'+esc(m.id)+'">UNTRACK</button>':'<button type="button" data-hud-track="'+esc(m.id)+'" data-hud-key="m-'+esc(m.id)+'">TRACK</button>')+'</article>';
+  const all=VoidMissions.sync(state,C),card=m=>'<article class="hud-card"><h3>'+esc(m.title)+' <small class="hud-tag '+(m.completed?'done':m.tracked?'tracked':'')+'">'+(m.completed?'COMPLETE':m.tracked?'TRACKED':'ACTIVE')+'</small></h3><p>'+esc(m.description)+'</p><p class="hud-meta">'+esc(m.type.toUpperCase())+(m.destination?' · '+esc(C.stations[m.destination]?.name||m.destination):'')+(m.rewards?' · '+esc(m.rewards)+' CR':'')+'</p><ul>'+m.objectives.map(o=>'<li class="'+(o.complete?'complete':'pending')+'">'+(o.complete?'✓ ':'○ ')+esc(o.label)+'</li>').join('')+'</ul>'+(m.completed?'':m.tracked?'<button type="button" data-hud-untrack="'+esc(m.id)+'" data-hud-key="m-'+esc(m.id)+'">STOP TRACKING</button>':'<button type="button" data-hud-track="'+esc(m.id)+'" data-hud-key="m-'+esc(m.id)+'">TRACK</button>')+'</article>';
   const active=all.filter(m=>!m.completed),done=all.filter(m=>m.completed);
-  return '<p class="hud-note">Tracking here is the same as in the Mission Log ('+esc(VoidInput.label(VoidInput.bindings.missionLog||'KeyL'))+'). Guidance is separate, in the game menu.</p><h2>ACTIVE</h2>'+(active.map(card).join('')||'<p>No active missions.</p>')+'<h2>COMPLETED</h2>'+(done.map(card).join('')||'<p>None yet.</p>');
+  return '<p class="hud-note">Track the same missions on your V1 ('+esc(VoidInput.label(VoidInput.bindings.missionLog||'KeyL'))+'). Guidance is separate, in the game menu.</p><h2>ACTIVE</h2>'+(active.map(card).join('')||'<p>No active missions.</p>')+'<h2>COMPLETED</h2>'+(done.map(card).join('')||'<p>None yet.</p>');
  }
  function commsHtml(){
   const l=H.link(state,{onFoot:onFoot(),route:returnMode==='play'?flight.route:null}),people=H.contacts(state),uid=window.VoidAccount?.user?.uid||'guest';
@@ -79,8 +79,7 @@
   if(b.dataset.hudFilter){socialFilter=b.dataset.hudFilter;return render();}
   if(b.dataset.hudAchievement){achievementFilter=b.dataset.hudAchievement;return render();}
   if(b.hasAttribute('data-hud-character')){socialCharacter=b.dataset.hudCharacter;return render();}
-  if(b.dataset.hudTrack){if(VoidMissions.track(state,b.dataset.hudTrack,C))save();return render();}
-  if(b.dataset.hudUntrack){if(VoidMissions.tracked(state,C)?.id===b.dataset.hudUntrack){VoidMissions.untrack(state);save();}return render();}
+  if(b.dataset.hudTrack||b.dataset.hudUntrack){VoidMissions.changeTracking(state,C,b.dataset.hudTrack,b.dataset.hudUntrack,save);return render();}
   if(b.dataset.hudAction)globalThis.VoidRoadTaxi?.action?.(b.dataset.hudAction,{close,render});
  },true);
  addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -90,7 +89,7 @@
   // While the HUD is open, nothing reaches the game behind it.
   e.stopPropagation();
   if(e.code==='Escape'){e.preventDefault();return close();}
-  const n=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(n>=0){e.preventDefault();tab=tabs[n][0];return render();}
+  if(!e.shiftKey&&/^(Digit|Numpad)[1-4]$/.test(e.code)){e.preventDefault();if(e.repeat)return;tab=tabs[Number(e.code.slice(-1))-1][0];return render();}
   if(e.code==='ArrowRight'||e.code==='ArrowLeft'){e.preventDefault();return switchTab(e.code==='ArrowRight'?1:-1);}
   if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();return move(e.code==='ArrowDown'?1:-1);}
  },true);

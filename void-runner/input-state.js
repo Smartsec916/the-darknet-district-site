@@ -93,14 +93,18 @@
     return state;
   }
   const choiceSelector='.speech-controls #speech-next,.speech-controls [data-talk-choice],.tea-duo-choices button,.vr-companion-menu .vr-choice,.choice-menu button[data-action]:not([data-action="speech-replay"])';
-  let numbered=[];
+  const backSelector='[data-input-dismiss],.conversation-minimize,[data-vr="back"],[data-vend="back"],#mission-log [data-close],#personal-hud [data-hud-close],#character-creator [data-cc="cancel"]';
+  let numbered=[],backButton;
   function numberChoices(){
-    const next=panel&&['floating','floatingCursor','conversation','activity'].includes(surface)
-      ? [...panel.querySelectorAll(choiceSelector)].filter(visible) : [];
+    const next=panel?.matches('.pod-vend')?[...panel.querySelectorAll('[data-vend-item]')].filter(visible).slice(0,9):panel&&['floating','floatingCursor','conversation','activity'].includes(surface)
+      ? [...panel.querySelectorAll(choiceSelector)].filter(b=>visible(b)&&!b.matches(backSelector)) : [];
     const shortcuts=next.slice(0,10);
+    backButton=surface==='device'?['[data-attach-cancel]','[data-do=back]','[data-do=close]'].map(s=>panel.querySelector(s)).find(b=>b&&visible(b)):
+      panel&&next.length<10?[...panel.querySelectorAll(backSelector)].find(visible):null;
+    if(backButton)shortcuts.push(backButton);
     for(const b of numbered)if(!shortcuts.includes(b)){delete b.dataset.choiceKey;b.removeAttribute('aria-keyshortcuts');}
     shortcuts.forEach((b,i)=>{
-      const key=String((i+1)%10);
+      const key=b===backButton?'0':String((i+1)%10);
       b.setAttribute('aria-keyshortcuts',key);
       // Some older dialogue already includes the key in its label.
       b.dataset.choiceKey=new RegExp('^'+key+'\\s*[·.)]').test(b.textContent.trim())?'':key;
@@ -127,8 +131,9 @@
       r.target.id==='screen'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(watched)||n===panel))))scan();
     else if(panel&&records.some(r=>{
       if(!panel.contains(r.target))return false;
-      if(r.type==='attributes')return r.target.matches(choiceSelector);
-      return [...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(choiceSelector)||n.querySelector(choiceSelector)));
+      const controls=choiceSelector+','+backSelector+',[data-vend-item],[data-attach-cancel],[data-do=back]';
+      if(r.type==='attributes')return r.target.matches(controls);
+      return [...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(controls)||n.querySelector(controls)));
     }))numberChoices();
   });
   observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','class','aria-hidden']});
@@ -167,7 +172,11 @@
     if((e.code==='Enter'||e.code==='Space')&&e.target.tagName==='BUTTON'&&panel.contains(e.target)){
       e.preventDefault();e.stopImmediatePropagation();e.target.click();return;
     }
-    if(!['conversation','activity'].includes(current().name))return;
+    if(surface!=='device'&&!e.shiftKey&&/^(Digit|Numpad)0$/.test(e.code)){
+      numberChoices();
+      if(backButton){e.preventDefault();e.stopImmediatePropagation();if(!backButton.disabled)backButton.click();return;}
+    }
+    if(!['conversation','activity'].includes(current().name)&&!panel.matches('.pod-vend'))return;
     const choices=numberChoices();
     const i=!e.shiftKey&&/^(Digit|Numpad)[0-9]$/.test(e.code)?(Number(e.code.slice(-1))+9)%10:-1;
     if(i>=0&&choices[i]){e.preventDefault();e.stopImmediatePropagation();if(!choices[i].disabled)choices[i].click();}

@@ -112,6 +112,67 @@
     g.receiveShadows=false;g.setEnabled(true);g.refreshBoundingInfo?.();s.gearMeshes.push(g);
    }
   }
+  function wardrobe(s){
+   const chosen=a.accessories.filter(id=>CAT.accessories[id]?.slot);
+   s.layers??=new Map();
+   for(const [id,m] of s.layers)if(!chosen.includes(id)){m.dispose(false,true);s.layers.delete(id);}
+   if(!chosen.length)return;
+   const body=s.made.getChildMeshes().find(m=>m.skeleton&&m.getTotalVertices()>0);
+   const bones=body.skeleton.bones;
+   const joint=name=>bones.find(b=>b.name.split(':').pop()===name)?.getIndex();
+   const head=joint('Head'),spine=['Hips','Spine','Spine1','Spine2'].map(joint);
+   if(!s.fit){
+    // Sample the original bind mesh, never the animated bounding box or another layer.
+    const p=body.getVerticesData('position'),h=s.lookDef.topY;
+    const rows=Array.from({length:11},()=>[]),crown=[];
+    for(let i=0;i<p.length;i+=3){
+     const x=p[i],y=p[i+1]/h,z=p[i+2];
+     if(y>.955&&Math.abs(x)<.09*h)crown.push(z);
+     const k=Math.round((y-.555)/.028);
+     if(k>=0&&k<=10&&Math.abs(x)<.107*h)rows[k].push([Math.abs(x),z]);
+    }
+    const median=arr=>arr.sort((a,b)=>a-b)[arr.length>>1]||0;
+    const sections=rows.map(row=>{
+     const width=Math.max(h*.084,...row.map(v=>v[0]))+.012;
+     const front=Math.max(h*.052,...row.map(v=>v[1]))+.018;
+     const back=Math.min(-h*.05,...row.map(v=>v[1]))-.018;
+     return [width,(front-back)/2,(front+back)/2];
+    });
+    s.fit={sections,h,z:median(crown)};
+   }
+   const {sections,h,z:cz}=s.fit;
+   for(const id of chosen){
+    if(s.layers.has(id))continue;
+    const hair=CAT.accessories[id].slot==='locks';
+    const data=new B.VertexData(),pos=[],idx=[],weights=[],joints=[],colors=[];
+    const palette={cloth:'#242730',plate:'#454958',metal:'#be9564',edge:'#5cebd9',trim:'#10141c',hair:'#211820',shine:'#412b31'};
+    for(const [tone,[points,faces]] of Object.entries(root.VoidWardrobeLayers[id])){
+     const c=B.Color3.FromHexString(palette[tone]).toLinearSpace(),offset=pos.length/3;
+     for(const f of faces)idx.push(f+offset);
+     for(let i=0;i<points.length;i+=3){
+      const x=points[i]/1000,y=points[i+1]/1000,z=points[i+2]/1000;
+      if(hair){
+       pos.push(x*h*.063,h*(.993+y*.063),cz+z*h*.063);
+       joints.push(head,0,0,0);weights.push(1,0,0,0);
+      }else{
+       const t=Math.min(10,y*10),k=Math.min(9,Math.floor(t));
+       const [w,d,mid]=sections[k].map((v,j)=>v+(sections[k+1][j]-v)*(t-k));
+       pos.push(x*w,h*(.555+y*.28),mid+z*d);
+       const u=Math.min(3,y*3.55),j=Math.min(2,Math.floor(u));
+       joints.push(spine[j],spine[j+1],0,0);weights.push(1-(u-j),u-j,0,0);
+      }
+      colors.push(c.r,c.g,c.b,1);
+     }
+    }
+    const m=new B.Mesh('wardrobe:'+id,scene),mat=new B.PBRMaterial('wardrobe:'+id,scene);
+    mat.metallic=hair ? .04 : .38;mat.roughness=hair ? .48 : .57;mat.backFaceCulling=false;mat.twoSidedLighting=true;
+    data.positions=pos;data.indices=idx;data.colors=colors;data.normals=[];
+    B.VertexData.ComputeNormals(pos,idx,data.normals);
+    data.matricesIndices=joints;data.matricesWeights=weights;data.applyToMesh(m);
+    m.material=mat;m.skeleton=body.skeleton;m.parent=body.parent;m.isPickable=false;
+    s.layers.set(id,m);
+   }
+  }
   async function apply(){
    const my=++seq;
    // Street colourways share a mesh and rig. Keep the instance and its current animation.
@@ -124,7 +185,11 @@
    }
    const s=st,look=s.lookDef,CATH=CAT.hair;
    // A street figure (NPC upgrade, 18 Nov 2026) is one mesh: its outfit's colour version, or the chosen clothing colour on its clothes (never the skin), in the shader (npc-variants.js).
-   if(look.street){const V=root.VoidNPCVariants,cc=a.clothingColor&&CAT.clothingColors.find(c=>c.id===a.clothingColor);V?.apply?.(s.made,look.model,cc?V.colour(cc):(look.variant||'orig'),{clothesOnly:true});return;}
+   if(look.street){
+    const V=root.VoidNPCVariants,cc=a.clothingColor&&CAT.clothingColors.find(c=>c.id===a.clothingColor);
+    V?.apply?.(s.made,look.model,cc?V.colour(cc):(look.variant||'orig'),{clothesOnly:true});
+    wardrobe(s);return;
+   }
    faceDetail(s);
    // accessories (meshes that belong to the look): shown only when chosen
    // the gear visor replaces the outfit's own eyewear, and the gear collar its own collar (they would sit in the same place)
@@ -150,7 +215,7 @@
   }
   // Eyebrows and eyelashes (2 of about 9 draw calls, a few hundred triangles) cannot be seen from across a room: hidden beyond a distance, shown again when close.
   const faceDetail=s=>{for(const m of s.holder.getChildMeshes())if(/\.(eyebrow001|eyelashes01)$/.test(m.name))m.setEnabled(near);};
-  function destroy(s){for(const m of [...s.tinted.keys()])untint(s,m);s.hairMesh?.dispose();for(const m of s.gearMeshes||[])m.dispose();s.ctrl?.dispose?.();s.holder.dispose();}
+  function destroy(s){for(const m of s.layers?.values()||[])m.dispose(false,true);for(const m of [...s.tinted.keys()])untint(s,m);s.hairMesh?.dispose();for(const m of s.gearMeshes||[])m.dispose();s.ctrl?.dispose?.();s.holder.dispose();}
   const api={
    get appearance(){return a;},get node(){return st?.holder||null;},get ready(){return !!st;},
    async set(next){if(!A.validate(next))return false;a=A.normalize(next);await apply();return true;},
