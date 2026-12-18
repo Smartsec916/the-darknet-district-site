@@ -338,9 +338,10 @@
    });
    p.anim=root.VoidCrowd?.animate?.(n,c.model,'idle')||null;p.clip='idle';for(const g of n.metadata?.animationGroups||[])g.blendingSpeed=cfg.blend;
    try{NPL()?.applyLook?.(n,c.model,c.look?{id:'made-'+id,name:c.name,...c.look}:null,{scene});}catch{}   // her own look (or the model as made), never the model's crowd look
-   {const an=((env()&&env().npcPlans)||{})[id]?.anims||[];if(an.length&&NPX()?.applyAnims)NPX().applyAnims(n,c.model,an).catch(()=>{});}
+   const isCurrent=()=>!disposed&&people.get(id)===p&&p.node===n&&mountedSession===sessionNow()&&mountedUser===userNow()&&n.getScene?.()===scene&&!scene.isDisposed&&!n.isDisposed();
+   {const an=((env()&&env().npcPlans)||{})[id]?.anims||[];if(an.length&&NPX()?.applyAnims)NPX().applyAnims(n,c.model,an,{isCurrent}).catch(()=>{});}
    if(DEVICES[c.device])try{root.VoidNPCDevice?.enlist?.(n,{kind:'walker',tier:c.device,state:()=>({moving:p.s.mode==='plan-go'||p.s.mode==='esc',can:p.s.sub!=='chat'}),force:()=>p.node===n?p.s.device:null});}catch{}
-   setTimeout(()=>{try{installDeferredProps(p,()=>!disposed&&people.get(id)===p&&p.node===n&&mountedSession===sessionNow()&&mountedUser===userNow()&&n.getScene?.()===scene&&!scene.isDisposed&&!n.isDisposed());}catch(e){try{console.warn('[VOID//RUNNER made givers] deferred prop',e&&e.message||e);}catch{}}},0);}
+   setTimeout(()=>{try{installDeferredProps(p,isCurrent);}catch(e){try{console.warn('[VOID//RUNNER made givers] deferred prop',e&&e.message||e);}catch{}}},0);}
   // talking to her: a conversation opened from her prompt (latched until it closes)
   const convo=()=>!!root.VoidConversationUI?.isOpen||(typeof mode!=='undefined'&&mode==='dialogue');let chatSeen=false,chatWho=null;
   // A nearby prompt is not the dialogue origin: an automatic conversation can open while the player targets another NPC.
