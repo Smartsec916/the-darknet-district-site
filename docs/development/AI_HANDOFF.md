@@ -1,5 +1,7 @@
 # The Darknet District — current AI handoff
 
+**17 Dec / Street Casual F cheek shading.** The dark triangular patch appeared on the unmodified figure in every colour. The loader now blends normals across the facial oval and reduces the strength of this figure's shared bump map, which also softens the fine detail on her hair and clothing. The original model, texture files, speech targets, rig and triangle selections are unchanged. Check the original, Classic and Wine at an angle under side lighting and run fitting-bay-browser.cjs when replacing this model.
+
 **17 Dec / Original wardrobe transfers.** The 22 street models can now supply each other's original outfits and hairstyles through the two drop-downs. Each saved slot names an allowlisted catalog source. ORIGINAL follows the selected model. A named selection stays pinned when changing characters. Both services need the matching catalog. Run build-character-catalog.cjs and sync-hub-appearance.cjs after edits.
 
 The Blender separator in tools/assets/separate-originals.py takes private bind data from each original loaded through the game asset pipeline. Supply JSON per source with name (model ID), height (topY), p (flat positions), f (flat triangle indices) and data (short bone names mapped to xyz from inverse bind matrices inverted into local space). The output wardrobe-cuts.json contains polygon membership runs only. Rerun it after changes to topology or face order, then regenerate wardrobe-layers.js using build-wardrobe-layers.py. Keep the underlying models, bind exports and textures private.

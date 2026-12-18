@@ -174,6 +174,16 @@ const server=http.createServer((req,res)=>{
  assert.ok(await figure.evaluate(node=>!node.isDisposed()&&node.getChildMeshes().length>0));
  await figure.dispose();
  await click('look','street-casual-f');
+ const cheek=await page.evaluate(()=>{
+  const root=VoidBabylon.scene.getTransformNodeByName('character:street-casual-f');
+  const m=root.getChildMeshes().find(m=>m.skeleton&&m.getTotalVertices()>5000&&!m.name.startsWith('wardrobe:'));
+  const p=m.getVerticesData('position'),n=m.getVerticesData('normal'),front=[];
+  for(let i=0;i<p.length;i+=3){
+   if(Math.abs(p[i])<.052&&p[i+1]>1.48&&p[i+1]<1.54&&p[i+2]>.06)front.push(n[i+2]);
+  }
+  return {count:front.length,forward:Math.min(...front)};
+ });
+ assert.ok(cheek.count>10&&cheek.forward>.6,JSON.stringify(cheek));
  for(const id of ['locks-sweep','wear-aegis']){
   assert.equal(await page.locator('[data-v="'+id+'"][aria-pressed=true]').count(),1);
  }
