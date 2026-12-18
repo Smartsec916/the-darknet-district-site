@@ -2,6 +2,45 @@
    Owns local gate solids, one actor registry and scoped source-proof admission. */
 (function(root){
  'use strict';
+ // Adapt the exact destination's authored layout to the isolated gate's live
+ // door solids. The caller must supply a destination-specific layout resolver,
+ // not the player's current walking location. This is collision only: it is
+ // not ground, scene ownership, arrival publication or travel authorization.
+ function createDestinationCollision({Q,layoutFor,collision}={}){
+  const finite=Number.isFinite;
+  const shape=s=>!!s&&typeof s.id==='string'&&s.id.length>0&&
+   Array.isArray(s.position)&&s.position.length===3&&s.position.every(finite)&&
+   Array.isArray(s.size)&&s.size.length===3&&s.size.every(finite)&&s.size[0]>0&&s.size[2]>0;
+  const same=(a,b)=>shape(a)&&shape(b)&&a.id===b.id&&a.gate===b.gate&&a.door===b.door&&
+   a.position.every((v,i)=>v===b.position[i])&&a.size.every((v,i)=>v===b.size[i]);
+  return (x,z,context)=>{
+   try{
+    const q=context?.quarter,live=context?.solids;
+    if(!finite(x)||!finite(z)||!Q?.valid?.(q)||Q.inQuarter(q,x,z)!==true||
+     typeof layoutFor!=='function'||typeof collision!=='function'||!Array.isArray(live))return true;
+    const layout=layoutFor(q),authored=Q.solids(q);
+    if(layout?.area!=='street'||layout.quarter!==q||!Array.isArray(layout.bounds)||
+     layout.bounds.length!==2||!layout.bounds.every(v=>finite(v)&&v>0)||
+     !Array.isArray(layout.solids)||!layout.solids.every(shape)||
+     !Array.isArray(authored)||!authored.length||!authored.every(shape)||
+     live.length!==authored.length||!live.every(shape))return true;
+    const ids=new Set(authored.map(s=>s.id)),actual=new Map(live.map(s=>[s.id,s]));
+    if(ids.size!==authored.length||actual.size!==live.length)return true;
+    const layoutGates=layout.solids.filter(s=>ids.has(s.id));
+    if(layoutGates.length!==authored.length||new Set(layoutGates.map(s=>s.id)).size!==authored.length)return true;
+    const layoutById=new Map(layoutGates.map(s=>[s.id,s]));
+    for(const s of authored){
+     const v=actual.get(s.id);
+     if(!same(s,v)||!same(s,layoutById.get(s.id))||
+      (s.door===true?typeof v.open!=='boolean':v.open===true))return true;
+    }
+    // Only exact gate copies are replaced; every other authored collision
+    // remains, and the private door state is read anew for each bounded step.
+    const location={bounds:layout.bounds,solids:[...layout.solids.filter(s=>!ids.has(s.id)),...live]};
+    return collision(x,z,location)!==false;
+   }catch{return true;}
+  };
+ }
  function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup,registerDisposalEvidence}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;const usedSourceProofs=new WeakSet();
@@ -1121,6 +1160,6 @@
   }
   return Object.freeze({register,confirm,confirmGuardObservers});
  }
- const api={createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
+ const api={createDestinationCollision,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
