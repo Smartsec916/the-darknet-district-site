@@ -140,6 +140,24 @@ const server=http.createServer((req,res)=>{
  for(const [k,v] of [['base','female'],['look','street-office-f']])await click(k,v);
  const figure=await page.evaluateHandle(()=>VoidBabylon.scene.getTransformNodeByName('character:street-office-f'));
  assert.ok(await figure.evaluate(node=>!!node));
+ const original=await figure.evaluateHandle(node=>{
+  const m=node.getChildMeshes().find(m=>m.skeleton&&m.getTotalVertices());
+  return {m,rig:m.skeleton,indices:m.getIndices().slice()};
+ });
+ const count=()=>original.evaluate(({m,rig})=>!m.isDisposed()&&m.skeleton===rig?m.getTotalIndices():-1);
+ const full=await count();
+ await click('locks','locks-knot');
+ const cropped=await count();
+ assert.ok(cropped>0&&cropped<full);
+ await click('wear','wear-rider');
+ const both=await count();
+ assert.ok(both>0&&both<cropped);
+ await page.locator('[data-cc=locks][data-v=""]').click();await ready();
+ assert.ok(await count()>both);
+ await page.locator('[data-cc=wear][data-v=""]').click();await ready();
+ assert.equal(await count(),full);
+ assert.ok(await original.evaluate(({m,indices})=>{const now=m.getIndices();return indices.every((v,i)=>v===now[i])}));
+ await original.dispose();
  await click('locks','locks-knot');await click('wear','wear-rider');
  await shot('rider',10);
  await click('wear','wear-aegis');
@@ -155,9 +173,20 @@ const server=http.createServer((req,res)=>{
  await page.evaluate(()=>VoidBabylon.scene.whenReadyAsync());
  assert.ok(await figure.evaluate(node=>!node.isDisposed()&&node.getChildMeshes().length>0));
  await figure.dispose();
+ await click('look','street-casual-f');
+ for(const id of ['locks-sweep','wear-aegis']){
+  assert.equal(await page.locator('[data-v="'+id+'"][aria-pressed=true]').count(),1);
+ }
+ await click('look','street-office-f');
+ await click('style','street-office-f-navy');
  assert.equal(await page.locator('[data-cc=style][aria-pressed=true]').getAttribute('data-v'),'street-office-f-navy');
  assert.equal(await page.locator('[data-cc=clothingColor][aria-pressed=true]').count(),0);
  await shot('outfit');
+ for(const [slot,source] of [['locks','street-merc'],['wear','street-office-m']]){
+  await page.selectOption('select[data-slot="'+slot+'"]',slot+'-'+source);
+  await ready();
+ }
+ await shot('originals',15);
  await click('rotl');await shot('turn',60);
  await page.evaluate(()=>{window.gaps=[];let t=performance.now();window.obs=VoidBabylon.scene.onAfterRenderObservable.add(()=>{let now=performance.now();gaps.push(now-t);t=now})});
  const t1=Date.now();
@@ -166,7 +195,7 @@ const server=http.createServer((req,res)=>{
  metrics.wake=Date.now()-t1;
  assert.deepEqual(await page.evaluate(()=>[state.credits,state.location,JSON.stringify(state.inventory)]),before);
  assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored().look),'street-office-f-navy');
- assert.deepEqual(await page.evaluate(()=>VoidCharacterCreator.stored().accessories.sort()),['locks-sweep','wear-aegis']);
+ assert.deepEqual(await page.evaluate(()=>VoidCharacterCreator.stored().accessories.sort()),['locks-street-merc','wear-street-office-m']);
  await shot('wake',90);
  if(process.env.PODS==='1'||process.env.AISLE==='1'){
   await page.keyboard.press('q'); await shot('controls');
@@ -560,6 +589,7 @@ const server=http.createServer((req,res)=>{
  await page.waitForFunction(()=>mode==='pod-waking'||mode==='walking'||mode==='character-creator');
  assert.equal(await page.evaluate(()=>VoidCharacterCreator.isOpen),false);
  assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored().look),'street-office-f-navy');
+ assert.deepEqual(await page.evaluate(()=>[...VoidCharacterCreator.stored().accessories].sort()),['locks-street-merc','wear-street-office-m']);
  metrics.missing=[...missing];metrics.sizes=sizes;
  fs.writeFileSync(path.join(out,label+'.json'),JSON.stringify(metrics));
  assert.deepEqual(errors,[]);

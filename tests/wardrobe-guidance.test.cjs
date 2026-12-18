@@ -5,13 +5,29 @@ test('wardrobe slots stay independent for every live look and reject overlapping
  for(const [id,l] of Object.entries(A.CATALOG.looks)){
   if(!l.street)continue;
   const a=A.defaults(id);
-  assert.deepEqual(A.options(a).layers.sort(),Object.keys(globalThis.VoidWardrobeLayers).sort());
+  assert.deepEqual(A.options(a).layers.filter(k=>!A.CATALOG.accessories[k].source).sort(),Object.keys(globalThis.VoidWardrobeLayers).sort());
   for(const wear of ['wear-aegis','wear-rider'])for(const hair of ['locks-knot','locks-sweep']){
    const combo={...a,accessories:[wear,hair]};
    assert.ok(A.validate(combo));
    assert.deepEqual(A.normalize(combo),combo);
   }
   for(const accessories of [['wear-aegis','wear-rider'],['locks-sweep','locks-knot']])assert.ok(!A.validate({...a,accessories}));
+ }
+});
+test('every original is available in both slots on every figure',()=>{
+ const sources=Object.entries(A.CATALOG.looks).filter(([,l])=>l.street&&l.variant==='orig');
+ assert.equal(sources.length,22);
+ for(const [id,l] of sources){
+  const [vertices,count,runs]=globalThis.VoidWardrobeCuts[l.model];
+  assert.ok(vertices>0);
+  assert.equal(Buffer.from(runs,'base64').reduce((n,b)=>n+(b>>2)+1,0),count);
+  for(const [source] of sources)for(const slot of ['wear','locks']){
+   const item=slot+'-'+source;
+   assert.equal(A.CATALOG.accessories[item].source,source);
+   assert.equal(A.CATALOG.accessories[item].slot,slot);
+   assert.ok(A.validate({...A.defaults(id),accessories:[item]}));
+   assert.ok(!A.validate({...A.defaults(id),accessories:[item,slot==='wear'?'wear-rider':'locks-knot']}));
+  }
  }
 });
 test('Blackrock access panel keeps a cue at the lobby threshold while a corner still hides the goal marker',()=>{
