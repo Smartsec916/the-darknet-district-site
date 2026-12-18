@@ -391,9 +391,10 @@
     if(nav.corner){t={x:nav.x,z:nav.z,id:'clear:'+nav.x+','+nav.z,kind:'corner'};route=[t,...route];}}
    const corners=nav?[]:steer(p,t,o.solids);
    if(corners?.length){route=[...route.slice(0,i),...corners,...route.slice(corners[corners.length-1].approach?i+1:i)];t=route[i];}
-   const d=Math.hypot(t.x-p.x,t.z-p.z),raw=nav||t.kind==='corner'||d>TUNE.hold?bearing(p,t):(Number.isFinite(ang)?ang:bearing(p,t));
+   const d=Math.hypot(t.x-p.x,t.z-p.z),raw=nav||(!o.quarter&&t.kind==='corner')||d>TUNE.hold?bearing(p,t):(Number.isFinite(ang)?ang:bearing(p,t));
    if(snap||!Number.isFinite(ang)){ang=wrap(raw);fade=0;}else{
-    const turn=o.solids?.length&&(t.kind==='corner'||out?.waypoint.kind==='corner'||t.id!==out?.waypoint.id||Math.abs(wrap(raw-ang))>.18);
+    // Underground stairs and cross-quarter gates need the wider settling arc to clear their rails.
+    const turn=o.quarter!=='underground'&&(!o.quarter||o.quarter===goal.quarter)&&o.solids?.length&&(t.kind==='corner'||out?.waypoint.kind==='corner'||t.id!==out?.waypoint.id||Math.abs(wrap(raw-ang))>.18);
     ang=smoothAngle(ang,raw,dt,turn?TUNE.turnTime:TUNE.smoothTime);
    }fade=snap?0:Math.min(1,fade+(TUNE.snapFade>0?dt/TUNE.snapFade:1));
    if(nav&&Math.abs(wrap(ang-raw))>1e-8){const lead=Math.min(d,.55);

@@ -57,10 +57,11 @@ const shot=async(page,name)=>{if(shots)await page.screenshot({path:path.join(sho
   await page.evaluate(()=>VoidInteractions.handlers.get('district-iris')());s=await S();assert.equal(s.rec.completed,true,'talking to Iris completes it');assert.equal(s.credits,50,'nothing paid back at the end');await shot(page,'04-after-accept.png');
   await page.waitForTimeout(1200);assert.equal(await page.evaluate(()=>localStorage.getItem('void-runner-campaign-v1')),before,'the real save is untouched');
   await Promise.all([page.waitForNavigation({timeout:120000}),page.locator('#dev-test-banner button').dispatchEvent('click')]);await boot();await dev();await card.waitFor({timeout:120000});
-  // ---- cannot afford: 40 credits; ACCEPT greyed with "YOU NEED 100 CR", DENY is the main button; nothing starts
+  // ---- cannot afford: 40 credits; ACCEPT greyed with "YOU NEED 100 CR", DENY stays second; nothing starts
   await play(40);await page.evaluate(()=>VoidInteractions.handlers.get('admin')());d=await toLast();log('short',JSON.stringify(d));
-  assert.equal(d.main,'DENY');assert.deepEqual(d.choices,[{t:'ACCEPT · YOU NEED 100 CR',off:true}]);assert.match(d.need,/You need 100 CR/);await shot(page,'05-cannot-afford.png');
-  await page.locator('[data-talk-choice]').dispatchEvent('click');await page.waitForTimeout(300);s=await S();assert.equal(s.rec,null,'nothing starts');assert.equal(s.credits,40,'credits unchanged');
+  assert.equal(d.main,'ACCEPT · YOU NEED 100 CR');assert.equal(await page.locator('#speech-next').isDisabled(),true);assert.deepEqual(d.choices,[{t:'DENY',off:false}]);assert.match(d.need,/You need 100 CR/);await shot(page,'05-cannot-afford.png');
+  await page.keyboard.press('Digit1');assert.ok(await page.locator('[data-talk-offer]').isVisible());
+  await page.keyboard.press('Numpad2');await page.waitForTimeout(300);s=await S();assert.equal(s.rec,null,'nothing starts');assert.equal(s.credits,40,'credits unchanged');
   assert.equal(await page.evaluate(()=>localStorage.getItem('void-runner-campaign-v1')),before,'the real save is untouched');assert(!posts.some(p=>p==='save'||p.endsWith('/save')),'no cloud save');
   assert.deepEqual(errors,[],'no page errors');log('OK');
  }catch(e){console.error(e);console.error('page errors:',errors);process.exitCode=1;}finally{await browser.close();}
