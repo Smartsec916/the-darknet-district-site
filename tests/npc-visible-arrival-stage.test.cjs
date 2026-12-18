@@ -171,3 +171,27 @@ test('published exact rebound cleanup retries after disposal until the ledger ca
  f.people.delete('monk');f.failDispose(true);assert.equal(f.cleanupPublishedVisibleArrivals(),0);assert.equal(f.row(),o);
  f.failDispose(false);assert.equal(f.cleanupPublishedVisibleArrivals(),1);assert.equal(f.row(),null);assert.equal(f.released(),1);
 });
+
+test('a successor ledger row installed during activation survives failed publication unchanged',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);
+ const o=s.adopt();assert.ok(o);
+ const successor=Object.freeze({...o,leg:o.leg+1,identity:{}});
+ f.onEnable(()=>f.replaceRow(successor));
+ assert.equal(s.publish(),null);assert.equal(f.people.size,0);
+ assert.equal(s.candidate.identity.isDisposed(),true);assert.equal(s.candidate.identity.isEnabled(),false);
+ assert.equal(f.row(),successor);assert.equal(f.released(),0);
+ assert.equal(f.discardVisibleArrivals(),0);assert.equal(f.cleanupPublishedVisibleArrivals(),0);
+ assert.equal(f.row(),successor);
+});
+test('renderer cancellation at enabled attestation cannot republish a disposed staged actor',()=>{
+ const f=fixture();let s=null,cancellations=0;
+ s=f.stageVisibleArrival(f.owner,(_owner,_candidate,enabled)=>{
+  if(enabled){cancellations++;assert.equal(s.discard(),true);}
+  return true;
+ });
+ assert.ok(s);assert.ok(s.adopt());
+ assert.equal(s.publish(),null);assert.equal(cancellations,1);assert.equal(f.people.size,0);
+ assert.equal(s.candidate.identity.isDisposed(),true);assert.equal(s.candidate.identity.isEnabled(),false);
+ assert.equal(f.row(),null);assert.equal(f.released(),1);assert.equal(s.publish(),null);
+ assert.equal(f.discardVisibleArrivals(),0);assert.equal(f.cleanupPublishedVisibleArrivals(),0);
+});
