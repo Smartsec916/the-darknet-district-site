@@ -52,7 +52,7 @@ for(const quarter of new Set(routes.map(r=>r.g.ends[r.end].quarter))){
 
 test('Freight to Old Town uses the merged lane, access road and south sidewalk in their own scenes',()=>{
  const city=require('../void-runner/neochinatown.js'),areas=require('../void-runner/npc-areas.js'),escort=require('../void-runner/npc-escort.js');
- const {createDestinationGround,createDestinationStreetArrivalGround,createDestinationApproach,createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
+ const {createDestinationGround,createDestinationStreetArrivalGround,createDestinationApproach,createDestinationApproachCursor,createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
  const {blocked:collision}=require('../void-runner/exploration-controller.js');
  const src=fs.readFileSync(require.resolve('../void-runner/neochinatown.js'),'utf8');
  const line=part=>{const s=src.split('\n').find(l=>l.includes(part));assert.ok(s,part);return s;};
@@ -91,6 +91,65 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
   const p=plan(scope,solids);
   assert.ok(p);
   assert.ok(Math.abs(p.samples.at(-1).y-.18)<1e-5);
+
+  // Drive a real Babylon TransformNode through the exact issued route using
+  // the actual merged floor triangles and authored collision adapter. The
+  // traffic switch here is a test double, not a live traffic reservation.
+  const actor=new B.TransformNode('bounded freight test actor',gateScene);
+  actor.position.set(p.samples[0].x,p.samples[0].y,p.samples[0].z);
+  let traffic=false,crossingAttempt=false,writes=0;
+  const cursor=createDestinationApproachCursor({scope,plan:p,actor,
+   observe:()=>({identity:actor,x:actor.position.x,y:actor.position.y,z:actor.position.z}),
+   isCurrent:(s,a)=>current&&s===scope&&a===actor&&!actor.isDisposed()&&actor.getScene()===gateScene,
+   validateStep:r=>{
+    const crossing=r.fromSample.kind==='crossing'||r.toSample.kind==='crossing';
+    if(crossing){crossingAttempt=true;if(!traffic)return null;}
+    const context={quarter:scope.to,solids};
+    if(blocked(r.from.x,r.from.z,context)||blocked(r.point.x,r.point.z,context))return null;
+    const fromY=groundAt({scope,point:r.from,kind:r.fromSample.kind});
+    if(fromY===null||Math.abs(fromY-r.from.y)>1e-5)return null;
+    return groundAt({scope,point:r.point,kind:r.toSample.kind});
+   },
+   move:r=>{writes++;actor.position.set(r.target.x,r.target.y,r.target.z);return true;}
+  });
+  assert.ok(cursor);
+  const advance=(dt)=>{
+   const before={x:actor.position.x,y:actor.position.y,z:actor.position.z},count=writes;
+   const next=cursor.advance(dt,2);
+   if(next){
+    assert.equal(writes,count+1);
+    assert.ok(Math.hypot(next.x-before.x,next.z-before.z)<=Math.min(.1,dt*2)+1e-6);
+    assert.deepEqual([actor.position.x,actor.position.y,actor.position.z],[next.x,next.y,next.z]);
+   }else{
+    assert.equal(writes,count);
+    assert.deepEqual([actor.position.x,actor.position.y,actor.position.z],[before.x,before.y,before.z]);
+   }
+   return next;
+  };
+  // Start with a genuinely partial lane segment; then stop exactly before
+  // the first crossing segment when the simulated clearance is unavailable.
+  assert.ok(advance(.016));
+  for(let i=0;i<160&&!crossingAttempt;i++){
+   const next=advance(.08);
+   if(!crossingAttempt)assert.ok(next);
+   else assert.equal(next,null);
+  }
+  assert.equal(crossingAttempt,true);assert.equal(cursor.arrived(),false);
+  assert.equal(cursor.status(),'moving');
+  assert.equal(advance(.08),null);
+  traffic=true;
+  // Losing the actual destination pavement must still block a permitted road crossing.
+  streetFloors[1].setEnabled(false);assert.equal(advance(.08),null);
+  streetFloors[1].setEnabled(true);
+  assert.ok(advance(.08));
+  for(let i=0;i<200&&cursor.status()==='moving';i++)assert.ok(advance(.08));
+  assert.equal(cursor.arrived(),true);
+  assert.equal(actor.position.x,p.entry.x);assert.equal(actor.position.z,p.entry.z);
+  assert.ok(Math.abs(actor.position.y-.18)<1e-5);
+  assert.equal(advance(.08),null);
+  current=false;assert.equal(cursor.arrived(),false);current=true;
+  actor.dispose();
+
   const probe={scope,point:p.entry,kind:'walk'};
   assert.equal(groundAt({...probe,scope:{...scope}}),null);
   assert.equal(createDestinationGround({...args,streetScene:gateScene})(probe),null);
