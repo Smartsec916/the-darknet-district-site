@@ -64,3 +64,33 @@ test('reentrant policy cannot issue a second grant',()=>{
  const g=f.life.authorizeMountedPair(p,{});assert.ok(g);
  f.hook(()=>assert.equal(g.current(),false));assert.equal(g.current(),true);p.dispose();
 });
+
+test('manual begin and attach cannot masquerade as a completed pair',()=>{
+ const session={},registry={retainSettled(){},observe(){},dispose(){},retainedOwner(){}};
+ let calls=0,disposed=false;
+ const life=O.createStreetOwnershipLifecycle({createDestinationRegistry:()=>registry,
+  authorizeCompletedMount:()=>{calls++;return true;}});
+ const lease=life.begin('pilot',session);
+ const made={isGateSourceDisposed:()=>disposed,disposedGateSourcesPending:()=>false,reconcileDisposedGateSources(){}};
+ assert.equal(life.attach(lease,made),true);
+ assert.equal(life.authorizeMountedPair(null,{}),null);
+ assert.equal(calls,0);
+ disposed=true;assert.equal(life.retire(lease,made),true);life.sweep();
+});
+test('a pair whose mounted scheduler changes cannot receive or retain authority',()=>{
+ const f=fixture(),p=f.mount(),made=p.made;
+ p.made={...made};
+ assert.equal(f.life.authorizeMountedPair(p,{}),null);
+ p.made=made;
+ const g=f.life.authorizeMountedPair(p,{});assert.ok(g);
+ f.hook(()=>{p.made={...made};});
+ assert.equal(g.current(),false);
+ p.made=made;f.hook(()=>{});
+ assert.equal(g.current(),false);p.dispose();
+});
+test('observed scheduler replacement before a policy check permanently revokes the grant',()=>{
+ const f=fixture(),p=f.mount(),made=p.made,g=f.life.authorizeMountedPair(p,{});
+ assert.ok(g);p.made={...made};
+ assert.equal(g.current(),false);
+ p.made=made;assert.equal(g.current(),false);p.dispose();
+});

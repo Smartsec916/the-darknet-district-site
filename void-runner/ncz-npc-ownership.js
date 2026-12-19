@@ -680,7 +680,7 @@
   // the scheduler must explicitly consume current() before enabling travel.
   function authorizeMountedPair(pair,evidence){
    const record=slot;
-   if(busy||!record||record.pair!==pair||record.closing||record.late||
+   if(busy||!record||!object(pair)||record.pair!==pair||!record.mount||pair.made!==record.mount||record.closing||record.late||
       record.lease.options.sourceGeneration!==null||!record.lease.options.destinationRegistry||
       retained.size||typeof authorizeCompletedMount!=='function'||!object(evidence)||
       usedEvidence.has(evidence)||lastGeneration>=Number.MAX_SAFE_INTEGER)return null;
@@ -689,12 +689,12 @@
    record.late=late;
    const scope=Object.freeze({account:record.lease.account,session:record.lease.session,
     destinationRegistry:record.lease.options.destinationRegistry,pair,mount:record.mount,evidence});
-   const same=()=>slot===record&&record.late===late&&!record.closing&&!late.revoked&&retained.size===0;
+   const same=()=>slot===record&&record.pair===pair&&pair.made===record.mount&&record.late===late&&!record.closing&&!late.revoked&&retained.size===0;
    function check(){
-    if(late.checking||!same())return false;
+    if(late.checking)return false;
     late.checking=true;
     try{
-     if(record.mount.isGateSourceDisposed()!==false||!same()||
+     if(!same()||record.mount.isGateSourceDisposed()!==false||!same()||
         authorizeCompletedMount(scope)!==true||!same()||
         record.mount.isGateSourceDisposed()!==false||!same()){
       late.revoked=true;return false;
