@@ -12,7 +12,7 @@ function setup({l,end,g}){
  door.open=true;
  // Deliberately simulated ground evidence; not actual Babylon attestation.
  const groundAt=s=>s.expected??areas.groundY(entry,area);
- const plan=(fn=groundAt,sc=scope)=>createDestinationApproach({Q,areas,escort,blocked,groundAt:fn})(sc,solids);
+ const plan=(fn=groundAt,sc=scope,collisionCheck=blocked)=>createDestinationApproach({Q,areas,escort,blocked:collisionCheck,groundAt:fn})(sc,solids);
  return {to,area,scope,entry,solids,door,groundAt,plan};
 }
 test('canonical preflight route matrix covers all directions',()=>assert.equal(routes.length,16));
@@ -48,4 +48,19 @@ test('connector preflight rejects changed scope and wrong route identity',()=>{
 test('connector preflight does not change authored ordinary placement policy',()=>{
  const t=setup(ordinary),p=t.plan();assert.ok(p);
  for(const s of p.samples.filter(s=>s.kind==='connector'))assert.equal(areas.check(s,t.area).ok,false);
+});
+
+test('preflight denies a door closed by the first collision callback before observing ground',()=>{
+ const t=setup(ordinary);let observed=0;
+ assert.equal(t.plan(s=>{observed++;t.door.open=true;return t.groundAt(s);},t.scope,(x,z,c)=>{const result=blocked(x,z,c);t.door.open=false;return result;}),null);
+ assert.equal(observed,0);
+});
+for(const mutation of ['door','scope'])test('preflight rejects '+mutation+' change during final collision callback',()=>{
+ const t=setup(ordinary);let observedEntry=false,changed=false;
+ const result=t.plan(s=>{if(s.point.x===t.entry.x&&s.point.z===t.entry.z)observedEntry=true;return t.groundAt(s);},t.scope,(x,z,c)=>{
+  const result=blocked(x,z,c);
+  if(observedEntry&&x===t.entry.x&&z===t.entry.z){changed=true;if(mutation==='door')t.door.open=false;else t.scope.to='outskirts';}
+  return result;
+ });
+ assert.equal(changed,true);assert.equal(result,null);
 });

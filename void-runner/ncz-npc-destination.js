@@ -67,7 +67,7 @@
     const samples=[];
     for(let i=0;i<=n;i++){
      const p=Object.freeze(i===n?{x:entry.x,z:entry.z}:{x:mid.x+(entry.x-mid.x)*i/n,z:mid.z+(entry.z-mid.z)*i/n});
-     if(!open()||blocked(p.x,p.z,context)!==false)return null;
+     if(!open()||blocked(p.x,p.z,context)!==false||!open())return null;
      let kind='lane',expected=.035;
      if(!inside(p,l.rect)){
       const c=areas.check(p,area);
@@ -86,7 +86,7 @@
      const y=groundAt(Object.freeze({scope,point:p,kind,expected}));
      if(!finite(y)||(expected!==null&&Math.abs(y-expected)>.03)||
       (samples.length&&Math.abs(y-samples[samples.length-1].y)>.2)||
-      !open()||blocked(p.x,p.z,context)!==false)return null;
+      !open()||blocked(p.x,p.z,context)!==false||!open())return null;
      samples.push(Object.freeze({...p,y,kind}));
     }
     return Object.freeze({entry:Object.freeze({x:entry.x,z:entry.z,yaw:entry.yaw}),samples:Object.freeze(samples)});
