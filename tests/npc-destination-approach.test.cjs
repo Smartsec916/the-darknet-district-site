@@ -81,3 +81,31 @@ for(const mutation of ['door','scope'])test('preflight rejects '+mutation+' chan
  });
  assert.equal(changed,true);assert.equal(result,null);
 });
+
+test('Freight rejects traffic revoked during the last crossing ground callback',()=>{
+ const t=setup(freight),last=t.plan().samples.filter(s=>s.kind==='crossing').at(-1);let clear=true,changed=false;
+ const p=t.plan(s=>{if(s.point.x===last.x&&s.point.z===last.z){clear=false;changed=true;}return t.groundAt(s);},t.scope,blocked,()=>clear);
+ assert.equal(changed,true);assert.equal(p,null);
+});
+test('Freight rejects traffic revoked during the last crossing collision callback',()=>{
+ const t=setup(freight),last=t.plan().samples.filter(s=>s.kind==='crossing').at(-1);let clear=true,observed=false,changed=false;
+ const p=t.plan(s=>{if(s.point.x===last.x&&s.point.z===last.z)observed=true;return t.groundAt(s);},t.scope,(x,z,c)=>{
+  const result=blocked(x,z,c);if(observed&&x===last.x&&z===last.z){clear=false;changed=true;}return result;
+ },()=>clear);
+ assert.equal(changed,true);assert.equal(p,null);
+});
+test('Freight rejects traffic revoked after reaching the scheduled pavement entry',()=>{
+ const t=setup(freight);let clear=true,changed=false;
+ const p=t.plan(s=>{if(s.point.x===t.entry.x&&s.point.z===t.entry.z){clear=false;changed=true;}return t.groundAt(s);},t.scope,blocked,()=>clear);
+ assert.equal(changed,true);assert.equal(p,null);
+});
+test('Freight rejects door closure during traffic revalidation of the same probe',()=>{
+ const t=setup(freight);let previous=null,changed=false;
+ const p=t.plan(t.groundAt,t.scope,blocked,s=>{if(previous===s){t.door.open=false;changed=true;}previous=s;return true;});
+ assert.equal(changed,true);assert.equal(p,null);
+});
+test('Freight rechecks earlier spatial crossing clearance before returning a plan',()=>{
+ const t=setup(freight),first=t.plan().samples.find(s=>s.kind==='crossing');let revoked=false;
+ const p=t.plan(s=>{if(s.point.x===t.entry.x&&s.point.z===t.entry.z)revoked=true;return t.groundAt(s);},t.scope,blocked,s=>!(revoked&&s.point.x===first.x&&s.point.z===first.z));
+ assert.equal(revoked,true);assert.equal(p,null);
+});

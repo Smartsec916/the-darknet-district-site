@@ -108,7 +108,12 @@
     const other=axis==='x'?'z':'x',edge=axis==='x'?l.rect[end==='lo'?0:1]:l.rect[end==='lo'?2:3];
     const context={quarter:to,solids},open=()=>scope.from===from&&scope.to===to&&scope.lane===lane&&scope.link===link&&
      solids.filter(s=>s.id===door.id).length===1&&solids.find(s=>s.id===door.id).open===true;
-    const samples=[];
+    const samples=[],crossings=[];
+    let crossingProbe=null;
+    // A plan is only a preflight snapshot, never a reservation. Recheck traffic
+    // across external callbacks and after reaching pavement; actual movement
+    // must independently attest current traffic, ground and actor ownership.
+    const trafficCurrent=()=>!crossingProbe||(crossingClear(crossingProbe)===true&&open());
     for(const p of points){
      Object.freeze(p);
      if(!open()||blocked(p.x,p.z,context)!==false||!open())return null;
@@ -135,13 +140,17 @@
       }
      }
      const probe=Object.freeze({scope,point:p,kind,expected});
-     if(kind==='crossing'&&(crossingClear(probe)!==true||!open()))return null;
+     if(kind==='crossing'){crossingProbe=probe;crossings.push(probe);}
+     if(!trafficCurrent())return null;
      const y=groundAt(probe);
      if(!finite(y)||(expected!==null&&Math.abs(y-expected)>.03)||
       (samples.length&&Math.abs(y-samples[samples.length-1].y)>.2)||
-      !open()||blocked(p.x,p.z,context)!==false||!open())return null;
+      !open()||!trafficCurrent()||blocked(p.x,p.z,context)!==false||!open()||!trafficCurrent())return null;
      samples.push(Object.freeze({...p,y,kind}));
     }
+    // A spatial clearance provider may revoke an earlier road sample while
+    // leaving the last one clear. Check the whole crossing before returning.
+    for(const probe of crossings)if(crossingClear(probe)!==true||!open())return null;
     return Object.freeze({entry:Object.freeze({x:entry.x,z:entry.z,yaw:entry.yaw}),samples:Object.freeze(samples)});
    }catch{return null;}
   };
