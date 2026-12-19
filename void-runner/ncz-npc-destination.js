@@ -41,6 +41,58 @@
    }catch{return true;}
   };
  }
+ // Geometry preflight for a canonical gate arrival. This is not ownership,
+ // renderer authorization, or movement. The renderer must attest real ground
+ // and recheck the exact actor, door and scene during every actual step.
+ function createDestinationApproach({Q,areas,escort,blocked,groundAt}={}){
+  const finite=Number.isFinite,eps=1e-6;
+  const inside=(p,r)=>p.x>=r[0]-eps&&p.x<=r[1]+eps&&p.z>=r[2]-eps&&p.z<=r[3]+eps;
+  const rect=(p,r,m=0)=>p.x>=r.x0-m&&p.x<=r.x1+m&&p.z>=r.z0-m&&p.z<=r.z1+m;
+  return (scope,solids)=>{
+   try{
+    if(!scope||typeof blocked!=='function'||typeof groundAt!=='function'||!Array.isArray(solids))return null;
+    const {from,to,lane,link}=scope,l=Q.lane(lane),g=l&&Q.gate(l.gate);
+    if(!l||l.kind!=='foot'||!g||g.shut||from===to||!Q.valid(from)||!Q.valid(to)||
+     link!=='gate:'+l.key||!Q.endOf(g,from)||Q.beyond(g,from)?.quarter!==to)return null;
+    const end=Q.endOf(g,to),door=l.doors?.[end],axis=g.axis,sign=end==='lo'?-1:1;
+    if(!door||!['lo','hi'].includes(end)||!['x','z'].includes(axis))return null;
+    const area=escort.areaOfQuarter(to),a=areas.get(area),route=escort.linkById(link),entry=route?.ends?.[area]?.ahead;
+    if(a?.quarter!==to||route?.kind!=='gate'||!entry||![entry.x,entry.z,entry.yaw].every(finite)||
+     !areas.check(entry,area).ok||areas.areaOf(entry,area)!==area||!finite(areas.groundY(entry,area)))return null;
+    const mid={x:l.mid[0],z:l.mid[1]},n=Math.ceil(Math.hypot(entry.x-mid.x,entry.z-mid.z)/.1);
+    if(!Number.isSafeInteger(n)||n<1||n>160)return null;
+    const other=axis==='x'?'z':'x',edge=axis==='x'?l.rect[end==='lo'?0:1]:l.rect[end==='lo'?2:3];
+    const context={quarter:to,solids},open=()=>scope.from===from&&scope.to===to&&scope.lane===lane&&scope.link===link&&
+     solids.filter(s=>s.id===door.id).length===1&&solids.find(s=>s.id===door.id).open===true;
+    const samples=[];
+    for(let i=0;i<=n;i++){
+     const p=Object.freeze(i===n?{x:entry.x,z:entry.z}:{x:mid.x+(entry.x-mid.x)*i/n,z:mid.z+(entry.z-mid.z)*i/n});
+     if(!open()||blocked(p.x,p.z,context)!==false)return null;
+     let kind='lane',expected=.035;
+     if(!inside(p,l.rect)){
+      const c=areas.check(p,area);
+      if(c.ok&&c.area===area){kind='walk';expected=areas.groundY(p,area);if(!finite(expected))return null;}
+      else{
+       // Only the narrow centre-line gap between this foot lane and its
+       // authored pavement may be considered. Never relax ordinary spot rules.
+       const d=(p[axis]-edge)*sign;
+       if(c.kind!=='blocked'||d<0||d>.4+eps||Math.abs(p[other]-door[other])>eps||
+        !a.floors.some(f=>rect(p,f))||a.roads.some(f=>rect(p,f))||a.no.some(f=>rect(p,f))||
+        a.obstacles.some(o=>inside(p,[o[0]-.3,o[1]+.3,o[2]-.3,o[3]+.3]))||
+        a.posts.some(([x,z])=>Math.hypot(p.x-x,p.z-z)<.7))return null;
+       kind='connector';expected=null;
+      }
+     }
+     const y=groundAt(Object.freeze({scope,point:p,kind,expected}));
+     if(!finite(y)||(expected!==null&&Math.abs(y-expected)>.03)||
+      (samples.length&&Math.abs(y-samples[samples.length-1].y)>.2)||
+      !open()||blocked(p.x,p.z,context)!==false)return null;
+     samples.push(Object.freeze({...p,y,kind}));
+    }
+    return Object.freeze({entry:Object.freeze({x:entry.x,z:entry.z,yaw:entry.yaw}),samples:Object.freeze(samples)});
+   }catch{return null;}
+  };
+ }
  function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup,registerDisposalEvidence}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;const usedSourceProofs=new WeakSet();
@@ -1160,6 +1212,6 @@
   }
   return Object.freeze({register,confirm,confirmGuardObservers});
  }
- const api={createDestinationCollision,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
+ const api={createDestinationCollision,createDestinationApproach,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

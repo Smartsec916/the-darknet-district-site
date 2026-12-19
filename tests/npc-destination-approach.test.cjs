@@ -1,0 +1,51 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const Q=require('../void-runner/ncz-quarters.js'),areas=require('../void-runner/npc-areas.js'),escort=require('../void-runner/npc-escort.js');
+const city=require('../void-runner/neochinatown.js'),{blocked:collision}=require('../void-runner/exploration-controller.js');
+const {createDestinationCollision,createDestinationApproach}=require('../void-runner/ncz-npc-destination.js');
+const blocked=createDestinationCollision({Q,layoutFor:q=>city.layout('street',q),collision});
+const routes=Q.LANES.filter(l=>{const g=Q.gate(l.gate);return l.kind==='foot'&&!g.shut&&g.ends.lo?.quarter&&g.ends.hi?.quarter&&g.ends.lo.quarter!==g.ends.hi.quarter;})
+ .flatMap(l=>['lo','hi'].map(end=>({l,end,g:Q.gate(l.gate)})));
+function setup({l,end,g}){
+ const to=g.ends[end].quarter,from=g.ends[end==='lo'?'hi':'lo'].quarter,area=escort.areaOfQuarter(to),scope={from,to,lane:l.key,link:'gate:'+l.key};
+ const entry=escort.linkById(scope.link).ends[area].ahead,solids=Q.solids(to),door=solids.find(s=>s.id===l.doors[end].id);
+ door.open=true;
+ // Deliberately simulated ground evidence; not actual Babylon attestation.
+ const groundAt=s=>s.expected??areas.groundY(entry,area);
+ const plan=(fn=groundAt,sc=scope)=>createDestinationApproach({Q,areas,escort,blocked,groundAt:fn})(sc,solids);
+ return {to,area,scope,entry,solids,door,groundAt,plan};
+}
+test('canonical preflight route matrix covers all directions',()=>assert.equal(routes.length,16));
+for(const r of routes){
+ const key=r.l.key+'>'+r.g.ends[r.end].quarter;
+ test('canonical preflight: '+key,()=>{
+  const t=setup(r),p=t.plan();
+  if(key==='freight-entry:foot>oldtown'){assert.equal(p,null);return;}
+  assert.deepEqual(p.entry,t.entry);
+  assert.ok(Object.isFrozen(p)&&Object.isFrozen(p.entry)&&Object.isFrozen(p.samples)&&p.samples.every(Object.isFrozen));
+  assert.equal(p.samples[0].kind,'lane');assert.equal(p.samples.at(-1).kind,'walk');
+  assert.equal(p.samples.some(s=>s.kind==='connector'),!key.startsWith('freight'));
+  assert.ok(p.samples.every((s,i)=>Number.isFinite(s.y)&&(!i||Math.hypot(s.x-p.samples[i-1].x,s.z-p.samples[i-1].z)<=.100001)));
+  t.door.open=false;assert.equal(t.plan(),null);
+ });
+}
+const ordinary=routes.find(r=>r.l.key==='north:foot-w'&&r.end==='lo');
+test('connector preflight denies missing physical-ground evidence',()=>{
+ const t=setup(ordinary);assert.equal(t.plan(s=>s.kind==='connector'?null:t.groundAt(s)),null);
+ assert.equal(t.plan(()=>undefined),null);
+});
+test('connector preflight rejects implausible ground heights',()=>{
+ const t=setup(ordinary);assert.equal(t.plan(s=>s.kind==='lane'?.18:t.groundAt(s)),null);
+ assert.equal(t.plan(s=>s.kind==='connector'?2:t.groundAt(s)),null);
+});
+test('connector preflight rejects door closure during ground observation',()=>{
+ const t=setup(ordinary);assert.equal(t.plan(s=>{t.door.open=false;return t.groundAt(s);}),null);
+});
+test('connector preflight rejects changed scope and wrong route identity',()=>{
+ const t=setup(ordinary);assert.equal(t.plan(t.groundAt,{...t.scope,link:'gate:wrong'}),null);
+ assert.equal(t.plan(s=>{t.scope.to='outskirts';return t.groundAt(s);}),null);
+});
+test('connector preflight does not change authored ordinary placement policy',()=>{
+ const t=setup(ordinary),p=t.plan();assert.ok(p);
+ for(const s of p.samples.filter(s=>s.kind==='connector'))assert.equal(areas.check(s,t.area).ok,false);
+});
