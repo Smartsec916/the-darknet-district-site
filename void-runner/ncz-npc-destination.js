@@ -2,6 +2,267 @@
    Owns local gate solids, one actor registry and scoped source-proof admission. */
 (function(root){
  'use strict';
+ // Adapt the exact destination's authored layout to the isolated gate's live
+ // door solids. The caller must supply a destination-specific layout resolver,
+ // not the player's current walking location. This is collision only: it is
+ // not ground, scene ownership, arrival publication or travel authorization.
+ function createDestinationCollision({Q,layoutFor,collision}={}){
+  const finite=Number.isFinite;
+  const shape=s=>!!s&&typeof s.id==='string'&&s.id.length>0&&
+   Array.isArray(s.position)&&s.position.length===3&&s.position.every(finite)&&
+   Array.isArray(s.size)&&s.size.length===3&&s.size.every(finite)&&s.size[0]>0&&s.size[2]>0;
+  const same=(a,b)=>shape(a)&&shape(b)&&a.id===b.id&&a.gate===b.gate&&a.door===b.door&&
+   a.position.every((v,i)=>v===b.position[i])&&a.size.every((v,i)=>v===b.size[i]);
+  return (x,z,context)=>{
+   try{
+    const q=context?.quarter,live=context?.solids;
+    if(!finite(x)||!finite(z)||!Q?.valid?.(q)||Q.inQuarter(q,x,z)!==true||
+     typeof layoutFor!=='function'||typeof collision!=='function'||!Array.isArray(live))return true;
+    const layout=layoutFor(q),authored=Q.solids(q);
+    if(layout?.area!=='street'||layout.quarter!==q||!Array.isArray(layout.bounds)||
+     layout.bounds.length!==2||!layout.bounds.every(v=>finite(v)&&v>0)||
+     !Array.isArray(layout.solids)||!layout.solids.every(shape)||
+     !Array.isArray(authored)||!authored.length||!authored.every(shape)||
+     live.length!==authored.length||!live.every(shape))return true;
+    const ids=new Set(authored.map(s=>s.id)),actual=new Map(live.map(s=>[s.id,s]));
+    if(ids.size!==authored.length||actual.size!==live.length)return true;
+    const layoutGates=layout.solids.filter(s=>ids.has(s.id));
+    if(layoutGates.length!==authored.length||new Set(layoutGates.map(s=>s.id)).size!==authored.length)return true;
+    const layoutById=new Map(layoutGates.map(s=>[s.id,s]));
+    for(const s of authored){
+     const v=actual.get(s.id);
+     if(!same(s,v)||!same(s,layoutById.get(s.id))||
+      (s.door===true?typeof v.open!=='boolean':v.open===true))return true;
+    }
+    // Only exact gate copies are replaced; every other authored collision
+    // remains, and the private door state is read anew for each bounded step.
+    const location={bounds:layout.bounds,solids:[...layout.solids.filter(s=>!ids.has(s.id)),...live]};
+    return collision(x,z,location)!==false;
+   }catch{return true;}
+  };
+ }
+ // The gate and street can belong to different scenes. Capture the exact
+ // builder-owned meshes once. Picking by name or material could hit a decoy.
+ function createDestinationGround({B,scope,gateScene,streetScene,gate,street,isCurrent}){
+  const {from,to,lane,link}=scope,engine=gateScene.getEngine();
+  const laneFloor=gate.laneFloor,floors=street.streetFloors;
+  if(!laneFloor||!Array.isArray(floors)||!Object.isFrozen(floors))return ()=>null;
+  const live=(mesh,scene)=>mesh.getScene()===scene&&mesh.isDisposed()===false&&
+   mesh.isEnabled()===true&&scene.meshes.includes(mesh);
+  const valid=()=>isCurrent(scope)===true&&gate.quarter===to&&street.quarter===to&&
+   gate.laneFloor===laneFloor&&street.streetFloors===floors&&scope.from===from&&scope.to===to&&scope.lane===lane&&
+   scope.link===link&&gateScene.isDisposed===false&&streetScene.isDisposed===false&&
+   gateScene.getEngine()===engine&&streetScene.getEngine()===engine&&live(laneFloor,gateScene)&&
+   floors.length>0&&floors.every(m=>m!==laneFloor&&live(m,streetScene));
+  return probe=>{
+   try{
+    if(probe.scope!==scope||!['lane','walk','connector','crossing'].includes(probe.kind)||!valid())return null;
+    const {x,z}=probe.point;
+    if(!Number.isFinite(x)||!Number.isFinite(z))return null;
+    const ray=new B.Ray(new B.Vector3(x,1,z),new B.Vector3(0,-1,0),2);
+    let y=null;
+    for(const mesh of probe.kind==='lane'?[laneFloor]:floors){
+     mesh.computeWorldMatrix(true);
+     const hit=ray.intersectsMesh(mesh);
+     if(!hit.hit)continue;
+     const h=hit.pickedPoint?.y;
+     if(hit.pickedMesh!==mesh||!Number.isFinite(h))return null;
+     if(y===null||h>y)y=h;
+    }
+    return valid()?y:null;
+   }catch{return null;}
+  };
+ }
+ // Street-only evidence for the exact authored arrival point. Unlike the
+ // dual-scene preflight, this remains usable after private gate disposal.
+ // The trusted renderer must independently attest disposal, actor ownership,
+ // and the current street mount; a positive height is not authorization.
+ function createDestinationStreetArrivalGround({B,Q,areas,escort,scope,streetScene,street,isCurrent}={}){
+  const deny=()=>null,finite=Number.isFinite;
+  try{
+   if(!scope||!Object.isFrozen(scope)||typeof isCurrent!=='function')return deny;
+   const {from,to,lane,link}=scope,l=Q.lane(lane),g=l&&Q.gate(l.gate);
+   if(!l||l.kind!=='foot'||!g||g.shut||from===to||!Q.valid(from)||!Q.valid(to)||
+    link!=='gate:'+l.key||!Q.endOf(g,from)||Q.beyond(g,from)?.quarter!==to)return deny;
+   const area=escort.areaOfQuarter(to),engine=streetScene.getEngine(),floors=street.streetFloors;
+   if(!Array.isArray(floors)||!Object.isFrozen(floors)||!floors.length||
+    new Set(floors).size!==floors.length)return deny;
+   const entry=()=>{
+    const route=escort.linkById(link),p=route?.ends?.[area]?.ahead;
+    if(areas.get(area)?.quarter!==to||route?.kind!=='gate'||!p||
+     ![p.x,p.z,p.yaw].every(finite)||!areas.check(p,area).ok||areas.areaOf(p,area)!==area)return null;
+    const y=areas.groundY(p,area);
+    return finite(y)?{x:p.x,z:p.z,yaw:p.yaw,y}:null;
+   };
+   const target=entry();
+   if(!target)return deny;
+   const live=m=>m.getScene()===streetScene&&m.isDisposed()===false&&
+    m.isEnabled()===true&&streetScene.meshes.includes(m);
+   const valid=()=>{
+    if(isCurrent(scope)!==true||street.quarter!==to||street.streetFloors!==floors||
+     streetScene.isDisposed!==false||streetScene.getEngine()!==engine||
+     !Array.isArray(engine.scenes)||!engine.scenes.includes(streetScene)||!floors.every(live))return false;
+    const p=entry();
+    // Recheck physical scene evidence after the final owner callback.
+     return !!p&&['x','z','yaw','y'].every(k=>p[k]===target[k])&&isCurrent(scope)===true&&
+      street.quarter===to&&street.streetFloors===floors&&streetScene.isDisposed===false&&
+      streetScene.getEngine()===engine&&Array.isArray(engine.scenes)&&
+      engine.scenes.includes(streetScene)&&floors.every(live);
+   };
+   const atTarget=p=>p?.scope===scope&&p.point?.x===target.x&&p.point?.z===target.z;
+   return probe=>{
+    try{
+     if(!atTarget(probe)||!valid()||!atTarget(probe))return null;
+     const ray=new B.Ray(new B.Vector3(target.x,1,target.z),new B.Vector3(0,-1,0),2);
+     let y=null;
+     for(const mesh of floors){
+      mesh.computeWorldMatrix(true);
+      const hit=ray.intersectsMesh(mesh);
+      if(!hit.hit)continue;
+      const h=hit.pickedPoint?.y;
+      if(hit.pickedMesh!==mesh||!finite(h))return null;
+      if(y===null||h>y)y=h;
+     }
+     return finite(y)&&Math.abs(y-target.y)<=.03&&valid()&&atTarget(probe)?y:null;
+    }catch{return null;}
+   };
+  }catch{return deny;}
+ }
+ // Geometry preflight for a canonical gate arrival. This is not ownership,
+ // renderer authorization, or movement. The renderer must attest real ground
+ // and recheck the exact actor, door and scene during every actual step.
+ const approachPlans=new WeakMap();
+ function createDestinationApproach({Q,areas,escort,blocked,groundAt,crossingClear}={}){
+  const finite=Number.isFinite,eps=1e-6;
+  const inside=(p,r)=>p.x>=r[0]-eps&&p.x<=r[1]+eps&&p.z>=r[2]-eps&&p.z<=r[3]+eps;
+  const rect=(p,r,m=0)=>p.x>=r.x0-m&&p.x<=r.x1+m&&p.z>=r.z0-m&&p.z<=r.z1+m;
+  return (scope,solids)=>{
+   try{
+    if(!scope||typeof blocked!=='function'||typeof groundAt!=='function'||!Array.isArray(solids))return null;
+    const {from,to,lane,link}=scope,l=Q.lane(lane),g=l&&Q.gate(l.gate);
+    if(!l||l.kind!=='foot'||!g||g.shut||from===to||!Q.valid(from)||!Q.valid(to)||
+     link!=='gate:'+l.key||!Q.endOf(g,from)||Q.beyond(g,from)?.quarter!==to)return null;
+    const end=Q.endOf(g,to),door=l.doors?.[end],axis=g.axis,sign=end==='lo'?-1:1;
+    if(!door||!['lo','hi'].includes(end)||!['x','z'].includes(axis))return null;
+    const area=escort.areaOfQuarter(to),a=areas.get(area),route=escort.linkById(link),entry=route?.ends?.[area]?.ahead;
+    if(a?.quarter!==to||route?.kind!=='gate'||!entry||![entry.x,entry.z,entry.yaw].every(finite)||
+     !areas.check(entry,area).ok||areas.areaOf(entry,area)!==area||!finite(areas.groundY(entry,area)))return null;
+    const mid={x:l.mid[0],z:l.mid[1]};
+    // F1 opens onto the blind end of the access road. Clear the jamb on
+    // centre, cross perpendicular to the kerb, then follow the south pavement.
+    // This transit-only crossing needs live traffic clearance, even in preflight.
+    const freight=lane==='freight-entry:foot'&&to==='oldtown';
+    if(freight&&(from!=='industrial'||end!=='hi'||mid.x!==9||mid.z!==-118.5||
+     l.rect[1]!==13||entry.x!==15.1||entry.z!==-119.7||typeof crossingClear!=='function'))return null;
+    const points=[mid];
+    for(const target of freight?[{x:14.2,z:mid.z},{x:14.2,z:entry.z},entry]:[entry]){
+     const start=points[points.length-1],dx=target.x-start.x,dz=target.z-start.z;
+     const n=Math.ceil(Math.hypot(dx,dz)/.1);
+     if(!Number.isSafeInteger(n)||n<1||points.length+n>161)return null;
+     for(let i=1;i<=n;i++)points.push(i===n?{x:target.x,z:target.z}:{x:start.x+dx*i/n,z:start.z+dz*i/n});
+    }
+    const other=axis==='x'?'z':'x',edge=axis==='x'?l.rect[end==='lo'?0:1]:l.rect[end==='lo'?2:3];
+    const context={quarter:to,solids},open=()=>scope.from===from&&scope.to===to&&scope.lane===lane&&scope.link===link&&
+     solids.filter(s=>s.id===door.id).length===1&&solids.find(s=>s.id===door.id).open===true;
+    const samples=[],crossings=[];
+    let crossingProbe=null;
+    // A plan is only a preflight snapshot, never a reservation. Recheck traffic
+    // across external callbacks and after reaching pavement; actual movement
+    // must independently attest current traffic, ground and actor ownership.
+    const trafficCurrent=()=>!crossingProbe||(crossingClear(crossingProbe)===true&&open());
+    for(const p of points){
+     Object.freeze(p);
+     if(!open()||blocked(p.x,p.z,context)!==false||!open())return null;
+     let kind='lane',expected=.035;
+     if(!inside(p,l.rect)){
+      const c=areas.check(p,area);
+      if(c.ok&&c.area===area){kind='walk';expected=areas.groundY(p,area);if(!finite(expected))return null;}
+      else{
+       // Only the narrow centre-line gap between this foot lane and its
+       // authored pavement may be considered. Never relax ordinary spot rules.
+       const d=(p[axis]-edge)*sign;
+       if(!a.floors.some(f=>rect(p,f))||a.no.some(f=>rect(p,f))||
+        a.obstacles.some(o=>inside(p,[o[0]-.3,o[1]+.3,o[2]-.3,o[3]+.3]))||
+        a.posts.some(([x,z])=>Math.hypot(p.x-x,p.z-z)<.7))return null;
+       if(freight){
+        if(c.area!==area||!['road','blocked'].includes(c.kind)||p.x<=13||p.x>14.2||
+         (p.z!==mid.z&&p.x!==14.2)||p.z<=entry.z||p.z>mid.z)return null;
+        kind='crossing';expected=p.z<=-119.5 ? .18 : 0;
+       }else{
+        if(c.kind!=='blocked'||d<0||d>.4+eps||Math.abs(p[other]-door[other])>eps||
+         a.roads.some(f=>rect(p,f)))return null;
+        kind='connector';expected=null;
+       }
+      }
+     }
+     const probe=Object.freeze({scope,point:p,kind,expected});
+     if(kind==='crossing'){crossingProbe=probe;crossings.push(probe);}
+     if(!trafficCurrent())return null;
+     const y=groundAt(probe);
+     if(!finite(y)||(expected!==null&&Math.abs(y-expected)>.03)||
+      (samples.length&&Math.abs(y-samples[samples.length-1].y)>.2)||
+      !open()||!trafficCurrent()||blocked(p.x,p.z,context)!==false||!open()||!trafficCurrent())return null;
+     samples.push(Object.freeze({...p,y,kind}));
+    }
+    // A spatial clearance provider may revoke an earlier road sample while
+    // leaving the last one clear. Check the whole crossing before returning.
+    for(const probe of crossings)if(crossingClear(probe)!==true||!open())return null;
+    const plan=Object.freeze({entry:Object.freeze({x:entry.x,z:entry.z,yaw:entry.yaw}),samples:Object.freeze(samples)});
+    approachPlans.set(plan,scope);return plan;
+   }catch{return null;}
+  };
+ }
+ // Opt-in, bounded movement adapter for an exact preflight plan. It does
+ // not issue arrival receipts, reserve traffic, or authorize a renderer mount.
+ // The trusted renderer owns actual ground/collision/traffic validation and
+ // the synchronous, exact-actor move. Never use the plan alone as live proof.
+ function createDestinationApproachCursor({scope,plan,actor,observe,isCurrent,validateStep,move}={}){
+  const finite=Number.isFinite,eps=1e-6;
+  if(!scope||!Object.isFrozen(scope)||approachPlans.get(plan)!==scope||
+   !actor||typeof actor!=='object'||[observe,isCurrent,validateStep,move].some(f=>typeof f!=='function'))return null;
+  const samples=plan.samples;
+  let index=0,last=Object.freeze({x:samples[0].x,y:samples[0].y,z:samples[0].z}),busy=false,invalid=false;
+  const same=(p,q)=>p?.identity===actor&&[p.x,p.y,p.z].every(finite)&&
+   Math.abs(p.x-q.x)<=eps&&Math.abs(p.y-q.y)<=eps&&Math.abs(p.z-q.z)<=eps;
+  function currentAt(point){
+   try{return isCurrent(scope,actor)===true&&same(observe(),point)&&isCurrent(scope,actor)===true;}
+   catch{return false;}
+  }
+  if(!currentAt(last))return null;
+  function advance(dt,speed){
+   if(busy||invalid||index===samples.length-1||!finite(dt)||dt<=0||!finite(speed)||speed<=0)return null;
+   busy=true;
+   try{
+    if(!currentAt(last)){invalid=true;return null;}
+    const a=samples[index],b=samples[index+1],dx=b.x-last.x,dz=b.z-last.z,dist=Math.hypot(dx,dz);
+    const budget=Math.min(.1,Math.min(dt,.08)*Math.min(speed,2));
+    if(!(dist>0)||!(budget>0)){invalid=true;return null;}
+    const reaches=dist<=budget,step=Math.min(dist,budget);
+    const point=Object.freeze(reaches?{x:b.x,z:b.z}:{x:last.x+dx/dist*step,z:last.z+dz/dist*step});
+    // Include both sample classes at a boundary. The renderer must validate
+    // the whole segment, not just its endpoint, especially at a road/kerb.
+    const request=Object.freeze({scope,actor,from:last,point,fromSample:a,toSample:b});
+    const y=validateStep(request);
+    if(!currentAt(last)){invalid=true;return null;}
+    if(!finite(y)||Math.abs(y-last.y)>.2||
+     y<Math.min(a.y,b.y)-.03||y>Math.max(a.y,b.y)+.03||
+     (reaches&&Math.abs(y-b.y)>.03))return null;
+    const target=Object.freeze({x:point.x,y,z:point.z});
+    const transaction=Object.freeze({...request,target});
+    // A refused or ambiguous write cannot be retried as though nothing moved.
+    if(move(transaction)!==true||!currentAt(target)){invalid=true;return null;}
+    last=target;if(reaches)index++;
+    return last;
+   }catch{invalid=true;return null;}finally{busy=false;}
+  }
+  function arrived(){
+   if(busy||invalid||index!==samples.length-1)return false;
+   busy=true;
+   try{if(!currentAt(last)){invalid=true;return false;}return true;}
+   finally{busy=false;}
+  }
+  return Object.freeze({advance,arrived,status:()=>invalid?'invalid':index===samples.length-1?'at-end':'moving'});
+ }
  function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup,registerDisposalEvidence}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;const usedSourceProofs=new WeakSet();
@@ -1121,6 +1382,6 @@
   }
   return Object.freeze({register,confirm,confirmGuardObservers});
  }
- const api={createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
+ const api={createDestinationGround,createDestinationStreetArrivalGround,createDestinationCollision,createDestinationApproach,createDestinationApproachCursor,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

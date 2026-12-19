@@ -108,16 +108,17 @@
   entry.promise=promise;entries.set(lib,entry);return promise;}
  /* Give a figure the library's clips. node: the figure's root (its bones are transform nodes under it); look: its look id (for VoidCrowd.clips);
     only: clip ids wanted (default: all). Returns the ids added. Safe to call twice. */
- async function apply(node,look,{library=null,only=null,scene=null,catalog=true,targetFile=null}={}){
+ async function apply(node,look,{library=null,only=null,scene=null,catalog=true,targetFile=null,isCurrent=null}={}){
+  const allowed=()=>{try{return !isCurrent||isCurrent()===true;}catch{return false;}};if(!allowed())return [];
   if(!library&&only){
    const grouped=new Map();
    for(const id of only){const source=clip(id)?.library||'actorcore';if(!grouped.has(source))grouped.set(source,[]);grouped.get(source).push(id);}
-   const added=[];for(const [source,ids] of grouped)added.push(...await apply(node,look,{library:source,only:ids,scene,catalog,targetFile}));
+   const added=[];for(const [source,ids] of grouped)added.push(...await apply(node,look,{library:source,only:ids,scene,catalog,targetFile,isCurrent}));
    return added;
   }
   library=library||'actorcore';
-  if(library==='sexyzips'||(library.startsWith('crowd:')&&!/\.gltf$/i.test(targetFile?.name||'')))return (await import('./rig-workshop.mjs')).bindSharedMotions(node,look,only,library.startsWith('crowd:')?library.slice(6):null,targetFile);
-  const sc=scene||node.getScene(),B=root.BABYLON,L=await load(library,sc);if(!L||node.isDisposed())return [];
+  if(library==='sexyzips'||(library.startsWith('crowd:')&&!/\.gltf$/i.test(targetFile?.name||''))){const workshop=await import('./rig-workshop.mjs');if(!allowed())return [];return workshop.bindSharedMotions(node,look,only,library.startsWith('crowd:')?library.slice(6):null,targetFile,{isCurrent});}
+  const sc=scene||node.getScene(),B=root.BABYLON,L=await load(library,sc);if(!L||!allowed()||node.isDisposed())return [];
   const bones=new Map();for(const t of node.getDescendants(false))if(t.rotationQuaternion!==undefined&&t.getClassName?.()==='TransformNode'){const b=bare(t.name);if(!bones.has(b))bones.set(b,t);}
   const studio=studioRig(bones)&&studioRig(new Set(Object.keys(L.rest)));
   if(!studio&&!compatible([...bones.keys()]))return [];
