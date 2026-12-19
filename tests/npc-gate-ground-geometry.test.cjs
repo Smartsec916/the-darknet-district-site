@@ -52,7 +52,7 @@ for(const quarter of new Set(routes.map(r=>r.g.ends[r.end].quarter))){
 
 test('Freight to Old Town uses the merged lane, access road and south sidewalk in their own scenes',()=>{
  const city=require('../void-runner/neochinatown.js'),areas=require('../void-runner/npc-areas.js'),escort=require('../void-runner/npc-escort.js');
- const {createDestinationGround,createDestinationApproach,createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
+ const {createDestinationGround,createDestinationStreetArrivalGround,createDestinationApproach,createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
  const {blocked:collision}=require('../void-runner/exploration-controller.js');
  const src=fs.readFileSync(require.resolve('../void-runner/neochinatown.js'),'utf8');
  const line=part=>{const s=src.split('\n').find(l=>l.includes(part));assert.ok(s,part);return s;};
@@ -70,7 +70,7 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
  ].join('\n'));
  const engine=new B.NullEngine(),gateScene=new B.Scene(engine),streetScene=new B.Scene(engine);
  try{
-  const scope={from:'industrial',to:'oldtown',lane:'freight-entry:foot',link:'gate:freight-entry:foot'};
+  const scope=Object.freeze({from:'industrial',to:'oldtown',lane:'freight-entry:foot',link:'gate:freight-entry:foot'});
   const [laneFloor]=buildFloors(B,gateScene,new B.TransformNode('gate',gateScene),Q,scope.to,new B.StandardMaterial('floor',gateScene));
   const [road,...slabs]=street(B,streetScene,Q,city.streets.road,new B.StandardMaterial('paving',streetScene));
   const mats={asphalt:road.material,paving:slabs[0].material};
@@ -98,6 +98,25 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
   current=false;assert.equal(plan(scope,solids),null);current=true;
   streetFloors[1].setEnabled(false);assert.equal(plan(scope,solids),null);
   streetFloors[1].setEnabled(true);
+  // The dual-scene probe must fail after gate disposal. A separately
+  // scoped street-only proof may attest only the exact canonical entry.
+  const streetGround=createDestinationStreetArrivalGround({...args,Q,areas,escort});
+  const closeToPavement=()=>assert.ok(Math.abs(streetGround(probe)-.18)<1e-5&&streetGround(probe)!==null);
+  closeToPavement();
   laneFloor.dispose();assert.equal(plan(scope,solids),null);
- }finally{streetScene.dispose();gateScene.dispose();engine.dispose();}
+  gateScene.dispose();assert.equal(groundAt(probe),null);closeToPavement();
+  assert.equal(streetGround({...probe,scope:{...scope}}),null);
+  assert.equal(streetGround({...probe,point:{...p.entry,x:p.entry.x+.01}}),null);
+  current=false;assert.equal(streetGround(probe),null);current=true;
+  streetFloors[1].setEnabled(false);assert.equal(streetGround(probe),null);
+  streetFloors[1].setEnabled(true);closeToPavement();
+  // A higher unrelated surface does not become street evidence.
+  const decoy=B.MeshBuilder.CreateGround('unrelated arrival surface',{width:1,height:1},streetScene);
+  decoy.position.set(p.entry.x,.4,p.entry.z);decoy.computeWorldMatrix(true);
+  closeToPavement();decoy.dispose();
+  const compute=streetFloors[1].computeWorldMatrix;
+  streetFloors[1].computeWorldMatrix=function(...a){current=false;return compute.apply(this,a);};
+  assert.equal(streetGround(probe),null);
+  streetFloors[1].computeWorldMatrix=compute;current=true;closeToPavement();
+ }finally{streetScene.dispose();if(!gateScene.isDisposed)gateScene.dispose();engine.dispose();}
 });

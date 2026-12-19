@@ -73,6 +73,57 @@
    }catch{return null;}
   };
  }
+ // Street-only evidence for the exact authored arrival point. Unlike the
+ // dual-scene preflight, this remains usable after private gate disposal.
+ // The trusted renderer must independently attest disposal, actor ownership,
+ // and the current street mount; a positive height is not authorization.
+ function createDestinationStreetArrivalGround({B,Q,areas,escort,scope,streetScene,street,isCurrent}={}){
+  const deny=()=>null,finite=Number.isFinite;
+  try{
+   if(!scope||!Object.isFrozen(scope)||typeof isCurrent!=='function')return deny;
+   const {from,to,lane,link}=scope,l=Q.lane(lane),g=l&&Q.gate(l.gate);
+   if(!l||l.kind!=='foot'||!g||g.shut||from===to||!Q.valid(from)||!Q.valid(to)||
+    link!=='gate:'+l.key||!Q.endOf(g,from)||Q.beyond(g,from)?.quarter!==to)return deny;
+   const area=escort.areaOfQuarter(to),engine=streetScene.getEngine(),floors=street.streetFloors;
+   if(!Array.isArray(floors)||!Object.isFrozen(floors)||!floors.length||
+    new Set(floors).size!==floors.length)return deny;
+   const entry=()=>{
+    const route=escort.linkById(link),p=route?.ends?.[area]?.ahead;
+    if(areas.get(area)?.quarter!==to||route?.kind!=='gate'||!p||
+     ![p.x,p.z,p.yaw].every(finite)||!areas.check(p,area).ok||areas.areaOf(p,area)!==area)return null;
+    const y=areas.groundY(p,area);
+    return finite(y)?{x:p.x,z:p.z,yaw:p.yaw,y}:null;
+   };
+   const target=entry();
+   if(!target)return deny;
+   const live=m=>m.getScene()===streetScene&&m.isDisposed()===false&&
+    m.isEnabled()===true&&streetScene.meshes.includes(m);
+   const valid=()=>{
+    if(isCurrent(scope)!==true||street.quarter!==to||street.streetFloors!==floors||
+     streetScene.isDisposed!==false||streetScene.getEngine()!==engine||
+     !Array.isArray(engine.scenes)||!engine.scenes.includes(streetScene)||!floors.every(live))return false;
+    const p=entry();
+    return !!p&&['x','z','yaw','y'].every(k=>p[k]===target[k])&&isCurrent(scope)===true;
+   };
+   const atTarget=p=>p?.scope===scope&&p.point?.x===target.x&&p.point?.z===target.z;
+   return probe=>{
+    try{
+     if(!atTarget(probe)||!valid()||!atTarget(probe))return null;
+     const ray=new B.Ray(new B.Vector3(target.x,1,target.z),new B.Vector3(0,-1,0),2);
+     let y=null;
+     for(const mesh of floors){
+      mesh.computeWorldMatrix(true);
+      const hit=ray.intersectsMesh(mesh);
+      if(!hit.hit)continue;
+      const h=hit.pickedPoint?.y;
+      if(hit.pickedMesh!==mesh||!finite(h))return null;
+      if(y===null||h>y)y=h;
+     }
+     return finite(y)&&Math.abs(y-target.y)<=.03&&valid()&&atTarget(probe)?y:null;
+    }catch{return null;}
+   };
+  }catch{return deny;}
+ }
  // Geometry preflight for a canonical gate arrival. This is not ownership,
  // renderer authorization, or movement. The renderer must attest real ground
  // and recheck the exact actor, door and scene during every actual step.
@@ -1274,6 +1325,6 @@
   }
   return Object.freeze({register,confirm,confirmGuardObservers});
  }
- const api={createDestinationGround,createDestinationCollision,createDestinationApproach,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
+ const api={createDestinationGround,createDestinationStreetArrivalGround,createDestinationCollision,createDestinationApproach,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
