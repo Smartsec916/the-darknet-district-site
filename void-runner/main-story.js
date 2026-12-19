@@ -239,7 +239,7 @@
    {id:'find-br04',kind:'apt-use',apt:'facility',mod:'servers',object:'terminal',unseen:true,label:'Press E at the terminal along the same wall to find camera BR-04.',npc:'',place:'',item:'',say:[],early:[]},
    {id:'remote-access',kind:'apt-use',apt:'facility',mod:'servers',object:'core',unseen:true,via:'comms',label:'Return to the core rack in the middle row. Press E to connect the V1.',npc:'',place:'',item:'',early:[],
     say:[IRIS('That\'s it. I\'ve established a connection to the camera.'),IRIS('The camera isn\'t transmitting yet, but I\'ve configured your device to notify you the moment it becomes active.'),IRIS('Get somewhere safe. When that camera comes online, I want you to record everything.')]},
-   {id:'exit',kind:'apt-leave',apt:'facility',unseen:true,label:'Avoid the patrol. Cross the lobby and follow maintenance back to the alley.'}],
+   {id:'exit',kind:'apt-leave',apt:'facility',unseen:true,label:'Iris · Get outside Blackrock. Slip past the lobby patrol and take the maintenance door to the alley.'}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
  // The owner's ritual dialogue on the EXISTING Blackrock Cult Room sequence (cult-room.js defaultScene): the same beats and choreography; only the empty line slots
  // carry his words (the six in unison as "All six (together)", Halden as the initiate), three line slots added before the initiate rises; the laugh slot has no words

@@ -1,5 +1,7 @@
 # The Darknet District — current AI handoff
 
+**18 Dec / Local mission tests and Blackrock.** Mission 014 starts at Warehouse 01 in Low Quay. Speak to Ivo before taking the truck. Test & Jump To now flags concurrent loads and shows preparation, destination and errors. Mission 009's server door senses the clear opening, keeping the panel out of the trigger. Leave via maintenance to the Corporate alley. Iris sends text updates during the BR-04 wait based on the live Mission 010 trigger. Existing recordings are unchanged. Check tests/mission-editor-browser.cjs (ONLY=jump), wardrobe-guidance.test.cjs and iris-ambient.test.cjs.
+
 **17 Dec / Street Casual F cheek shading.** The dark triangular patch appeared on the unmodified figure in every colour. The loader now blends normals across the facial oval and reduces the strength of this figure's shared bump map, which also softens the fine detail on her hair and clothing. The original model, texture files, speech targets, rig and triangle selections are unchanged. Check the original, Classic and Wine at an angle under side lighting and run fitting-bay-browser.cjs when replacing this model.
 
 **17 Dec / Original wardrobe transfers.** The 22 street models can now supply each other's original outfits and hairstyles through the two drop-downs. Each saved slot names an allowlisted catalog source. ORIGINAL follows the selected model. A named selection stays pinned when changing characters. Both services need the matching catalog. Run build-character-catalog.cjs and sync-hub-appearance.cjs after edits.

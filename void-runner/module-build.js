@@ -1222,7 +1222,7 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
   function tick(time,player){const dt=Math.min(.1,Math.max(0,clock?time-clock:0));clock=time;const p=player||(typeof walker!=='undefined'?walker:null);
    for(const st of Object.values(modState))for(const c of Object.values(st.curtains||{})){const target=c.open?1:0;if(c.amount!==target){c.amount+=Math.sign(target-c.amount)*Math.min(Math.abs(target-c.amount),dt*2.5);drawCurtain(c);}}
    if((npcT-=dt)<=0){npcT=.2;people=walkers();}   // NPCs open the doors too (modules.js doorWanted), looked up five times a second
-   for(const d of doors){d.near(M.doorWanted(d.rec,p,people,d.range));d.tick(dt);const so=doorSolids.get(d.id);if(so)so.open=d.t>.62;}
+   for(const d of doors){d.near(M.doorWanted(d.rec,p,people,d.range,undefined,d.rec.panelDoor&&globalThis.VoidApartments?.hacking?.job?.key==='m009-ghost-in-the-network/advanced-hack'));d.tick(dt);const so=doorSolids.get(d.id);if(so)so.open=d.t>.62;}
    if(pool.length){poolT+=dt;if(poolT>.3){poolT=0;placePool(p);}}
    blinkT+=dt;if(blinkT>.45){blinkT=0;for(const st of Object.values(modState))if(st.blink&&screenOn[st.mod.id]!==false)st.blink.uOffset=st.blink.uOffset?0:.5;}}
   function disposeAll(){disposed=true;for(const d of doors)try{d.dispose?.();}catch{}for(const c of containers)try{c.dispose();}catch{}for(const n of props)try{n.dispose(false,false);}catch{}rootN.dispose(false,true);for(const x of own)try{x.dispose();}catch{}
