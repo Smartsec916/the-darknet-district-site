@@ -1,0 +1,21 @@
+name: Assemble District Signal 48
+on:
+  push:
+    branches: [district-signal-downloads]
+    paths: ['.github/workflows/assemble-ds48.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Reconstruct signed release
+        run: python3 .ds48/assemble.py
+      - name: Publish verified APK
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 7e9fb59510a1f366d215b4cd43ba5958e14cc97c22f94d446881e2ce77355263/District-Signal-0.48.0-test.apk
+          git commit -m 'Publish signed District Signal 48'
+          git push origin HEAD:refs/heads/district-signal-downloads
