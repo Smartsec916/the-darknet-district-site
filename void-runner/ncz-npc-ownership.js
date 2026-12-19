@@ -601,8 +601,15 @@
       sourceGeneration=++lastGeneration;
      }
     }catch{} // No positive generation on absent, denied or failed authority.
-    const lease=Object.freeze({account,session,options:Object.freeze({sourceLedger:ledger,sourceGeneration,destinationRegistry})});
-    slot={lease,mount:null,pair:null,late:null,closing:false};return lease;
+    // A mount-local reader exposes only the lifecycle's checked late generation.
+    // The start factory cannot substitute another mount's reader via options.
+    let record=null;
+    const readCompletedMountGeneration=()=>{
+     const grant=record?.late?.grant;
+     return grant?.current()===true?grant.generation:null;
+    };
+    const lease=Object.freeze({account,session,options:Object.freeze({sourceLedger:ledger,sourceGeneration,destinationRegistry,readCompletedMountGeneration})});
+    record={lease,mount:null,pair:null,late:null,closing:false};slot=record;return lease;
    }finally{busy=false;}
   }
   function begin(account,session){return beginMount(account,session,null);}
@@ -704,7 +711,9 @@
    }
    if(!check())return null;
    const generation=++lastGeneration;
-   return Object.freeze({generation,current:check,revoke(){late.revoked=true;}});
+   const grant=Object.freeze({generation,current:check,revoke(){late.revoked=true;}});
+   late.grant=grant;
+   return grant;
   }
   return Object.freeze({begin,attach,abort,retire,sweep,mountPair,authorizeMountedPair,retainedCount:()=>retained.size});
  }

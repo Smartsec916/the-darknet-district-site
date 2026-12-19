@@ -6,10 +6,10 @@ function fixture(policy=true){
  let live=true,hook=()=>{},calls=0,scope=null,early;
  const life=O.createStreetOwnershipLifecycle({createDestinationRegistry:()=>registry,
   ...(policy?{authorizeCompletedMount:s=>{scope=s;calls++;hook();return live;}}:{})});
- function mount(){
+ function mount(options={}){
   let disposed=false,fail=false;
   const made={isGateSourceDisposed:()=>disposed,disposedGateSourcesPending:()=>false,reconcileDisposedGateSources(){}};
-  return life.mountPair('pilot',session,o=>{early=o;return {made,fail(){fail=true;},dispose(){if(fail)throw Error('cleanup failed');disposed=true;}};},{sourceGeneration:99});
+  return life.mountPair('pilot',session,o=>{early=o;return {made,fail(){fail=true;},dispose(){if(fail)throw Error('cleanup failed');disposed=true;}};},{sourceGeneration:99,...options});
  }
  return {life,session,registry,mount,early:()=>early,calls:()=>calls,scope:()=>scope,deny:()=>{live=false;},allow:()=>{live=true;},hook:f=>{hook=f;}};
 }
@@ -93,4 +93,34 @@ test('observed scheduler replacement before a policy check permanently revokes t
  assert.ok(g);p.made={...made};
  assert.equal(g.current(),false);
  p.made=made;assert.equal(g.current(),false);p.dispose();
+});
+
+test('mount-local reader is null before grant and after revocation or replacement',()=>{
+ const f=fixture(),p=f.mount(),read=f.early().readCompletedMountGeneration;
+ assert.equal(typeof read,'function');assert.equal(read(),null);
+ const g=f.life.authorizeMountedPair(p,{});assert.equal(read(),g.generation);
+ g.revoke();assert.equal(read(),null);p.dispose();
+ const q=f.mount(),next=f.early().readCompletedMountGeneration;
+ assert.equal(next(),null);const h=f.life.authorizeMountedPair(q,{});
+ assert.equal(next(),h.generation);assert.equal(read(),null);
+ q.dispose();assert.equal(next(),null);
+});
+test('caller cannot substitute the mount-local generation reader',()=>{
+ const f=fixture(),p=f.mount({readCompletedMountGeneration:()=>99}),read=f.early().readCompletedMountGeneration;
+ assert.equal(read(),null);const g=f.life.authorizeMountedPair(p,{});
+ assert.equal(read(),g.generation);p.dispose();
+});
+test('mount-local reader checks current policy on every read and fails closed on reentry',()=>{
+ const f=fixture(),p=f.mount(),read=f.early().readCompletedMountGeneration;
+ f.hook(()=>assert.equal(read(),null));
+ const g=f.life.authorizeMountedPair(p,{});assert.ok(g);assert.equal(read(),g.generation);
+ f.hook(()=>{});f.deny();assert.equal(read(),null);f.allow();assert.equal(read(),null);p.dispose();
+});
+test('failed teardown and observed scheduler substitution revoke the mount-local reader',()=>{
+ const f=fixture(),p=f.mount(),read=f.early().readCompletedMountGeneration;
+ assert.ok(f.life.authorizeMountedPair(p,{}));p.fail();
+ assert.throws(()=>p.dispose(),/cleanup failed/);assert.equal(read(),null);
+ const a=fixture(),q=a.mount(),made=q.made,other=a.early().readCompletedMountGeneration;
+ assert.ok(a.life.authorizeMountedPair(q,{}));q.made={...made};
+ assert.equal(other(),null);q.made=made;assert.equal(other(),null);q.dispose();
 });
