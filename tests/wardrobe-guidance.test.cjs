@@ -35,6 +35,13 @@ test('Blackrock access panel keeps a cue at the lobby threshold while a corner s
  const loc=Function('return '+src.match(/const FACILITY_LOC=(.*);/)[1])();
  const L=M.layout({loc,id:'facility',mission:'m009-ghost-in-the-network'},null,{offset:[0,0]});
  const graph=G.graphFor('facility',null,L),[x,,z]=L.interactions.find(i=>i.ap==='facility/servers.s1').position;
+ const door=L.cluster.doors.find(d=>d.panelDoor);
+ assert.ok(door);
+ assert.equal(M.doorWanted(door,{x,z:z+.4},[],2.2),false);
+ assert.equal(M.doorWanted(door,{x:door.x,z:z+.6},[],2.2,undefined,true),false);
+ for(const dz of [-1,1])assert.equal(M.doorWanted(door,{x:door.x,z:door.z+dz},[],2.2),true);
+ assert.equal(M.doorWanted(door,{x:door.x,z:door.z},[],2.2,undefined,true),true);
+ assert.equal(M.doorWanted({...door,panelDoor:false},{x,z:z+.4},[],2.2),true);
  for(const fps of [30,60,120]){
   const f=G.follower();
   for(let j=0;j<=2*fps;j++){

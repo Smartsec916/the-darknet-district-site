@@ -67,6 +67,7 @@
   if(w.spawn)options.spawn=w.spawn;
   if(truck||w.yaw!=null)options.yaw=truck?.yaw??w.yaw;
   await enterWalking(w.walk,options);
+  if(!walkingLocation||!walker)throw new Error('The walking area did not load ('+w.walk+').');
   if(w.spawn&&walker&&walkingLocation){
    const p=VoidExplorer.free(walker.x,walker.z,walkingLocation);
    if(p.moved){walker.x=p.x;walker.z=p.z;}
@@ -98,16 +99,26 @@
    }});
   if(result.error||result.problem)panel.querySelector('#dev-status').textContent=result.error||result.problem;
  }
+ function destination(stage){
+  if(stage==='mission:m014-two-deliveries')return 'Low Quay · Warehouse 01 — Press E to speak to Ivo about the empty truck.';
+  return stage.startsWith('mission:')?'This mission sets its own starting location.':'Choose a place for this campaign preset.';
+ }
+ document.addEventListener('change',event=>{
+  if(event.target.id!=='dev-test-stage')return;
+  const stage=event.target.value;
+  document.getElementById('dev-test-location').disabled=stage.startsWith('mission:');
+  document.getElementById('dev-test-destination').textContent=destination(stage);
+ });
  function render(){
   choice.stage??=liveTrees()[0]?.missions[0]?'mission:'+liveTrees()[0].missions[0].id:'open';
   const byName=places().sort((a,b)=>a[2].localeCompare(b[2])||a[1].localeCompare(b[1]));
-  return '<p class="dev-note">Start a throwaway test session at any place and story stage. While it runs, <b>nothing is saved</b>: not to this browser and not to the cloud. <b>EXIT TEST</b> (top of the screen) reloads the game with your real save exactly as it was.</p>'
+  return '<p class="dev-note">Choose a mission to start at its assigned location, or pick a campaign preset and a place. While it runs, <b>nothing is saved</b>: not to this browser and not to the cloud. <b>EXIT TEST</b> (top of the screen) reloads the game with your real save exactly as it was.</p>'
    +'<div class="dev-test-grid">'
-   +'<label>Place for story presets<select id="dev-test-location">'+Object.values(VoidUniverse.systems).map(sys=>'<optgroup label="'+escapeText(sys.name)+'">'+byName.filter(p=>p[2]===sys.name).map(([id,name])=>{const l=VoidUniverse.locations[id];return '<option value="'+id+'"'+(id===choice.location?' selected':'')+'>'+escapeText(name+' · '+l.type+(l.placeholder?' · functional placeholder':' · existing'))+'</option>';}).join('')+'</optgroup>').join('')+'</select></label>'
+   +'<label>Place for story presets<select id="dev-test-location"'+(choice.stage.startsWith('mission:')?' disabled':'')+'>'+Object.values(VoidUniverse.systems).map(sys=>'<optgroup label="'+escapeText(sys.name)+'">'+byName.filter(p=>p[2]===sys.name).map(([id,name])=>{const l=VoidUniverse.locations[id];return '<option value="'+id+'"'+(id===choice.location?' selected':'')+'>'+escapeText(name+' · '+l.type+(l.placeholder?' · functional placeholder':' · existing'))+'</option>';}).join('')+'</optgroup>').join('')+'</select></label>'
    +'<label>Story stage<select id="dev-test-stage">'+missionOptions()+'<optgroup label="Campaign presets">'+stages.map(([id,name])=>'<option value="'+id+'"'+(id===choice.stage?' selected':'')+'>'+escapeText(name)+'</option>').join('')+'</optgroup></select></label>'
    +'<label><span>Low Quay graphics</span><span><input id="dev-quay-occlusion" type="checkbox"'+(VoidGraphicsPrefs.lowQuayOcclusion()?' checked':'')+'> Skip objects behind opaque buildings</span></label>'
    +'<label><span>Test kit</span><span><input id="dev-test-kit" type="checkbox"'+(choice.kit?' checked':'')+'> 10,000 credits, Ward pistol, missile launcher, every place discovered</span></label>'
-   +'</div><div class="dev-actions"><button data-dev="test-start">START TEST SESSION</button>'+(active?'<button data-dev="test-exit">EXIT TEST</button>':'')+'</div>'
+   +'</div><p id="dev-test-destination" class="dev-note" role="status">'+destination(choice.stage)+'</p><div class="dev-actions"><button data-dev="test-start">START TEST SESSION</button>'+(active?'<button data-dev="test-exit">EXIT TEST</button>':'')+'</div>'
    +'<details><summary>Rail station test connection</summary><div class="dev-test-grid"><label>Destination<select id="dev-rail-destination"><option value="">No scheduled departures</option>'+Object.values(VoidQuarters.QUARTERS).filter(q=>q.id!==VoidIndustrial.station).map(q=>'<option value="'+escapeText(q.id)+'">'+escapeText(q.name)+'</option>').join('')+'</select></label><label>Platform 01 boarding point<select id="dev-rail-platform"><option value="-135">South · Z −135 m</option><option value="-99">North · Z −99 m</option></select></label></div><button data-dev="test-place-earth/industrial-rail">Test station connection</button></details>'
    +destinationGroups()+'<h3 class="dev-group">Street life</h3><p class="dev-note">Two people argue a few steps in front of you; the people round about stop and most of them film it on their V1 (monks and V3 // Shadow carriers do not). Walking in NeoChinatown only.</p><div class="dev-actions"><button data-dev="test-argument">STAGE A STREET ARGUMENT HERE</button></div><p id="dev-status" role="status"></p>';
  }
@@ -131,18 +142,23 @@
   if(choice.stage.startsWith('mission:')){
    const id=choice.stage.slice(8),mission=liveTrees().flatMap(tree=>tree.missions).find(m=>m.id===id);
    if(!mission){status.textContent='This mission is no longer available. Reopen Test & Jump To.';return;}
+   const button=panel.querySelector('[data-dev="test-start"]'),info=panel.querySelector('#dev-test-destination');
+   if(button.disabled)return;
+   button.disabled=true;
+   info.textContent='Preparing '+mission.title+' · Checking developer access…';
    try{
     await VoidDevTools.loadEditor();
     const editor=globalThis.VoidMissionEditor;
     let target;
-    const result=await session({banner:'TEST MISSION · '+mission.title,build:()=>{
+    const result=await session({banner:'TEST MISSION · '+mission.title,loading:id==='m014-two-deliveries'?'Low Quay · Warehouse 01':'mission area',build:()=>{
      target=editor.liveTreeState(id);
      const s=target.state;
      if(choice.kit)grantTravelKit(s);
      return s;
     },enter:()=>editor.enterTree(target.where),message:()=>mission.title+' · '+target.notes.join(' ')});
-    if(result?.error)status.textContent=result.error;
-   }catch(error){status.textContent='Could not start this mission. '+error.message;}
+    info.textContent=result?.error||destination(choice.stage);
+   }catch(error){info.textContent='Could not start this mission. '+error.message;}
+   finally{button.disabled=false;}
    return;
   }
   // Re-check with the server before handing out a test campaign.
@@ -179,13 +195,21 @@
  async function session(opts){
   try{await VoidDevTools.request('developer/balance');}catch(e){return {error:'Developer access could not be confirmed: '+e.message+'. Sign in again with the developer account, then try once more.'};}
   if(!VoidDevTools.authorized)return {error:'Developer access could not be confirmed. Sign in again with the developer account, then try once more.'};
+  // enterWalking silently returns during another scene load. Preserve the current session instead.
+  if(typeof VoidGraphics!=='undefined'&&VoidGraphics.busy)return {error:'Another area is still loading. Wait for it to finish, then start the test again.'};
   if(!opts.adminTravel)adminEncounters=null;
   jumpEncounters=opts.encounters&&!adminEncounters?new Map():null;
   try{document.activeElement?.blur?.();}catch{}active=true;stepNote('');banner.hidden=false;banner.dataset.kind=opts.kind||'test';banner.querySelector('span').textContent=opts.banner||'TEST MODE · NOTHING IS SAVED';banner.querySelector('button').textContent=opts.leave||'EXIT TEST';
   const panel=document.getElementById('dev-balance');if(panel)panel.hidden=true;globalThis.VoidStreetPair?.simulate?.(null);
   const ck=banner.querySelector('[data-dev-clock]');clearInterval(clockT);ck.textContent='';ck.hidden=!opts.clock;if(opts.clock){const f=()=>{try{ck.textContent=opts.clock()||'';}catch{}};clockT=setInterval(f,1000);setTimeout(f,0);}
+  const progress=banner.querySelector('#dev-test-status');
+  progress.textContent=opts.loading?'Loading '+opts.loading+'…':'';
+  progress.hidden=!opts.loading;
+  const reminder=opts.loading&&setTimeout(()=>{progress.textContent='Still loading '+opts.loading+'. Use EXIT TEST to cancel and retry.';},30000);
   try{opts.apply?.();state=opts.build();walkingLocation=walker=null;mode='menu';document.getElementById('screen')?.classList.add('hidden');await opts.enter();if(typeof hud==='function')hud();}
-  catch(e){announce('The session could not start: '+(e?.message||e)+'. Nothing was saved. Press '+(opts.leave||'EXIT TEST')+' to go back, then try again (if it keeps failing, reload the page).');return {started:true,problem:String(e?.message||e)};}
+  catch(e){progress.hidden=false;progress.textContent='Could not start · '+String(e?.message||e)+' · Use '+(opts.leave||'EXIT TEST')+' to retry.';announce('The session could not start: '+(e?.message||e)+'. Nothing was saved. Press '+(opts.leave||'EXIT TEST')+' to go back, then try again (if it keeps failing, reload the page).');return {started:true,problem:String(e?.message||e)};}
+  finally{clearTimeout(reminder);}
+  progress.hidden=true;progress.textContent='';
   const msg=typeof opts.message==='function'?opts.message():opts.message;if(msg)announce(msg);return {started:true};
  }
  function action(name,panel){if(name.startsWith('test-place-'))return jump(name.slice('test-place-'.length),panel);if(name==='test-start')return start(panel);if(name==='test-exit')return exit();if(name==='test-argument')return argument(panel);}
@@ -202,7 +226,7 @@
  // While testing, the browser save is never written and cloud save/load is off.
  const campaignSave=save;save=function(){if(active)return false;return campaignSave.apply(this,arguments);};
  document.addEventListener('click',e=>{const a=e.target.closest?.('button')?.dataset.action;if(active&&a&&/^cloud-(save|load)/.test(a)){e.preventDefault();e.stopImmediatePropagation();announce('Test mode: cloud saves are off. Exit the test first.');}},{capture:true});
- const banner=document.createElement('div');banner.id='dev-test-banner';banner.hidden=true;banner.innerHTML='<span>TEST MODE · NOTHING IS SAVED</span><small data-dev-clock hidden></small><small data-dev-step-note hidden></small><button type="button">EXIT TEST</button>';let clockT=0;document.body.append(banner);
+ const banner=document.createElement('div');banner.id='dev-test-banner';banner.hidden=true;banner.innerHTML='<span>TEST MODE · NOTHING IS SAVED</span><small id="dev-test-status" role="status" hidden></small><small data-dev-clock hidden></small><small data-dev-step-note hidden></small><button type="button">EXIT TEST</button>';let clockT=0;document.body.append(banner);
  banner.querySelector('button').onclick=exit;
  globalThis.VoidDevTest={render,action,build,enterPlace,adminBuild,playAsAdmin,session,exit,stepNote,get active(){return active;},get adminEncounters(){return adminEncounters||jumpEncounters;}};
 })();
