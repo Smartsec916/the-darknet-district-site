@@ -131,6 +131,7 @@
  // Geometry preflight for a canonical gate arrival. This is not ownership,
  // renderer authorization, or movement. The renderer must attest real ground
  // and recheck the exact actor, door and scene during every actual step.
+ const approachPlans=new WeakMap();
  function createDestinationApproach({Q,areas,escort,blocked,groundAt,crossingClear}={}){
   const finite=Number.isFinite,eps=1e-6;
   const inside=(p,r)=>p.x>=r[0]-eps&&p.x<=r[1]+eps&&p.z>=r[2]-eps&&p.z<=r[3]+eps;
@@ -206,9 +207,61 @@
     // A spatial clearance provider may revoke an earlier road sample while
     // leaving the last one clear. Check the whole crossing before returning.
     for(const probe of crossings)if(crossingClear(probe)!==true||!open())return null;
-    return Object.freeze({entry:Object.freeze({x:entry.x,z:entry.z,yaw:entry.yaw}),samples:Object.freeze(samples)});
+    const plan=Object.freeze({entry:Object.freeze({x:entry.x,z:entry.z,yaw:entry.yaw}),samples:Object.freeze(samples)});
+    approachPlans.set(plan,scope);return plan;
    }catch{return null;}
   };
+ }
+ // Opt-in, bounded movement adapter for an exact preflight plan. It does
+ // not issue arrival receipts, reserve traffic, or authorize a renderer mount.
+ // The trusted renderer owns actual ground/collision/traffic validation and
+ // the synchronous, exact-actor move. Never use the plan alone as live proof.
+ function createDestinationApproachCursor({scope,plan,actor,observe,isCurrent,validateStep,move}={}){
+  const finite=Number.isFinite,eps=1e-6;
+  if(!scope||!Object.isFrozen(scope)||approachPlans.get(plan)!==scope||
+   !actor||typeof actor!=='object'||[observe,isCurrent,validateStep,move].some(f=>typeof f!=='function'))return null;
+  const samples=plan.samples;
+  let index=0,last=Object.freeze({x:samples[0].x,y:samples[0].y,z:samples[0].z}),busy=false,invalid=false;
+  const same=(p,q)=>p?.identity===actor&&[p.x,p.y,p.z].every(finite)&&
+   Math.abs(p.x-q.x)<=eps&&Math.abs(p.y-q.y)<=eps&&Math.abs(p.z-q.z)<=eps;
+  function currentAt(point){
+   try{return isCurrent(scope,actor)===true&&same(observe(),point)&&isCurrent(scope,actor)===true;}
+   catch{return false;}
+  }
+  if(!currentAt(last))return null;
+  function advance(dt,speed){
+   if(busy||invalid||index===samples.length-1||!finite(dt)||dt<=0||!finite(speed)||speed<=0)return null;
+   busy=true;
+   try{
+    if(!currentAt(last)){invalid=true;return null;}
+    const a=samples[index],b=samples[index+1],dx=b.x-last.x,dz=b.z-last.z,dist=Math.hypot(dx,dz);
+    const budget=Math.min(.1,Math.min(dt,.08)*Math.min(speed,2));
+    if(!(dist>0)||!(budget>0)){invalid=true;return null;}
+    const reaches=dist<=budget,step=Math.min(dist,budget);
+    const point=Object.freeze(reaches?{x:b.x,z:b.z}:{x:last.x+dx/dist*step,z:last.z+dz/dist*step});
+    // Include both sample classes at a boundary. The renderer must validate
+    // the whole segment, not just its endpoint, especially at a road/kerb.
+    const request=Object.freeze({scope,actor,from:last,point,fromSample:a,toSample:b});
+    const y=validateStep(request);
+    if(!currentAt(last)){invalid=true;return null;}
+    if(!finite(y)||Math.abs(y-last.y)>.2||
+     y<Math.min(a.y,b.y)-.03||y>Math.max(a.y,b.y)+.03||
+     (reaches&&Math.abs(y-b.y)>.03))return null;
+    const target=Object.freeze({x:point.x,y,z:point.z});
+    const transaction=Object.freeze({...request,target});
+    // A refused or ambiguous write cannot be retried as though nothing moved.
+    if(move(transaction)!==true||!currentAt(target)){invalid=true;return null;}
+    last=target;if(reaches)index++;
+    return last;
+   }catch{invalid=true;return null;}finally{busy=false;}
+  }
+  function arrived(){
+   if(busy||invalid||index!==samples.length-1)return false;
+   busy=true;
+   try{if(!currentAt(last)){invalid=true;return false;}return true;}
+   finally{busy=false;}
+  }
+  return Object.freeze({advance,arrived,status:()=>invalid?'invalid':index===samples.length-1?'at-end':'moving'});
  }
  function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup,registerDisposalEvidence}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
@@ -1329,6 +1382,6 @@
   }
   return Object.freeze({register,confirm,confirmGuardObservers});
  }
- const api={createDestinationGround,createDestinationStreetArrivalGround,createDestinationCollision,createDestinationApproach,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
+ const api={createDestinationGround,createDestinationStreetArrivalGround,createDestinationCollision,createDestinationApproach,createDestinationApproachCursor,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
