@@ -103,7 +103,11 @@
      streetScene.isDisposed!==false||streetScene.getEngine()!==engine||
      !Array.isArray(engine.scenes)||!engine.scenes.includes(streetScene)||!floors.every(live))return false;
     const p=entry();
-    return !!p&&['x','z','yaw','y'].every(k=>p[k]===target[k])&&isCurrent(scope)===true;
+    // Recheck physical scene evidence after the final owner callback.
+     return !!p&&['x','z','yaw','y'].every(k=>p[k]===target[k])&&isCurrent(scope)===true&&
+      street.quarter===to&&street.streetFloors===floors&&streetScene.isDisposed===false&&
+      streetScene.getEngine()===engine&&Array.isArray(engine.scenes)&&
+      engine.scenes.includes(streetScene)&&floors.every(live);
    };
    const atTarget=p=>p?.scope===scope&&p.point?.x===target.x&&p.point?.z===target.z;
    return probe=>{

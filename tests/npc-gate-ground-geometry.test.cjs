@@ -118,5 +118,16 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
   streetFloors[1].computeWorldMatrix=function(...a){current=false;return compute.apply(this,a);};
   assert.equal(streetGround(probe),null);
   streetFloors[1].computeWorldMatrix=compute;current=true;closeToPavement();
+  // Even a successful final owner callback can retire the physical floor.
+  let checks=0;
+  const lateDisable=createDestinationStreetArrivalGround({...args,Q,areas,escort,
+   isCurrent:()=>{if(++checks===4)streetFloors[1].setEnabled(false);return true;}});
+  assert.equal(lateDisable(probe),null);assert.equal(checks,4);
+  streetFloors[1].setEnabled(true);closeToPavement();
+  checks=0;
+  const lateRemove=createDestinationStreetArrivalGround({...args,Q,areas,escort,
+   isCurrent:()=>{if(++checks===4)streetScene.removeMesh(streetFloors[1]);return true;}});
+  assert.equal(lateRemove(probe),null);assert.equal(checks,4);
+  streetScene.addMesh(streetFloors[1]);closeToPavement();
  }finally{streetScene.dispose();if(!gateScene.isDisposed)gateScene.dispose();engine.dispose();}
 });
