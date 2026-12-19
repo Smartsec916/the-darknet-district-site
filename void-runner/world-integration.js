@@ -298,7 +298,11 @@ update=function(dt){
   const next=VoidFlightNav.alignedMarker(routeMarkers,flightBasis().f,hop);
   if(next&&next!==current.destination)setFlightDestination(next);
  }
- const tracked=['play','walking'].includes(mode)&&!globalThis.VoidFlightSkirmish?.active?VoidMissions.tracked(state,C):null;setHudHidden(missionTracker,!tracked);if(tracked){const label=tracked.title+' / '+tracked.objective;if(missionTracker.textContent!==label)missionTracker.textContent=label;}
+ const showMission=['play','walking'].includes(mode)&&!globalThis.VoidFlightSkirmish?.active;
+ const tracked=showMission?VoidMissions.tracked(state,C):null;
+ const missionLabel=tracked?tracked.title+' / '+tracked.objective:showMission&&globalThis.VoidIrisAmbient?.camera?.()?.label;
+ setHudHidden(missionTracker,!missionLabel);
+ if(missionLabel&&missionTracker.textContent!==missionLabel)missionTracker.textContent=missionLabel;
  // The on-screen reminder only shows in the starting area (Vesper); L opens the log anywhere.
  setHudHidden(missionLogButton,!state.universe.missionLogUnlocked||state.location!=='vesper'||!['play','walking'].includes(mode)||!!globalThis.VoidFlightSkirmish?.active);
  {const key=VoidInput.label(VoidInput.bindings.missionLog||'KeyL'),text='MISSION LOG · '+key;if(missionLogButton.textContent!==text)missionLogButton.textContent=text;

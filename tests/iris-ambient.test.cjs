@@ -3,6 +3,20 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const R=require('../void-runner/iris-ambient.js');
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const T=R.TUNING;
+test('BR-04 status uses the mission clock from the alley exit until the next notification',()=>{
+ const clock=require('../void-runner/game-clock'),when=require('../void-runner/main-story').M010.start.when;
+ const s={story:{flags:{gameMin:100}},universe:{missions:{}}},ms=s.universe.missions;
+ const status=()=>R.cameraStatus(s,clock,when);
+ assert.equal(status(),null);
+ ms[R.MISSION_009]={completed:true};
+ assert.match(status().label,/60 in-game min/);
+ for(const [min,phase] of [[129,0],[130,1],[150,2],[160,3]]){
+  s.story.flags.gameMin=min;
+  assert.equal(status().phase,phase);
+ }
+ ms[R.MISSION_010]={acquired:true};
+ assert.equal(status(),null);
+});
 const BASE={enabled:true,contact:true,busy:false,combat:false,hostile:false,mission:true,voice:true};
 const base=BASE,first=()=>0;   // a fixed "random"
 const OWNER={'iris-bark-hack-1':'Almost there.','iris-bark-hack-2':'Just a little longer.','iris-bark-hack-3':'Steady. You\'re halfway through.','iris-bark-hack-4':'Keep your hand still. Nearly done.',

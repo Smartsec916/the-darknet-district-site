@@ -37,6 +37,19 @@
  };
  const BY=Object.fromEntries(LINES.map(l=>[l.id,l]));
  const of=cat=>LINES.filter(l=>l.cat===cat);
+ function cameraStatus(s,clock,when){
+  const ms=s?.universe?.missions;
+  if(!ms?.['m009-ghost-in-the-network']?.completed||ms['m010-the-price-of-admission']?.acquired||ms['m010-the-price-of-admission']?.completed||when?.kind!=='game-time'||when.mission!=='m009-ghost-in-the-network'||!clock)return null;
+  const elapsed=clock.since(s,when.mission);
+  if(elapsed===null||!(when.value>0))return null;
+  const left=Math.ceil(Math.max(0,when.value-elapsed));
+  const phase=left===0?3:left<=when.value/6?2:left<=when.value/2?1:0;
+  const report=['You’re clear. You can move around anywhere. I’ll watch BR-04 and ping your V1.',
+   'Halfway through the wait. BR-04 is still offline. Keep exploring.',
+   'Nearly there. When I ping you, choose OPEN REMOTE FEED in your V1 Mission Log.',
+   'Check your V1 for the BR-04 alert. Open the remote feed and record everything.'][phase];
+  return {phase,report,label:left?'Iris · BR-04 offline · '+left+' in-game min left · Explore anywhere until I ping your V1.':'Iris · Check your V1 for the BR-04 alert.'};
+ }
  function create(now=0){return {start:now,lastAny:-Infinity,last:{},storeDone:false,hacks:new Set(),calmSince:now,gap:null,log:[]};}
  const ready=(st,l,now,T)=>now-(st.last[l.id]??-Infinity)>=T.lineCooldown;
  function choose(list,rnd){return list.length?list[Math.min(list.length-1,Math.floor(rnd()*list.length))]:null;}
@@ -76,6 +89,6 @@
  }
  /* Force one line of a kind (Developer Tools: TRY): only the busy rule still applies. */
  function force(st,cat,ctx={},now=0,opt={}){if(ctx.busy)return null;const rnd=opt.random||Math.random,l=choose(of(cat),rnd);if(!l)return null;commit(st,l,now);return {id:l.id,cat:l.cat,text:l.text,speak:ctx.voice!==false};}
- const api={LINES,TUNING,BY,of,create,decide,force,SPEAKER:'iris',MISSION_009:'m009-ghost-in-the-network',MISSION_010:'m010-the-price-of-admission'};
+ const api={cameraStatus,LINES,TUNING,BY,of,create,decide,force,SPEAKER:'iris',MISSION_009:'m009-ghost-in-the-network',MISSION_010:'m010-the-price-of-admission'};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.VoidIrisAmbientRules=api;
 })(globalThis);

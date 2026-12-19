@@ -17,12 +17,12 @@
  const missions=()=>(st_()?.universe?.missions)||{};
  function contact(){const s=st_();return !!(s&&s.story&&s.story.flags&&(s.story.flags.metIris===true||missions()['m001-awakening']?.completed===true));}
  function voiceOn(){const a=root.VoidAudio?.settings;return !!a&&a.enabled!==false&&a.voiceEnabled!==false&&Number(a.voice)>0;}
- function busy(){
+ function busy(missionUpdate=false){
   if(document.hidden||md()!=='walking')return true;
   try{if(typeof speech!=='undefined'&&speech)return true;}catch{}
   try{if(typeof noticeTime!=='undefined'&&noticeTime>0)return true;}catch{}
   const V=root.VoidV1,c=V?.call;if(c&&!c.ended)return true;if(V?.banner)return true;
-  if(root.VoidPersonalDevice?.isOpen||root.VoidCameraFeed?.active||root.VoidCharacterCreator?.isOpen||root.VoidDevTest?.active)return true;
+  if(root.VoidPersonalDevice?.isOpen||root.VoidCameraFeed?.active||root.VoidCharacterCreator?.isOpen||(!missionUpdate&&root.VoidDevTest?.active))return true;
   const n=root.VoidVoiceClips?.now;if(n&&!n.ended)return true;if(root.speechSynthesis?.speaking)return true;
   if(root.VoidRemotePlayers?.vrSession)return true;   // a shared VR session: not there
   return false;}
@@ -37,9 +37,27 @@
  function say(line){const text=line.text;try{announce('Iris (Comms): '+text);try{noticeTime=Math.max(noticeTime,Math.min(9,2.5+text.length/16));}catch{}}catch{}
   if(line.speak!==false)try{if(root.VoidVoiceClips?.has?.(R.SPEAKER,text))root.VoidAudio?.speak?.(R.SPEAKER,text);}catch{}
   last={...line,at:clock};}
- let last=null;
+ let last=null,reportState=null,reported=-1;
+ function camera(){
+  if(!root.VoidLiveContent?.treesOn?.())return null;
+  if(!missions()[R.MISSION_009]?.completed||missions()[R.MISSION_010]?.acquired)return null;
+  for(const tree of root.VoidLiveContent.env.trees){
+   const next=tree.missions?.find(m=>m.id===R.MISSION_010);
+   if(next)return R.cameraStatus(st_(),root.VoidClock,next.start?.when);
+  }
+  return null;
+ }
  function tick(){const t=performance.now(),dt=Math.min(1,(t-lastT)/1000);lastT=t;if(!document.hidden&&md()!=='pause')clock+=dt;
-  try{const c=ctx(),l=R.decide(st,c,clock);if(l)say(l);}catch(e){console.warn('[iris ambient]',e);}}
+  try{
+   const c=ctx(),update=c.gap&&camera();
+   if(!update||reportState!==st_()){reported=-1;reportState=st_();}
+   if(update&&update.phase>reported&&!c.combat&&!c.hack&&!busy(true)){
+    reported=update.phase;
+    say({id:'br04-status-'+reported,cat:'mission',text:update.report,speak:false});
+    return;
+   }
+   const l=R.decide(st,c,clock);if(l)say(l);
+  }catch(e){console.warn('[iris ambient]',e);}}
  setInterval(tick,500);
  // ---- Settings: IRIS CHATTER on / off (this browser) ----
  function setPlayer(v){playerOn=!!v;try{root.localStorage.setItem(KEY,playerOn?'on':'off');}catch{}}
@@ -57,6 +75,6 @@
  document.addEventListener('change',e=>{if(e.target&&e.target.matches&&e.target.matches('[data-iris-dev]'))devOn=!!e.target.checked;});
  document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-iris-try]'):null;if(!b)return;const l=R.force(st,b.dataset.irisTry,{voice:voiceOn()},clock);if(!l)return;
   try{if(root.VoidVoiceClips?.has?.(R.SPEAKER,l.text))root.VoidAudio?.speak?.(R.SPEAKER,l.text);}catch{}b.title=l.text;last={...l,at:clock};});
- root.VoidIrisAmbient={ctx,get state(){return st;},get last(){return last;},get log(){return st.log.slice();},get clock(){return clock;},set clock(v){clock=Number(v)||0;},
+ root.VoidIrisAmbient={camera,ctx,get state(){return st;},get last(){return last;},get log(){return st.log.slice();},get clock(){return clock;},set clock(v){clock=Number(v)||0;},
   get enabled(){return playerOn&&devOn;},get player(){return playerOn;},set player(v){setPlayer(v);},get dev(){return devOn;},set dev(v){devOn=!!v;}};
 })(globalThis);

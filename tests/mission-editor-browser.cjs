@@ -42,6 +42,13 @@ const EDITED='TEST LINE: Admin introduces the District (test text).';
    const freight=stages.locator('optgroup[label="Shattered Convictions"] option[value="mission:m014-two-deliveries"]');
    assert.equal(await freight.textContent(),'Mission 014 — Two Sides of Faith');
    await stages.selectOption(await freight.getAttribute('value'));
+   assert.ok(await page.locator('#dev-test-location').isDisabled());
+   assert.match(await page.locator('#dev-test-destination').textContent(),/Low Quay .*Warehouse 01.*Ivo/);
+   await page.evaluate(()=>{VoidGraphics.busy=true;});
+   await page.locator('[data-dev="test-start"]').click();
+   await page.waitForFunction(()=>document.querySelector('#dev-test-destination').textContent.includes('still loading'));
+   assert.equal(await page.evaluate(()=>VoidDevTest.active),false);
+   await page.evaluate(()=>{VoidGraphics.busy=false;});
    await page.locator('[data-dev="test-start"]').click();
    await page.waitForFunction(()=>VoidDevTest.active&&mode==='walking',null,{timeout:90000});
    await page.evaluate(async()=>{

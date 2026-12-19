@@ -508,7 +508,8 @@
   for(const d of an.doors){const ra=parseRef(d.a),rb=d.b&&parseRef(d.b);const inA=mine.has(ra.mod),inB=rb&&mine.has(rb.mod);if(!inA&&!inB)continue;
    const side=inA?d.a:d.b,sp=an.byId[parseRef(side).mod].p,w=an.world[side],q=W(w.x,w.z),n=NORMAL[w.edge],tg=TANGENT[w.edge],locked=lockedNow(inst,an,d);
    const leads=d.kind==='snap'&&inA&&inB?null:d.kind==='entry'?'street':(inA?d.b:d.a);
-   const rec={id:d.id,kind:leads?(leads==='street'?'entry':'portal'):'snap',a:d.a,b:d.b,side,x:q[0],z:q[1],edge:w.edge,n,tg,locked,leads,floor:sp.floor};if(leads&&leads!=='street'){const ob=an.byId[parseRef(leads).mod];if(ob)rec.leadsType=ob.m.type;}/* what is through it (module-build.js shows its picture in the doorway) */if(seamless(an,d)){rec.seam=true;rec.locked=false;doors.push(rec);continue;}doors.push(rec);   // a seam: nothing to draw, nothing in the way
+   const rec={id:d.id,kind:leads?(leads==='street'?'entry':'portal'):'snap',a:d.a,b:d.b,side,x:q[0],z:q[1],edge:w.edge,n,tg,locked,leads,floor:sp.floor};if(inst.mission==='m009-ghost-in-the-network'&&inst.id==='facility'&&[d.a,d.b].includes('servers.s1'))rec.panelDoor=true;
+   if(leads&&leads!=='street'){const ob=an.byId[parseRef(leads).mod];if(ob)rec.leadsType=ob.m.type;}/* what is through it (module-build.js shows its picture in the doorway) */if(seamless(an,d)){rec.seam=true;rec.locked=false;doors.push(rec);continue;}doors.push(rec);   // a seam: nothing to draw, nothing in the way
    {const sx=tg[0]?DOOR.clear/2:.05,sz=tg[1]?DOOR.clear/2:.05;solids.push({...box(q[0]-sx,q[0]+sx,q[1]-sz,q[1]+sz,'door:'+d.id,2.2),open:false,door:d.id});}
    // access points: on each side that is in this cluster
    for(const r of [d.a,d.b]){if(!r)continue;const pr=parseRef(r);if(!mine.has(pr.mod))continue;const pw=an.world[r],pn=NORMAL[pw.edge],pt=TANGENT[pw.edge],P0=W(pw.x,pw.z),inner=(pw.edge==='s'||pw.edge==='n'?an.byId[pr.mod].p.w:an.byId[pr.mod].p.d)*GRID/2;
@@ -565,7 +566,15 @@
     (a placed or mission person, the street pair, made givers, people walking with the player indoors) is within `range` metres of its middle, as the street doors do for
     residents (apartment-integration.js nearNpc). Never a door to the street (shut: it fades instead); a locked door stays locked (the slider ignores it). */
  const DOOR_NPC_RANGE=1.6;
- function doorWanted(rec,player,people,range=1.8,npcRange=DOOR_NPC_RANGE){if(!rec||rec.shut)return false;const near=(q,r)=>!!q&&Number.isFinite(q.x)&&Number.isFinite(q.z)&&(rec.x-q.x)**2+(rec.z-q.z)**2<r*r;return near(player,range)||(people||[]).some(q=>near(q,npcRange));}
+ function doorWanted(rec,player,people,range=1.8,npcRange=DOOR_NPC_RANGE,hacking=false){
+  if(!rec||rec.shut)return false;
+  // The Blackrock reader is beside the door. Sense the clear opening, not the wall.
+  if(rec.panelDoor){
+   const crossing=q=>q&&Math.abs((q.x-rec.x)*rec.tg[0]+(q.z-rec.z)*rec.tg[1])<=DOOR.clear/2;
+   if(!crossing(player)||(hacking&&Math.hypot(player.x-rec.x,player.z-rec.z)>.42))player=null;
+   people=(people||[]).filter(crossing);
+  }
+  const near=(q,r)=>!!q&&Number.isFinite(q.x)&&Number.isFinite(q.z)&&(rec.x-q.x)**2+(rec.z-q.z)**2<r*r;return near(player,range)||(people||[]).some(q=>near(q,npcRange));}
  const api={FLOOR_POSES,MJ_STOOLS,COT_LAYOUT,GRID,WALL,DOOR,SPAN,doorWanted,DOOR_NPC_RANGE,FLOORS,LIMIT,ORIGIN,CATS,STYLE_NAMES,TYPES,TYPE_IDS,MOD_ID,REF,ITEM_TYPES,TEMPLATES,NORMAL,TANGENT,OPP,
   objectsOf,bounds,place,sockLocal,sockWorld,rotP,turnEdge,toWorld,boxWorld,parseRef,analyse,doorOf,cabFloors,floorName,isLocation,problems,hackable,strip,attach,freeSpot,freeSockets,newId,addModule,removeModule,template,fromApartment,migrateMission,
   layout,lockedNow,across,clusterAtFloor,inventory};
