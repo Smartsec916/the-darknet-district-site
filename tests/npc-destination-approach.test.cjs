@@ -12,7 +12,7 @@ function setup({l,end,g}){
  door.open=true;
  // Deliberately simulated ground evidence; not actual Babylon attestation.
  const groundAt=s=>s.expected??areas.groundY(entry,area);
- const plan=(fn=groundAt,sc=scope,collisionCheck=blocked)=>createDestinationApproach({Q,areas,escort,blocked:collisionCheck,groundAt:fn})(sc,solids);
+ const plan=(fn=groundAt,sc=scope,collisionCheck=blocked,crossingClear=()=>true)=>createDestinationApproach({Q,areas,escort,blocked:collisionCheck,groundAt:fn,crossingClear})(sc,solids);
  return {to,area,scope,entry,solids,door,groundAt,plan};
 }
 test('canonical preflight route matrix covers all directions',()=>assert.equal(routes.length,16));
@@ -20,7 +20,7 @@ for(const r of routes){
  const key=r.l.key+'>'+r.g.ends[r.end].quarter;
  test('canonical preflight: '+key,()=>{
   const t=setup(r),p=t.plan();
-  if(key==='freight-entry:foot>oldtown'){assert.equal(p,null);return;}
+  assert.ok(p);
   assert.deepEqual(p.entry,t.entry);
   assert.ok(Object.isFrozen(p)&&Object.isFrozen(p.entry)&&Object.isFrozen(p.samples)&&p.samples.every(Object.isFrozen));
   assert.equal(p.samples[0].kind,'lane');assert.equal(p.samples.at(-1).kind,'walk');
@@ -29,6 +29,23 @@ for(const r of routes){
   t.door.open=false;assert.equal(t.plan(),null);
  });
 }
+const freight=routes.find(r=>r.l.key==='freight-entry:foot'&&r.end==='hi');
+test('Freight clears the jamb before crossing to the Old Town pavement',()=>{
+ const t=setup(freight),p=t.plan(),cross=p.samples.filter(s=>s.kind==='crossing');
+ assert.ok(cross.length>10);
+ assert.ok(cross.every(s=>s.x<=14.2&&s.x>13&&(s.z===-118.5||s.x===14.2)));
+ assert.ok(cross.some(s=>s.y===0)&&cross.some(s=>s.y===.18));
+ for(const s of cross)assert.equal(areas.check(s,t.area).ok,false);
+ assert.equal(areas.check(t.entry,t.area).ok,true);
+});
+test('Freight requires traffic clearance, physical ground and collision clearance through the turn',()=>{
+ const t=setup(freight);
+ for(const clear of [null,()=>false,()=>undefined,()=>{throw Error('traffic unavailable')},s=>s.point.z>=-119])
+  assert.equal(t.plan(t.groundAt,t.scope,blocked,clear),null);
+ assert.equal(t.plan(s=>s.kind==='crossing'?null:t.groundAt(s)),null);
+ assert.equal(t.plan((s)=>t.groundAt(s),t.scope,(x,z,c)=>x===14.2&&z<-119||blocked(x,z,c)),null);
+ assert.equal(t.plan(s=>{if(s.kind==='crossing')t.door.open=false;return t.groundAt(s)}),null);
+});
 const ordinary=routes.find(r=>r.l.key==='north:foot-w'&&r.end==='lo');
 test('connector preflight denies missing physical-ground evidence',()=>{
  const t=setup(ordinary);assert.equal(t.plan(s=>s.kind==='connector'?null:t.groundAt(s)),null);

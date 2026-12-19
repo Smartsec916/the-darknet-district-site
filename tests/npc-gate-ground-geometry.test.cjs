@@ -49,3 +49,55 @@ for(const quarter of new Set(routes.map(r=>r.g.ends[r.end].quarter))){
   }finally{scene.dispose();engine.dispose();}
  });
 }
+
+test('Freight to Old Town uses the merged lane, access road and south sidewalk in their own scenes',()=>{
+ const city=require('../void-runner/neochinatown.js'),areas=require('../void-runner/npc-areas.js'),escort=require('../void-runner/npc-escort.js');
+ const {createDestinationGround,createDestinationApproach,createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
+ const {blocked:collision}=require('../void-runner/exploration-controller.js');
+ const src=fs.readFileSync(require.resolve('../void-runner/neochinatown.js'),'utf8');
+ const line=part=>{const s=src.split('\n').find(l=>l.includes(part));assert.ok(s,part);return s;};
+ // Use the game's road dimensions, ground and sidewalk builders and south
+ // pavement spans, without loading the surrounding shopfronts.
+ const street=new Function('B','scene','QT','road','paving',[
+  "const QK='oldtown',add=(m,mat,pos)=>{m.material=mat;m.position.set(...pos);m.isPickable=false;return m;};let free=false;",
+  line('function ground(name,[x0'),line('const slab=([w,h,d]'),
+  "ground('ncz-road',road,new B.StandardMaterial('road',scene),0,4);",
+  'const edges=[',line("{street:'road',a:"),'];',
+  line('const along=(e,t)'),line('const inGap=(e,p)'),line('const faceInto=n=>'),
+  'const e=edges.find(v=>v.n[1]===-1);',line('const len=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]),wide='),
+  line('for(let s=0;s<len;s+=7)'),line('const into=[-e.n[0],-e.n[1]],wall='),
+  line('if(sw){const c=[p[0]+into[0]*sw/2'), '} return scene.meshes.slice();'
+ ].join('\n'));
+ const engine=new B.NullEngine(),gateScene=new B.Scene(engine),streetScene=new B.Scene(engine);
+ try{
+  const scope={from:'industrial',to:'oldtown',lane:'freight-entry:foot',link:'gate:freight-entry:foot'};
+  const [laneFloor]=buildFloors(B,gateScene,new B.TransformNode('gate',gateScene),Q,scope.to,new B.StandardMaterial('floor',gateScene));
+  const [road,...slabs]=street(B,streetScene,Q,city.streets.road,new B.StandardMaterial('paving',streetScene));
+  const mats={asphalt:road.material,paving:slabs[0].material};
+  const mergeStreet=new Function('B','staticMeshes','mats',
+   "const parent=null,area='street',podLamp=null;"+
+   src.slice(src.indexOf('const streetFloors=[];'),src.indexOf('Object.freeze(streetFloors);'))+
+   'return Object.freeze(streetFloors);');
+  const streetFloors=mergeStreet(B,new Map([[mats.asphalt,[road]],[mats.paving,slabs]]),mats);
+  assert.equal(streetFloors.length,2);
+  assert.ok(slabs.length>1&&slabs.every(m=>m.isDisposed()));
+  const solids=Q.solids(scope.to);
+  solids.find(s=>s.id===Q.lane(scope.lane).doors.hi.id).open=true;
+  const blocked=createDestinationCollision({Q,layoutFor:q=>city.layout('street',q),collision});
+  let current=true;
+  const args={B,scope,gateScene,streetScene,gate:{quarter:scope.to,laneFloor},street:{quarter:scope.to,streetFloors},isCurrent:()=>current};
+  const groundAt=createDestinationGround(args);
+  const plan=createDestinationApproach({Q,areas,escort,blocked,groundAt,crossingClear:()=>true});
+  const p=plan(scope,solids);
+  assert.ok(p);
+  assert.ok(Math.abs(p.samples.at(-1).y-.18)<1e-5);
+  const probe={scope,point:p.entry,kind:'walk'};
+  assert.equal(groundAt({...probe,scope:{...scope}}),null);
+  assert.equal(createDestinationGround({...args,streetScene:gateScene})(probe),null);
+  assert.equal(createDestinationGround({...args,street:{quarter:'industrial',streetFloors}})(probe),null);
+  current=false;assert.equal(plan(scope,solids),null);current=true;
+  streetFloors[1].setEnabled(false);assert.equal(plan(scope,solids),null);
+  streetFloors[1].setEnabled(true);
+  laneFloor.dispose();assert.equal(plan(scope,solids),null);
+ }finally{streetScene.dispose();gateScene.dispose();engine.dispose();}
+});

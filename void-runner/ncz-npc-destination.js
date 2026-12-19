@@ -41,10 +41,42 @@
    }catch{return true;}
   };
  }
+ // The gate and street can belong to different scenes. Capture the exact
+ // builder-owned meshes once. Picking by name or material could hit a decoy.
+ function createDestinationGround({B,scope,gateScene,streetScene,gate,street,isCurrent}){
+  const {from,to,lane,link}=scope,engine=gateScene.getEngine();
+  const laneFloor=gate.laneFloor,floors=street.streetFloors;
+  if(!laneFloor||!Array.isArray(floors)||!Object.isFrozen(floors))return ()=>null;
+  const live=(mesh,scene)=>mesh.getScene()===scene&&mesh.isDisposed()===false&&
+   mesh.isEnabled()===true&&scene.meshes.includes(mesh);
+  const valid=()=>isCurrent(scope)===true&&gate.quarter===to&&street.quarter===to&&
+   gate.laneFloor===laneFloor&&street.streetFloors===floors&&scope.from===from&&scope.to===to&&scope.lane===lane&&
+   scope.link===link&&gateScene.isDisposed===false&&streetScene.isDisposed===false&&
+   gateScene.getEngine()===engine&&streetScene.getEngine()===engine&&live(laneFloor,gateScene)&&
+   floors.length>0&&floors.every(m=>m!==laneFloor&&live(m,streetScene));
+  return probe=>{
+   try{
+    if(probe.scope!==scope||!['lane','walk','connector','crossing'].includes(probe.kind)||!valid())return null;
+    const {x,z}=probe.point;
+    if(!Number.isFinite(x)||!Number.isFinite(z))return null;
+    const ray=new B.Ray(new B.Vector3(x,1,z),new B.Vector3(0,-1,0),2);
+    let y=null;
+    for(const mesh of probe.kind==='lane'?[laneFloor]:floors){
+     mesh.computeWorldMatrix(true);
+     const hit=ray.intersectsMesh(mesh);
+     if(!hit.hit)continue;
+     const h=hit.pickedPoint?.y;
+     if(hit.pickedMesh!==mesh||!Number.isFinite(h))return null;
+     if(y===null||h>y)y=h;
+    }
+    return valid()?y:null;
+   }catch{return null;}
+  };
+ }
  // Geometry preflight for a canonical gate arrival. This is not ownership,
  // renderer authorization, or movement. The renderer must attest real ground
  // and recheck the exact actor, door and scene during every actual step.
- function createDestinationApproach({Q,areas,escort,blocked,groundAt}={}){
+ function createDestinationApproach({Q,areas,escort,blocked,groundAt,crossingClear}={}){
   const finite=Number.isFinite,eps=1e-6;
   const inside=(p,r)=>p.x>=r[0]-eps&&p.x<=r[1]+eps&&p.z>=r[2]-eps&&p.z<=r[3]+eps;
   const rect=(p,r,m=0)=>p.x>=r.x0-m&&p.x<=r.x1+m&&p.z>=r.z0-m&&p.z<=r.z1+m;
@@ -59,14 +91,26 @@
     const area=escort.areaOfQuarter(to),a=areas.get(area),route=escort.linkById(link),entry=route?.ends?.[area]?.ahead;
     if(a?.quarter!==to||route?.kind!=='gate'||!entry||![entry.x,entry.z,entry.yaw].every(finite)||
      !areas.check(entry,area).ok||areas.areaOf(entry,area)!==area||!finite(areas.groundY(entry,area)))return null;
-    const mid={x:l.mid[0],z:l.mid[1]},n=Math.ceil(Math.hypot(entry.x-mid.x,entry.z-mid.z)/.1);
-    if(!Number.isSafeInteger(n)||n<1||n>160)return null;
+    const mid={x:l.mid[0],z:l.mid[1]};
+    // F1 opens onto the blind end of the access road. Clear the jamb on
+    // centre, cross perpendicular to the kerb, then follow the south pavement.
+    // This transit-only crossing needs live traffic clearance, even in preflight.
+    const freight=lane==='freight-entry:foot'&&to==='oldtown';
+    if(freight&&(from!=='industrial'||end!=='hi'||mid.x!==9||mid.z!==-118.5||
+     l.rect[1]!==13||entry.x!==15.1||entry.z!==-119.7||typeof crossingClear!=='function'))return null;
+    const points=[mid];
+    for(const target of freight?[{x:14.2,z:mid.z},{x:14.2,z:entry.z},entry]:[entry]){
+     const start=points[points.length-1],dx=target.x-start.x,dz=target.z-start.z;
+     const n=Math.ceil(Math.hypot(dx,dz)/.1);
+     if(!Number.isSafeInteger(n)||n<1||points.length+n>161)return null;
+     for(let i=1;i<=n;i++)points.push(i===n?{x:target.x,z:target.z}:{x:start.x+dx*i/n,z:start.z+dz*i/n});
+    }
     const other=axis==='x'?'z':'x',edge=axis==='x'?l.rect[end==='lo'?0:1]:l.rect[end==='lo'?2:3];
     const context={quarter:to,solids},open=()=>scope.from===from&&scope.to===to&&scope.lane===lane&&scope.link===link&&
      solids.filter(s=>s.id===door.id).length===1&&solids.find(s=>s.id===door.id).open===true;
     const samples=[];
-    for(let i=0;i<=n;i++){
-     const p=Object.freeze(i===n?{x:entry.x,z:entry.z}:{x:mid.x+(entry.x-mid.x)*i/n,z:mid.z+(entry.z-mid.z)*i/n});
+    for(const p of points){
+     Object.freeze(p);
      if(!open()||blocked(p.x,p.z,context)!==false||!open())return null;
      let kind='lane',expected=.035;
      if(!inside(p,l.rect)){
@@ -76,14 +120,23 @@
        // Only the narrow centre-line gap between this foot lane and its
        // authored pavement may be considered. Never relax ordinary spot rules.
        const d=(p[axis]-edge)*sign;
-       if(c.kind!=='blocked'||d<0||d>.4+eps||Math.abs(p[other]-door[other])>eps||
-        !a.floors.some(f=>rect(p,f))||a.roads.some(f=>rect(p,f))||a.no.some(f=>rect(p,f))||
+       if(!a.floors.some(f=>rect(p,f))||a.no.some(f=>rect(p,f))||
         a.obstacles.some(o=>inside(p,[o[0]-.3,o[1]+.3,o[2]-.3,o[3]+.3]))||
         a.posts.some(([x,z])=>Math.hypot(p.x-x,p.z-z)<.7))return null;
-       kind='connector';expected=null;
+       if(freight){
+        if(c.area!==area||!['road','blocked'].includes(c.kind)||p.x<=13||p.x>14.2||
+         (p.z!==mid.z&&p.x!==14.2)||p.z<=entry.z||p.z>mid.z)return null;
+        kind='crossing';expected=p.z<=-119.5 ? .18 : 0;
+       }else{
+        if(c.kind!=='blocked'||d<0||d>.4+eps||Math.abs(p[other]-door[other])>eps||
+         a.roads.some(f=>rect(p,f)))return null;
+        kind='connector';expected=null;
+       }
       }
      }
-     const y=groundAt(Object.freeze({scope,point:p,kind,expected}));
+     const probe=Object.freeze({scope,point:p,kind,expected});
+     if(kind==='crossing'&&(crossingClear(probe)!==true||!open()))return null;
+     const y=groundAt(probe);
      if(!finite(y)||(expected!==null&&Math.abs(y-expected)>.03)||
       (samples.length&&Math.abs(y-samples[samples.length-1].y)>.2)||
       !open()||blocked(p.x,p.z,context)!==false||!open())return null;
@@ -1212,6 +1265,6 @@
   }
   return Object.freeze({register,confirm,confirmGuardObservers});
  }
- const api={createDestinationCollision,createDestinationApproach,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
+ const api={createDestinationGround,createDestinationCollision,createDestinationApproach,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
