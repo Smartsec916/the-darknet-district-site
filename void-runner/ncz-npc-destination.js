@@ -1210,7 +1210,7 @@
 
  // Staged single-use transfer pump. Only a trusted caller may supply its
  // source actor adapter. This is not started by the gameplay scheduler.
- function createReservedDestinationTransfer({sourceDriver,controller,registry,sourceActors}={}){
+ function createReservedDestinationTransfer({sourceDriver,controller,registry,sourceActors,movementCurrent}={}){
   const binding=controllerMounts.get(controller),registryScope=registryBindings.get(registry);
   if(!binding||binding.sourceDriver!==sourceDriver||binding.transfer||
    !registryScope||registryScope.ledger!==binding.ledger||
@@ -1219,6 +1219,9 @@
   let phase='waiting',busy=false,stopRequested=false,mount=null,proof=null,settlement=null,owner=null,sourceOwner=null,actor=null;
   binding.transfer=true;
   const blocked=()=>{phase='blocked';return phase;};
+  // Optional mount-local movement policy. Settlement is a separate obligation:
+  // once a receipt starts settlement, revocation cannot abandon its owner.
+  const mayMove=()=>{try{return !stopRequested&&(movementCurrent===undefined||typeof movementCurrent==='function'&&movementCurrent()===true)&&!stopRequested;}catch{return false;}};
   // Never close a possibly promoted mount, or release the source authority.
   function stopBeforeSettlement(){
    // The pump is single-use: after a terminal stop, the same controller
@@ -1233,28 +1236,29 @@
    busy=true;
    try{
     if(phase==='waiting'){
+     if(!mayMove())return stopBeforeSettlement();
      const scope=sourceDriver.reservedDestinationScope(),reserved=sourceDriver.reservedEvidence();
-     if(stopRequested)return stopBeforeSettlement();
+     if(!mayMove())return stopBeforeSettlement();
      if(!scope||!reserved)return phase;
      if(scope.account!==registryScope.account||scope.session!==registryScope.session)return stopBeforeSettlement();
      sourceOwner=binding.ledger.read(scope.account,scope.actor);
-     if(stopRequested||!sourceOwner||sourceOwner.identity!==scope.sourceIdentity||sourceOwner.controller!==scope.sourceController)return stopBeforeSettlement();
+     if(!mayMove()||!sourceOwner||sourceOwner.identity!==scope.sourceIdentity||sourceOwner.controller!==scope.sourceController)return stopBeforeSettlement();
      actor=scope.actor;proof=reserved;phase='preparing';
      mount=await controller.prepareReserved();
-     if(!mount||stopRequested||sourceDriver.reservedEvidence()!==proof||!sourceDriver.destinationScopeCurrent(scope)||stopRequested)return stopBeforeSettlement();
+     if(!mount||!mayMove()||sourceDriver.reservedEvidence()!==proof||!sourceDriver.destinationScopeCurrent(scope)||!mayMove())return stopBeforeSettlement();
      phase='crossing';
-     if(!mount.authorizeExit(proof)||stopRequested)return stopBeforeSettlement();
+     if(!mount.authorizeExit(proof)||!mayMove())return stopBeforeSettlement();
      return phase;
     }
     if(phase==='crossing'){
-     if(sourceDriver.reservedEvidence()!==proof||stopRequested||!mount.tick(Math.min(dt,.08),time)||stopRequested)return stopBeforeSettlement();
+     if(!mayMove()||sourceDriver.reservedEvidence()!==proof||!mayMove()||!mount.tick(Math.min(dt,.08),time)||!mayMove())return stopBeforeSettlement();
      mount.stepExit(Math.min(dt,.08),2);
-     if(stopRequested)return stopBeforeSettlement();
+     if(!mayMove())return stopBeforeSettlement();
      const arrival=mount.observeArrival();
-     if(stopRequested)return stopBeforeSettlement();
-     if(!arrival){if(!mount.observe()||stopRequested)return stopBeforeSettlement();return phase;}
+     if(!mayMove())return stopBeforeSettlement();
+     if(!arrival){if(!mount.observe()||!mayMove())return stopBeforeSettlement();return phase;}
      const receipt=mount.issueArrivalReceipt();
-     if(!receipt||stopRequested)return stopBeforeSettlement();
+     if(!receipt||!mayMove())return stopBeforeSettlement();
      // From this point the receipt cannot be retried; retain ambiguous
      // ownership/cleanup rather than closing a possibly promoted mount.
      phase='settling';
