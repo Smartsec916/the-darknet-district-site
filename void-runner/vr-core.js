@@ -48,7 +48,7 @@
  function pad(preset){const c=audio.ctx,g=audioNode(c,'createGain'),f=audioNode(c,'createBiquadFilter');f.type='lowpass';f.frequency.value=900;g.gain.value=.05;f.connect(g);g.connect(audio.master);const osc=(padChords[preset]||padChords.lounge).flatMap(fr=>[0,4].map(d=>{const o=audioNode(c,'createOscillator');o.type='triangle';o.frequency.value=fr;o.detune.value=d;o.connect(f);o.start();return o;}));audio.layers.push({stop:()=>{osc.forEach(o=>o.stop());for(const n of [g,f]){n.disconnect();audio.nodes.delete(n);}},pad:true});return {gain:g,osc};}
  /* Recorded music for a simulation (the owner, 16 Nov 2026): one looped recording under the generated ambience, void-runner/assets/audio/vr/<id>.ogg (LICENSES.md there).
     Fetched when the simulation starts, faded in, faded over when it changes, gone with the rest of the simulation's sound. */
- const MUSIC_DIR='void-runner/assets/audio/vr/',PAD_MUSIC={lounge:'vr-lounge',velvet:'vr-sensual'},musicBuffers=new Map();let musicNow=null;
+ const MUSIC_DIR='void-runner/assets/audio/vr/',PAD_MUSIC={lounge:'vr-lounge',velvet:'vr-sensual',medieval:'vr-siege'},musicBuffers=new Map();let musicNow=null;
  function setMusic(id,level=.34){
   if(!audio.ctx||!audio.master)return;if(musicNow&&musicNow.id===id)return;const c=audio.ctx;
   if(musicNow){const old=musicNow;musicNow=null;try{old.gain.gain.cancelScheduledValues(c.currentTime);old.gain.gain.setTargetAtTime(0,c.currentTime,.5);}catch{}later(()=>{try{old.src?.stop();}catch{}},2500);}
@@ -106,9 +106,27 @@
   shareNote='';return launch(exp.id,opts,{joined:s});}
  // Experiences marked listed:false (the Combat Simulator, for now) keep their code but are not offered.
  const listed=()=>order.map(id=>registry.get(id)).filter(e=>e.listed!==false);
- function renderMenu(){if(!menu)return;const exps=listed().flatMap(e=>[e,...(e.picker?.destinations||[]).map(d=>({...e,id:e.id+':'+d.id,title:d.label,description:d.description,preview:d.preview,picker:d.launchOptions?null:e.picker}))]);
+ function arcadeCards(){
+  const cards=[];
+  for(const e of listed()){
+   if(!menuPage.group)cards.push(e);
+   const seen=new Set();
+   for(let d of e.picker?.destinations||[]){
+    if(menuPage.group){
+     if(e.id!==menuPage.id||d.group?.id!==menuPage.group.id)continue;
+    }else if(d.group){
+     if(seen.has(d.group.id))continue;
+     seen.add(d.group.id);d=d.group;
+    }
+    cards.push({...e,id:e.id+':'+d.id,title:d.label,description:d.description,preview:d.preview,picker:d.launchOptions?null:e.picker});
+   }
+  }
+  return cards;
+ }
+ function renderMenu(){if(!menu)return;const exps=arcadeCards();
   if(menuPage.view==='pick')return renderPicker();
-  if(menuPage.view==='list')menu.innerHTML='<div class="vr-head"><b>DARKNET DISTRICT · VR ARCADE</b><span>Choose a simulation. Nothing inside counts out here: no credits, ammunition or injuries carry over.</span><button type="button" data-vr="close">CLOSE · ESC</button></div>'+shareBar()+'<div class="vr-grid">'+
+  if(menuPage.view==='list'||menuPage.group)menu.innerHTML=(menuPage.group?
+   '<div class="vr-head"><b>'+esc(menuPage.group.label.toUpperCase())+'</b><span>'+esc(menuPage.group.description)+'</span><button type="button" data-vr="back">← BACK</button></div>':'<div class="vr-head"><b>DARKNET DISTRICT · VR ARCADE</b><span>Choose a simulation. Nothing inside counts out here: no credits, ammunition or injuries carry over.</span><button type="button" data-vr="close">CLOSE · ESC</button></div>'+shareBar())+'<div class="vr-grid">'+
    exps.map(e=>'<article class="vr-card'+(e.status!=='ready'?' vr-soon':'')+'">'+(e.preview?'<img alt="" src="'+esc(e.preview)+'">':'<div class="vr-preview" style="background:'+esc(e.tint||'#0b2a31')+'"></div>')+'<h2>'+esc(e.title)+'</h2><p>'+esc(e.description)+'</p>'+
     (e.status==='ready'?'<button type="button" data-vr="pick:'+esc(e.id)+'">'+(e.options||e.picker?'CHOOSE →':!e.shared||!online()||shareType==='solo'?'LAUNCH →':shareType==='public'?'OPEN PUBLIC SESSION →':'OPEN PRIVATE SESSION →')+'</button>':'<p class="vr-tag">IN DEVELOPMENT · NOT YET PLAYABLE</p>')+'</article>').join('')+'</div>';
   else{const e=registry.get(menuPage.id),opt=e.options;
@@ -142,6 +160,8 @@
   if(a==='quick'){RP()?.vrList().then(list=>{const s=(list||[]).find(x=>x.count<x.cap&&registry.get(x.exp)?.shared&&registry.get(x.exp).status==='ready');if(s)joinShared({id:s.id});else{shareNote='No public session is open. Choose PUBLIC SESSION and launch one: others can then join you.';renderMenu();}});return;}
   if(a==='back'){if(menuPage.view==='pick'&&menuPage.step>0){menuPage.step--;menuPage.picks.pop();menuPage.selected=null;}else menuPage={view:'list'};return renderMenu();}
   if(a.startsWith('pick:')){const [,expId,roomId]=a.split(':');const exp=registry.get(expId);if(!exp||exp.listed===false)return;
+   const group=roomId&&exp.picker?.destinations?.find(d=>d.group?.id===roomId)?.group;
+   if(group){menuPage={view:'group',id:exp.id,group};return renderMenu();}
    const destination=exp.picker?.destinations?.find(d=>d.id===roomId);if(roomId&&!destination)return;
    if(destination?.launchOptions)return launch(exp.id,{...destination.launchOptions});
    if(exp.picker)return openPicker(exp,destination);if(exp.options){menuPage={view:'options',id:exp.id};return renderMenu();}return launch(exp.id,{});}
@@ -171,7 +191,7 @@
   for(let i=0;i<=36;i++){const k=i/36,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;walker.x=from.x+(bx-from.x)*e;walker.z=from.z+(bz-from.z)*e;walker.yaw=from.yaw+((Math.atan2(bx-from.x,bz-from.z)-from.yaw+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,e*1.6);await wait(30);}
   const raw=snapshot();state.story.flags.vrReturn=true;baseSave();const simulation=VoidSimulationEffects.begin(state);state=simulation.state;saveBlocked=true;
   const title=exp.picker?.destinations?.find(d=>d.launchOptions&&d.id===opts?.environment)?.label||exp.title;
-  session={id,exp,title,opts,raw,booth,share:type,settings:{...(exp.defaults||{})},world:null,ammo:{ammo:12,reserve:999}};
+  session={id,exp,title,opts,raw,booth,share:type,settings:{...exp.defaults,...exp.visitDefaults?.(opts)},world:null,ammo:{ammo:12,reserve:999}};
   // A simulation that needs a sidearm lends one (the snapshot puts the real kit back on exit).
   if(exp.weapon&&!state.progression.personal.weapon)state.progression.personal.weapon='ward-pistol';
   try{audioStart({});
@@ -223,6 +243,13 @@
   let pad=null;try{pad=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected!==false);}catch{}const view=!!pad?.buttons?.[8]?.pressed;if(view&&!prevView&&session&&!busy)exit();prevView=view;
   if(session){trackedWalkWaypoint=null;if(mode==='walking')session.world?.update?.(dt);}};
  // Pistol inside a simulation: simulated ammunition, never the real magazine, and the world decides what was hit.
+ if(typeof pistolHandlingAction==='function'){
+  const realHandling=pistolHandlingAction;
+  pistolHandlingAction=function(action){
+   if(!session?.world?.guardField)return realHandling.apply(this,arguments);
+   if(action==='aim'&&!busy&&mode==='walking')session.world.guardField();
+  };
+ }
  const realPistol=pistolAction;pistolAction=function(action){if(!session)return realPistol.apply(this,arguments);
   if(session.world?.useFieldTool){if(action==='fire'&&!busy&&mode==='walking')session.world.useFieldTool();return;}
   const before=session.ammo.ammo;realPistol(action,session.ammo,{ammunitionChanged(){},mark(){}});

@@ -435,7 +435,7 @@
   }
 
   const dispose=()=>{boardDialog?.remove();boardDialog=null;screen.removeEventListener('click',onChoice);window.removeEventListener('keydown',onMenuKey,true);line.remove();for(const x of comps)x.dispose();for(const c2 of k._containers||[])c2.dispose();k.dispose();};
-  return {useFieldTool:room.field?.fire,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},
+  return {useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},
    // The first companion greets you; a second one waves a moment later.
    onEnter(){if(!comps.length)return;k.after(()=>{if(api.session&&mode==='walking')first.greet();},1200);if(comps[1])k.after(()=>{if(api.session&&mode==='walking')comps[1].gesture('greet');},2600);},
    onStand(){for(const x of comps)x.onStand();},
@@ -454,7 +454,8 @@
  const registered={id:'suite',shared:true,title:'Play in a Bedroom',status:'ready',station:1,tint:'linear-gradient(135deg,#1a0820,#ff2d96)',preview:'void-runner/assets/vr/preview-suite.jpg',
   description:'Choose a companion and an environment, from the original NeoChinatown apartment to a Roman arena. Talk, sit together, dance, or simply enjoy the room. Romance is optional and never explicit.',
   picker:{
-   destinations:sets.choices.map(d=>({...d,launchOptions:roomOpts(d.id)})),
+   destinations:sets.choices.map(d=>({...d,launchOptions:roomOpts(d.id),
+    group:sets.isCastle(d.id)?{id:'castle',label:'Castle Siege',description:'Choose a side. Breach the gate or defend the keep.',preview:d.preview}:null})),
    // Model files are checked when the picker opens; a missing one is shown but can't be chosen. Only companions
    // offered here are checked (Una's file isn't published, so asking for it would only log a 404).
    installed:{},
@@ -482,12 +483,13 @@
   shareOpts:opts=>standaloneVisit(opts)?roomOpts(opts.environment):({party:C.party(opts).map(e=>e.id).join(':').slice(0,40),...roomOpts(opts?.environment)}),
   fromShare:o=>{if(sets.known(o?.environment)&&o.party==null)return roomOpts(o.environment);const ids=String(o?.party||'').split(':').filter(id=>/^[a-z0-9-]{1,24}$/.test(id)).slice(0,2);return {...(ids.length>1?{companions:ids}:{companion:ids[0]||''}),...roomOpts(o?.environment)};},
   validate:opts=>{if(standaloneVisit(opts))return true;const all=C.list({has:m=>(globalThis.VoidCrowd?.clips[m]||[]),installed:suitePicker().installed}),party=C.party(opts);return party.length>0&&party.every(e=>C.offered(e)&&all.find(x=>x.id===e.id)?.usable);},
+  visitDefaults:opts=>sets.isCastle(opts?.environment)?{music:'medieval'}:{},
   defaults:{mood:'rose',music:'velvet'},   // The owner, 16 Nov 2026: the companion rooms' music is sensual and electronic (the Velvet recording) unless the player picks another
   // The VR menu's settings: mood and music, then each companion's looks (outfit, hairstyle, glasses, colours) that
   // have a choice, named for the companion when two are in the room.
-  settings(opts){const party=C.party(opts);return [{key:'mood',label:'Mood lighting',values:[['warm','Warm'],['rose','Rose'],['night','Night'],['candle','Candlelight']]},{key:'music',label:'Music',values:[['off','Off'],['velvet','Velvet (sensual)'],['lounge','Lounge'],['midnight','Midnight']]},
+  settings(opts){const party=C.party(opts);return [{key:'mood',label:'Mood lighting',values:[['warm','Warm'],['rose','Rose'],['night','Night'],['candle','Candlelight']]},{key:'music',label:'Music',values:[['off','Off'],...(sets.isCastle(opts?.environment)?[['medieval','Medieval']]:[]),['velvet','Velvet (sensual)'],['lounge','Lounge'],['midnight','Midnight']]},
    ...party.flatMap(e=>C.looks(e).filter(g=>g.options.length>1).map(g=>({key:'look-'+e.id+'-'+g.key,label:(party.length>1?e.name+': ':'')+g.label,values:g.options.map(o=>[o.id,o.label])})))];},
-  ambience:()=>({waves:.018}),layout,build};   // the music comes from the Music setting (setOption -> api.setPad), applied as the simulation starts
+  ambience:opts=>sets.isCastle(opts?.environment)?{}:{waves:.018},layout,build};   // the music comes from the Music setting (setOption -> api.setPad), applied as the simulation starts
  VoidVR.register(registered);
  function suitePicker(){return VoidVR.registry?.get?.('suite')?.picker||registered.picker;}
  // Who you last chose at the terminal, kept per browser like other preferences.
