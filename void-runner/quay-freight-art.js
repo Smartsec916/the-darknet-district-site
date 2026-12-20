@@ -587,20 +587,21 @@
   let billboards=null;
   if(!indoor&&adRoads.length&&root.VoidAdScreens?.quay&&root.VoidQuayHighwayLife?.adSpots){
    const H=root.VoidQuayHighwayLife,sites=A.railway.sites.filter(s=>s.sector===id).map(s=>({x:s.p.x+s.side*s.p.nx,z:s.p.z+s.side*s.p.nz}));
-   const spots=[];for(const road of adRoads)spots.push(...H.adSpots(road.pts,{clear:(x,z,s)=>(id!==A.WEST||Math.hypot(x-A.end.x,z-A.end.z)>A.interchange.radius+35)&&!portals.some(p=>Math.hypot(p.x-x,p.z-z)<70)&&!sites.some(p=>Math.hypot(p.x-x,p.z-z)<90)&&
+   const spots=[];for(const road of adRoads)spots.push(...H.adSpots(road.pts,{groundHeight:ground,clear:(x,z,s)=>(id!==A.WEST||Math.hypot(x-A.end.x,z-A.end.z)>A.interchange.radius+35)&&!portals.some(p=>Math.hypot(p.x-x,p.z-z)<70)&&!sites.some(p=>Math.hypot(p.x-x,p.z-z)<90)&&
     !(road.outer&&s>3500&&s<4600)&&!(farming&&s>=A.farms.arrival-40&&s<A.farms.arrival+320)}));
    if(spots.length)try{
+    // Screens take world heights. The mast and braces go through box(), which already adds the grade.
     billboards=root.VoidAdScreens.quay({B,scene,parent:world,quality:root.VoidGraphics?.quality||'medium',quarter:'highway',places:spots.map(p=>({kind:'wall',at:[p.x,p.y,p.z],ry:p.ry,w:p.w}))});
-    for(const p of spots){const [fx,fz]=p.face,mx=p.x-fx*.55,mz=p.z-fz*.55,top=p.y+p.h*.3,base=-4.2;
+    for(const p of spots){const [fx,fz]=p.face,mx=p.x-fx*.55,mz=p.z-fz*.55,screenY=p.y-ground(mx,mz),top=screenY+p.h*.3,base=-4.2;
      box(steel,mx,(top+base)/2,mz,.42,top-base,.42);                                                            // the mast, behind the screen
      const vx=mx-p.edge.x,vz=mz-p.edge.z,len=Math.hypot(vx,vz);
      for(const y of [-1.25,-2.9])box(steel,(mx+p.edge.x)/2,y,(mz+p.edge.z)/2,.28,.32,len,Math.atan2(vx,vz));   // two braces back to the deck edge
-     box(dark,mx,p.y-p.h/2-.25,mz,1.1,.3,.9,p.ry);}                                                          // a service box under the screen
+     box(dark,mx,screenY-p.h/2-.25,mz,1.1,.3,.9,p.ry);}                                                          // a service box under the screen
    }catch(e){console.warn('[freight] highway billboards',e);}
   }
   root.VoidQuayFreightArt.billboards=billboards;   // the scene's billboards (tests, Dev Tools)
   let lastAds=performance.now();
-  let highway=null;if(!indoor&&roadPaths.length)try{highway=root.VoidQuayHighwayLife?.build({B,scene,parent:world,paths:roadPaths,quality:root.VoidGraphics?.quality||'medium',
+  let highway=null;if(!indoor&&roadPaths.length)try{highway=root.VoidQuayHighwayLife?.build({B,scene,parent:world,paths:roadPaths,groundHeight:farming?ground:undefined,quality:root.VoidGraphics?.quality||'medium',
    // the Solar Panel Area's truck lot: rigs sometimes stop there for a few minutes (quay-west-highlands.js truckBays)
    stops:id===A.highlands.island?A.highlands.truckBays(root.VoidQuayHighwayLife.TRAFFIC.lane).map(b=>({id:b.id,park:b.park,points:b.path.map(p=>A.highlands.at(p.s,p.side))})):null})||null;}catch(e){console.warn('[freight] highway life',e);}
   const stairSite=car||rail||indoor?null:A.railway.sites.find(s=>s.sector===id)||null;   // walking onto its stairs goes down to the platforms
