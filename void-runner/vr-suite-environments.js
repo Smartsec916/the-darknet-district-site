@@ -303,9 +303,9 @@
     }
    }
    for(const x of [-2,2]){b('steel',x,3.12,4.76,2.05,.1,.32);b('lamp',x,3.06,4.76,1.91,.035,.14);}
-   for(const [name,x,w] of [['fuji',-4.5,1.55],['orbits',-1.12,3.75],['class-notice',2.3,2.34],['script',4.52,1.1]]){
+   for(const [name,x,w] of [['fuji',-4.5,1.55],['hokusai',-1.12,1.88*587/412],['class-notice',2.3,2.34],['script',4.52,1.1]]){
     b('wood',x,2.29,-5.035,w+.12,2,.065);
-    if(name==='script')for(const side of [-1,1]){
+    if(name==='script'||name==='hokusai')for(const side of [-1,1]){
      b('wood',x+side*(w+.06)/2,2.29,-4.981,.06,1.88,.066,.007);
      b('wood',x,2.29+side*.97,-4.981,w+.12,.06,.066,.007);
     }
@@ -510,31 +510,32 @@
   function primitive(mesh){const d={p:mesh.getVerticesData('position'),n:mesh.getVerticesData('normal'),uv:mesh.getVerticesData('uv'),i:mesh.getIndices()};mesh.dispose();return d;}
   let lessonTexture=null;
   // Classroom prints follow the same private texture pipeline as companion variants.
-  const charts=new Map();
+  const prints=new Map();
   if(id==='college'){
    const {assetUrl}=await import('./asset-url.js');
-   await Promise.all(['chart-male','chart-female'].map(async name=>{
+   await Promise.all(['chart-male','chart-female','hokusai'].map(async name=>{
     try{
      const response=await fetch(await assetUrl('void-runner/assets/models/classroom/'+name+'.vrtex'));
-     if(!response.ok)throw Error('Chart HTTP '+response.status);
-     const png=await VoidAssets.open(await response.arrayBuffer());
-     const url=URL.createObjectURL(new Blob([png],{type:'image/png'}));
+     if(!response.ok)throw Error('Print HTTP '+response.status);
+     const bytes=await VoidAssets.open(await response.arrayBuffer());
+     const url=URL.createObjectURL(new Blob([bytes],{type:name==='hokusai'?'image/jpeg':'image/png'}));
      try{
       const map=await new Promise((resolve,reject)=>{
        const t=k.own(new B.Texture(url,k.scene,{onLoad:()=>resolve(t),onError:reject}));
       });
-      charts.set(name,map);
+      prints.set(name,map);
      }finally{URL.revokeObjectURL(url);}
     }catch(error){console.warn('Classroom print unavailable',name,error);}
    }));
   }
   function panelArt(name){
    // Analects 6.30, right to left: 己欲立而立人，己欲達而達人. Yuji Syuku lettering baked into the print.
-   if(name==='script'||charts.has(name)){
+   if(name==='script'||prints.has(name)){
     const paper=k.own(new B.PBRMaterial(name,k.scene));
-    paper.metallic=0;paper.roughness=.92;paper.albedoTexture=name==='script'?texture('scenery/analects-6-30.webp'):charts.get(name);
+    paper.metallic=0;paper.roughness=.92;paper.albedoTexture=name==='script'?texture('scenery/analects-6-30.webp'):prints.get(name);
     return paper;
    }
+   if(name==='hokusai')name='orbits';
    if(name==='chart-male')name='fuji';
    if(name==='chart-female')name='notice';
    const m=k.own(new B.StandardMaterial('set-art-'+name,k.scene));m.specularColor=B.Color3.Black();
