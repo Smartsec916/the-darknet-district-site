@@ -138,6 +138,7 @@
    section.append(element('p',(record().liveRevision?'Revision '+record().liveRevision:'Built-in publication')+' · '+(live.enabled?'Enabled':'Disabled')),
     element('p',`Encounter activation ${c.chance}% · Check every ${c.intervalSeconds}s · Radius ${c.radius??20} m · ${c.repeatable?'Repeatable':'Once per account'} · Cooldown ${c.cooldownSeconds||0}s`),
     element('p',`${api.castLocations[scene]||scene}${scene==='sacramento'?' / '+c.quarter:''} · X ${p.x}, Z ${p.z} · ${api.startTriggers[t.kind]||t.kind}${t.target?' / '+t.target:''}${t.distance?' / '+t.distance+' m':''}${t.minutes?' / '+t.minutes+' min':''}${t.alsoRandom?' + nearby rolls':''}`));
+   if(c.guaranteedFirst)section.append(element('p','The first eligible visit is guaranteed. The percentage applies to return visits.'));
    if(c.oncePerEntry)section.append(element('p','Roll once per entry into the activation area.'));
    if(c.consumeOnApproach)section.append(element('p','Consume the encounter once the approach lines have been spoken.'));
    if(c.blockedMissions?.length)section.append(element('p','Blocked during active missions: '+c.blockedMissions.join(', ')));
@@ -381,6 +382,10 @@
    for(const [key,label] of [['afterEncounter','Previous encounter ID (optional)'],['afterOutcome','Required ending ID']])
     field(props,label,input(g.conditions[key]||'',v=>{g.conditions[key]=v.trim();mark();}));
    const repeat=element('input');repeat.type='checkbox';repeat.checked=!!g.conditions.repeatable;repeat.onchange=()=>{g.conditions.repeatable=repeat.checked;mark();};field(props,'Allow repeat visits',repeat);
+   if(g.id==='street-tacos'){
+    const intro=element('input');intro.type='checkbox';intro.checked=!!g.conditions.guaranteedFirst;
+    intro.onchange=()=>{g.conditions.guaranteedFirst=intro.checked;mark();};field(props,'Guarantee the first eligible visit',intro);
+   }
    for(const [key,label] of [['oncePerEntry','Roll once per entry into the activation area'],['consumeOnApproach','Consume the encounter once the approach lines have been spoken']]){
     const box=element('input');box.type='checkbox';box.checked=!!g.conditions[key];box.onchange=()=>{g.conditions[key]=box.checked;mark();};field(props,label,box);
    }

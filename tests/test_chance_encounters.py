@@ -135,6 +135,33 @@ class ChanceTests(unittest.TestCase):
                     self.assertEqual(encounters.opportunity(self.db, uid, body, inspect_only=True)['chance'], 50)
                     self.assertEqual(encounters.opportunity(self.db, uid, body)['active'], expected)
 
+    def test_street_tacos_legacy_settings_are_read_only_and_only_applied_to_stock(self):
+        from copy import deepcopy
+        identity = 'street-tacos'
+        old = encounters.cast_seed(identity)
+        old['conditions'] = dict(chance=100, intervalSeconds=120, quarter='oldtown', radius=7, repeatable=False)
+        ref = encounters.refs(self.db).document(identity)
+        draft = deepcopy(old)
+        draft['conditions']['chance'] = 70
+        original = dict(id=identity, live=old, draft=draft, revision=3, liveRevision=2)
+        self.db.data[ref.key] = deepcopy(original)
+        published = encounters._publication(ref.get())
+        self.assertEqual(published['live']['conditions'], encounters.cast_seed(identity)['conditions'])
+        self.assertEqual(published['draft'], draft)
+        self.assertEqual(self.db.data[ref.key], original)
+        body = dict(id=identity, position=dict(scene='planet-low-quay', x=14.2, z=440))
+        with patch.object(encounters.secrets, 'randbelow', return_value=999999):
+            self.assertTrue(encounters.opportunity(self.db, 'new-player', body)['active'])
+        existing = self.db.collection('vr_encounter_runs').document(items._tag('returning/'+identity))
+        self.db.data[existing.key] = dict(run='original-run', stage='finished', finished=True)
+        for now, roll, expected in [(1000, 500000, False), (1120, 499999, True)]:
+            with patch.object(encounters.time, 'time', return_value=now), patch.object(encounters.secrets, 'randbelow', return_value=roll):
+                self.assertEqual(encounters.opportunity(self.db, 'returning', body)['active'], expected)
+        self.db.data[ref.key]['tacoRulesReviewed'] = True
+        self.assertEqual(encounters._publication(ref.get())['live'], old)
+        self.db.data[ref.key] = dict(original, live=draft)
+        self.assertEqual(encounters._publication(ref.get())['live'], draft)
+
     def test_no_strings_decline_allows_exactly_one_eligible_roll(self):
         pos = dict(scene='sacramento', area='street', quarter='oldtown', x=38.5, z=-58.5)
         body = dict(id='no-strings', position=pos)
@@ -169,7 +196,7 @@ class ChanceTests(unittest.TestCase):
         path = '/api/void-runner/developer/chance-encounters/opportunity'
         graph = encounters.cast_seed('street-tacos')
         c = graph['conditions']
-        c.update(chance=25, cooldownSeconds=300, requiredFlags=['adminOccupied'])
+        c.update(repeatable=False, guaranteedFirst=False, chance=25, cooldownSeconds=300, requiredFlags=['adminOccupied'])
         record = encounters.refs(self.db).document(graph['id'])
         self.db.data[record.key] = {'live':graph, 'draft':dict(graph, enabled=False)}
         run = self.db.collection('vr_encounter_runs').document(items._tag(self.uid+'/street-tacos'))
@@ -324,7 +351,12 @@ class ChanceTests(unittest.TestCase):
             self.assertEqual(self.db.data, before)
             ref = self.db.collection('vr_encounter_runs').document(items._tag(self.uid+'/'+identity))
             self.db.data[ref.key] = {'finished': True}
-            self.assertIn('Already completed', self.client.post(endpoint, headers=self.header, json=body).json['reason'])
+            repeat = self.client.post(endpoint, headers=self.header, json=body).json
+            if identity == 'street-tacos':
+                self.assertTrue(repeat['eligible'])
+                self.assertEqual(repeat['chance'], 50)
+            else:
+                self.assertIn('Already completed', repeat['reason'])
             self.db.data[ref.key] = {'next': 9999999999}
             self.assertEqual(self.client.post(endpoint, headers=self.header, json=body).json['next'], 9999999999)
 

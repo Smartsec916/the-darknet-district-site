@@ -495,10 +495,12 @@
     }
   ],
   "conditions": {
-    "chance": 100,
+    "chance": 50,
     "intervalSeconds": 120,
     "radius": 7,
-    "repeatable": false,
+    "repeatable": true,
+    "oncePerEntry": true,
+    "guaranteedFirst": true,
     "quarter": "oldtown"
   },
   "playtest": {

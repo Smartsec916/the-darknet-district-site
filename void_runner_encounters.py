@@ -295,7 +295,7 @@ def validate(graph):
         values = conditions.get(field, [])
         if not isinstance(values,list) or len(values)>32 or not all(_plain(v,100) and v for v in values):
             raise DraftError('Check '+field+'.')
-    for field in ('oncePerEntry', 'consumeOnApproach'):
+    for field in ('oncePerEntry', 'consumeOnApproach', 'guaranteedFirst'):
         if field in conditions and not isinstance(conditions[field], bool):
             raise DraftError('Check '+field+'.')
     start = graph.get('playtest')
@@ -499,6 +499,16 @@ def _publication(snapshot):
         for key, fields in record.pop('jsonFieldsV1', {}).items():
             for name in fields:
                 record[key][name] = json.loads(record[key][name])
+        # Apply the old stock settings at read time only. Never republish a draft,
+        # replace custom conditions, or change a revision on catalog reads.
+        if record.get('id') == 'street-tacos' and not record.get('tacoRulesReviewed'):
+            legacy = dict(chance=100, intervalSeconds=120, quarter='oldtown', radius=7, repeatable=False)
+            live = record.get('live') or {}
+            if live.get('conditions') == legacy:
+                settings = cast_seed('street-tacos')['conditions']
+                record['live'] = dict(live, conditions=settings)
+                if record.get('draft') == live and record.get('liveRevision') == record.get('revision'):
+                    record['draft'] = deepcopy(record['live'])
     return record
 
 
@@ -700,6 +710,8 @@ def edit(db, user, body):
             record.update(id=body['id'], revision=revision, draft=graph, editor=user, deleted=False)
             if action == 'publish':
                 record.update(live=graph, liveRevision=revision)
+        if body['id'] == 'street-tacos':
+            record['tacoRulesReviewed'] = True
         if body['id'] == 'no-strings':
             record['repeatabilityMigrated'] = True
             if body['revision'] == 0 or action == 'delete':
@@ -1023,8 +1035,10 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
                 return {'active':False, 'reason':'The every-other-game-day limit applies.'}
         elif daily_limit and count >= daily_limit:
             return {'active':False, 'reason':'The daily encounter limit has been reached.'}
-        # A missed roll from an older release has no run ID. That player still gets Riva's introduction.
-        chance = 100 if identity == 'no-strings' and not record.get('run') else cond['chance']
+        # A missed roll has no run ID. A completed legacy visit may lack one.
+        introductory = identity == 'no-strings' or (identity == 'street-tacos' and
+                       cond.get('guaranteedFirst') and not record.get('finished'))
+        chance = 100 if introductory and not record.get('run') else cond['chance']
         if inspect_only:
             return {'active':False, 'eligible':True, 'reason':'Eligible for a percentage roll.', 'chance':chance}
         record['next'] = now + cond['intervalSeconds']
