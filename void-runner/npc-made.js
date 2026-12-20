@@ -1033,7 +1033,11 @@
     const controller=api.createReservedDestinationController({sourceDriver:ownedDriver,ledger:sourceLedger,ownerScopeCurrent,
      Q,buildGate,B,engine,quality,assets:A,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,rendererSceneEvidence});
     if(!current())return null;
-    const transfer=api.createReservedDestinationTransfer({sourceDriver:ownedDriver,controller,registry:destinationRegistry,sourceActors:self});
+    // Bind movement to this exact staged pump, not a caller policy or a later pump.
+    // Settlement remains the transfer's responsibility after movement authority ends.
+    let transfer=null;
+    const movementCurrent=()=>{try{return !!transfer&&stagedGateOptedIn()&&stagedGateCurrent(transfer)&&sameScope()&&stagedGateCurrent(transfer);}catch{return false;}};
+    transfer=api.createReservedDestinationTransfer({sourceDriver:ownedDriver,controller,registry:destinationRegistry,sourceActors:self,movementCurrent});
     if(!current()){transfer.requestStop();return null;}
     // Never replace a blocked, active or ambiguous pump. A retained
     // destination remains owned by its session registry, not the new pump.

@@ -228,6 +228,36 @@ test('rearming revalidates retained ownership across factories and preserves the
  assert.ok(f.stage({}));assert.deepEqual(f.counts(),[4,3,1]);assert.equal(f.ready(),true);
 });
 
+
+test('staged movement authority is exact-pump scoped and ignores caller substitution',()=>{
+ const f=stagedDestinationFixture(source);let duringFactory;
+ f.transferHook(()=>{duringFactory=f.transferOptions().movementCurrent?.();});
+ assert.equal(f.stage({movementCurrent:()=>true}),f.transfer);
+ assert.equal(duringFactory,false);
+ const current=f.transferOptions().movementCurrent;
+ assert.equal(current(),true);
+ f.active(false);assert.equal(current(),false);
+ f.active(true);f.user.uid='foreign';assert.equal(current(),false);
+ f.user.uid='pilot';f.session({});assert.equal(current(),false);
+});
+test('staged movement authority refuses an unstaged generation and replaced module',()=>{
+ const a=stagedDestinationFixture(source,{generation:null});a.stage({});
+ assert.equal(a.transferOptions().movementCurrent(),false);
+ const b=stagedDestinationFixture(source);b.stage({});const current=b.transferOptions().movementCurrent;
+ b.root.VoidNpcDestination={};assert.equal(current(),false);
+});
+test('retired transfer cannot borrow its replacement movement authority',()=>{
+ const f=stagedDestinationFixture(source);f.stage({});const old=f.transferOptions().movementCurrent;
+ f.phase('retained');f.retained(f.owner);assert.ok(f.stage({}));
+ assert.equal(old(),false);assert.equal(f.transferOptions().movementCurrent(),true);
+});
+test('failed staged frame revokes movement before any further pump work',async()=>{
+ const f=stagedDestinationFixture(source);f.stage({});const current=f.transferOptions().movementCurrent;
+ f.advanceHook(()=>Promise.reject(Error('test stop')));
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();
+ assert.equal(current(),false);assert.equal(f.frame(.08,2),false);
+});
+
 function mountedDisposalFixture(sourceText,{pump=true,stopResult=true,throwOnStop=false}={}){
  const marker='get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,';
  const start=sourceText.indexOf('dispose(){',sourceText.indexOf(marker)),end=sourceText.indexOf('};',start);
