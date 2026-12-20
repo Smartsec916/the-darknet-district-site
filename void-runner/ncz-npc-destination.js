@@ -460,10 +460,12 @@
       return true;
      }catch{close(rec);return false;}finally{promoting=false;}
     }
-    function stepExit(dt,speed){
+    function stepExit(dt,speed,movementCurrent){
+     const mayStep=()=>{try{return movementCurrent===undefined||typeof movementCurrent==='function'&&movementCurrent()===true;}catch{return false;}};
      if(rec.owner||!authorized||stepping||invalidMotion||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
      stepping=true;
      try{
+      if(!mayStep())return null;
       const p=checkedPosition();if(!p||movement.arrived)return null;
       if(!exitOpen())return null;
       const dx=goal.x-p.x,dz=goal.z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,Math.min(speed,2)*Math.min(dt,.08),.12);
@@ -472,7 +474,7 @@
       // Check the local collision map, then recheck identity, scope and door
       // before committing a bounded step. No caller-supplied target position.
       if(blocked(next.x,next.z,{quarter:scope.to,solids})!==false)return null;
-      const before=checkedPosition();if(!before||!exitOpen())return null;
+      const before=checkedPosition();if(!before||!exitOpen()||!mayStep())return null;
       rec.node.position.x=next.x;rec.node.position.z=next.z;
       const after=observe();if(!after||!near(after,next)){invalidMotion=true;return null;}
       movement.last=after;movement.arrived=near(after,goal);
@@ -1252,7 +1254,7 @@
     }
     if(phase==='crossing'){
      if(!mayMove()||sourceDriver.reservedEvidence()!==proof||!mayMove()||!mount.tick(Math.min(dt,.08),time)||!mayMove())return stopBeforeSettlement();
-     mount.stepExit(Math.min(dt,.08),2);
+     mount.stepExit(Math.min(dt,.08),2,mayMove);
      if(!mayMove())return stopBeforeSettlement();
      const arrival=mount.observeArrival();
      if(!mayMove())return stopBeforeSettlement();
