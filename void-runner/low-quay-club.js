@@ -37,13 +37,27 @@
  // Booths: a curved banquette round a small table, open toward the stage (+x). [table x, z]
  const BOOTHS=[[29.2,362.2],[29.2,366.2],[29.2,375.8],[29.2,379.8],[32.9,362.4]];
  const BOOTH_R=1,BOOTH_ARC=[70,290];   // seat radius (m) and the arc it covers, in degrees from +x
- const seatAt=(b,deg)=>{const a=deg*Math.PI/180,[x,z]=BOOTHS[b];return [x+Math.cos(a)*.98,z+Math.sin(a)*.98,Math.atan2(-Math.cos(a),-Math.sin(a))];};   // [x,z,yaw facing the table]
+ // Root-to-pelvis setback and floor lift (metres) measured in the seated clips.
+ // The animated hips belong on the cushion. The model origin is near the feet.
+ const seatFit={
+  'npc-club-f':[.296,.08], 'npc-club-m':[.381,.065],
+  'npc-casual-f':[.364,.045], 'npc-hacker':[.282,.095],
+  'npc-cyber-pvc':[.267,.11], 'npc-casual-m':[.379,.055],
+  'npc-student':[.319,.055], 'npc-lookout':[.242,.095]
+ };
+ const seatAt=(b,deg)=>{const a=deg*Math.PI/180,[x,z]=BOOTHS[b];return [x+Math.cos(a)*BOOTH_R,z+Math.sin(a)*BOOTH_R,Math.atan2(-Math.cos(a),-Math.sin(a))];};
+ function fitDiner([x,z,yaw,look,clip]){
+  const [setback,lift]=seatFit[look];
+  // Leave room for the tucked heels in sit and the forward lean in sit-talk.
+  const forward=setback+(clip==='sit' ? .13 : .09);
+  return [x+Math.sin(yaw)*forward,z+Math.cos(yaw)*forward,yaw,look,clip,lift];
+ }
  const SOFAS=[{x0:36,x1:42.6,z0:358.6,z1:359.5},{x0:42.5,x1:43.4,z0:359.5,z1:363.6}],LOUNGE_TABLES=[[38.1,361.2],[41,361.5]];
  const PLANTERS=[[27.2,364.2],[27.2,377.8],[32,366.3],[32,375.7],[35.9,363.4]];
  // Current cast: generic CC0-made street figures using their crowd.js sit / sit-talk clips. [x,z,yaw,look,clip]
  const DINERS=[[...seatAt(0,160),'npc-club-f','sit-talk'],[...seatAt(0,220),'npc-club-m','sit'],[...seatAt(2,150),'npc-casual-f','sit'],[...seatAt(2,205),'npc-hacker','sit-talk'],
   [...seatAt(4,165),'npc-cyber-pvc','sit-talk'],[...seatAt(4,215),'npc-casual-m','sit'],[...seatAt(1,145),'npc-student','sit'],[...seatAt(1,205),'npc-lookout','sit-talk'],
-  [38.9,359.25,0,'npc-club-f','sit-talk'],[40.3,359.25,0,'npc-club-m','sit']];
+  [38.9,359.25,0,'npc-club-f','sit-talk'],[40.3,359.25,0,'npc-club-m','sit']].map(fitDiner);
  const NIA={id:'nia',name:'Nia',x:27.85,z:369.5,yaw:.5,action:'plugplay-nia'};
  const LOOKS=[...new Set(DINERS.map(d=>d[3]))];
  const SPAWN={x:28.2,z:371,yaw:Math.PI/2};   // just inside the door, facing the stage (the venue's Dev Tools jump and draft play)
@@ -840,8 +854,8 @@
   flat(out,3.65,.72,x0-1.96,Y+3.69,DOOR.z,P/2);
   // ---- the diners (they arrive when their models do; seated from the first frame) ----
   const seated=[];let tries=0;
-  function seatAll(){if(!V.diners||!root.VoidAssets?.instance)return;DINERS.forEach(([x,z,yaw,look,clip],i)=>{if(seated[i])return;let n=null;try{n=root.VoidAssets.instance('crowd:'+look,parent);}catch{n=null;}if(!n)return;
-   n.position.set(x,Y,z);n.rotation.y=yaw;try{root.VoidCrowd?.dress?.(n,look,'lq-club-'+i);}catch{}let ctrl=null;try{ctrl=root.VoidCrowd?.animate?.(n,look,clip);}catch{}seated[i]={node:n,ctrl};});}
+  function seatAll(){if(!V.diners||!root.VoidAssets?.instance)return;DINERS.forEach(([x,z,yaw,look,clip,lift],i)=>{if(seated[i])return;let n=null;try{n=root.VoidAssets.instance('crowd:'+look,parent);}catch{n=null;}if(!n)return;
+   n.position.set(x,Y+lift,z);n.rotation.y=yaw;try{root.VoidCrowd?.dress?.(n,look,'lq-club-'+i);}catch{}let ctrl=null;try{ctrl=root.VoidCrowd?.animate?.(n,look,clip);}catch{}seated[i]={node:n,ctrl};});}
   seatAll();
   S.done('club-static').forEach(m=>{m.isVisible=true;});   // the club's own static parts, merged per material and drawn (kits are hidden instancing sources)
   const st={venue:V.key,seated,robots,gantry:()=>gantry,parent,Y,service:service?.state,rehearsal:localStaff?.state};(api.states||(api.states={}))[V.key]=st;if(V.key==='east')api.state=st;   // for the browser checks (tests/*-browser, screenshots; parent and Y let a check stand a test figure on the route)

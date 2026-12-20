@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "7994b718fdb9f920",
+  "revision": "cd9b6f73616316d2",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -95648,55 +95648,55 @@
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 149,
+      "line": 163,
       "text": "[[36.7,376.76,'Serving',0],[34,376.68],[30.96,376.68],[30.96,366.2,'Greeting',-Math.PI/2],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 151,
+      "line": 165,
       "text": "[[37.4,377.43,'Serving',0],[34.1,377.43],[30.14,377.43],[30.14,379.8,'Greeting',-Math.PI/2],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 236,
+      "line": 250,
       "text": "loadPair(['lyra','raze'],hosts,['Walking','CarryWalk','Waiting','Greeting','Serving'],(actor,i)=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 252,
+      "line": 266,
       "text": "const actor=create(id,data,nia?['Walking','Waiting']:['Walking','CarryWalk','Waiting','Greeting','Serving'],!!cached);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 291,
+      "line": 305,
       "text": "actor.met=true;actor.greeting=true;actor.wait=0;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 294,
+      "line": 308,
       "text": "if(actor.greeting){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 297,
+      "line": 311,
       "text": "actor.greeting=false;actor.returning=true;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 414,
+      "line": 428,
       "text": "const speaking=actor&&typeof speech!=='undefined'&&speech?.scene!=='transmission'&&",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 415,
+      "line": 429,
       "text": "speech?.lines?.some(line=>line.who===NIA.id||line.actor===actor.holder);",
       "kind": "source-reference"
     },
@@ -103787,7 +103787,7 @@
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "8efb075a01c5f233120af2e2929f8eb839f1c0ecb41e4e1dd265f14758d31b95",
-    "void-runner/low-quay-club.js": "9a38e126b05a23b964c19ae4870d915aa65f425bf9bebfd6925af1cabd7b2ab8",
+    "void-runner/low-quay-club.js": "6e3287616bbc0b8b8e3d526179f2c93816b6ceee8fdd6980abedae094e86345f",
     "void-runner/low-quay-court.js": "03077d34c7ea3e6619492946672c285862d55250c91cc1d55c00eac7d2a0c6a3",
     "void-runner/low-quay.js": "657a69313cc6168b09975768c31c4276fa0c6b42f5971110bb1b49dfbc9212dd",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
