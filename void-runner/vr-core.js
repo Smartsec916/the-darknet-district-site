@@ -106,7 +106,7 @@
   shareNote='';return launch(exp.id,opts,{joined:s});}
  // Experiences marked listed:false (the Combat Simulator, for now) keep their code but are not offered.
  const listed=()=>order.map(id=>registry.get(id)).filter(e=>e.listed!==false);
- function renderMenu(){if(!menu)return;const exps=listed().flatMap(e=>[e,...(e.picker?.destinations||[]).map(d=>({...e,id:e.id+':'+d.id,title:d.label,description:d.description,preview:d.preview}))]);
+ function renderMenu(){if(!menu)return;const exps=listed().flatMap(e=>[e,...(e.picker?.destinations||[]).map(d=>({...e,id:e.id+':'+d.id,title:d.label,description:d.description,preview:d.preview,picker:d.launchOptions?null:e.picker}))]);
   if(menuPage.view==='pick')return renderPicker();
   if(menuPage.view==='list')menu.innerHTML='<div class="vr-head"><b>DARKNET DISTRICT · VR ARCADE</b><span>Choose a simulation. Nothing inside counts out here: no credits, ammunition or injuries carry over.</span><button type="button" data-vr="close">CLOSE · ESC</button></div>'+shareBar()+'<div class="vr-grid">'+
    exps.map(e=>'<article class="vr-card'+(e.status!=='ready'?' vr-soon':'')+'">'+(e.preview?'<img alt="" src="'+esc(e.preview)+'">':'<div class="vr-preview" style="background:'+esc(e.tint||'#0b2a31')+'"></div>')+'<h2>'+esc(e.title)+'</h2><p>'+esc(e.description)+'</p>'+
@@ -143,6 +143,7 @@
   if(a==='back'){if(menuPage.view==='pick'&&menuPage.step>0){menuPage.step--;menuPage.picks.pop();menuPage.selected=null;}else menuPage={view:'list'};return renderMenu();}
   if(a.startsWith('pick:')){const [,expId,roomId]=a.split(':');const exp=registry.get(expId);if(!exp||exp.listed===false)return;
    const destination=exp.picker?.destinations?.find(d=>d.id===roomId);if(roomId&&!destination)return;
+   if(destination?.launchOptions)return launch(exp.id,{...destination.launchOptions});
    if(exp.picker)return openPicker(exp,destination);if(exp.options){menuPage={view:'options',id:exp.id};return renderMenu();}return launch(exp.id,{});}
   if(a.startsWith('choose:')&&menuPage.view==='pick'){const id=a.slice(7),e=registry.get(menuPage.id),step=e.picker.steps[menuPage.step],c=step.choices(menuPage.picks).find(x=>x.id===id);if(!c||c.usable===false)return;
    if(menuPage.step<lastPickerStep(e)){menuPage.picks.push(id);menuPage.step++;menuPage.selected=null;}else menuPage.selected=step.select?step.select(menuPage.selected,id):id;return renderMenu();}
@@ -169,24 +170,25 @@
   const from={x:walker.x,z:walker.z,yaw:walker.yaw},[bx,bz]=n.toWorld(-12.6,b.z);
   for(let i=0;i<=36;i++){const k=i/36,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;walker.x=from.x+(bx-from.x)*e;walker.z=from.z+(bz-from.z)*e;walker.yaw=from.yaw+((Math.atan2(bx-from.x,bz-from.z)-from.yaw+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,e*1.6);await wait(30);}
   const raw=snapshot();state.story.flags.vrReturn=true;baseSave();const simulation=VoidSimulationEffects.begin(state);state=simulation.state;saveBlocked=true;
-  session={id,exp,opts,raw,booth,share:type,settings:{...(exp.defaults||{})},world:null,ammo:{ammo:12,reserve:999}};
+  const title=exp.picker?.destinations?.find(d=>d.launchOptions&&d.id===opts?.environment)?.label||exp.title;
+  session={id,exp,title,opts,raw,booth,share:type,settings:{...(exp.defaults||{})},world:null,ammo:{ammo:12,reserve:999}};
   // A simulation that needs a sidearm lends one (the snapshot puts the real kit back on exit).
   if(exp.weapon&&!state.progression.personal.weapon)state.progression.personal.weapon='ward-pistol';
   try{audioStart({});
-  await transition('out',exp.title.toUpperCase());
+  await transition('out',title.toUpperCase());
   const def=exp.layout(opts);def.vr=id;def.kind='vr';
   const loading=VoidBabylon.prepareRoom(def);let ok=true;
-  try{await transition('hold',exp.title.toUpperCase(),loading);await loading;}catch(e){ok=false;console.error('[VOID VR load]',e);}
+  try{await transition('hold',title.toUpperCase(),loading);await loading;}catch(e){ok=false;console.error('[VOID VR load]',e);}
   if(!ok){await recover('That simulation could not load. You are back at the terminal.');return false;}
   walker={x:def.spawn[0],y:def.spawn[1],z:def.spawn[2],yaw:def.yaw||0,pitch:0};walkingLocation=def;resumeWalking();document.body.classList.add('vr-session');
   audioStart(exp.ambience?.(opts)||{});for(const [key,val] of Object.entries(session.settings))session.world?.setOption?.(key,val);session.world?.onEnter?.();showChip();
-  await transition('in',exp.title.toUpperCase());busy=false;announce(exp.title+' · Esc for the VR menu · Backspace to exit');return true;
+  await transition('in',title.toUpperCase());busy=false;announce(title+' · Esc for the VR menu · Backspace to exit');return true;
   }catch(error){console.error('[VOID VR session]',error);await recover('That simulation could not load. You are back at the terminal.');return false;}
  }
  // ---- Exit: back to the terminal, everything as it was ----
  async function exit(){
   if(!session||busy)return false;busy=true;closePause(true);hideChip();mode='vr-transition';clearInput();walkingKeys?.clear?.();document.exitPointerLock?.();
-  const title=session.exp.title.toUpperCase();try{session.world?.onExit?.();await transition('out',title);}finally{audioStop();try{await back();}finally{busy=false;}}return true;}
+  const title=session.title.toUpperCase();try{session.world?.onExit?.();await transition('out',title);}finally{audioStop();try{await back();}finally{busy=false;}}return true;}
  async function back(){RP()?.vrLeave?.();document.body.classList.remove('vr-session');const s=session;restore(s.raw);session=null;saveBlocked=false;delete state.story.flags.vrReturn;walkingLocation=walker=null;
   const loading=enterWalking(globalThis.VoidDistrictArea?VoidDistrictArea.keyFor(state):'sacramento');await transition('hold','THE DARKNET DISTRICT',loading);atTerminal();baseSave();await transition('in','THE DARKNET DISTRICT');}
  async function recover(message){RP()?.vrLeave?.();document.body.classList.remove('vr-session');audioStop();hideChip();const s=session;if(s){restore(s.raw);session=null;}saveBlocked=false;delete state.story.flags.vrReturn;walkingLocation=walker=null;
@@ -195,12 +197,12 @@
  // A reload during VR: the save is the one from before the session, so put the player back at the terminal.
  const vrEnter=enterWalking;enterWalking=async function(id,options){const r=await vrEnter(id,options);if(!session&&!busy&&state?.story?.flags?.vrReturn&&walkingLocation?.id==='neochinatown'){delete state.story.flags.vrReturn;atTerminal();baseSave();announce('You take off the VR headset at the arcade terminal.');}return r;};
  // ---- In-session UI: the EXIT VR chip and the VR menu (Esc) ----
- function showChip(){hideChip();chip=document.createElement('div');chip.id='vr-chip';chip.innerHTML='<span>VR · '+esc(session.exp.title.toUpperCase())+'</span><span id="vr-share-info"></span><button type="button" data-vr="exit">EXIT VR · BACKSPACE</button>';document.body.append(chip);
+ function showChip(){hideChip();chip=document.createElement('div');chip.id='vr-chip';chip.innerHTML='<span>VR · '+esc(session.title.toUpperCase())+'</span><span id="vr-share-info"></span><button type="button" data-vr="exit">EXIT VR · BACKSPACE</button>';document.body.append(chip);
   const info=chip.querySelector('#vr-share-info'),mine=chip,tick=()=>{if(chip!==mine||!session)return;const s=RP()?.vrSession,t=session.share;info.textContent=t==='solo'||!s?'ON YOUR OWN':t==='public'?'PUBLIC SESSION · '+s.count+'/'+s.cap+' PLAYERS':'PRIVATE SESSION · CODE '+(s.code?codeText(s.code):'(ask the host)')+' · '+s.count+'/'+s.cap+' PLAYERS';setTimeout(tick,1000);};tick();}
  function hideChip(){chip?.remove();chip=null;}
  function openPause(){if(!session||busy||pauseMenu)return;session.returnMode=mode;mode='vr-pause';clearInput();walkingKeys?.clear?.();document.exitPointerLock?.();pauseMenu=document.createElement('section');pauseMenu.id='vr-menu';pauseMenu.className='vr-pause';document.body.append(pauseMenu);renderPause();}
  function renderPause(){if(!pauseMenu)return;const s=session.exp.settings,opts=(typeof s==='function'?s(session.opts):s)||[];
-  pauseMenu.innerHTML='<div class="vr-head"><b>VR · '+esc(session.exp.title.toUpperCase())+'</b><span>Simulation controls. Nothing here affects the real world.</span><button type="button" data-vr="resume">RESUME · ESC</button></div>'+
+  pauseMenu.innerHTML='<div class="vr-head"><b>VR · '+esc(session.title.toUpperCase())+'</b><span>Simulation controls. Nothing here affects the real world.</span><button type="button" data-vr="resume">RESUME · ESC</button></div>'+
    opts.map(o=>'<div class="vr-setting"><h2>'+esc(o.label)+'</h2><div>'+o.values.map(([v,l])=>'<button type="button" data-vr="opt:'+esc(o.key)+':'+esc(v)+'"'+(session.settings[o.key]===v?' aria-pressed="true"':'')+'>'+esc(l)+'</button>').join('')+'</div></div>').join('')+
    '<div class="vr-setting"><button type="button" class="vr-exit" data-vr="exit">EXIT VR → BACK TO THE TERMINAL</button></div>';pauseMenu.querySelector('button')?.focus();}
  function closePause(silent){if(!pauseMenu)return;pauseMenu.remove();pauseMenu=null;if(!silent&&session)resumeWalking();}
