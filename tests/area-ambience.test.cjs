@@ -42,7 +42,7 @@ test('the lock sounds only when passing through the vestibule',()=>{
  assert.ok(!A.lockBetween('district-hall','district-store'));assert.ok(!A.lockBetween(null,'district-entry'),'not on arriving in the game');assert.ok(!A.lockBetween('district-entry','district-entry'));
 });
 test('every sound named is a file in the game, small enough to fetch on entering an area',()=>{
- const names=new Set(['door-lock']);for(const b of Object.values(A.BEDS))for(const n of Object.keys(b))names.add(n);for(const e of A.EMITTERS)names.add(e.loop);
+ const names=new Set(['door-lock']);for(const b of [...Object.values(A.BEDS),A.yard])for(const n of Object.keys(b))names.add(n);for(const e of A.EMITTERS)names.add(e.loop);
  for(const s of new Set(['concrete',...Object.values(A.SURFACE)]))for(let i=1;i<=A.STEP_COUNT;i++)names.add('steps-'+A.stepSet(s).files+'-'+i);
  for(const n of names){const st=fs.statSync(file(n));assert.ok(st.size>2000&&st.size<400000,n);}
  const onDisk=fs.readdirSync(path.join(root,A.DIR)).filter(f=>f.endsWith('.ogg')).map(f=>f.slice(0,-4));assert.deepEqual(onDisk.filter(f=>!names.has(f)),[],'no unused sound files');
@@ -58,4 +58,16 @@ test('the Temple has its own soft stone floor: the player\'s steps play there, a
 test('a place of its own is known from the walking location when the music\'s report is stale, so its steps never fall back to the silent tone',()=>{
  assert.equal(A.placeArea({id:'temple',temple:true}),'temple');assert.equal(A.placeArea({id:'corporate',corporate:true}),'corporate');assert.equal(A.placeArea({id:'neochinatown'}),null);assert.equal(A.placeArea(null),null);
  assert.equal(A.surface(A.placeArea({temple:true})),'stone');
+});
+
+test('salvage, waterfront and docking loops respect area boundaries',()=>{
+ const yard={area:'street',quarter:'outskirts'};
+ assert.ok(A.beds(A.acousticArea('neochinatown',yard))['salvage-press']);
+ assert.equal(A.acousticArea('alley',{...yard,apartment:true}),'alley');
+ assert.equal(A.acousticArea(null,yard),null);
+ for(const area of ['quay-lakeside','west-quay-drive','space'])assert.deepEqual(A.beds(area),{});
+ assert.ok(A.beds('low-quay-city')['quay-wash']);
+ assert.equal(A.acousticArea('west-quay-drive',{id:'coast-road'}),'west-quay-drive');
+ assert.ok(A.beds(A.acousticArea('west-quay-drive',{id:'planet-low-quay'}))['quay-wash']);
+ assert.ok(A.beds('meridian')['berth-pressure']);
 });

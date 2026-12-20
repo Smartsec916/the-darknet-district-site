@@ -1928,6 +1928,7 @@
      if(!current())return;
      for(const g of incoming)if(previous.get(g.id)!==JSON.stringify([g.conditions,g.playtest,g.enabled])){
       nextCheck.delete(g.id);nextCheck.delete(g.id+'/retry');results.delete(g.id);
+      nearby.delete(g.id+'/inside');
      }
      catalog=incoming;catalogError='';root.VoidCherryByte?.configure(incoming.find(g=>g.id==='cherry-byte')||null);if(root.VoidTeaDuo?.nearby)applyRoom(incoming);
     }catch(e){refreshAt=now+5000;catalogError='Catalog refresh failed: '+e.message;throw e;}
