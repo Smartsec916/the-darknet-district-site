@@ -6,7 +6,7 @@ assert.ok(start>=0&&end>start);
 const body=source.slice(start,end);
 function fixture({optIn=true,realCoordinator=false}={}){
  const scene={},self={},session={},user={uid:'pilot'},token={},g={quarter:'oldtown'};
- let scope=true,pin=true,enabled=true,dead=false,hook=()=>{},leaseHook=()=>{},calls=0,cancels=0,leaseCalls=0;
+ let scope=true,pin=true,enabled=true,dead=false,hook=()=>{},leaseHook=()=>{},groundHook=()=>{},calls=0,cancels=0,leaseCalls=0;
  const n={getScene:()=>scene,isEnabled:()=>enabled,isDisposed:()=>dead,position:{x:4,y:1,z:5,set(x,y,z){Object.assign(this,{x,y,z});}},rotation:{y:0}};
  const p={id:'iris',node:n,c:{},s:{itineraryRoute:'keep'},y:1,clip:'idle',anim:{setActive(){},play(){}}},people=new Map([['iris',p]]),item={position:[4,1,5]},items=new Map([['iris',item]]);
  let proposal={phase:'entry',identity:n,movement:{clip:'walk',x:4.08,z:5,yaw:1}};
@@ -24,9 +24,9 @@ function fixture({optIn=true,realCoordinator=false}={}){
  }
  const sourceOwnership=optIn?{sourceLeaseFor(q){leaseCalls++;assert.equal(q.identity,n);assert.equal(q.controller,g);assert.equal(q.session,session);leaseHook();if(realCoordinator)return coordinator.sourceLeaseFor(q);assert.equal(q.user,'pilot');return token;}}:null;
  if(realCoordinator&&sourceOwnership)sourceOwnership.cancel=t=>coordinator.cancel(t);
- const deps={sourceOwnership,root,self,scene,retirementScopeCurrent:()=>scope,sourceSuppressed:()=>false,people,items,where:{quarter:'oldtown'},mountedSession:session,mountedUser:user,gatePinned:()=>pin,cfg:{speed:1},yAt:()=>2};
+ const deps={sourceOwnership,root,self,scene,retirementScopeCurrent:()=>scope,sourceSuppressed:()=>false,people,items,where:{quarter:'oldtown'},mountedSession:session,mountedUser:user,gatePinned:()=>pin,cfg:{speed:1},yAt:()=>{groundHook();return 2;}};
  const advance=new Function(...Object.keys(deps),body+'return advanceMountedGateSource;')(...Object.values(deps));
- return {n,p,item,root,people,user,reclaim,setPending:v=>pending=v,leaseCalls:()=>leaseCalls,advance:()=>advance(p,.08),calls:()=>calls,cancels:()=>cancels,hook:f=>hook=f,leaseHook:f=>leaseHook=f,scope:v=>scope=v,pin:v=>pin=v,enabled:v=>enabled=v,dead:v=>dead=v,proposal:v=>proposal=v};
+ return {n,p,item,root,people,user,reclaim,setPending:v=>pending=v,leaseCalls:()=>leaseCalls,advance:()=>advance(p,.08),calls:()=>calls,cancels:()=>cancels,hook:f=>hook=f,leaseHook:f=>leaseHook=f,groundHook:f=>groundHook=f,scope:v=>scope=v,pin:v=>pin=v,enabled:v=>enabled=v,dead:v=>dead=v,proposal:v=>proposal=v};
 }
 test('opt-in mounted frame applies the controller proposal and preserves itinerary',()=>{
  const f=fixture();assert.equal(f.advance(),true);assert.equal(f.n.position.x,4.08);assert.equal(f.n.position.y,2);assert.equal(f.n.rotation.y,1);assert.equal(f.p.s.x,4.08);assert.equal(f.p.s.itineraryRoute,'keep');assert.equal(f.item.position[0],4.08);assert.equal(f.p.clip,'walk');assert.equal(f.calls(),1);
@@ -79,6 +79,25 @@ test('refused owned cancellation never falls back to raw controller release',()=
  f.proposal({phase:'entry',identity:f.n,movement:{clip:'walk',x:5,z:5,yaw:0}});
  assert.equal(f.advance(),false);assert.equal(f.n.position.x,4);assert.equal(f.cancels(),0);
  assert.equal(f.reclaim(),null);
+});
+
+
+test('source ground callback revocation cannot commit a physical checkpoint step',()=>{
+ for(const change of [f=>f.scope(false),f=>f.user.uid='other',f=>f.pin(false),f=>f.people.set('iris',{node:{}})]){
+  const f=fixture();f.groundHook(()=>change(f));assert.equal(f.advance(),false);
+  assert.equal(f.calls(),1);assert.equal(f.cancels(),1);assert.equal(f.n.position.x,4);
+  assert.equal(f.n.position.y,1);assert.equal(f.n.rotation.y,0);assert.equal(f.item.position[0],4);
+ }
+});
+test('source ground callback must not overwrite a competing physical position',()=>{
+ const f=fixture();f.groundHook(()=>{f.n.position.x=4.02;});
+ assert.equal(f.advance(),false);assert.equal(f.cancels(),1);assert.equal(f.n.position.x,4.02);
+ assert.equal(f.n.position.y,1);assert.equal(f.n.rotation.y,0);assert.equal(f.item.position[0],4);
+});
+test('source ground revocation preserves a settlement that refuses cancellation',()=>{
+ const f=fixture({realCoordinator:true});f.groundHook(()=>{f.setPending(true);f.pin(false);});
+ assert.equal(f.advance(),false);assert.equal(f.calls(),1);assert.equal(f.cancels(),0);
+ assert.equal(f.n.position.x,4);assert.equal(f.reclaim(),null);
 });
 
 
