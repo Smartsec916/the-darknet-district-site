@@ -15,11 +15,14 @@
   solids.push(hull('gate',0,-5.45,2.9,.23,2.65));
   for(const camp of [attacker,'siege'])for(const {tool,x,z} of stores(camp))solids.push(hull(camp+'-'+tool,x,z,1.28,.46,.83));
   const interactions=[];
-  const add=(id,label,x,z,range=2.2)=>interactions.push(spot('castle-'+id,label,x,z,range));
-  for(const {tool,x,z} of stores(role))add(tool,tool==='arrows'?'REFILL QUIVER':'TAKE '+tool.toUpperCase(),x,z);
-  towers.forEach(([x,z],i)=>{solids.push(hull('tower-'+i,x,z,1.6,2,4));if(attack)add('tower-'+i,'PUSH SIEGE TOWER',x,z-1.25);});
+  const add=(id,label,x,z,range=2.2)=>{
+   const item=spot('castle-'+id,label,x,z,range);
+   interactions.push(item);return item;
+  };
+  for(const {tool,x,z} of stores(role))add(tool,tool==='arrows'?'REFILL QUIVER':'TAKE '+tool.toUpperCase(),x,z).targetSolid='castle-'+role+'-'+tool;
+  towers.forEach(([x,z],i)=>{solids.push(hull('tower-'+i,x,z,1.6,2,4));if(attack)add('tower-'+i,'PUSH SIEGE TOWER',x,z-1.25).targetSolid='castle-tower-'+i;});
   for(const [side,[x,z]] of Object.entries(battery)){
-   solids.push(hull('catapult-'+side,x,z,1.5,2.1,1.5));if(side===(attack?'attack':'defend'))add('catapult','LAUNCH CATAPULT',x,z,3);
+   solids.push(hull('catapult-'+side,x,z,1.5,2.1,1.5));if(side===(attack?'attack':'defend'))add('catapult','LAUNCH CATAPULT',x,z,3).targetSolid='castle-catapult-'+side;
   }
   if(attack)add('ram','PICK UP RAM',-5,-27);
   return {solids,interactions};
@@ -31,7 +34,7 @@
   const node=(name,x,y,z,parent=root)=>{const n=new B.TransformNode('siege-'+name,k.scene);n.parent=parent;n.position.set(x,y,z);return n;};
   function part(parent,shape,size,p,m,rot=[0,0,0]){
    const mesh=shape==='box'?B.MeshBuilder.CreateBox('siege-detail',{width:size[0],height:size[1],depth:size[2]},k.scene):
-    B.MeshBuilder.CreateCylinder('siege-detail',{diameterBottom:size[0],height:size[1],diameterTop:size[2],tessellation:12},k.scene);
+    B.MeshBuilder.CreateCylinder('siege-detail',{diameterBottom:size[0],height:size[1],diameterTop:size[2],tessellation:size[0]>.7?40:16},k.scene);
    mesh.parent=parent;mesh.position.set(...p);mesh.rotation.set(...rot);mesh.material=m;mesh.isPickable=false;return mesh;
   }
   const box=(n,s,p,m=wood,r)=>part(n,'box',s,p,m,r),round=(n,s,p,m=iron,r)=>part(n,'round',s,p,m,r);
@@ -75,18 +78,40 @@
   const camp=node('camp-awning',-9,0,-30.4);
   for(const x of [-3.8,3.8])for(const z of [-1.3,1.3])box(camp,[.1,2.45,.1],[x,1.22,z]);
   for(const sign of [-1,1])box(camp,[8.2,.12,1.65],[0,2.64,sign*.73],cloth,[sign*.38,0,0]);
+  const steel=k.material('siege-edge',{hex:'#aeb9c0',spec:.62});
   function model(tool,parent){
    const n=node(tool,0,0,0,parent);
-   if(tool==='sword'){box(n,[.085,.76,.04],[0,.38,0],iron);round(n,[.09,.17,0],[0,.845,0],iron);box(n,[.33,.06,.08],[0,-.015,0],brass);round(n,[.065,.21,.065],[0,-.15,0],wood);}
-   if(tool==='shield'){round(n,[.76,.1,.81],[0,.16,0],wood,[Math.PI/2,0,0]);round(n,[.21,.15,.17],[0,.16,.07],brass,[Math.PI/2,0,0]);}
+   if(tool==='sword'){
+    box(n,[.078,.76,.034],[0,.38,0],steel);
+    box(n,[.024,.62,.037],[0,.34,0],iron);
+    round(n,[.081,.18,0],[0,.85,0],steel);
+    box(n,[.31,.042,.067],[0,-.015,0],brass);
+    for(const sign of [-1,1])box(n,[.067,.042,.068],[sign*.17,-.003,0],brass,[0,0,sign*.38]);
+    round(n,[.064,.21,.06],[0,-.14,0],wood);
+    round(n,[.076,.057,.088],[0,-.255,0],brass);
+   }
+   if(tool==='shield'){
+    const face=[Math.PI/2,0,0];
+    round(n,[.83,.08,.83],[0,.16,0],brass,face);
+    round(n,[.79,.09,.79],[0,.16,0],iron,face);
+    round(n,[.72,.1,.72],[0,.16,0],wood,face);
+    round(n,[.27,.115,.27],[0,.16,0],brass,face);
+    round(n,[.23,.15,.23],[0,.16,0],iron,face);
+    for(const sign of [-1,1])round(n,[.18,.047,.12],[0,.16,sign*.095],brass,[sign*Math.PI/2,0,0]);
+    for(let i=0;i<12;i++){
+     const a=i*Math.PI/6;
+     round(n,[.022,.104,.022],[.378*Math.cos(a),.16+.378*Math.sin(a),0],brass,face);
+    }
+   }
    if(tool==='bow'){for(const sign of [-1,1]){box(n,[.06,.48,.055],[.06,sign*.22,0],wood,[0,0,-sign*.25]);box(n,[.045,.32,.05],[.17,sign*.60,0],wood,[0,0,-sign*.45]);}box(n,[.012,1.46,.014],[.24,0,0],brass);}
    if(tool==='arrows'){round(n,[.21,.49,.24],[0,-.02,0],wood);for(let i=0;i<4;i++)box(n,[.024,.62,.024],[i*.042-.06,.28,.02],brass);}
    if(tool==='ram'){round(n,[.34,1.7,.34],[0,0,0],wood,[Math.PI/2,0,0]);for(const z of [-.68,.68])round(n,[.38,.21,.38],[0,0,z],iron,[Math.PI/2,0,0]);}
    return n;
   }
-  for(const {tool,x,z} of [...stores(attacker),...stores('siege')]){
+  const rackItems=new Map();
+  for(const camp of [attacker,'siege'])for(const {tool,x,z} of stores(camp)){
    const rack=node('rack',x,0,z);box(rack,[1.28,.13,.46],[0,.69,0]);for(const dx of [-.46,.46])box(rack,[.095,.66,.36],[dx,.33,0]);
-   const item=model(tool,rack);item.position.y=tool==='bow'?1.44:.99;
+   const item=model(tool,rack);if(camp===role)rackItems.set(tool,item);item.position.y=tool==='bow'?1.44:.99;
   }
   const gate=node('gate',0,0,-5.45);for(let i=-4;i<=4;i++)box(gate,[.3,2.53,.17],[i*.315,1.265,0]);for(const y of [.4,1.85])box(gate,[2.82,.12,.24],[0,y,0],iron);
   for(const x of [-1.28,-.94,-.61,-.26,.26,.61,.94,1.28])for(const y of [.4,1.85])
@@ -133,20 +158,41 @@
     if(merged){merged.setParent(assembly);merged.isPickable=false;}
    }
   }
-  const held=node('held',0,0,0);let hand=null,equipped='',arrows=8,cooldown=0,guard=0,volley=0,warning=false,gateHP=3,campHP=3,bonus=0;
+  const held=node('held',0,0,0);let hand=null,offhand=null,equipped='',arrows=8,cooldown=0,guard=0,volley=0,warning=false,gateHP=3,campHP=3,bonus=0;
   const flights=[],travel=[0,0],side=attack?'attack':'defend';
   function overlay(g,w,h){
-   g.save();g.font='14px sans-serif';g.fillStyle='rgba(12,16,20,.82)';g.fillRect(16,h-99,Math.min(382,w-32),54);
-   g.fillStyle='#f0e4c9';g.fillText((attack?'Attacker':'Defender')+'   ·   '+(equipped||'Choose equipment at your rack')+(equipped==='bow'?'   ·   '+arrows+' arrows':''),27,h-77);
+   g.save();g.translate(0,-84);g.font='14px sans-serif';g.fillStyle='rgba(12,16,20,.82)';g.fillRect(16,h-99,Math.min(382,w-32),54);
+   g.fillStyle='#f0e4c9';g.fillText((attack?'Attacker':'Defender')+'   ·   '+([equipped,offhand&&'shield'].filter(Boolean).join(' + ')||'Press E at your equipment rack')+(equipped==='bow'?'   ·   '+arrows+' arrows':''),27,h-77);
    const objective=attack?(gateHP?'Gate integrity '+gateHP+'/3':'Gate breached'):(campHP?'Camp standard '+campHP+'/3':'Field standard captured');
-   g.fillText(warning?'Incoming volley · guard or move':guard?'Guard raised':objective,27,h-56);g.restore();
+   g.fillText(guard?'Guard raised':warning?'Incoming volley · guard or move':objective+(equipped==='sword'?'   ·   LMB swing':'')+(offhand?'   ·   RMB guard':''),27,h-56);g.restore();
   }
   const active=()=>typeof walkingLocation!=='undefined'&&walkingLocation?.id==='vr-suite'&&typeof walker!=='undefined'&&walker;
   const say=t=>announce(t);
   function equip(tool){
+   const shield=tool==='shield';
+   const returning=shield?!!offhand:equipped===tool;
    if(equipped==='ram')ramStand.setEnabled(true);
-   hand?.dispose();equipped=tool;hand=model(tool,held);if(tool==='ram')ramStand.setEnabled(false);
-   say(tool==='ram'?'Ram lifted. Use Fire at the gate, or interact with the ram to set it down.':tool==='bow'?'Bow equipped. Use Fire to loose an arrow.':tool==='shield'?'Shield equipped. Use Fire to guard.':'Sword equipped. Use Fire to swing.');
+   if(!shield||equipped!=='sword'){
+    hand?.dispose();hand=null;equipped='';
+    if(!shield&&!returning){equipped=tool;hand=model(tool,held);}
+   }
+   if(shield||tool==='bow'||tool==='ram'){
+    offhand?.dispose();offhand=null;guard=0;
+    if(shield&&!returning)offhand=model('shield',held);
+   }
+   if(tool==='ram')ramStand.setEnabled(false);
+   for(const [name,item] of rackItems){
+    if(name==='arrows')continue;
+    const taken=name==='shield'?!!offhand:equipped===name;
+    item.setEnabled(!taken);
+    const spot=walkingLocation.interactions.find(s=>s.id==='vr-castle-'+name);
+    if(spot)spot.label=(taken?'RETURN ':'TAKE ')+name.toUpperCase();
+   }
+   say(returning?'Equipment returned.':shield?'Shield equipped. Right-click to guard.':tool==='sword'?'Sword equipped. Left-click to swing.':tool==='ram'?'Ram lifted. Use Fire at the gate.':'Bow equipped. Use Fire to loose an arrow.');
+  }
+  function block(){
+   if(!offhand||!active())return;
+   guard=2.5;say('Shield raised.');
   }
   function damage(power){
    if(attack){if(!gateHP)return;gateHP=Math.max(0,gateHP-power);if(!gateHP){gate.setEnabled(false);keepFlag.setEnabled(false);const h=walkingLocation.solids.find(s=>s.id==='castle-gate');if(h)h.open=true;}say(gateHP?'Gate integrity '+gateHP+'/3.':'Gate breached. The courtyard is open.');}
@@ -158,9 +204,9 @@
   }
   const target=()=>attack?[0,1.6,-5.7]:[5.4,1.7,-18.5];
   function fire(){
-   const w=active();if(!w||!equipped||cooldown>0)return;
+   const w=active();if(!w||cooldown>0)return;if(!equipped)return block();
    cooldown=.45;bonus=.28;
-   if(equipped==='shield'){guard=2;say('Shield raised.');return;}
+   guard=0;
    const bow=equipped==='bow';if(bow&&!arrows){say('Quiver empty. Refill at your equipment rack.');return;}if(bow)arrows--;
    const dir=[Math.sin(w.yaw)*Math.cos(w.pitch),-Math.sin(w.pitch),Math.cos(w.yaw)*Math.cos(w.pitch)],t=target();
    // Resolve against simulation props only. Stop the trace at intervening castle walls and rocks.
@@ -185,17 +231,30 @@
   function tick(dt){
    const w=active();if(!w||mode!=='walking')return;
    cooldown=Math.max(0,cooldown-dt);guard=Math.max(0,guard-dt);bonus=Math.max(0,bonus-dt);
-   if(hand){const offset=equipped==='shield'&&guard ? .13 : .36;held.position.set(w.x+.72*Math.sin(w.yaw)+offset*Math.cos(w.yaw),w.y-.44+.13*Math.sin(10*bonus),w.z+.72*Math.cos(w.yaw)-offset*Math.sin(w.yaw));held.rotation.set(w.pitch,w.yaw,-.3*Math.sin(10*bonus));}
+   if(hand||offhand){
+    held.position.set(w.x,w.y,w.z);held.rotation.set(w.pitch,w.yaw,0);
+    const swing=Math.sin(Math.PI*bonus/.28);
+    if(hand){
+     const sword=equipped==='sword';
+     hand.position.set(.35-.25*swing,-.32+.12*swing,equipped==='ram'?1.05:.76);
+     hand.scaling.setAll(sword ? .78 : 1);
+     hand.rotation.set(sword ? .48+swing : 0,0,sword?-.16+.8*swing:0);
+    }
+    if(offhand){
+     offhand.scaling.setAll(.76);
+     offhand.position.set(guard?-.26:-.5,guard?-.35:-.48,.87);
+    }
+   }
    const ramSpot=walkingLocation.interactions.find(s=>s.id==='vr-castle-ram');if(ramSpot){ramSpot.position[0]=equipped==='ram'?w.x:ramStand.position.x;ramSpot.position[2]=equipped==='ram'?w.z:ramStand.position.z;ramSpot.label=equipped==='ram'?'SET DOWN RAM':'PICK UP RAM';}
    engines.forEach((e,i)=>{if(!travel[i])return;const n=Math.min(travel[i],dt*2);travel[i]-=n;e.position.z+=n;
     const h=walkingLocation.solids.find(s=>s.id==='castle-tower-'+i),p=walkingLocation.interactions.find(s=>s.id==='vr-castle-tower-'+i);if(h)h.position[2]=e.position.z;if(p){p.position[2]=e.position.z-1.25;if(e.position.z>=-6.651){p.label='CROSS TOWER BRIDGE';bridges[i].rotation.x=0;}}});
    for(let i=flights.length-1;i>=0;i--){const f=flights[i],t=Math.min(1,(f.time+=dt)/f.duration);f.m.position.set(...f.from.map((v,j)=>v+(f.to[j]-v)*t+(j===1?4*f.arc*t*(1-t):0)));if(f.arm)f.arm.rotation.x=-.42+1.15*Math.sin(Math.PI*t);if(t===1){f.m.dispose();flights.splice(i,1);f.finish();}}
    // An arcade volley challenges a player who carries equipment into the open approach.
-   if(equipped&&gateHP&&campHP&&((Math.abs(w.x)<6&&w.z<-7&&w.z>-16)||(!attack&&Math.abs(w.x)<2&&w.z>-3&&w.z<2))){volley+=dt;if(volley>=5&&!warning){warning=true;say('Incoming volley · raise a shield or leave the approach.');}
+   if((equipped||offhand)&&gateHP&&campHP&&((Math.abs(w.x)<6&&w.z<-7&&w.z>-16)||(!attack&&Math.abs(w.x)<2&&w.z>-3&&w.z<2))){volley+=dt;if(volley>=5&&!warning){warning=true;say('Incoming volley · raise a shield or leave the approach.');}
     if(volley>=7){if(guard)say('Volley blocked.');else{w.x=attack?spawn[0]:0;w.z=attack?spawn[2]:1.7;say('Volley hit · back at your starting point.');}volley=0;warning=false;}}
    else{volley=0;warning=false;}
   }
-  return {tick,interact,fire,overlay};
+  return {tick,interact,fire,block,overlay};
  }
  const api={spawn,layout,build,rocks};globalThis.VoidVRCastle=api;if(typeof module==='object')module.exports=api;
 })();
