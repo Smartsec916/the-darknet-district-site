@@ -411,8 +411,15 @@
     }
     if(requestedStaff.size<3){staff('nia',2,time);staff('lyra',0,time);staff('raze',1,time);}
     const actor=givers[0];
+    const speaking=actor&&typeof speech!=='undefined'&&speech?.scene!=='transmission'&&
+     speech?.lines?.some(line=>line.who===NIA.id||line.actor===actor.holder);
+    if(speaking){
+     const [x,z]=east.toLocal(walker.x,walker.z),p=actor.holder.position;
+     actor.holder.rotation.y=Math.atan2(x-p.x,z-p.z);
+     if(actor.clip!==actor.clips.get('Waiting'))play(actor,'Waiting',true);
+    }
     if(typeof mode!=='undefined'&&mode!=='walking')return;
-    if(actor){
+    if(actor&&!speaking){
      const [x,z]=east.toLocal(walker.x,walker.z);
      if(!welcome(actor,x,z,dt))serve(actor,dt);
      const p=actor.holder.position,item=typeof walkingLocation!=='undefined'&&walkingLocation?.interactions?.find(i=>i.id===NIA.action);

@@ -89,7 +89,12 @@
   }catch(e){a.node?.dispose();a.model?.dispose();a.node=null;a.model=null;a.retry=performance.now()+15000;}
   finally{a.loading=false;}
  }
+ function stand(a){
+  if(!a?.walk?.isPlaying)return;
+  a.walk.goToFrame(a.walk.from);a.walk.pause();
+ }
  function offer(a){
+  stand(a);
   const who='warflying-seller-'+a.id;
   characters[who]={name:'WarFlying salesperson',role:'WARFLYING SCANNING UNIT'};
   const line=s=>({who,actor:a.node,text:s.replace(/^\[[^\]]+\]\s*/,'')});
@@ -134,15 +139,18 @@
   ready=updateClock(loc,count,blocked||districtAlley||(loc?.id==='neochinatown'&&loc.area!=='street'),player,dt);
   if(typeof state!=='undefined'&&state?.story?.flags?.adminWarFlyingKnown)root.VoidAdminWarFlying?.sync(state.story.flags);
   if(typeof walkingLocation==='undefined'||!walkingLocation||!root.VoidBabylon?.scene){remove();return;}
-  if(typeof state==='undefined'||!state?.story?.flags||installed(state)){remove();return;}
+  if(typeof state==='undefined'||!state?.story?.flags){remove();return;}
   const location=walkingLocation,scene=root.VoidBabylon.scene;
   if(cast&&(cast.location!==location||cast.scene!==scene||scene.isDisposed))remove();
-  if(mode!=='walking'||!walker||root.VoidPersonalDevice?.isOpen||document.querySelector('dialog[open]'))return;
+  // Keep the same actor through the menu and the final line, even after purchase.
+  if(cast?.node&&typeof speech!=='undefined'&&speech?.lines?.some(line=>line.actor===cast.node)){stand(cast);return;}
+  if(installed(state)){remove();return;}
+  if(blocked){stand(cast);return;}
+  if(!walker)return;
   if(location.id!=='neochinatown'&&location.id!=='planet-low-quay'){remove();return;}
   const quay=location.id==='planet-low-quay';
   const quayFirst=quay&&!state.story.flags.warflyingQuayOffered;
-  if(quayFirst){if(blocked)return;}
-  else if(!api.canApproach()){if(cast?.armed)remove();return;}
+  if(!quayFirst&&!api.canApproach()){if(cast?.armed)remove();return;}
   if(!quay&&(location.area!=='street'||!cityOfferDue(state,root.VoidMainStory.NUMBERS))){remove();return;}
   if(!cast){
    const start=quay?STATION:approachPoint(location);
@@ -168,7 +176,7 @@
    }
   }
   if(moving||approach)a.node.rotation.y=Math.atan2(dx,dz);
-  if(moving&&!a.walk?.isPlaying)a.walk?.play(true);else if(!moving&&a.walk?.isPlaying){a.walk.goToFrame(a.walk.from);a.walk.pause();}
+  if(moving&&!a.walk?.isPlaying)a.walk?.play(true);else if(!moving)stand(a);
   if(approach&&d<2.4&&root.VoidFactionAsk&&!root.VoidExplorer.blocked((walker.x+a.x)/2,(walker.z+a.z)/2,location))offer(a);
  };
 })(globalThis);

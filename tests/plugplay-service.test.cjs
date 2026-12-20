@@ -19,7 +19,7 @@ test('Plug & Play serves three booths, greets once per visit and keeps TALK on N
  }};
  t.after(()=>{
   for(const resource of owned)resource.dispose();
-  engine.dispose();delete global.walkingLocation;delete global.VoidAssets;delete global.VoidQuayStoryFreight;
+  engine.dispose();delete global.speech;delete global.walkingLocation;delete global.VoidAssets;delete global.VoidQuayStoryFreight;
  });
  const staff=club.local.diningStaff({B,scene,owned,parent,Y:0,mat:()=>new B.StandardMaterial('tray',scene)},false);
  let time=0;
@@ -33,6 +33,13 @@ test('Plug & Play serves three booths, greets once per visit and keeps TALK on N
  const {hosts,givers,dishes}=staff.state,[nia]=givers;
  assert.equal(hosts.length,2);
  const distance=()=>Math.hypot(nia.holder.position.x-27,nia.holder.position.z-371);
+ tick(27,.3);
+ const at=nia.holder.position.clone();
+ global.speech={lines:[{who:'nia'}]};
+ tick(27,12);
+ assert.equal(nia.clip,nia.clips.get('Waiting'));
+ assert.ok(nia.holder.position.equals(at));
+ global.speech=null;
  tick(27,6);
  assert.ok(distance()>1.4&&distance()<1.7);
  assert.deepEqual([item.position[0],item.position[2]],club.east.toWorld(nia.holder.position.x,nia.holder.position.z));

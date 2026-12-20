@@ -72,3 +72,35 @@ test('an approach encounter is used up only after its approach lines have been s
  const spoken=game.indexOf('await lines(run,node.id,node.id,run.signal,announce,rows);'),used=game.indexOf('conditions.consumeOnApproach');
  assert.ok(spoken>0&&used>spoken,'consumed after the lines');assert.equal(game.split('conditions.consumeOnApproach').length,2,'one place consumes it');
 });
+
+for(const city of [false,true])test((city?'City':'Station')+' seller stops on the first line and stays for the purchase reply',async()=>{
+ const walk={name:'Walking',from:0,start(){},goToFrame(f){this.frame=f;},pause(){this.isPlaying=false;},play(){this.isPlaying=true;this.frame=17;}};
+ let actor,choices,disposed=false;
+ const game={
+  state:{credits:50,story:{flags:{br_eyes:true}},universe:{missions:{}}},
+  VoidMainStory:{NUMBERS:{2:'eyes'}},VoidBabylon:{scene:{}},walker:{x:city?0:-9,z:city?0:288},mode:'walking',
+  walkingLocation:city?{id:'neochinatown',area:'street'}:{id:'planet-low-quay'},characters:{},performance,
+  document:{querySelector:()=>null},VoidExplorer:{blocked:()=>false},save(){},
+  BABYLON:{TransformNode:class{position={set(x,y,z){Object.assign(this,{x,y,z});}};rotation={};dispose(){disposed=true;}}},
+  VoidAssets:{async loadContainer(){return {instantiateModelsToScene:()=>({rootNodes:[],animationGroups:[walk]}),dispose(){}};},ownInstance(){}},
+  VoidDeviceV1:{restore:()=>({}),install:(_,id)=>id,write(flags,d){flags.deviceApps=d.apps;}},
+  VoidFactionAsk(lines,options){
+   assert.equal(walk.isPlaying,false);assert.equal(walk.frame,0);
+   actor=lines[0].actor;choices=options;game.speech={lines};
+  },
+  talk(_,lines){game.speech={lines};}
+ };
+ vm.runInNewContext(source,game);
+ const tick=()=>game.VoidWarFlyingSellers.tick(.25);
+ for(let i=0;i<230&&!choices;i++){
+  if(city)game.walker.x+=.1;
+  tick();await Promise.resolve();
+ }
+ assert.ok(actor);
+ const at={...actor.position};
+ for(let i=0;i<32;i++)tick();
+ assert.deepEqual(actor.position,at);assert.equal(disposed,false);
+ choices[0].run();tick();assert.equal(game.state.credits,25);
+ assert.equal(disposed,false);assert.equal(walk.isPlaying,false);
+ game.speech=null;tick();assert.equal(disposed,true);
+});
