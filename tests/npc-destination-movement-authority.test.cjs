@@ -4,8 +4,8 @@ const source=require('node:fs').readFileSync(require.resolve('../void-runner/ncz
 const a=source.indexOf(' function createReservedDestinationTransfer('),b=source.indexOf(' // Renderer-side scene evidence',a);
 assert.ok(a>=0&&b>a);
 const body=source.slice(a,b);
-function fixture({legacy=false,invalid=false}={}){
- const session={},actor='iris',identity={},sourceController={},destinationIdentity={},registry={},controller={},proof={},receipt={},settlement={},successor={};
+function fixture({legacy=false,invalid=false,scopeSession=null,scopeRegistry=null,movementPolicy=null}={}){
+ const session=scopeSession||{},actor='iris',identity={},sourceController={},destinationIdentity={},registry=scopeRegistry||{},controller={},proof={},receipt={},settlement={},successor={};
  const owner={account:'pilot',session,actor,identity,controller:sourceController};
  const scope={account:'pilot',session,actor,sourceIdentity:identity,sourceController};
  let allowed=true,pending=true,prepare=null,hook=()=>{},reads=0,policyCalls=0;
@@ -24,7 +24,7 @@ function fixture({legacy=false,invalid=false}={}){
  const binding={sourceDriver,ledger,transfer:false,revokePreparation(){hit('revoke');}};
  const factory=new Function('controllerMounts','registryBindings',body+'return createReservedDestinationTransfer;')(new Map([[controller,binding]]),new Map([[registry,{ledger,account:'pilot',session}]]));
  const pump=factory({sourceDriver,controller,registry,sourceActors:{retireSource(){},restoreSource(){}},
-  ...(legacy?{}:{movementCurrent:invalid?null:()=>{policyCalls++;return allowed;}})});
+  ...(legacy?{}:{movementCurrent:invalid?null:()=>{policyCalls++;return movementPolicy?movementPolicy():allowed;}})});
  return {pump,events,mount,successor,deny:()=>allowed=false,hook:f=>hook=f,complete:()=>pending=false,
   prepare:p=>prepare=p,policyCalls:()=>policyCalls,reads:()=>reads};
 }
@@ -93,3 +93,53 @@ test('physical destination step rechecks permission after collision, position an
   assert.equal(p.x,moves ? .12 : 0,when);assert.equal(p.z,0,when);assert.equal(!!result,moves,when);
  }
 });
+
+ // Cross-module contract: the real completed-mount lifecycle supplies a
+ // revocable, exact-generation permission to the real destination pump.
+ // This fixture is intentionally not the production scheduler or renderer.
+ const O=require('../void-runner/ncz-npc-ownership.js');
+ function completedMountFixture(){
+  const session={},registry={retainSettled(){},observe(){},dispose(){},retainedOwner(){}};
+  let allowed=true;
+  const life=O.createStreetOwnershipLifecycle({createDestinationRegistry:()=>registry,
+   authorizeCompletedMount:()=>allowed});
+  function mount(){
+   let disposed=false,options;
+   const made={isGateSourceDisposed:()=>disposed,disposedGateSourcesPending:()=>false,reconcileDisposedGateSources(){}};
+   const pair=life.mountPair('pilot',session,o=>{options=o;return {made,dispose(){disposed=true;}};});
+   return {pair,read:options.readCompletedMountGeneration,authorize:()=>life.authorizeMountedPair(pair,{})};
+  }
+  return {session,registry,mount,deny:()=>allowed=false,allow:()=>allowed=true};
+ }
+ test('real completed mount revocation during pump preparation blocks exit',async()=>{
+  const l=completedMountFixture(),m=l.mount();
+  assert.equal(m.read(),null);
+  const g=m.authorize();assert.ok(g);
+  const f=fixture({scopeSession:l.session,scopeRegistry:l.registry,movementPolicy:()=>m.read()===g.generation});
+  let resolve;f.prepare(new Promise(r=>resolve=r));
+  const work=f.pump.advance(.08,1);assert.equal(f.pump.status(),'preparing');
+  l.deny();resolve(f.mount);assert.equal(await work,'blocked');
+  assert.equal(m.read(),null);assert.ok(f.events.includes('close'));assert.ok(!f.events.includes('authorize'));
+  m.pair.dispose();
+ });
+ test('replacement completed mount cannot revive an old generation-bound pump',async()=>{
+  const l=completedMountFixture(),m=l.mount(),g=m.authorize();assert.ok(g);
+  const old=fixture({scopeSession:l.session,scopeRegistry:l.registry,movementPolicy:()=>m.read()===g.generation});
+  m.pair.dispose();const next=l.mount(),n=next.authorize();assert.ok(n);assert.ok(n.generation>g.generation);
+  assert.equal(m.read(),null);assert.equal(next.read(),n.generation);
+  assert.equal(await old.pump.advance(.08,1),'blocked');assert.deepEqual(old.events,['revoke']);assert.equal(old.reads(),0);
+  const fresh=fixture({scopeSession:l.session,scopeRegistry:l.registry,movementPolicy:()=>next.read()===n.generation});
+  assert.equal(await fresh.pump.advance(.08,1),'crossing');
+  next.pair.dispose();
+ });
+ test('real completed mount revocation after receipt consumption preserves settlement',async()=>{
+  const l=completedMountFixture(),m=l.mount(),g=m.authorize();assert.ok(g);
+  const f=fixture({scopeSession:l.session,scopeRegistry:l.registry,movementPolicy:()=>m.read()===g.generation});
+  assert.equal(await f.pump.advance(.08,1),'crossing');
+  assert.equal(await f.pump.advance(.08,2),'settling');
+  l.deny();assert.equal(m.read(),null);
+  const reads=f.policyCalls();assert.equal(f.pump.requestStop(),false);
+  f.complete();assert.equal(await f.pump.advance(.08,3),'retained');
+  assert.equal(f.pump.retainedOwner(),f.successor);assert.equal(f.policyCalls(),reads);
+  assert.ok(!f.events.includes('close'));m.pair.dispose();
+ });
