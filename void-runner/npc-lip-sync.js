@@ -343,6 +343,11 @@ async function checkAssignments(content,previous){
   checked.add(model);
  }}finally{scene.dispose();engine.dispose();}
 }
-const api={mouthLandmarks,labelFaceParts,stationMouth,prepareFace,assignedModels,checkAssignments,cinematic,start,systemVoice,bind,resolve,inspect,pose,preferences,configure,animate};
+// Query only explicit bindings. The dialogue resolver searches the scene once for all other aliases.
+function bound(id){
+ const nodes=registrations.get(id);
+ return nodes?.size===1?nodes.values().next().value:null;
+}
+const api={mouthLandmarks,labelFaceParts,stationMouth,prepareFace,assignedModels,checkAssignments,cinematic,start,systemVoice,bind,bound,resolve,inspect,pose,preferences,configure,animate,isSpeaking:node=>sessions.has(node)};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.VoidLipSync=api;
 })(globalThis);

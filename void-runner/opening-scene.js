@@ -210,8 +210,13 @@
    box('mara-jacket-zipper',[.025,.48,.02],[0,1.16,.222],boots,n,false);
    box('mara-mouth',[.12,.018,.015],[0,1.59,.195],boots,n,false);
    for(const side of [-1,1])box('mara-cheek',[.06,.014,.015],[side*.11,1.62,.18],jacketLight,n,false);
+   const pivot=new B.TransformNode('mara:Head',scene);pivot.parent=n;pivot.position.y=1.7;
+   for(const part of n.getChildren())if(/^mara-(head|silver-hair|hair-lock|ear|eye|brow|cheek|mouth|nose)$/.test(part.name)){
+    part.parent=pivot;part.position.y-=pivot.position.y;
+   }
+   n.metadata={...n.metadata,headPivot:pivot.name};
    return n;
-  });mara.rotation.y=Math.PI;
+  });mara.rotation.y=Math.PI;mara.metadata={...mara.metadata,character:'mara'};
   const maraCue=B.MeshBuilder.CreateTorus('mara-conversation-locus',{diameter:1.8,thickness:.017,tessellation:24},scene);add(maraCue,blue,[0,.05,0],mara,false);maraCue.isPickable=false;
   // Elias is a cyan bust projection above a case, never a physical character actor.
   bevel('projector-case',[1.8,.8,1.2],[-6,.43,-3],rust);bevel('projector-top',[1.9,.12,1.25],[-6,.9,-3],steel);sign('archive-label','ELIAS WARD / RECORDING',[-6,.68,-2.37],1.5,.28,'#77c6dc');

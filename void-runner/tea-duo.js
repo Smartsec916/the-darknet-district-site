@@ -225,7 +225,7 @@
  function configure(next){
   if(graph===next)return;
   graph=next;playlists=null;
-  if(!next){if(arrival||visiting||rec){stopSpeech();sitAll();}duo=null;rec=null;admitted=false;return;}
+  if(!next){root.VoidEncounterGame?.leaveRoom?.();if(arrival||visiting||rec){stopSpeech();sitAll();}duo=null;rec=null;admitted=false;return;}
   playlists={nomi:{},se7en:{}};
   for(const row of next.dialogue){const base=LINES[row.speaker]?.[row.pool]?.find(l=>l.id===row.id);
    (playlists[row.speaker][row.pool]??=[]).push({...base,...row,duration:row.recording?.duration||base?.duration});}
@@ -894,27 +894,31 @@
  function tick(){
   try{
    const w=where(),scene=root.VoidBabylon?.scene;
-   if(!w){admitted=false;lastRoll=0;if(duo?.inside||rec)stopSpeech();if(duo?.inside||arrival||playerSeat)sitAll();duo=null;rec=null;visiting=false;owner=null;
+   if(!w){root.VoidEncounterGame?.leaveRoom?.();admitted=false;lastRoll=0;if(duo?.inside||rec)stopSpeech();if(duo?.inside||arrival||playerSeat)sitAll();duo=null;rec=null;visiting=false;owner=null;
     if(figs.size&&(!scene||scene!==sceneRef||typeof mode!=='undefined'&&mode==='menu'))drop();return;}
    if(sceneRef&&scene!==sceneRef){stopSpeech();sitAll();drop();}
    const place_=placeOf(w),near=NEAR.includes(place_);
    if(near&&scene&&!figs.size)ensure(scene);
    for(const f of figs.values())f.node.setEnabled(near||f.post!=='sit');
    const A=ADV(),inside=place_===ROOM,now=Date.now();if(!A||!graph?.enabled)return;
-   if(spectator(w)){if(arrival||playerSeat||activity){sitAll();duo=null;rec=null;visiting=false;}return;}
+   if(spectator(w)){root.VoidEncounterGame?.leaveRoom?.();if(arrival||playerSeat||activity){sitAll();duo=null;rec=null;visiting=false;}return;}
    if(observedOwner){stopSpeech();observedOwner=null;observedLine=null;sitAll();duo=null;owner=null;}
    const present=figs.size===MEMBERS.length,guest=guestOf(w),ours=inside&&!(guest.id&&!guest.local);
    const guestKey=guest.id??'solo';
    if(!inside||owner!==null&&owner!==guestKey){if(arrival||rec||activity){stopSpeech();rec=null;sitAll();visiting=false;lastSpeaker=null;}}
    if(owner!==guestKey)ownerReady=now+1000;
    owner=inside?guestKey:null;
-   if(!inside){admitted=false;lastRoll=0;}
+   if(!ours){root.VoidEncounterGame?.leaveRoom?.();admitted=false;lastRoll=0;}
    const c=graph.conditions,cooldown=c.cooldownSeconds*1000,key='tea-duo-visit/'+(root.VoidAccount?.user?.uid||'local');
    if(historyKey!==key){historyKey=key;try{lastVisit=Number(localStorage.getItem(key))||0;}catch{lastVisit=0;}}
    const inRange=!graph.settings.entryRadius||Math.hypot(w.x-door()[0],w.z-door()[1])<=graph.settings.entryRadius;
    if(ours&&inRange&&present&&!admitted&&!arrival&&now>=ownerReady&&now>=lastRoll&&now-lastVisit>=cooldown&&(c.repeatable||!lastVisit)){
-    lastRoll=now+c.intervalSeconds*1000;
-    if(Math.random()*100<c.chance){admitted=true;arrival={index:0,sounded:false};lastVisit=now;try{localStorage.setItem(key,String(now));}catch{}}
+    const admit=()=>{admitted=true;arrival={index:0,sounded:false};lastVisit=Date.now();try{localStorage.setItem(key,String(lastVisit));}catch{}};
+    if(!root.VoidEncounterGame?.active){
+     if(Math.random()*100>=c.chance)lastRoll=now+c.intervalSeconds*1000;
+     else if(!root.VoidEncounterGame?.enterRoom){admit();}
+     else if(root.VoidEncounterGame.enterRoom(graph,admit))lastRoll=now+c.intervalSeconds*1000;
+    }
    }
    let ready=!!arrival&&driveArrival(guest);
    if(!ours&&ready&&arrival?.index<MEMBERS.length){arrival.sounded=true;ready=false;}
@@ -989,5 +993,11 @@
   });
   return head;
  }
- root.VoidTeaDuo={...pure,configure,get nearby(){const w=where();return !!w&&NEAR.includes(placeOf(w));},attachGaze,get ready(){return figs.size===MEMBERS.length;},get available(){return !missing;},figure:id=>figs.get(id)||null,get state(){return duo;},get memory(){return memory;},get speaking(){return rec?{id:rec.id,text:rec.text}:null;},tick,perform,guestNear,playerStep,standPlayer,leaveSeat,get seated(){return !!playerSeat;},get activity(){return activity?.kind||null;},get rounds(){return duo?duo.rounds:0;}};
+ function cancelVisit(){stopSpeech();sitAll();admitted=false;duo=null;rec=null;visiting=false;}
+ function canAdmit(expected){
+  const w=where();if(!w||placeOf(w)!==ROOM||graph!==expected||!graph.enabled||spectator(w))return false;
+  const guest=guestOf(w);
+  return (!guest.id||guest.local)&&(!graph.settings.entryRadius||Math.hypot(w.x-door()[0],w.z-door()[1])<=graph.settings.entryRadius);
+ }
+ root.VoidTeaDuo={...pure,configure,cancelVisit,canAdmit,get nearby(){const w=where();return !!w&&NEAR.includes(placeOf(w));},attachGaze,get ready(){return figs.size===MEMBERS.length;},get available(){return !missing;},figure:id=>figs.get(id)||null,get state(){return duo;},get memory(){return memory;},get speaking(){return rec?{id:rec.id,text:rec.text}:null;},tick,perform,guestNear,playerStep,standPlayer,leaveSeat,get seated(){return !!playerSeat;},get activity(){return activity?.kind||null;},get rounds(){return duo?duo.rounds:0;}};
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -515,6 +515,11 @@
  }
  function validate(encounter,{sounds=true}={}){
   const errors=[...dialogueProblems(encounter||{}),...animationSpeedProblems(encounter),...castProblems(encounter),...(sounds?soundProblems(encounter):[])],nodes=encounter?.nodes;
+  const {afterEncounter,afterOutcome}=encounter?.conditions||{};
+  if((afterEncounter||afterOutcome)&&(!npcId(afterEncounter)||!npcId(afterOutcome)||afterEncounter===encounter.id))
+   errors.push('Choose another encounter ID and one of its ending IDs.');
+  const gap=encounter?.conditions?.betweenSeconds;
+  if(gap!==undefined&&(!Number.isInteger(gap)||gap<0||gap>86400))errors.push('Use 0 to 86400 seconds between encounters.');
   const limit=encounter?.conditions?.dailyLimit;
   if(limit!==undefined&&limit!==0.5&&(!Number.isInteger(limit)||limit<0||limit>1000))
    errors.push('Use 0.5 for every other game day or a whole number from 0 to 1000.');
