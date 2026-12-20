@@ -300,7 +300,8 @@ update=function(dt){
  }
  const showMission=['play','walking'].includes(mode)&&!globalThis.VoidFlightSkirmish?.active;
  const tracked=showMission?VoidMissions.tracked(state,C):null;
- const missionLabel=tracked?tracked.title+' / '+tracked.objective:showMission&&globalThis.VoidIrisAmbient?.camera?.()?.label;
+ const connecting=tracked?.id&&globalThis.VoidApartments?.hacking?.job?.mission===tracked.id;
+ const missionLabel=tracked?tracked.title+' / '+(connecting?'Access point connected':tracked.objective):showMission&&globalThis.VoidIrisAmbient?.camera?.()?.label;
  setHudHidden(missionTracker,!missionLabel);
  if(missionLabel&&missionTracker.textContent!==missionLabel)missionTracker.textContent=missionLabel;
  // The on-screen reminder only shows in the starting area (Vesper); L opens the log anywhere.
@@ -371,7 +372,9 @@ function drawMissionWaypoint(){
  const label=VoidUnits.fmtDist(o.length),pulse=reducedMotion?1:.75+.25*Math.sin(time*4),angle=o.bearing-walker.yaw,r=Math.min(W,H)*.15;
  ctx.save();ctx.globalAlpha=o.alpha;ctx.lineJoin='round';ctx.font='bold 13px Consolas, monospace';ctx.textAlign='center';
  // Ring sits below the crosshair so a goal straight ahead is pointed at near floor level.
- ctx.translate(W*.5+Math.sin(angle)*r,H*(goal.driver ? .49 : .7)-Math.cos(angle)*r);ctx.rotate(angle);
+ // Keep the sightline through the Blackrock observation panes clear. Only shift a forward marker.
+ const sightline=walkingLocation?.apt?.id==='facility'?Math.max(0,Math.cos(angle))*.16:0;
+ ctx.translate(W*.5+Math.sin(angle)*r,H*(goal.driver ? .49 : .7+sightline)-Math.cos(angle)*r);ctx.rotate(angle);
  const guideColor=goal.encounter?VoidGuideRoute.ENCOUNTER_COLOR:MISSION_YELLOW;
  ctx.shadowColor='#000';ctx.shadowBlur=12;ctx.fillStyle='rgba('+guideColor.rgb+','+(.6+.35*pulse)+')';ctx.strokeStyle=guideColor.ink;ctx.lineWidth=3;
  ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(-17,10);ctx.lineTo(0,2);ctx.lineTo(17,10);ctx.closePath();ctx.stroke();ctx.fill();

@@ -61,6 +61,7 @@
    const idle=inst.animationGroups.find(g=>clip.test(g.name));
    if(id==='greenhouse-receiver'&&idle)growerIdle(a,idle);
    idle?.start(true);
+   if(id==='plugplay-nia'||id.endsWith('-receiver'))root.VoidIdleLife?.direct?.(a,idle);
    return a;
   });
  }

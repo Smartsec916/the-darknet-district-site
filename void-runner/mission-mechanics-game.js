@@ -40,7 +40,7 @@
   if(c.model==='marker'){node=new B.TransformNode('mission-cast-'+c.id,S);node.position.set(sp.x,y,sp.z);}
   else{if(!A||!A.instance)return null;if(!A.container?.('crowd:'+c.model)){const now=performance.now();if(now>=(retryAfter.get(c.model)||0)){
     retryAfter.set(c.model,now+5000);
-    A.requestModel('crowd:'+c.model,{src:root.VoidMadeNPCs?.fileOf?.(c.model)||'assets/models/crowd/'+c.model+'.glb'},S);
+    A.requestModel('crowd:'+c.model,{src:root.VoidMadeNPCs?.fileOf?.(c.model)||'assets/models/crowd/'+c.model+'.glb'},S,'mission');
    }return null;}
    const holder=new B.TransformNode('mission-cast-'+c.id,S),fig=A.instance('crowd:'+c.model,holder);if(!fig){holder.dispose();return null;}node=holder;root.VoidLipSync?.bind(holder,c.id);fig.metadata={...fig.metadata,character:c.id,displayName:c.name||c.id,missionCast:true};for(const m of fig.getChildMeshes(false)){m.isPickable=false;if(m.material&&m.material.maxSimultaneousLights<8)m.material.maxSimultaneousLights=8;}   // the asset pipeline instances into a parent node (asset-pipeline.js instance)
    node.position.set(sp.x,y,sp.z);node.rotation.y=Number.isFinite(c.yaw)?c.yaw:0;try{anim=root.VoidCrowd?.animate?.(fig,c.model,c.clip||'idle')||null;}catch{}}

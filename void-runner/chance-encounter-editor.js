@@ -169,7 +169,9 @@
    field(pane,'Encounter name',input(g.name,v=>{g.name=v;mark();}));
    toggle('Enabled',g,'enabled');toggle('Repeatable',g.conditions,'repeatable');
    numeric('Encounter probability (%)',g.conditions,'chance',0,100);numeric('Retry interval (seconds)',g.conditions,'intervalSeconds',1,86400);
-   numeric('Cooldown (seconds)',g.conditions,'cooldownSeconds',0,31536000);numeric('Hearing distance (metres)',g.conditions,'radius',1,30);
+   numeric('Cooldown (seconds)',g.conditions,'cooldownSeconds',0,31536000);const gap=input(g.conditions.betweenSeconds??90,v=>{g.conditions.betweenSeconds=v;mark();},'number');
+   Object.assign(gap,{min:0,max:86400,step:1});field(pane,'Quiet time after this encounter, all encounters (seconds)',gap);
+   numeric('Hearing distance (metres)',g.conditions,'radius',1,30);
    numeric('Invitation proximity (metres)',g.settings,'nearGuest',0.5,10);numeric('Approach distance (metres)',g.settings,'approachDistance',1,3);numeric('Conversation rounds',g.settings,'rounds',1,40);
    field(pane,'Accept button (blank uses activity name)',input(g.settings.accept,v=>{g.settings.accept=v;mark();}));
    field(pane,'Decline button',input(g.settings.decline,v=>{g.settings.decline=v;mark();}));
@@ -371,10 +373,13 @@
    else if(trigger.kind!=='interval')props.append(element('small','Once your saved campaign meets this condition, the encounter rolls its percentage at the configured interval inside the activation radius.'));
    for(const [key,label,initial,min,max,step] of [
     ['chance','Encounter activation chance (%)',100,0,100,'any'],['intervalSeconds','Activation check interval (seconds)',15,1,86400,1],
-    ['radius','Activation radius (metres)',20,1,200,'any'],['cooldownSeconds','Cooldown (seconds)',0,0,31536000,1]]){
+    ['radius','Activation radius (metres)',20,1,200,'any'],['cooldownSeconds','Same encounter cooldown (seconds)',0,0,31536000,1],
+    ['betweenSeconds','Quiet time after this encounter, all encounters (seconds)',90,0,86400,1]]){
     const control=field(props,label,input(g.conditions[key]??initial,v=>{g.conditions[key]=v;mark();},'number'));
     Object.assign(control,{min,max,step});
    }
+   for(const [key,label] of [['afterEncounter','Previous encounter ID (optional)'],['afterOutcome','Required ending ID']])
+    field(props,label,input(g.conditions[key]||'',v=>{g.conditions[key]=v.trim();mark();}));
    const repeat=element('input');repeat.type='checkbox';repeat.checked=!!g.conditions.repeatable;repeat.onchange=()=>{g.conditions.repeatable=repeat.checked;mark();};field(props,'Allow repeat visits',repeat);
    for(const [key,label] of [['oncePerEntry','Roll once per entry into the activation area'],['consumeOnApproach','Consume the encounter once the approach lines have been spoken']]){
     const box=element('input');box.type='checkbox';box.checked=!!g.conditions[key];box.onchange=()=>{g.conditions[key]=box.checked;mark();};field(props,label,box);

@@ -1,0 +1,3406 @@
+[
+{
+  "id": "echo-lens",
+  "name": "Secondhand Sight",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "echo-lens-actor",
+      "name": "Vela",
+      "model": "npc-vendor",
+      "idle": "idle",
+      "x": 15.5,
+      "y": 0,
+      "z": -66,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "echo-lens-actor",
+      "text": "I buy broken contact lenses. This one still plays the last eight seconds the owner saw. That red door look familiar to you?"
+    },
+    {
+      "id": "remark_1",
+      "speaker": "echo-lens-actor",
+      "text": "Oh hell. That’s my stall from the other side of the counter. Somebody’s been shopping for me. I’m moving tonight."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "echo-lens-actor",
+      "text": "Hold this end. There. Eight seconds of my thumb. Whoever sold me that can have it back."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "echo-lens-actor",
+      "text": "Fair. Nobody likes being the ninth second."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "oldtown"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "oldtown",
+    "x": 15.5,
+    "z": -69,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "echo-lens-actor",
+      "name": "Vela",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Vela · Secondhand Sight",
+      "edges": [
+        {
+          "label": "Watch together",
+          "to": "say-watch"
+        },
+        {
+          "label": "Ask her to wipe it",
+          "to": "say-wipe"
+        },
+        {
+          "label": "Walk away",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-watch",
+      "kind": "cast",
+      "speaker": "echo-lens-actor",
+      "name": "Vela",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "watch"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "watch",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-wipe",
+      "kind": "cast",
+      "speaker": "echo-lens-actor",
+      "name": "Vela",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "wipe"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "wipe",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "echo-lens-actor",
+      "name": "Vela",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "paper-ghost",
+  "name": "A Name in the Margin",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "paper-ghost-actor",
+      "name": "Kes",
+      "model": "npc-office-f",
+      "idle": "idle",
+      "x": 84,
+      "y": 0,
+      "z": -7,
+      "yaw": -1.5707963267948966,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "paper-ghost-actor",
+      "text": "The board put my name on a memo I never wrote. I’ve got the original. The person who slipped it to me still needs their job."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "paper-ghost-actor",
+      "text": "There goes my severance. And there goes the memo, to every desk on this block."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "paper-ghost-actor",
+      "text": "She’s writing back. “Third drawer.” There’s a whole damn drawer of them."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "paper-ghost-actor",
+      "text": "You didn’t see me. I’m getting pretty good at that."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "avenue"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "avenue",
+    "x": 81,
+    "z": -7,
+    "yaw": 1.5707963267948966,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "paper-ghost-actor",
+      "name": "Kes",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Kes · A Name in the Margin",
+      "edges": [
+        {
+          "label": "Remove the clerk’s stamp before leaking it",
+          "to": "say-leak"
+        },
+        {
+          "label": "Send it privately to the clerk",
+          "to": "say-protect"
+        },
+        {
+          "label": "Keep out of it",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-leak",
+      "kind": "cast",
+      "speaker": "paper-ghost-actor",
+      "name": "Kes",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "leak"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "leak",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-protect",
+      "kind": "cast",
+      "speaker": "paper-ghost-actor",
+      "name": "Kes",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "protect"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "protect",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "paper-ghost-actor",
+      "name": "Kes",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "rent-a-shadow",
+  "name": "A Very Short Bounty",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "rent-a-shadow-actor",
+      "name": "Dov",
+      "model": "npc-merc",
+      "idle": "idle",
+      "x": 88,
+      "y": 0,
+      "z": -171,
+      "yaw": -1.5707963267948966,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "rent-a-shadow-actor",
+      "text": "My bounty just waved at me from two windows. Same coat, same limp. My contract pays for a face. I’d quite like the right one."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "rent-a-shadow-actor",
+      "text": "That’s my own voice on the recording. They copied my last job posting. I’m cancelling both claims."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "rent-a-shadow-actor",
+      "text": "Right. I’ll eat the fare. The twins can keep the coats."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "rent-a-shadow-actor",
+      "text": "If a third one waves, I’m going home."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "far-south"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "far-south",
+    "x": 85,
+    "z": -171,
+    "yaw": 1.5707963267948966,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "rent-a-shadow-actor",
+      "name": "Dov",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Dov · A Very Short Bounty",
+      "edges": [
+        {
+          "label": "Suggest calling the number on the notice",
+          "to": "say-call"
+        },
+        {
+          "label": "Tell him neither is worth a mistaken pickup",
+          "to": "say-walk"
+        },
+        {
+          "label": "Pass",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-call",
+      "kind": "cast",
+      "speaker": "rent-a-shadow-actor",
+      "name": "Dov",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "call"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "call",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-walk",
+      "kind": "cast",
+      "speaker": "rent-a-shadow-actor",
+      "name": "Dov",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "walk"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "walk",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "rent-a-shadow-actor",
+      "name": "Dov",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "rain-lease",
+  "name": "Waterfront Property",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "rain-lease-actor",
+      "name": "Fin",
+      "model": "npc-outskirts-m",
+      "idle": "idle",
+      "x": 74,
+      "y": 0,
+      "z": -237,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "rain-lease-actor",
+      "text": "Invest in my rooftop reservoir. Guaranteed beachfront view every time it rains. You get the bucket on alternating Thursdays."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "rain-lease-actor",
+      "text": "A roof garden? My sister’s got seedlings. Hell, I’ll give her both Thursdays."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "rain-lease-actor",
+      "text": "Technically the lady coming up behind me. Lovely doing no business with you."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "rain-lease-actor",
+      "text": "You’re passing up six beautiful inches of coastline."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "outskirts"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "outskirts",
+    "x": 74,
+    "z": -240,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "rain-lease-actor",
+      "name": "Fin",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Fin · Waterfront Property",
+      "edges": [
+        {
+          "label": "Offer a better use for the water",
+          "to": "say-garden"
+        },
+        {
+          "label": "Ask who owns the roof",
+          "to": "say-owner"
+        },
+        {
+          "label": "Decline",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-garden",
+      "kind": "cast",
+      "speaker": "rain-lease-actor",
+      "name": "Fin",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "garden"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "garden",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-owner",
+      "kind": "cast",
+      "speaker": "rain-lease-actor",
+      "name": "Fin",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "owner"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "owner",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "rain-lease-actor",
+      "name": "Fin",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "borrowed-prayer",
+  "name": "The Quiet Channel",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "borrowed-prayer-actor",
+      "name": "Uma",
+      "model": "npc-elder-f",
+      "idle": "idle",
+      "x": 35,
+      "y": 0,
+      "z": 2,
+      "yaw": -1.5707963267948966,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "borrowed-prayer-actor",
+      "text": "There’s a little prayer circle off the Avenue. Someone patched our channel into a night shift. The workers have started asking us to read out their names."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "borrowed-prayer-actor",
+      "text": "Look at that. Half the shift has called in for somebody else. Start with “Mum, I got home.”"
+    },
+    {
+      "id": "remark_2",
+      "speaker": "borrowed-prayer-actor",
+      "text": "They want the silence between prayers too. I’ll leave them a minute on either side."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "borrowed-prayer-actor",
+      "text": "I suppose we could always ask the night shift."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "avenue"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "avenue",
+    "x": 32,
+    "z": 2,
+    "yaw": 1.5707963267948966,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "borrowed-prayer-actor",
+      "name": "Uma",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Uma · The Quiet Channel",
+      "edges": [
+        {
+          "label": "Offer to read the names without the prayers",
+          "to": "say-read"
+        },
+        {
+          "label": "Give the shift its own channel",
+          "to": "say-split"
+        },
+        {
+          "label": "Leave it to the circle",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-read",
+      "kind": "cast",
+      "speaker": "borrowed-prayer-actor",
+      "name": "Uma",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "read"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "read",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-split",
+      "kind": "cast",
+      "speaker": "borrowed-prayer-actor",
+      "name": "Uma",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "split"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "split",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "borrowed-prayer-actor",
+      "name": "Uma",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "lost-voice",
+  "name": "Hold for Mum",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "lost-voice-actor",
+      "name": "Ari",
+      "model": "npc-student",
+      "idle": "idle",
+      "x": 54,
+      "y": 0,
+      "z": -203,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "lost-voice-actor",
+      "text": "My mum’s old answering service keeps calling me at lunch. Today it asked how the interview went. I never told it I had one."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "lost-voice-actor",
+      "text": "My dad still updates hers. He’s been putting my shifts in so he knows when to ring. I’ll call him."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "lost-voice-actor",
+      "text": "Just the bit where she says “eat something.” I’ve missed that."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "lost-voice-actor",
+      "text": "Yeah. I’ll let it ring this time."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "far-south"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "far-south",
+    "x": 54,
+    "z": -206,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "lost-voice-actor",
+      "name": "Ari",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Ari · Hold for Mum",
+      "edges": [
+        {
+          "label": "Ask about shared calendars",
+          "to": "say-calendar"
+        },
+        {
+          "label": "Suggest keeping the old greeting offline",
+          "to": "say-save"
+        },
+        {
+          "label": "Give Ari some space",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-calendar",
+      "kind": "cast",
+      "speaker": "lost-voice-actor",
+      "name": "Ari",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "calendar"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "calendar",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-save",
+      "kind": "cast",
+      "speaker": "lost-voice-actor",
+      "name": "Ari",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "save"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "save",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "lost-voice-actor",
+      "name": "Ari",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "split-bill",
+  "name": "The House Cut",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "split-bill-actor",
+      "name": "Joss",
+      "model": "npc-club-m",
+      "idle": "idle",
+      "x": -10,
+      "y": 0,
+      "z": 380,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "split-bill-actor",
+      "text": "I dance at Hardwired. Two sets, two tips, three Function deductions. I like taking things off for people. My rent isn’t one of them. Got a minute?"
+    },
+    {
+      "id": "remark_1",
+      "speaker": "split-bill-actor",
+      "text": "Same transaction number twice. And the floor staff got hit too. Can I show you who signed it?"
+    },
+    {
+      "id": "remark_2",
+      "speaker": "split-bill-actor",
+      "text": "She’s reversing the second charge for every performer tonight. Look, my balance just changed. Keep that copy."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "split-bill-actor",
+      "text": "Names out, figures in. Plug & Play just sent the same slip. We’re comparing a month of shifts."
+    },
+    {
+      "id": "remark_4",
+      "speaker": "split-bill-actor",
+      "text": "They’ve picked two people to speak for us. First time the day and night shift have agreed on anything."
+    },
+    {
+      "id": "remark_5",
+      "speaker": "split-bill-actor",
+      "text": "The manager will cover the shortfall tonight if we sign. I’m taking this to the others before I put my name on it."
+    },
+    {
+      "id": "remark_6",
+      "speaker": "split-bill-actor",
+      "text": "No trouble. If you catch my late show, tip at the stage."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "oldtown"
+  },
+  "playtest": {
+    "scene": "planet-low-quay",
+    "quarter": "oldtown",
+    "x": -10,
+    "z": 377,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "split-bill-actor",
+      "name": "Joss",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Joss · The House Cut",
+      "edges": [
+        {
+          "label": "Compare the till slips with his wrist receipts",
+          "to": "say-audit"
+        },
+        {
+          "label": "Ask management to guarantee a minimum per set",
+          "to": "say-floor"
+        },
+        {
+          "label": "Decline",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-audit",
+      "kind": "cast",
+      "speaker": "split-bill-actor",
+      "name": "Joss",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "say-audit-choice"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "say-audit-choice",
+      "kind": "choice",
+      "name": "Joss · The House Cut",
+      "edges": [
+        {
+          "label": "Take the duplicate to management together",
+          "to": "say-settled"
+        },
+        {
+          "label": "Release the redacted ledger to the other clubs",
+          "to": "say-exposed"
+        },
+        {
+          "label": "Give the evidence to the crew in private",
+          "to": "say-crew"
+        }
+      ]
+    },
+    {
+      "id": "say-settled",
+      "kind": "cast",
+      "speaker": "split-bill-actor",
+      "name": "Joss",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "settled"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "settled",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-exposed",
+      "kind": "cast",
+      "speaker": "split-bill-actor",
+      "name": "Joss",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "exposed"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "exposed",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-crew",
+      "kind": "cast",
+      "speaker": "split-bill-actor",
+      "name": "Joss",
+      "exchanges": [
+        [
+          "remark_4"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "crew"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "crew",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-floor",
+      "kind": "cast",
+      "speaker": "split-bill-actor",
+      "name": "Joss",
+      "exchanges": [
+        [
+          "remark_5"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "floor"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "floor",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "split-bill-actor",
+      "name": "Joss",
+      "exchanges": [
+        [
+          "remark_6"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "counter-sign",
+  "name": "The Duplicate Book",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "counter-sign-actor",
+      "name": "Enid",
+      "model": "npc-office-f",
+      "idle": "idle",
+      "x": 41,
+      "y": 0,
+      "z": 4,
+      "yaw": -1.5707963267948966,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "counter-sign-actor",
+      "text": "Those anonymous club slips you helped circulate made it to my desk. A supervisor keeps posting the extra deductions as voluntary contributions."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "counter-sign-actor",
+      "text": "I’ve put them in the public minutes. He’ll have to explain “voluntary” in his own words."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "counter-sign-actor",
+      "text": "I’ll make a copy for every dressing room. They get to decide what happens to it."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "counter-sign-actor",
+      "text": "I can still file the totals. Nobody needs your name."
+    }
+  ],
+  "conditions": {
+    "chance": 100,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "oldtown",
+    "afterEncounter": "split-bill",
+    "afterOutcome": "exposed"
+  },
+  "playtest": {
+    "scene": "high-quay-city",
+    "quarter": "oldtown",
+    "x": 38,
+    "z": 4,
+    "yaw": 1.5707963267948966,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "counter-sign-actor",
+      "name": "Enid",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Enid · The Duplicate Book",
+      "edges": [
+        {
+          "label": "Submit the transaction numbers for review",
+          "to": "say-review"
+        },
+        {
+          "label": "Send the ledger directly to the performers",
+          "to": "say-return"
+        },
+        {
+          "label": "Decline to testify",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-review",
+      "kind": "cast",
+      "speaker": "counter-sign-actor",
+      "name": "Enid",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "review"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "review",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-return",
+      "kind": "cast",
+      "speaker": "counter-sign-actor",
+      "name": "Enid",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "return"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "return",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "counter-sign-actor",
+      "name": "Enid",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "double-booked",
+  "name": "Two Clubs, One Suit",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "double-booked-actor",
+      "name": "Leni",
+      "model": "npc-club-f",
+      "idle": "idle",
+      "x": -5,
+      "y": 0,
+      "z": 407,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "double-booked-actor",
+      "text": "Hardwired and Plug & Play booked my light suit for midnight. My girlfriend says I should wear half to each. She’s already picked which half."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "double-booked-actor",
+      "text": "She gets the jacket, I get the boots. When I kick, her sleeves light up. We can rehearse on the walk."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "double-booked-actor",
+      "text": "Plug & Play booked first. Hardwired can have their deposit and my very sincere apology in sequins."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "double-booked-actor",
+      "text": "I’m never letting two managers share my calendar again."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "oldtown"
+  },
+  "playtest": {
+    "scene": "planet-low-quay",
+    "quarter": "oldtown",
+    "x": -5,
+    "z": 404,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "double-booked-actor",
+      "name": "Leni",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Leni · Two Clubs, One Suit",
+      "edges": [
+        {
+          "label": "Propose a paired performance",
+          "to": "say-duet"
+        },
+        {
+          "label": "Give the first booking priority",
+          "to": "say-refund"
+        },
+        {
+          "label": "Leave her to it",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-duet",
+      "kind": "cast",
+      "speaker": "double-booked-actor",
+      "name": "Leni",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "duet"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "duet",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-refund",
+      "kind": "cast",
+      "speaker": "double-booked-actor",
+      "name": "Leni",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "refund"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "refund",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "double-booked-actor",
+      "name": "Leni",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "last-brunch",
+  "name": "Breakfast for Three",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "last-brunch-actor",
+      "name": "Ollo",
+      "model": "npc-casual-m",
+      "idle": "idle",
+      "x": -5,
+      "y": 0,
+      "z": 347,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "last-brunch-actor",
+      "text": "My husband and I came down for our anniversary. We invited our date to breakfast. Now both of them want me to tell the other one they’d like a second date."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "last-brunch-actor",
+      "text": "There. One message, all three of us. Oh, they already booked a table. I’m apparently the slow one."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "last-brunch-actor",
+      "text": "Good call. Two coffees now, three later. I did come down here to see him."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "last-brunch-actor",
+      "text": "Thanks. I’ve negotiated freight contracts with fewer messages."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "oldtown"
+  },
+  "playtest": {
+    "scene": "planet-low-quay",
+    "quarter": "oldtown",
+    "x": -5,
+    "z": 344,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "last-brunch-actor",
+      "name": "Ollo",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Ollo · Breakfast for Three",
+      "edges": [
+        {
+          "label": "Suggest they ask one another over breakfast",
+          "to": "say-table"
+        },
+        {
+          "label": "Suggest a quiet anniversary morning first",
+          "to": "say-later"
+        },
+        {
+          "label": "Wish him luck",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-table",
+      "kind": "cast",
+      "speaker": "last-brunch-actor",
+      "name": "Ollo",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "table"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "table",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-later",
+      "kind": "cast",
+      "speaker": "last-brunch-actor",
+      "name": "Ollo",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "later"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "later",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "last-brunch-actor",
+      "name": "Ollo",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "dirty-apron",
+  "name": "The Gravy Clause",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "dirty-apron-actor",
+      "name": "Paz",
+      "model": "npc-cook-f",
+      "idle": "idle",
+      "x": -18,
+      "y": 0,
+      "z": 431,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "dirty-apron-actor",
+      "text": "Tourists think the sauce on my apron is a map of the clubs. Last night a guy followed the mustard all the way to a laundry."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "dirty-apron-actor",
+      "text": "Perfect. We split the orders with the other stand and end at the laundry. They do a beautiful press."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "dirty-apron-actor",
+      "text": "They owe me a clean apron for every ten people. That’s a living wage in cotton."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "dirty-apron-actor",
+      "text": "Mind the red patch. That’s private property."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "oldtown"
+  },
+  "playtest": {
+    "scene": "planet-low-quay",
+    "quarter": "oldtown",
+    "x": -18,
+    "z": 428,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "dirty-apron-actor",
+      "name": "Paz",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Paz · The Gravy Clause",
+      "edges": [
+        {
+          "label": "Suggest a late-night food walk",
+          "to": "say-walk"
+        },
+        {
+          "label": "Give the laundry the referral business",
+          "to": "say-laundry"
+        },
+        {
+          "label": "Pass",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-walk",
+      "kind": "cast",
+      "speaker": "dirty-apron-actor",
+      "name": "Paz",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "walk"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "walk",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-laundry",
+      "kind": "cast",
+      "speaker": "dirty-apron-actor",
+      "name": "Paz",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "laundry"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "laundry",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "dirty-apron-actor",
+      "name": "Paz",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "seed-delay",
+  "name": "Six Degrees Too Warm",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "seed-delay-actor",
+      "name": "Ilan",
+      "model": "order-farmhand",
+      "idle": "idle",
+      "x": -49,
+      "y": 0,
+      "z": 4,
+      "yaw": -1.5707963267948966,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "seed-delay-actor",
+      "text": "Our seedlings are sitting on the hot dock. A Communion buyer’s processors got the cold bay. Someone quietly swapped two lines on the manifest."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "seed-delay-actor",
+      "text": "Both say bay four. Dispatch sold the same slot twice. I owe that buyer an apology."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "seed-delay-actor",
+      "text": "They’ll take nights. We can move the trays out by dusk. I can live with that."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "seed-delay-actor",
+      "text": "I’ll take my chances with a hand fan."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "oldtown"
+  },
+  "playtest": {
+    "scene": "high-quay-city",
+    "quarter": "oldtown",
+    "x": -52,
+    "z": 4,
+    "yaw": 1.5707963267948966,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "seed-delay-actor",
+      "name": "Ilan",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Ilan · Six Degrees Too Warm",
+      "edges": [
+        {
+          "label": "Compare both signed dispatch copies",
+          "to": "say-copies"
+        },
+        {
+          "label": "Offer a shared cooling schedule",
+          "to": "say-share"
+        },
+        {
+          "label": "Remain neutral",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-copies",
+      "kind": "cast",
+      "speaker": "seed-delay-actor",
+      "name": "Ilan",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "copies"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "copies",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-share",
+      "kind": "cast",
+      "speaker": "seed-delay-actor",
+      "name": "Ilan",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "share"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "share",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "seed-delay-actor",
+      "name": "Ilan",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "quiet-majority",
+  "name": "A Seat at the Table",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "quiet-majority-actor",
+      "name": "Rey",
+      "model": "npc-executive",
+      "idle": "idle",
+      "x": 4,
+      "y": 0,
+      "z": 39,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "quiet-majority-actor",
+      "text": "We need an independent voice at the trade hearing. There’s a consulting fee. You’ll find your independent opinion on page six."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "quiet-majority-actor",
+      "text": "My director’s crossed out the fee. I’m leaving your amendment in the record."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "quiet-majority-actor",
+      "text": "Funny. They’ve withdrawn all twelve invitations."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "quiet-majority-actor",
+      "text": "You and the last five. I’m starting to see a pattern."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "oldtown"
+  },
+  "playtest": {
+    "scene": "high-quay-city",
+    "quarter": "oldtown",
+    "x": 4,
+    "z": 36,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "quiet-majority-actor",
+      "name": "Rey",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Rey · A Seat at the Table",
+      "edges": [
+        {
+          "label": "Strike the voting clause",
+          "to": "say-amend"
+        },
+        {
+          "label": "Request the sponsor’s name in public",
+          "to": "say-sponsor"
+        },
+        {
+          "label": "Turn it down",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-amend",
+      "kind": "cast",
+      "speaker": "quiet-majority-actor",
+      "name": "Rey",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "amend"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "amend",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-sponsor",
+      "kind": "cast",
+      "speaker": "quiet-majority-actor",
+      "name": "Rey",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "sponsor"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "sponsor",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "quiet-majority-actor",
+      "name": "Rey",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "silent-cargo",
+  "name": "Unmarked Crates",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "silent-cargo-actor",
+      "name": "Miri",
+      "model": "npc-courier",
+      "idle": "idle",
+      "x": -4,
+      "y": 0,
+      "z": -80,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "silent-cargo-actor",
+      "text": "I carry parts for both sides. Someone keeps putting Order stickers on my Communion consignments. This morning a foreman refused the whole load."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "silent-cargo-actor",
+      "text": "He accepted the seals. The crates go through together now. I get my lunch break back."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "silent-cargo-actor",
+      "text": "They’ve agreed to check them together at pickup. They’re still refusing to share a pen."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "silent-cargo-actor",
+      "text": "Sure. I spend every day trying to."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "oldtown"
+  },
+  "playtest": {
+    "scene": "high-quay-city",
+    "quarter": "oldtown",
+    "x": -4,
+    "z": -83,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "silent-cargo-actor",
+      "name": "Miri",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Miri · Unmarked Crates",
+      "edges": [
+        {
+          "label": "Use signed neutral freight seals",
+          "to": "say-seal"
+        },
+        {
+          "label": "Show both dispatchers the altered labels",
+          "to": "say-both"
+        },
+        {
+          "label": "Stay out of the dispute",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-seal",
+      "kind": "cast",
+      "speaker": "silent-cargo-actor",
+      "name": "Miri",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "seal"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "seal",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-both",
+      "kind": "cast",
+      "speaker": "silent-cargo-actor",
+      "name": "Miri",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "both"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "both",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "silent-cargo-actor",
+      "name": "Miri",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "glass-ceiling",
+  "name": "Window Seat",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "glass-ceiling-actor",
+      "name": "Deni",
+      "model": "npc-cyber-exec",
+      "idle": "idle",
+      "x": 102,
+      "y": 0,
+      "z": -4,
+      "yaw": -1.5707963267948966,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "glass-ceiling-actor",
+      "text": "A rival sent us their tender by mistake. My boss wants me to open it. They also offered me his job last week. That’s awkward, right?"
+    },
+    {
+      "id": "remark_1",
+      "speaker": "glass-ceiling-actor",
+      "text": "They’ve withdrawn the offer. My boss just asked for a copy of my disclosure. I’m keeping two."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "glass-ceiling-actor",
+      "text": "Sealed and timestamped. Now all I have to do is look surprised tomorrow."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "glass-ceiling-actor",
+      "text": "I’ll sleep on it. Somewhere without windows."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "oldtown"
+  },
+  "playtest": {
+    "scene": "high-quay-city",
+    "quarter": "oldtown",
+    "x": 99,
+    "z": -4,
+    "yaw": 1.5707963267948966,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "glass-ceiling-actor",
+      "name": "Deni",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Deni · Window Seat",
+      "edges": [
+        {
+          "label": "Return it unopened and disclose the offer",
+          "to": "say-return"
+        },
+        {
+          "label": "Let a neutral clerk hold it until bids close",
+          "to": "say-escrow"
+        },
+        {
+          "label": "Decline to advise",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-return",
+      "kind": "cast",
+      "speaker": "glass-ceiling-actor",
+      "name": "Deni",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "return"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "return",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-escrow",
+      "kind": "cast",
+      "speaker": "glass-ceiling-actor",
+      "name": "Deni",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "escrow"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "escrow",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "glass-ceiling-actor",
+      "name": "Deni",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "unlisted-hours",
+  "name": "The Night Exchange",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "unlisted-hours-actor",
+      "name": "Kip",
+      "model": "npc-cyber-courier",
+      "idle": "idle",
+      "x": 64,
+      "y": 0,
+      "z": -100,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "unlisted-hours-actor",
+      "text": "You know why I like Tessaly? The Function office closes at six. The people I sell to start at seven. A little crew under the market trades in memories. I’ve got a whole night of someone’s good luck here."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "unlisted-hours-actor",
+      "text": "The waiver’s for an hour. That leaves seven hours I can’t sell. You just saved somebody’s wedding night."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "unlisted-hours-actor",
+      "text": "You’re right. Half this crowd would pay double to remember where they left their shoes. I’ll send the recording back."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "unlisted-hours-actor",
+      "text": "Keep your own luck, then. It’s cheaper."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "oldtown"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "oldtown",
+    "x": 64,
+    "z": -103,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "unlisted-hours-actor",
+      "name": "Kip",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Kip · The Night Exchange",
+      "edges": [
+        {
+          "label": "Ask for proof of consent",
+          "to": "say-consent"
+        },
+        {
+          "label": "Suggest selling the empty recorder instead",
+          "to": "say-empty"
+        },
+        {
+          "label": "Decline",
+          "to": "say-pass"
+        }
+      ]
+    },
+    {
+      "id": "say-consent",
+      "kind": "cast",
+      "speaker": "unlisted-hours-actor",
+      "name": "Kip",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "consent"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "consent",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-empty",
+      "kind": "cast",
+      "speaker": "unlisted-hours-actor",
+      "name": "Kip",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "empty"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "empty",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "unlisted-hours-actor",
+      "name": "Kip",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "bucket-share",
+  "name": "Both Thursdays",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "bucket-share-actor",
+      "name": "Evie",
+      "model": "npc-outskirts-f",
+      "idle": "idle",
+      "x": 56,
+      "y": 0,
+      "z": -230,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "bucket-share-actor",
+      "text": "Fin says the roof garden was your idea. Well, I’ve grown one tomato. There are nine people downstairs and the tomato’s the size of my thumbnail."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "bucket-share-actor",
+      "text": "I was hoping you’d say that. I’ve got nine cups on the sill. He can sell the view from each one."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "bucket-share-actor",
+      "text": "One pot, nine bowls. If anyone actually finds a bit, they get to name next year’s crop."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "bucket-share-actor",
+      "text": "Right. I’ll eat it before Fin starts selling shares."
+    }
+  ],
+  "conditions": {
+    "chance": 100,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "outskirts",
+    "afterEncounter": "rain-lease",
+    "afterOutcome": "garden"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "outskirts",
+    "x": 56,
+    "z": -233,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "bucket-share-actor",
+      "name": "Evie",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Evie · Both Thursdays",
+      "edges": [
+        {
+          "to": "say-seed",
+          "label": "Save the seeds"
+        },
+        {
+          "to": "say-supper",
+          "label": "Put it in the soup"
+        },
+        {
+          "to": "say-pass",
+          "label": "Leave the decision to Evie"
+        }
+      ]
+    },
+    {
+      "id": "say-seed",
+      "kind": "cast",
+      "speaker": "bucket-share-actor",
+      "name": "Evie",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "seed"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "seed",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-supper",
+      "kind": "cast",
+      "speaker": "bucket-share-actor",
+      "name": "Evie",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "supper"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "supper",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "bucket-share-actor",
+      "name": "Evie",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "third-shift",
+  "name": "Who Owns Tuesday?",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "third-shift-actor",
+      "name": "Marn",
+      "model": "npc-veteran",
+      "idle": "idle",
+      "x": 47,
+      "y": 0,
+      "z": -251,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "third-shift-actor",
+      "text": "See that compressor? I hauled it out of the skip. Lio got it running. Now we’ve both promised it to somebody on Tuesday. You got a coin?"
+    },
+    {
+      "id": "remark_1",
+      "speaker": "third-shift-actor",
+      "text": "The laundry’s got six loads of work shirts. My brother needs his van by noon. And my brother says noon means eleven."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "third-shift-actor",
+      "text": "That’d save Lio two trips. I’ll put it in writing. My brother develops amnesia around laundry."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "third-shift-actor",
+      "text": "Fair. They kept my uniform clean for a month when I was short. He can borrow my bike."
+    },
+    {
+      "id": "remark_4",
+      "speaker": "third-shift-actor",
+      "text": "Lio gets Tuesday. I’m still painting my name on the handle."
+    },
+    {
+      "id": "remark_5",
+      "speaker": "third-shift-actor",
+      "text": "Probably wise. Last bloke who got involved owns a third of a ladder."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "outskirts"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "outskirts",
+    "x": 47,
+    "z": -254,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "third-shift-actor",
+      "name": "Marn",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Marn · Who Owns Tuesday?",
+      "edges": [
+        {
+          "to": "say-ask",
+          "label": "Who needs it first?"
+        },
+        {
+          "to": "say-coin",
+          "label": "Give the repairer first pick"
+        },
+        {
+          "to": "say-pass",
+          "label": "Stay out of it"
+        }
+      ]
+    },
+    {
+      "id": "say-ask",
+      "kind": "cast",
+      "speaker": "third-shift-actor",
+      "name": "Marn",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "ask"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "ask",
+      "kind": "choice",
+      "name": "Marn · Who Owns Tuesday?",
+      "edges": [
+        {
+          "to": "say-split",
+          "label": "Van first. He drives the shirts back."
+        },
+        {
+          "to": "say-shop",
+          "label": "Keep the laundry’s booking"
+        }
+      ]
+    },
+    {
+      "id": "say-split",
+      "kind": "cast",
+      "speaker": "third-shift-actor",
+      "name": "Marn",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "split"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "split",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-shop",
+      "kind": "cast",
+      "speaker": "third-shift-actor",
+      "name": "Marn",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "shop"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "shop",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-coin",
+      "kind": "cast",
+      "speaker": "third-shift-actor",
+      "name": "Marn",
+      "exchanges": [
+        [
+          "remark_4"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "coin"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "coin",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "third-shift-actor",
+      "name": "Marn",
+      "exchanges": [
+        [
+          "remark_5"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "blue-label",
+  "name": "Return to Sender",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "blue-label-actor",
+      "name": "Mika",
+      "model": "npc-courier",
+      "idle": "idle",
+      "x": 89,
+      "y": 0,
+      "z": -244,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "blue-label-actor",
+      "text": "My route reader just died. There’s a parcel for number eight, but both ends of this lane start at one. Can you read the blue label?"
+    },
+    {
+      "id": "remark_1",
+      "speaker": "blue-label-actor",
+      "text": "Oh. It’s my old address. They’re sending back the boots I left at the depot. I’ve been wearing these paper slippers for three days."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "blue-label-actor",
+      "text": "There! Paid in full. That’s my signature. I can stop delivering my own feet now."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "blue-label-actor",
+      "text": "They can check the seal. I’m still billing them for the walk."
+    },
+    {
+      "id": "remark_4",
+      "speaker": "blue-label-actor",
+      "text": "The woman at the food stand knows both eights. She fed me on credit when I first got here. I owe her a visit anyway."
+    },
+    {
+      "id": "remark_5",
+      "speaker": "blue-label-actor",
+      "text": "Me too, apparently. Fourth time today."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "outskirts"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "outskirts",
+    "x": 89,
+    "z": -247,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "blue-label-actor",
+      "name": "Mika",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Mika · Return to Sender",
+      "edges": [
+        {
+          "to": "say-read",
+          "label": "Check the return label"
+        },
+        {
+          "to": "say-neighbor",
+          "label": "Ask someone who lives here"
+        },
+        {
+          "to": "say-pass",
+          "label": "Sorry, I’m passing through"
+        }
+      ]
+    },
+    {
+      "id": "say-read",
+      "kind": "cast",
+      "speaker": "blue-label-actor",
+      "name": "Mika",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "read"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "read",
+      "kind": "choice",
+      "name": "Mika · Return to Sender",
+      "edges": [
+        {
+          "to": "say-receipt",
+          "label": "Look for a collection receipt"
+        },
+        {
+          "to": "say-office",
+          "label": "Take it back to dispatch"
+        }
+      ]
+    },
+    {
+      "id": "say-receipt",
+      "kind": "cast",
+      "speaker": "blue-label-actor",
+      "name": "Mika",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "receipt"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "receipt",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-office",
+      "kind": "cast",
+      "speaker": "blue-label-actor",
+      "name": "Mika",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "office"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "office",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-neighbor",
+      "kind": "cast",
+      "speaker": "blue-label-actor",
+      "name": "Mika",
+      "exchanges": [
+        [
+          "remark_4"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "neighbor"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "neighbor",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "blue-label-actor",
+      "name": "Mika",
+      "exchanges": [
+        [
+          "remark_5"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+}
+]
