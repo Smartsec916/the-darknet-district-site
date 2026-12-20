@@ -310,5 +310,5 @@
    B.Matrix.ComposeToRef(one,c.axis==='z'?q0:q90,pos,mtx);mtx.copyToArray(buf,i*16);});m.thinInstanceBufferUpdated('matrix');}});
   const glowLayer=scene.metadata?.lookGlow;if(glowLayer)for(const m of b.build('suite-city'))if(towerMats.includes(m.material)||m.material===skyMat)glowLayer.addExcludedMesh(m);
   return {towers:towers.length,signs};}
- globalThis.VoidVRSuiteRoom={build,box,sheet,quad};
+ globalThis.VoidVRSuiteRoom={build,box,sheet,quad,batches};
 })();
