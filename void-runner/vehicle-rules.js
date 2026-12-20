@@ -30,7 +30,7 @@
  const MODEL=Object.freeze({id:'vehicle:utility',src:'assets/models/vehicles/utility-vehicle.glb',name:'UTILITY VEHICLE',spinSign:1,steerSign:-1});   // the glTF loader mirrors X, so the steering pivot turns the other way
  const RIG_SPEC=Object.freeze({...SPEC,
   wheelbase:5.1,track:2.25,wheelR:.55,
-  maxSpeed:12.5,boostSpeed:16,accel:4,boostAccel:5,reverseSpeed:3.3,reverseAccel:2.2,   // the owner, 7 Dec 2026: "make the trucks go slightly faster" (was 10.5 / boost 12.5, accel 3.5 / 4.4)
+  maxSpeed:17,boostSpeed:22,accel:5.6,boostAccel:7,brake:18,reverseSpeed:3.3,reverseAccel:2.2,   // 61 km/h cruising, 79 km/h boosted
   maxSteer:.67,steerFalloff:8,grip:10,
   circles:[-3.75,-2.5,-1.25,0,1.25,2.5,3.75],circleR:1.46,
   walkBoxes:[-3.65,-1.8,0,1.8,3.65],walkHalf:1.23,walkHeight:3.6,highSolid:3.85,

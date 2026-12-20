@@ -126,7 +126,7 @@
  const ikeModel={src:'assets/models/crowd/hardwired-ike.vrpak'},ikeKey='hardwired-ike';
  const ROBOT_PIECES=['base','upper','fore','spatula','ladle','gripper','carriage','rail'];
  const models=()=>({...Object.fromEntries(LOOKS.map(l=>['crowd:'+l,{src:'assets/models/crowd/'+l+'.glb'}])),...Object.fromEntries(ROBOT_PIECES.map(p=>['lowquay:robot-'+p,{src:'assets/models/low-quay/robot-'+p+'.glb',scale:1}]))});
- const api={prepareArrival:(scene,task)=>root.VoidPreparation.prepareModel(ikeKey,ikeModel,scene,task),AXIS,SHIFT,LIGHTS,VENUES,east,west,venueAt,tintBlue,local:{inside:insideLocal,heightAt:heightLocal,solids:solidsLocal},SPAWN,APPROACH,STAGE_WAYPOINTS,DANCER_ROUTE,heightAt,CLUB,WALL,H,DOOR,STAGE,SIDE,BACK,BACK_PROPS,KITCHEN,ARMS,GANTRY,ALCOVE,BOOTHS,BOOTH_R,BOOTH_ARC,SOFAS,LOUNGE_TABLES,PLANTERS,DINERS,LOOKS,NIA,seatAt,inside,isClubBlock,solids,models};
+ const api={prepareArrival:(scene,task)=>root.VoidPreparation.prepareModel(ikeKey,ikeModel,scene,task),AXIS,SHIFT,LIGHTS,VENUES,east,west,venueAt,tintBlue,local:{diningStaff,inside:insideLocal,heightAt:heightLocal,solids:solidsLocal},SPAWN,APPROACH,STAGE_WAYPOINTS,DANCER_ROUTE,heightAt,CLUB,WALL,H,DOOR,STAGE,SIDE,BACK,BACK_PROPS,KITCHEN,ARMS,GANTRY,ALCOVE,BOOTHS,BOOTH_R,BOOTH_ARC,SOFAS,LOUNGE_TABLES,PLANTERS,DINERS,LOOKS,NIA,seatAt,inside,isClubBlock,solids,models};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
 
  // ================= browser: the build (called from low-quay-city.js with its helpers; the floor is at Y) =================
@@ -134,21 +134,24 @@
   return ['localhost','127.0.0.1','[::1]'].includes(root.location?.hostname)
    && new URLSearchParams(root.location.search).get('plugplay-rehearsal')==='1';
  }
- function rehearsal(c){
+ function diningStaff(c,preview){
   const {B,scene,parent,Y,owned,mat}=c,assets=root.VoidAssets;
   const dancers=[],hosts=[],givers=[],containers=[];
   let disposed=false,previous=null,onStage=0,phase='entrance';
-  const walking=1.05,top=STAGE.h+.02,floor=.05;
+  const walking=1.05,top=STAGE.h+.02,floor=preview ? .05 : .02;
   const rear=STAGE.x+STAGE.apothem,entry=[STAGE.x+.09,top,STAGE.z-.5];
   const route=[[41.25,floor,STAGE.z],[40.14,floor,STAGE.z],[rear,top,STAGE.z],[37.1,top,STAGE.z],entry];
   const exitRoute=route.slice(0,-1).reverse(),pole=[STAGE.x,top,STAGE.z];
   const exitYaw=Math.atan2(exitRoute[0][0]-entry[0],exitRoute[0][2]-entry[2]);
   const waits=[[41.6,floor,369.95],[41.6,floor,372.05]];
+  // Separate the outbound aisles around the planter and the three pickup spots.
   const hostRoutes=[
-   [[36.15,377.1,'Serving',0],[35.0,375.0],[30.52,374.95],[30.52,366.2,'Greeting',-Math.PI/2],[30.16,362.2,'Serving',-Math.PI/2,0],
-    [30.52,374.95],[35.0,375.0]],
-   [[37.15,377.1,'Serving',0],[34.1,377.15],[30.53,377.15],[30.53,379.8,'Greeting',-Math.PI/2],[30.16,375.8,'Serving',-Math.PI/2,2],
-    [30.53,377.15],[34.1,377.15]]
+   [[36.7,376.76,'Serving',0],[34,376.68],[30.96,376.68],[30.96,366.2,'Greeting',-Math.PI/2],
+    [30.16,362.2,'Serving',-Math.PI/2,0],[30.96,366.2],[30.96,376.68],[34,376.68]],
+   [[37.4,377.43,'Serving',0],[34.1,377.43],[30.14,377.43],[30.14,379.8,'Greeting',-Math.PI/2],
+    [30.14,375.8,'Serving',-Math.PI/2,2],[30.14,377.43],[34.1,377.43]],
+   [[30.12,366.2,'Serving',-Math.PI/2,1],[30.14,374.8],[34.72,374.8],[35.94,376.72,'Serving',0],
+    [34.72,374.8],[30.14,374.8]]
   ];
   const dishes=new Map();
   const state={dancers,hosts,givers,dishes,get onStage(){return onStage;},get phase(){return phase;}};
@@ -171,7 +174,7 @@
   function play(actor,name,loop=false,blendSpeed=.14){
    actor.clip?.stop();
    const clip=actor.clips.get(name);
-   clip.enableBlending=true;clip.blendingSpeed=blendSpeed;
+   clip.enableBlending=!!actor.clip;clip.blendingSpeed=blendSpeed;
    clip.start(loop,1);
    actor.clip=clip;
    return Math.max(.1,(clip.to-clip.from)/(clip.targetedAnimations[0]?.animation.framePerSecond||60));
@@ -189,15 +192,15 @@
     if(actor.clips.has('Waiting')&&actor.clip!==actor.clips.get('Waiting'))play(actor,'Waiting',true);
     return false;
    }
-   const gait=actor.carrying?'CarryWalk':'Walking';
+   const gait=actor.carrying&&actor.clips.has('CarryWalk')?'CarryWalk':'Walking';
    if(actor.clip!==actor.clips.get(gait))play(actor,gait,true);
    actor.clip.speedRatio=pace;
    p.set(x,p.y+(Y+to[1]-p.y)*t,z);
    return false;
   }
-  function create(id,container,names){
-   containers.push(container);
-   if(disposed){container.dispose();return null;}
+  function create(id,container,names,shared=false){
+   if(!shared)containers.push(container);
+   if(disposed){if(!shared)container.dispose();return null;}
    const actor={id,holder:new B.TransformNode('plugplay-'+id,scene)};
    actor.holder.parent=parent;
    const prefix='plugplay-'+id+'-';
@@ -223,7 +226,7 @@
    loaded.forEach((actor,i)=>{setup(actor,i);actor.holder.setEnabled(true);});
    list.push(...loaded);
   }
-  if(assets?.loadContainer){
+  if(preview&&assets?.loadContainer){
    loadPair([NIA.id],givers,['Waiting'],actor=>{
     place(actor,[NIA.x,floor,NIA.z]);actor.holder.rotation.y=NIA.yaw;play(actor,'Waiting',true);
    });
@@ -236,6 +239,80 @@
     actor.tray=order(actor.id);actor.tray.setEnabled(false);
     const [x,z]=actor.stops[actor.path];place(actor,[x,floor,z]);play(actor,'Waiting',true);
    });
+  }
+  // Live service uses sealed cast members. Only the rehearsal reads local GLBs.
+  const requestedStaff=new Set(),retry=new Map();
+  async function staff(id,index,time){
+   if(requestedStaff.has(id)||time<(retry.get(id)||0))return;
+   requestedStaff.add(id);
+   const nia=id==='nia',key=nia?'quay-story:plugplay-nia':'plugplay-'+id;
+   try{
+    const cached=nia&&assets.container?.(key);
+    const data=cached||await assets.loadContainer({src:'assets/models/crowd/plugplay-'+id+'.vrpak'},scene,undefined,key);
+    const actor=create(id,data,nia?['Walking','Waiting']:['Walking','CarryWalk','Waiting','Greeting','Serving'],!!cached);
+    if(!actor)return;
+    actor.stops=hostRoutes[index];
+    actor.path=index===1?4:0;actor.remaining=0;
+    const joints=actor.holder.getChildTransformNodes();
+    actor.hand=joints.find(n=>n.name.endsWith('mixamorig:LeftHand'));
+    actor.rightHand=joints.find(n=>n.name.endsWith('mixamorig:RightHand'));
+    actor.tray=order(id);actor.tray.setEnabled(false);
+    const [x,z]=actor.stops[actor.path];place(actor,[x,.02,z]);
+    actor.holder.setEnabled(true);play(actor,'Waiting',true);
+    if(nia){
+     root.VoidLipSync?.bind(actor.holder,'nia');
+     const keyLight=new B.PointLight('plugplay-nia-key',new B.Vector3(.95,2.84,1.65),scene);
+     keyLight.parent=actor.holder;keyLight.includedOnlyMeshes=actor.holder.getChildMeshes();
+     keyLight.renderPriority=3;keyLight.range=7;keyLight.intensity=27;
+     keyLight.diffuse=B.Color3.FromHexString('#ffc5bc');keyLight.specular=keyLight.diffuse.scale(.48);
+     for(const part of keyLight.includedOnlyMeshes)part._resyncLightSources?.();
+     const aim=root.VoidQuayStoryFreight.limbPose(actor.holder);
+     // Keep her existing walk, bending the arms only while handling an order.
+     const observer=scene.onAfterAnimationsObservable.add(()=>{
+      if(!actor.carrying&&!actor.reaching)return;
+      const reach=actor.reaching?Math.sin(Math.PI*Math.max(0,actor.remaining)/2):0;
+      for(const [side,sign] of [['Left',1],['Right',-1]]){
+       aim(side+'Arm',side+'ForeArm',sign*.23,-1,.25+reach);
+       aim(side+'ForeArm',side+'Hand',-sign*.27,.15-reach*.4,1);
+      }
+     });
+     actor.holder.onDisposeObservable.addOnce(()=>scene.onAfterAnimationsObservable.remove(observer));
+     givers.push(actor);
+    }else hosts.push(actor);
+   }catch(error){
+    requestedStaff.delete(id);retry.set(id,time+10);console.warn('[Plug & Play]',id,error);
+   }
+  }
+  // Enter through the central aisle. Return through it before resuming a tray run.
+  function welcome(actor,x,z,dt){
+   const p=actor.holder.position,inside=insideLocal(x,z);
+   if(!inside)actor.met=false;
+   if(inside&&!actor.met&&x<31.3&&Math.abs(z-DOOR.z)<2.8){
+    actor.met=true;actor.greeting=true;actor.wait=0;
+    actor.remaining=0;actor.table=undefined;actor.stocking=actor.reaching=false;
+   }
+   if(actor.greeting){
+    const distance=Math.hypot(x-p.x,z-p.z);
+    if(!inside||x>31.5||Math.abs(z-DOOR.z)>3||actor.wait>=8){
+     actor.greeting=false;actor.returning=true;
+    }else if(distance<=1.65||actor.wait>0){
+     actor.wait+=dt;
+     actor.holder.rotation.y=Math.atan2(x-p.x,z-p.z);
+     if(actor.clip!==actor.clips.get('Waiting'))play(actor,'Waiting',true);
+     return true;
+    }else{
+     const waypoint=p.x>34.75?[34.72,floor,374.8]:p.x>30.35?[30.14,floor,374.8]:
+      Math.abs(p.z-DOOR.z)>2?[30.3,floor,DOOR.z]:[x,floor,z];
+     walk(actor,waypoint,dt);return true;
+    }
+   }
+   if(actor.returning){
+    if(walk(actor,[30.18,floor,DOOR.z],dt)){
+     actor.path=actor.carrying?0:1;actor.returning=false;
+    }
+    return true;
+   }
+   return false;
   }
   // The dance uses a pole-centred rig while each walk uses a foot-level origin.
   // Move between the two origins and turn during the pose blend.
@@ -288,11 +365,14 @@
     if(actor.remaining<=0&&actor.stocking){actor.stocking=false;actor.carrying=true;}
     return;
    }
+   actor.reaching=false;
    const [x,z,activity,yaw,table]=actor.stops[actor.path];
    if(!walk(actor,[x,floor,z],dt,hosts))return;
    actor.path=(actor.path+1)%actor.stops.length;
    if(activity){
-    actor.holder.rotation.y=yaw;actor.remaining=play(actor,activity);
+    actor.holder.rotation.y=yaw;
+    if(actor.id==='nia'){play(actor,'Waiting',true);actor.reaching=true;actor.remaining=2;}
+    else actor.remaining=play(actor,activity);
     actor.table=table;actor.handoffAt=actor.remaining*.48;
     actor.stocking=activity==='Serving'&&table===undefined;
    }
@@ -300,25 +380,58 @@
   function updateTray(actor){
    actor.tray.setEnabled(!!actor.carrying&&!!actor.hand);
    if(!actor.tray.isEnabled())return;
+   actor.holder.computeWorldMatrix(true);
    actor.hand.computeWorldMatrix(true);
-   const hand=B.Vector3.TransformCoordinates(actor.hand.getAbsolutePosition(),parent.getWorldMatrix().clone().invert());
-   actor.tray.position.set(hand.x,hand.y+.035,hand.z);
+   const grip=actor.hand.getAbsolutePosition().clone();
+   if(actor.rightHand){
+    actor.rightHand.computeWorldMatrix(true);
+    grip.addInPlace(actor.rightHand.getAbsolutePosition()).scaleInPlace(.5);
+   }
+   const hand=B.Vector3.TransformCoordinates(grip,parent.getWorldMatrix().clone().invert());
+   actor.tray.position.set(hand.x,hand.y+.045,hand.z);
   }
+  // Read both hands after the skeleton has advanced, including the service pose.
+  const trays=scene.onBeforeRenderObservable.add(()=>{
+   for(const actor of hosts)updateTray(actor);
+   if(!preview&&givers[0])updateTray(givers[0]);
+  });
   owned.push({dispose(){
-   disposed=true;
+   disposed=true;scene.onBeforeRenderObservable.remove(trays);
    for(const actor of [...dancers,...hosts,...givers])actor.holder.dispose();
    for(const container of containers)container.dispose();
-   if(api.state?.rehearsal===state)api.state=null;
+   if(api.state?.service===state)api.state=null;
   }});
-  return {state,tick(time){
+  return {state,tick(time,walker){
    const dt=previous===null?0:Math.max(0,Math.min(.1,time-previous));previous=time;
-   if(!dt)return;
-   if(givers.length&&typeof walkingLocation!=='undefined'&&walkingLocation?.id==='planet-low-quay'){
+   if(!dt||disposed)return;
+   if(!preview){
+    if(!walker||!east.inside(walker.x,walker.z,28)){
+     if(givers[0])givers[0].met=false;
+     return;
+    }
+    if(requestedStaff.size<3){staff('nia',2,time);staff('lyra',0,time);staff('raze',1,time);}
+    const actor=givers[0];
+    const speaking=actor&&typeof speech!=='undefined'&&speech?.scene!=='transmission'&&
+     speech?.lines?.some(line=>line.who===NIA.id||line.actor===actor.holder);
+    if(speaking){
+     const [x,z]=east.toLocal(walker.x,walker.z),p=actor.holder.position;
+     actor.holder.rotation.y=Math.atan2(x-p.x,z-p.z);
+     if(actor.clip!==actor.clips.get('Waiting'))play(actor,'Waiting',true);
+    }
+    if(typeof mode!=='undefined'&&mode!=='walking')return;
+    if(actor&&!speaking){
+     const [x,z]=east.toLocal(walker.x,walker.z);
+     if(!welcome(actor,x,z,dt))serve(actor,dt);
+     const p=actor.holder.position,item=typeof walkingLocation!=='undefined'&&walkingLocation?.interactions?.find(i=>i.id===NIA.action);
+     if(item){item.position[0]=p.x+SHIFT.dx;item.position[2]=p.z+SHIFT.dz;}
+    }
+   }
+   if(preview&&givers.length&&typeof walkingLocation!=='undefined'&&walkingLocation?.id==='planet-low-quay'){
     const interactions=walkingLocation.interactions;
     if(interactions&&!interactions.some(item=>item.id===NIA.action))
      interactions.push({id:NIA.action,action:NIA.action,character:NIA.id,label:'TALK TO '+NIA.name.toUpperCase(),position:[east.NIA.x,1.7,east.NIA.z],range:2.35});
    }
-   dance(dt);for(const actor of hosts){serve(actor,dt);updateTray(actor);}
+   dance(dt);for(const actor of hosts)serve(actor,dt);
   }};
  }
  /* The build draws the template in the venue's frame: low-quay-city.js passes `parent` (a node placed, and for the west venue mirrored, by the venue's frame), and K and
@@ -415,7 +528,7 @@
   const wMag=washOf('wash-mag','255,45,150',.45),wAmb=washOf('wash-amb','255,160,80',.42),wVio=washOf('wash-vio','175,60,235',.38);
   const flat=(m,w,h,x,y,z,ry=0,rx=0)=>{const p=B.MeshBuilder.CreatePlane('lq-club-flat',{width:w,height:h},scene);p.material=m;p.position.set(x,y,z);p.rotation.set(rx,ry,0);p.parent=parent;p.isPickable=false;owned.push(p);return p;};
   const glowTex=(key,w,h,draw)=>{const t=T(key,w,h,draw,true),m=new B.StandardMaterial('lq-club-'+key,scene);m.diffuseColor=B.Color3.Black();m.emissiveTexture=t;m.opacityTexture=t;m.disableLighting=true;m.specularColor=B.Color3.Black();owned.push(m);return m;};
-  const localStaff=V.rehearsal&&rehearsalsEnabled()?rehearsal(c):null;
+  const preview=V.rehearsal&&rehearsalsEnabled(),service=V===east?diningStaff(c,preview):null,localStaff=preview?service:null;
   const tickPerformer=localStaff?null:stagePerformer(c,V);
   const S=K(),{x0,x1,z0,z1}=CLUB,cx=(x0+x1)/2,cz=(z0+z1)/2,fl=Y+.02;
   // ---- shell: walls (doorway open), black ceiling, polished floor ----
@@ -731,8 +844,8 @@
    n.position.set(x,Y,z);n.rotation.y=yaw;try{root.VoidCrowd?.dress?.(n,look,'lq-club-'+i);}catch{}let ctrl=null;try{ctrl=root.VoidCrowd?.animate?.(n,look,clip);}catch{}seated[i]={node:n,ctrl};});}
   seatAll();
   S.done('club-static').forEach(m=>{m.isVisible=true;});   // the club's own static parts, merged per material and drawn (kits are hidden instancing sources)
-  const st={venue:V.key,seated,robots,gantry:()=>gantry,parent,Y,rehearsal:localStaff?.state};(api.states||(api.states={}))[V.key]=st;if(V.key==='east')api.state=st;   // for the browser checks (tests/*-browser, screenshots; parent and Y let a check stand a test figure on the route)
-  return {tick(time,walker){fitStage(walker);tickPerformer?.(time,walker);if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();robotTick(time);localStaff?.tick(time);}};
+  const st={venue:V.key,seated,robots,gantry:()=>gantry,parent,Y,service:service?.state,rehearsal:localStaff?.state};(api.states||(api.states={}))[V.key]=st;if(V.key==='east')api.state=st;   // for the browser checks (tests/*-browser, screenshots; parent and Y let a check stand a test figure on the route)
+  return {tick(time,walker){fitStage(walker);tickPerformer?.(time,walker);if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();robotTick(time);service?.tick(time,walker);}};
  };
  // Low Quay registers Nia’s interaction after the walking interaction registry is ready.
  root.VoidLowQuayClub=api;

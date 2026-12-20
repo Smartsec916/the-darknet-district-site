@@ -23,6 +23,8 @@
   const pos=p.node.position,flags=state.story.flags,now=Date.now()/1000,d=Math.hypot(pos.x-me.x,pos.z-me.z),near=d<=settings.range;
   if(d<=4&&!p.monkPrompt){p.monkPrompt={action:'monk-invitation',id:'monk-invitation-'+p.id,label:'SPEAK WITH MONK',position:[pos.x,1.6,pos.z],range:settings.range};promptActors.set(p.monkPrompt,p.node);walkingLocation.interactions.push(p.monkPrompt);}
   if(p.monkPrompt){p.monkPrompt.position=[pos.x,1.6,pos.z];if(d>4){const i=walkingLocation.interactions.indexOf(p.monkPrompt);if(i>=0)walkingLocation.interactions.splice(i,1);p.monkPrompt=null;}}
+  // The monks share a voice. Only hold the one whose prompt opened this menu.
+  if(typeof speech!=='undefined'&&speech?.lines?.some(line=>line.actor===p.node&&line.who===speaker))return true;
   const seller=root.VoidWarFlyingSellers?.approaching?.();
   if(active?.p===p){if((now>active.until&&!(root.VoidAudio?.voiceStatus?.id===speaker&&root.VoidAudio.voiceStatus.active))||!near||seller||blocked()){active=null;return false;}return true;}
   if(!near){p.monkNear=false;return false;}

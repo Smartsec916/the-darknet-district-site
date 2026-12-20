@@ -67,7 +67,7 @@
     clear(x, z, s) rejects (gates, rail entrances, lots). */
  const ADS={step:[260,420],first:120,ends:60,side:12.4,edge:9.9,width:6,bottom:2.6,angle:.5,lampEvery:48,signEvery:200,signClear:22};
  const hash01=n=>{const x=Math.sin(n*12.9898+78.233)*43758.5453;return x-Math.floor(x);};
- function adSpots(pts,{clear=()=>true}={}){
+ function adSpots(pts,{clear=()=>true,groundHeight=()=>0}={}){
   const out=[];if(!pts||pts.length<4)return out;const first=pts[0].s,last=pts.at(-1).s,step=pts[1].s-pts[0].s;if(!(step>0))return out;
   let s=first+ADS.first+hash01(first)*120,k=hash01(first+.5)<.5?1:-1;
   while(s<=last-ADS.ends){
@@ -79,7 +79,7 @@
     const x=p.x+k*rx*ADS.side,z=p.z+k*rz*ADS.side;
     if(clear(x,z,at)){
      const c=Math.cos(ADS.angle),sn=Math.sin(ADS.angle),fx=-k*dx*c-k*rx*sn,fz=-k*dz*c-k*rz*sn;   // faces drivers coming along its side, turned in toward the road
-     out.push({s:at,side:k,x,z,face:[fx,fz],ry:Math.atan2(-fx,-fz),edge:{x:p.x+k*rx*ADS.edge,z:p.z+k*rz*ADS.edge},w:ADS.width,h:ADS.width*1.5,y:ADS.bottom+ADS.width*.75});
+     out.push({s:at,side:k,x,z,face:[fx,fz],ry:Math.atan2(-fx,-fz),edge:{x:p.x+k*rx*ADS.edge,z:p.z+k*rz*ADS.edge},w:ADS.width,h:ADS.width*1.5,y:groundHeight(x,z)+ADS.bottom+ADS.width*.75});
      k=-k;}}
    s=at+ADS.step[0]+hash01(at)*(ADS.step[1]-ADS.step[0]);}
   return out;}
@@ -93,7 +93,15 @@
   return {length,at};}
  // a lane position: the right-hand side of the direction of travel
  function lanePose(path,d,dir,lane){const p=path.at(d),fx=p.dx*dir,fz=p.dz*dir;return {x:p.x+fz*lane,z:p.z-fx*lane,yaw:Math.atan2(fx,fz)};}
- function build({B,scene,parent,paths,quality='medium',stops=null}){
+ // Use the same four tyre contacts as the player, including on the return climb.
+ function placeTruck(node,x,z,yaw,rules,groundHeight){
+  const pose=groundHeight&&rules.pose({x,z,yaw,spec:rules.RIG_SPEC},groundHeight);
+  node.position.set(x,pose?.y??0,z);
+  node.rotation.x=pose?.pitch??0;
+  node.rotation.y=yaw;
+  node.rotation.z=pose?.roll??0;
+ }
+ function build({B,scene,parent,paths,quality='medium',stops=null,groundHeight}){
   const own=[],nodes=[],trucks=[],ships=[];let disposed=false,last=performance.now(),nextShip=6+Math.random()*10;
   const best=(paths||[]).filter(p=>p&&p.length>=8).map(track).sort((a,b)=>b.length-a.length)[0]||null;
   const R=root.VoidVehicleRules,model=R?.RIG_MODEL,A=root.VoidAssets;
@@ -125,8 +133,9 @@
    if(L.phase!=='parked'&&honkDue(t,byPlayer<16&&want>0&&t.v<STOP.speed*BLOCK.share,dt,st))api.horn(t.node,st.honk.taps,t);
    if(L.phase!=='parked'){if(room<6)want=0;else if(room<16)want=Math.min(want,want*(room-6)/10);
     t.v+=(want-t.v)*Math.min(1,dt*(want<t.v?st.brake:st.accel));L.u=Math.min(L.phase==='in'?b.parkU:L.merging?P.length:b.waitU,L.u+t.v*dt);}
-   if(t.node){const p=P.at(L.u),c=carried(t,t.v*dt);t.node.position.set(p.x+c.x,0,p.z+c.z);
-    const d=yaw-t.node.rotation.y;t.node.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*4+(dt?0:1));}}
+   if(t.node){const p=P.at(L.u),c=carried(t,t.v*dt);const d=yaw-t.node.rotation.y;
+    const turn=t.node.rotation.y+Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*4+(dt?0:1));
+    placeTruck(t.node,p.x+c.x,p.z+c.z,turn,R,groundHeight);}}
   // ---- ships: a few shared materials, one hull mesh made per ship from boxes ----
   const C=h=>B.Color3.FromHexString(h);
   const hullM=new B.StandardMaterial('sky-ship-hull',scene);hullM.diffuseColor=C('#14171d');hullM.specularColor=C('#2a2f3a');hullM.emissiveColor=C('#0b0d12');hullM.fogEnabled=false;own.push(hullM);
@@ -179,7 +188,7 @@
       t.lot={bay:b,u:0,phase:'in',wait:STOP.wait[0]+Math.random()*(STOP.wait[1]-STOP.wait[0])};t.carry={x:q.x-s0.x,z:q.z-s0.z,left:8};lotTick(t,0,who);continue;}
      // the end of the drawn road: turn round out of sight
      if(t.d>best.length-4||t.d<4){const far=!who||Math.hypot(who.x-best.at(t.d).x,who.z-best.at(t.d).z)>TRAFFIC.spawnClear;if(far){if(t.planned){t.planned.busy=null;t.planned=null;}t.dir=-t.dir;t.d=Math.max(4,Math.min(best.length-4,t.d));}else{t.v=0;t.d=Math.max(4,Math.min(best.length-4,t.d));}}
-     if(t.node){const q=lanePose(best,t.d,t.dir,TRAFFIC.lane+laneOffset(t,time)),c=carried(t,t.v*dt);t.node.position.set(q.x+c.x,0,q.z+c.z);t.node.rotation.y=q.yaw;}}}
+     if(t.node){const q=lanePose(best,t.d,t.dir,TRAFFIC.lane+laneOffset(t,time)),c=carried(t,t.v*dt);placeTruck(t.node,q.x+c.x,q.z+c.z,q.yaw,R,groundHeight);}}}
    // ---- ships ----
    const p=player||blocker();
    for(const s of ships.slice()){s.t+=dt;s.n.position.x+=s.dx*s.speed*dt;s.n.position.z+=s.dz*s.speed*dt;s.n.position.y+=s.climb*dt;
@@ -188,7 +197,7 @@
     if(s.t>=s.left)dropShip(s);}
    if(p&&skyAlpha>=SHIPS.fade){nextShip-=dt;if(nextShip<=0&&ships.length<2){launch(p);nextShip=rnd(...SHIPS.every);}}}
   const me={trucks,ships,bays,tick,launchShip(){const p=blocker();if(p)launch(p);return ships.length;},dispose(){if(disposed)return;disposed=true;for(const s of ships.slice())dropShip(s);for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}if(api.active===me)api.active=null;}};api.active=me;return me;}
- const api={ADS,adSpots,TRAFFIC,STYLES,STOP,BLOCK,SHIPS,honkDue,blasts,horn,track,lanePose,drivers,wanted,laneOffset,lotWant,mergeClear,build};
+ const api={ADS,adSpots,placeTruck,TRAFFIC,STYLES,STOP,BLOCK,SHIPS,honkDue,blasts,horn,track,lanePose,drivers,wanted,laneOffset,lotWant,mergeClear,build};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.VoidQuayHighwayLife=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

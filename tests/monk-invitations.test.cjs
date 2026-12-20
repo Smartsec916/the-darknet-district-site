@@ -12,3 +12,19 @@ test('only acquisition of a different main mission releases the first seller sup
 test('pre-existing first city offer uses the seller’s saved progression marker',()=>{
  const s=fresh();global.VoidWarFlyingSellers=seller;try{s.story.flags.warflyingCityFirstOfferCount=2;assert(monks.suppressed(s,numbers));s.universe.missions.corporate.completed=true;assert(!monks.suppressed(s,numbers));}finally{delete global.VoidWarFlyingSellers;}
 });
+
+test('a conversation holds only the selected wandering monk until goodbye',async()=>{
+ const vm=require('node:vm'),fs=require('node:fs'),callbacks=[];
+ const game={state:fresh(),mode:'walking',speech:null,walkingLocation:{interactions:[]},
+  VoidVoiceClips:{monkLines:Promise.resolve([{stage:'passing',lines:[{text:'Hello'}]}])},
+  setInterval(fn){callbacks.push(fn);},clearInterval(){},VoidInteractions:{register(_,fn){game.open=fn;}},
+  VoidMainStory:{NUMBERS:numbers},talkChoice(lines){game.speech={lines};},resumeWalking(){}};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../void-runner/monk-invitations.js'),'utf8'),game);
+ callbacks.forEach(fn=>fn());await Promise.resolve();
+ const monk=id=>({id,monk:true,monkNear:true,node:{position:{x:1,z:1}}});
+ const first=monk(1),other=monk(2),tick=p=>game.VoidMonkInvitations.tick(p,{x:0,z:0},.1);
+ assert.equal(tick(first),false);
+ game.open({item:first.monkPrompt});
+ assert.equal(tick(first),true);assert.equal(tick(other),false);
+ game.speech=null;assert.equal(tick(first),false);
+});

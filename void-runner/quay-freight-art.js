@@ -273,7 +273,7 @@
   halo.diffuseTexture=haloTexture;halo.useAlphaFromDiffuseTexture=true;halo.disableDepthWrite=true;halo.alphaMode=B.Engine.ALPHA_ADD;
   function strip(pts,left,right,y,m,dashes=false){
    const mesh=new B.Mesh('freight-road-'+m.name,scene),p=[],indices=[],uv=[];
-   pts.forEach((a,i)=>{for(const side of [left,right]){p.push(a.x+a.nx*side,y+ground(a.x,a.z),a.z+a.nz*side);uv.push(m===halo?(side===left?0:1):side/7,a.s/7);}
+   pts.forEach((a,i)=>{for(const side of [a.clipLeft??left,right]){p.push(a.x+a.nx*side,y+ground(a.x,a.z),a.z+a.nz*side);uv.push(m===halo?(side===left?0:1):side/7,a.s/7);}
     if(i&&(!dashes||i%2===1)){const j=2*i;indices.push(j-2,j-1,j,j,j-1,j+1);}});
    const v=new B.VertexData();v.positions=p;v.indices=indices;v.uvs=uv;v.normals=[];B.VertexData.ComputeNormals(p,indices,v.normals);
    v.applyToMesh(mesh);mesh.parent=world;mesh.material=m;m.backFaceCulling=false;mesh.isPickable=false;
@@ -316,14 +316,67 @@
   // Drawing only: where a vehicle may drive (quay-freight-road.js bounds) and the crossing at the gate are unchanged.
   const VIEW=240;
   const roadPaths=[],adRoads=[];   // adRoads: the roads that get billboards (quay-highway-life.js adSpots)   // every stretch of road drawn here, for the traffic (quay-highway-life.js)
+  function buildInterchange(){
+   const {ramps,radius,rampStart,rampJoin,islandHalf}=A.interchange;
+   const {x,z}=A.end;
+   // The straight road's central parapet closes the former square turn.
+   box(concrete,x,.48,z+9.86,islandHalf*2,.96,.45);
+   box(steel,x,1,z+9.86,islandHalf*2,.16,.32);
+   box(line,x,.032,z+8.5,islandHalf*2,.024,.18);
+   for(const {at,points,sign:side} of ramps){
+    // Trim the outside of the pavement against the through road and its
+    // mirror. The three decks meet at grade without overlapping asphalt.
+    const pavement=points.map(p=>({...p,clipLeft:Math.max(-10,
+     radius-(radius-10)/p.nz,radius-radius/Math.abs(p.nx))}));
+    const oriented=pts=>side>0?pts:[...pts].reverse();
+    strip(oriented(pavement),-10,10,0,roadSeal);
+    for(const n of [-1,1]){
+     const edge=n>0?points:points.filter(p=>p.angle>=rampStart&&p.angle<=rampJoin);
+     strip(oriented(edge),n*8.5-.35,n*8.5+.35,.015,halo);
+     strip(oriented(edge),n*8.5-.09,n*8.5+.09,.032,line);
+     for(let i=1;i<edge.length;i++){
+      const a=at(edge[i-1].angle,n*9.86),b=at(edge[i].angle,n*9.86);
+      const cx=(a.x+b.x)/2,cz=(a.z+b.z)/2,yaw=Math.atan2(b.x-a.x,b.z-a.z),length=Math.hypot(b.x-a.x,b.z-a.z)+.07;
+      box(concrete,cx,.48,cz,.45,.96,length,yaw);
+      box(steel,cx,1,cz,.32,.16,length,yaw);
+      if(i%2===1)box(amber,cx,1.13,cz,.32,.11,.48,yaw);
+     }
+    }
+    for(let i=1;i<points.length;i++){
+     const a=points[i-1],b=points[i],yaw=Math.atan2(b.x-a.x,b.z-a.z);
+     box(steel,(a.x+b.x)/2,-1.15,(a.z+b.z)/2,20,2.15,Math.hypot(b.x-a.x,b.z-a.z)*1.11,yaw);
+    }
+    for(let i=1;i<16;i++){
+     const a=i*Math.PI/32,p=at(a),yaw=-side*(Math.PI/2-a);
+     if(p.z>z+12&&Math.abs(p.x-x)>3)box(line,p.x,.034,p.z,.22,.038,4.8,yaw);
+     if(i%4===0){
+      const post=at(a,9.8);
+      lamp(post.x,post.z,Math.atan2(-p.nx,-p.nz));
+      box(concrete,p.x,-4,p.z,16,3.7,3.2,yaw);
+      box(concrete,p.x,-24,p.z,4,39,4,yaw);
+     }
+    }
+    const approach=side>0?A.road(A.LENGTH-radius-32,9.8):A.branches[0].at(radius+32,9.8);
+    box(steel,approach.x,2.9,approach.z,.24,5.8,.24);
+    if(side>0)sign('GREENHOUSE  →',approach.x,6.6,approach.z,10,1.65,-Math.PI/2,true);
+    else sign('←  GREENHOUSE',approach.x,6.6,approach.z,10,1.65,Math.PI/2,true);
+   }
+   const split=A.north.at(radius+32);
+   for(const side of [-1,1])box(steel,split.x+side*9.8,3,split.z,.24,6,.24);
+   box(steel,split.x,6,split.z,19.8,.32,.32);
+   sign('← LOW QUAY     HIGH QUAY →',split.x,6.9,split.z,18,1.8,Math.PI,true);
+  }
   function buildRoad(pts,branch){
-   if(pts.length&&branch!==A.returning)roadPaths.push(pts);
+   if(id===A.WEST&&branch?.key==='straight')roadPaths[0].push(...pts.slice(1));
+   else if(pts.length&&branch!==A.returning)roadPaths.push(pts.slice());
    if(pts.length)adRoads.push({pts,outer:branch===A.highlands});
    const first=pts[0].s,last=pts.at(-1).s,at=branch?.at||A.road,outer=branch===A.highlands,returnRoad=branch===A.returning;
+   const fork=id===A.WEST&&(!branch||branch.key==='straight');
+   const opening=s=>fork&&(branch?s:A.LENGTH-s)<A.interchange.radius;
    // The old industrial shoreline runs below the viaduct. Gantry cranes and
    // tank farms give the unlit water a visible scale from the driver's seat.
    for(let s=first+96;s<last;s+=144){
-    if(returnRoad||outer||(farming&&s>A.farms.arrival-768)||(branch&&s<200))continue;
+    if(opening(s)||returnRoad||outer||(farming&&s>A.farms.arrival-768)||(branch&&s<200))continue;
     const p=at(s),side=(s-first)%288===96?1:-1,shore=p.z+(branch?.dz?0:side*(105+rand()*48)),top=-10+rand()*18;
     if(branch?.dz)p.x+=side*(105+rand()*48);
     box(dark,p.x,-28,shore,110,26,45);box(steel,p.x,-14,shore,48,5,18);
@@ -340,7 +393,7 @@
     if(dashEnds.length)strip(dashEnds,-.35,.35,.016,halo,true);
     strip(span,-10,10,returnRoad ? .006 : 0,roadSeal);
     for(const n of [-1,1]){
-     const edge=span.filter(p=>!(n===1&&id===A.WEST&&((!branch&&p.s>A.LENGTH-24)||(branch?.key==='straight'&&p.s<24))));
+     const edge=n===1?span.filter(p=>!opening(p.s)):span;
      if(edge.length>1){strip(edge,n*8.5-.35,n*8.5+.35,.015,halo);strip(edge,n*8.5-.09,n*8.5+.09,.032,line);}
     }
    }
@@ -351,7 +404,7 @@
      else if(farming&&p.s>branch.check&&p.s<A.farms.arrival&&(p.s-branch.check)%200===0){marker={label:'NEXT LOCATION',metres:dir===1?A.farms.arrival-p.s:p.s-branch.check};}
      else if(branch){if(p.s>0&&p.s<branch.check&&(p.s%200===0||p.s===branch.check-80))marker={label:'NEXT LOCATION',metres:dir===1?branch.check-p.s:p.s};}
      else if(A.markerStations.has(p.s))marker=A.nextMarker(p.s,dir===1);
-     if(!marker)continue;
+     if(!marker||opening(p.s))continue;
      const place=at(p.s,dir*11.4),yaw=Math.atan2(-p.nz*dir,p.nx*dir);
      box(steel,place.x,1.45,place.z,.15,2.9,.2,yaw);
      sign(marker.label+'   '+marker.metres+' m',place.x,3.4,place.z,5.4,1.02,yaw);
@@ -366,13 +419,12 @@
      if(outer&&id===A.highlands.warehouse&&p.s>=A.highlands.inspection+40)continue;
      if(farming&&p.s>=A.farms.arrival&&p.s<A.farms.arrival+272)continue;
      if(lot&&n===1&&Math.abs(p.s-760)<44)continue;
-     if(id===A.WEST&&n===1&&((!branch&&p.s>=A.LENGTH-24)||(branch?.key==='straight'&&p.s<24)))continue;
-     if(branch?.dz&&id===A.WEST&&p.s<16)continue;
+     if(n===1&&opening((p.s+q.s)/2))continue;
      if(branch&&id===branch.sector&&p.s>=branch.length-64)continue;
      const ex=cx+n*(p.nx+q.nx)*4.93,ez=cz+n*(p.nz+q.nz)*4.93;
      box(concrete,ex,.48,ez,.45,.96,8.19,angle,0,grade);box(steel,ex,1,ez,.32,.16,8.19,angle,0,grade);
     }
-    if(p.s%48===0&&!(branch&&p.s<24)){const n=p.s%96===0?1:-1;lamp(p.x+n*p.nx*9.8,p.z+n*p.nz*9.8,Math.atan2(-n*p.nx,-n*p.nz));}
+    if(p.s%48===0&&!opening(p.s)&&!(branch&&p.s<24)){const n=p.s%96===0?1:-1;lamp(p.x+n*p.nx*9.8,p.z+n*p.nz*9.8,Math.atan2(-n*p.nx,-n*p.nz));}
     if(p.s%64===0){box(concrete,p.x,-4,p.z,16,3.7,3.2,angle);for(const n of [-1,1])box(concrete,p.x+n*p.nx*5,-24,p.z+n*p.nz*5,2.7,39,3.6,angle);}
    });
   }
@@ -422,16 +474,7 @@
     buildRoad(A.stations.filter(p=>p.s>=(lot?0:A.CHECK-VIEW)&&p.s<=(lot?A.CHECK+VIEW:A.LENGTH)));
     portal(A.gate.x,A.gate.z,19,'VEHICLE INSPECTION',true);
    }
-   if(id===A.WEST){
-    // Wider pavement at the throat clears the inside swing of a container rig.
-    box(roadSeal,A.end.x,-.22,A.end.z+3,48,.4,26);
-    for(const side of [-1,1]){
-     box(concrete,A.end.x+side*17,.48,A.end.z+16,14,.96,.45);
-     box(concrete,A.end.x+side*24,.48,A.end.z+13,.45,.96,6);
-    }
-    const x=A.end.x+32,z=A.end.z+9.6;
-    box(steel,x,2.9,z,.24,5.8,.24);sign('GREENHOUSE  →',x,6.6,z,9.6,1.65,-Math.PI/2,true);   // the owner, 7 Dec 2026: "'01 ->' should say 'Greenhouse ->'"
-   }
+   if(id===A.WEST)buildInterchange();
    if(range){
     buildRoad(high.stations.filter(p=>p.s>=range[0]-VIEW&&p.s<=range[1]+VIEW),high);
     const gates=[0,...high.gates.map(g=>g.s)].filter(s=>s>=range[0]&&s<=range[1]);
@@ -441,7 +484,7 @@
    }
    for(const b of A.branches){
     if(range||id!==A.WEST&&id!==b.sector)continue;
-    const beyond=id===b.sector,start=beyond?b.check-VIEW:(b.dz?8:0),finish=beyond?b.length:b.check+VIEW;
+    const beyond=id===b.sector,start=beyond?b.check-VIEW:(b.dz?A.interchange.radius:0),finish=beyond?b.length:b.check+VIEW;
     buildRoad(b.stations.filter(p=>p.s>=start&&p.s<=finish),b);
     const gate=b.at(b.check);portal(gate.x,gate.z,19,'VEHICLE INSPECTION',!b.dz);
     if(beyond){
@@ -544,20 +587,21 @@
   let billboards=null;
   if(!indoor&&adRoads.length&&root.VoidAdScreens?.quay&&root.VoidQuayHighwayLife?.adSpots){
    const H=root.VoidQuayHighwayLife,sites=A.railway.sites.filter(s=>s.sector===id).map(s=>({x:s.p.x+s.side*s.p.nx,z:s.p.z+s.side*s.p.nz}));
-   const spots=[];for(const road of adRoads)spots.push(...H.adSpots(road.pts,{clear:(x,z,s)=>!portals.some(p=>Math.hypot(p.x-x,p.z-z)<70)&&!sites.some(p=>Math.hypot(p.x-x,p.z-z)<90)&&
+   const spots=[];for(const road of adRoads)spots.push(...H.adSpots(road.pts,{groundHeight:ground,clear:(x,z,s)=>(id!==A.WEST||Math.hypot(x-A.end.x,z-A.end.z)>A.interchange.radius+35)&&!portals.some(p=>Math.hypot(p.x-x,p.z-z)<70)&&!sites.some(p=>Math.hypot(p.x-x,p.z-z)<90)&&
     !(road.outer&&s>3500&&s<4600)&&!(farming&&s>=A.farms.arrival-40&&s<A.farms.arrival+320)}));
    if(spots.length)try{
+    // Screens take world heights. The mast and braces go through box(), which already adds the grade.
     billboards=root.VoidAdScreens.quay({B,scene,parent:world,quality:root.VoidGraphics?.quality||'medium',quarter:'highway',places:spots.map(p=>({kind:'wall',at:[p.x,p.y,p.z],ry:p.ry,w:p.w}))});
-    for(const p of spots){const [fx,fz]=p.face,mx=p.x-fx*.55,mz=p.z-fz*.55,top=p.y+p.h*.3,base=-4.2;
+    for(const p of spots){const [fx,fz]=p.face,mx=p.x-fx*.55,mz=p.z-fz*.55,screenY=p.y-ground(mx,mz),top=screenY+p.h*.3,base=-4.2;
      box(steel,mx,(top+base)/2,mz,.42,top-base,.42);                                                            // the mast, behind the screen
      const vx=mx-p.edge.x,vz=mz-p.edge.z,len=Math.hypot(vx,vz);
      for(const y of [-1.25,-2.9])box(steel,(mx+p.edge.x)/2,y,(mz+p.edge.z)/2,.28,.32,len,Math.atan2(vx,vz));   // two braces back to the deck edge
-     box(dark,mx,p.y-p.h/2-.25,mz,1.1,.3,.9,p.ry);}                                                          // a service box under the screen
+     box(dark,mx,screenY-p.h/2-.25,mz,1.1,.3,.9,p.ry);}                                                          // a service box under the screen
    }catch(e){console.warn('[freight] highway billboards',e);}
   }
   root.VoidQuayFreightArt.billboards=billboards;   // the scene's billboards (tests, Dev Tools)
   let lastAds=performance.now();
-  let highway=null;if(!indoor&&roadPaths.length)try{highway=root.VoidQuayHighwayLife?.build({B,scene,parent:world,paths:roadPaths,quality:root.VoidGraphics?.quality||'medium',
+  let highway=null;if(!indoor&&roadPaths.length)try{highway=root.VoidQuayHighwayLife?.build({B,scene,parent:world,paths:roadPaths,groundHeight:farming?ground:undefined,quality:root.VoidGraphics?.quality||'medium',
    // the Solar Panel Area's truck lot: rigs sometimes stop there for a few minutes (quay-west-highlands.js truckBays)
    stops:id===A.highlands.island?A.highlands.truckBays(root.VoidQuayHighwayLife.TRAFFIC.lane).map(b=>({id:b.id,park:b.park,points:b.path.map(p=>A.highlands.at(p.s,p.side))})):null})||null;}catch(e){console.warn('[freight] highway life',e);}
   const stairSite=car||rail||indoor?null:A.railway.sites.find(s=>s.sector===id)||null;   // walking onto its stairs goes down to the platforms

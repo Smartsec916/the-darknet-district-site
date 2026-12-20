@@ -211,10 +211,15 @@
  }
  let lastHudMarkup;
  function paintHud(){
-  if(!hud){hud=document.createElement('div');hud.id='vehicle-hud';hud.setAttribute('role','status');hud.style.cssText='position:fixed;left:50%;top:12%;transform:translateX(-50%);padding:6px 12px;color:#e2c99a;background:#0b0f12cc;border:1px solid #6b5536;font:12px monospace;letter-spacing:.08em;pointer-events:none;z-index:40;text-align:center;white-space:nowrap';document.body.append(hud);}
+  if(!hud){
+   // Stack with the exit button so the mission, test banner and wrapped controls resize independently.
+   hud=document.createElement('div');hud.id='vehicle-hud';hud.setAttribute('role','status');
+   hud.style.cssText='box-sizing:border-box;width:max-content;max-width:min(94%,max(300px,100vw - 530px));margin:0 auto 12px;padding:6px 12px;color:#e2c99a;background:#0b0f12ed;border:1px solid #6b5536;font:12px/1.45 monospace;letter-spacing:.08em;pointer-events:none;text-align:center;white-space:normal;text-wrap:balance';
+   document.getElementById('walking-ui').prepend(hud);
+  }
   const kmh=Math.round(Math.abs(v.speed)*3.6),gear=v.speed<-.3?'R':Math.abs(v.speed)<.3?'N':'D';
   const help=padSeen>0?'RT DRIVE · LT BRAKE / REVERSE · L STICK STEER · '+label('jump')+' HANDBRAKE · R3 CAMERA · '+label('interact')+' EXIT':'W DRIVE · S BRAKE / REVERSE · A/D STEER · SPACE HANDBRAKE · SHIFT BOOST · C CAMERA · E EXIT';
-  const markup=active.model.name+' · '+gear+' · '+kmh+' KM/H<br><small style="color:#9a8c74">'+help+'</small>';
+  const markup=active.model.name+' · '+gear+' · '+kmh+' KM/H<br><small style="color:#c3b69f">'+help+'</small>';
   if(markup!==lastHudMarkup){hud.innerHTML=markup;lastHudMarkup=markup;}
   const hidden=!(driving&&typeof mode==='string'&&mode==='walking');if(hud.hidden!==hidden)hud.hidden=hidden;
  }

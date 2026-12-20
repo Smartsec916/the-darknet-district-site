@@ -13,6 +13,42 @@
  function put(s,id,p){s.story.flags.m014TruckPark=JSON.stringify([id,Math.round(p.x*10)/10,Math.round(p.z*10)/10,Math.round(p.yaw*100)/100]);}
  function receivers(site,bay,receiver){return site==='farm'?[{id:'greenhouse-receiver',label:'SPEAK WITH VENN',x:bay.x-6,z:bay.z,model:'npc-venn'}]:
   site==='high'?[{id:'high-quay-receiver',label:'CHECK IN WITH SYN-7',x:receiver.x,z:receiver.z,model:'npc-syn-7'}]:[];}
+ // Aim a limb in the character's bind frame, before Babylon mirrors the glTF root.
+ function limbPose(holder){
+  const B=root.BABYLON,joints=new Map(holder.getChildTransformNodes().map(n=>[n.name.split(':').pop(),n]));
+  const world=n=>n?.name.includes('mixamorig:')?world(n.parent).multiply(n.rotationQuaternion||B.Quaternion.Identity()):B.Quaternion.Identity();
+  return (name,child,x,y,z)=>{
+   const joint=joints.get(name),end=joints.get(child);
+   if(!joint||!end)return;
+   const parent=world(joint.parent),q=world(joint),axis=end.position.normalizeToNew().applyRotationQuaternion(q);
+   const swing=B.Quaternion.FromUnitVectorsToRef(axis,new B.Vector3(x,y,z).normalize(),new B.Quaternion());
+   joint.rotationQuaternion=parent.conjugate().multiply(swing).multiply(q).normalize();
+  };
+ }
+ function growerIdle(holder,group){
+  // The donor idle pulls the boots across each other and folds the shoulders.
+  // Fit the clavicles to his jacket, keep the bind rotations and blend in breathing.
+  holder.scaling.x=1.16;
+  const aim=limbPose(holder);
+  for(const joint of holder.getChildTransformNodes()){
+   if(/:(Left|Right)Arm$/.test(joint.name))joint.position.scaleInPlace(.65);
+  }
+  for(const [side,sign] of [['Left',1],['Right',-1]]){
+   aim(side+'Shoulder',side+'Arm',sign,-.23,-.08);
+   aim(side+'Arm',side+'ForeArm',sign*.156,-1,.01);
+   aim(side+'ForeArm',side+'Hand',-sign*.06,-1,.43);
+   aim(side+'UpLeg',side+'Leg',sign*.22,-1,.04);
+   aim(side+'Leg',side+'Foot',sign*.16,-1,-.04);
+  }
+  for(const track of [...group.targetedAnimations]){
+   const {target,animation}=track;
+   if(!/:(Spine1|Spine2|Head)$/.test(target.name)||animation.targetProperty!=='rotationQuaternion'){
+    group.removeTargetedAnimation(animation);continue;
+   }
+   track.animation=animation.clone();
+   track.animation.setKeys(animation.getKeys().map(k=>({...k,value:root.BABYLON.Quaternion.Slerp(target.rotationQuaternion,k.value,.32)})));
+  }
+ }
  function actor(scene,parent,id,src,x,y,z,yaw,clip){
   const B=root.BABYLON;
   const key='quay-story:'+id,prepared=root.VoidAssets.container?.(key);
@@ -22,7 +58,9 @@
    const inst=c.instantiateModelsToScene(n=>id+'-'+n,false);for(const n of inst.rootNodes)n.parent=a;
    root.VoidAssets.ownInstance(inst,a);
    root.VoidLipSync?.bind(a,id==='plugplay-nia'?'nia':id);
-   inst.animationGroups.find(g=>clip.test(g.name))?.start(true);
+   const idle=inst.animationGroups.find(g=>clip.test(g.name));
+   if(id==='greenhouse-receiver'&&idle)growerIdle(a,idle);
+   idle?.start(true);
    return a;
   });
  }
@@ -117,5 +155,5 @@
   const paint=cargo(scene,parent,focus);focus?.(parent);let last;const tick=()=>{const now=s.story?.flags?.quayCargoRig===rig?'manifest':stage(s);if(now!==last){paint(now);last=now;}};tick();
   const obs=scene.onBeforeRenderObservable.add(tick);parent.onDisposeObservable.addOnce(()=>{scene.onBeforeRenderObservable.remove(obs);m.dispose();});
  }
- const api={deck,mission,rig,city,stage,parked,put,receivers,actor,cargo};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidQuayStoryFreight=api;
+ const api={deck,mission,rig,city,stage,parked,put,receivers,actor,limbPose,cargo};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidQuayStoryFreight=api;
 })(globalThis);

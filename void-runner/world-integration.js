@@ -308,7 +308,10 @@ update=function(dt){
  {const key=VoidInput.label(VoidInput.bindings.missionLog||'KeyL'),text='MISSION LOG · '+key;if(missionLogButton.textContent!==text)missionLogButton.textContent=text;
   // First time the log becomes available, say how to open it.
   if(!missionLogButton.hidden&&state.story&&!state.story.flags.missionLogHint){state.story.flags.missionLogHint=true;announce('Mission Log unlocked. Press '+key+' to open your V1 and choose what to track.');save();}}
- trackedWalkWaypoint=null;if(mode==='walking'&&walker){const m=VoidMissions.tracked(state,C),g=VoidMissions.guidance(state,m,true);if(g){const item=(typeof missionEscortGoal==='function'?missionEscortGoal(g):null)||walkingLocation.interactions.find(i=>i.id===g.interaction&&!i.hidden&&(!i.when||VoidStory.matches(state,i.when)))||(g.interaction==='rook'?walkingLocation.interactions.find(i=>i.id==='jobs'):null)||districtRoute(g.interaction)||(typeof missionPlaceRoute==='function'?missionPlaceRoute(g):null);// trackedWalkWaypoint is the GOAL. The route to it (doors, the vestibule, gate lanes), the next waypoint, the smoothing and fading: guide-route.js (drawMissionWaypoint).
+ trackedWalkWaypoint=null;if(mode==='walking'&&walker){const m=VoidMissions.tracked(state,C),g=VoidMissions.guidance(state,m,true);
+ const freight=globalThis.VoidQuayFreight?.storyGuide?.(m?.id,state,walkingLocation,globalThis.VoidVehicle);
+ if(freight){trackedWalkWaypoint=freight;walkingCaption=walkingLocation.name+' · '+freight.label;}
+ else if(g){const item=(typeof missionEscortGoal==='function'?missionEscortGoal(g):null)||walkingLocation.interactions.find(i=>i.id===g.interaction&&!i.hidden&&(!i.when||VoidStory.matches(state,i.when)))||(g.interaction==='rook'?walkingLocation.interactions.find(i=>i.id==='jobs'):null)||districtRoute(g.interaction)||(typeof missionPlaceRoute==='function'?missionPlaceRoute(g):null);// trackedWalkWaypoint is the GOAL. The route to it (doors, the vestibule, gate lanes), the next waypoint, the smoothing and fading: guide-route.js (drawMissionWaypoint).
 // station: an older station's corridor (the hangar door at z 3, the concourse door at z 19), as the arrow used to pick here by hand.
 const waypoint=item?{position:item.position,targetItem:item.targetItem||(!item.route?item:null),label:item.label,key:(m?.id||'')+'|'+(g.label||'')+'|'+(g.interaction||g.place||g.target||''),quarter:item.quarter||(item.id==='board'&&walkingLocation.id==='neochinatown'?'port':item.route?null:walkingLocation.quarter),station:!item.route&&!['neochinatown','milked','corporate','temple'].includes(walkingLocation.id)}:null;trackedWalkWaypoint=g.kind==='encounter'?globalThis.VoidEncounterGame?.waypoint():waypoint;const distance=trackedWalkWaypoint&&guideDistanceLabel(trackedWalkWaypoint);walkingCaption=walkingLocation.name+' · '+g.label+(distance?' · '+distance:'');}
   // The Kepler hand-over leads to Dr. Sol at the bar (through the door and corridor, as above).
@@ -357,7 +360,9 @@ function drawMissionWaypoint(){
  const now=performance.now(),dt=guideClock?Math.min(.1,(now-guideClock)/1000):0;guideClock=now;
  if(mode!=='walking'||!trackedWalkWaypoint||!walker){guideFollower.reset();globalThis.VoidGuideRoute.live=null;return;}
  const goal=trackedWalkWaypoint,p=goal.position,scene=walkingLocation?.id||'';
- const o=guideFollower.update({graph:VoidGuideRoute.graphFor(scene,goal.station?'station':null,walkingLocation),scene,area:walkingLocation?.area||'',quarter:walkingLocation?.quarter||'',player:{x:walker.x,z:walker.z},solids:walkingLocation?.solids,goal:{x:p[0],y:p[1],z:p[2],quarter:goal.quarter},key:goal.key||goal.id||goal.label||'goal',dt});
+ const o=guideFollower.update({graph:goal.driver?null:VoidGuideRoute.graphFor(scene,goal.station?'station':null,walkingLocation),scene,area:walkingLocation?.area||'',quarter:walkingLocation?.quarter||'',player:goal.driver||{x:walker.x,z:walker.z},solids:goal.driver?null:walkingLocation?.solids,goal:{x:p[0],y:p[1],z:p[2],quarter:goal.quarter},key:goal.key||goal.id||goal.label||'goal',dt});
+ if(o&&goal.driver){o.alpha=1;o.length=goal.distance;}
+ else if(o&&goal.freight&&o.goalDistance>2)o.alpha=1;
  // Keep an edge cue when the target is behind the camera or below the viewport.
  const item=goal.targetItem;
  if(o?.final&&item&&o.goalDistance>.35&&o.alpha<.75&&!o.snapped&&!globalThis.VoidGuideProject?.(item))o.alpha=.75;
@@ -366,10 +371,11 @@ function drawMissionWaypoint(){
  const label=VoidUnits.fmtDist(o.length),pulse=reducedMotion?1:.75+.25*Math.sin(time*4),angle=o.bearing-walker.yaw,r=Math.min(W,H)*.15;
  ctx.save();ctx.globalAlpha=o.alpha;ctx.lineJoin='round';ctx.font='bold 13px Consolas, monospace';ctx.textAlign='center';
  // Ring sits below the crosshair so a goal straight ahead is pointed at near floor level.
- ctx.translate(W*.5+Math.sin(angle)*r,H*.7-Math.cos(angle)*r);ctx.rotate(angle);
+ ctx.translate(W*.5+Math.sin(angle)*r,H*(goal.driver ? .49 : .7)-Math.cos(angle)*r);ctx.rotate(angle);
  const guideColor=goal.encounter?VoidGuideRoute.ENCOUNTER_COLOR:MISSION_YELLOW;
  ctx.shadowColor='#000';ctx.shadowBlur=12;ctx.fillStyle='rgba('+guideColor.rgb+','+(.6+.35*pulse)+')';ctx.strokeStyle=guideColor.ink;ctx.lineWidth=3;
  ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(-17,10);ctx.lineTo(0,2);ctx.lineTo(17,10);ctx.closePath();ctx.stroke();ctx.fill();
- ctx.rotate(-angle);ctx.shadowBlur=4;ctx.fillStyle=guideColor.text;ctx.fillText(label,0,32);
+ ctx.rotate(-angle);ctx.shadowBlur=4;ctx.fillStyle=guideColor.text;const caption=goal.freight?(goal.parked?goal.label:goal.label+' · '+label):label;
+ ctx.fillText(caption,0,32);
  ctx.restore();
 }
