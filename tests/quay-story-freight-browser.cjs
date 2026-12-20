@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   }
   if(process.env.QUAY_CAST_DIR){
    const path=require('node:path'),base=path.resolve(process.env.QUAY_CAST_DIR);
-   for(const id of ['npc-venn','npc-syn-7','plugplay-nia','npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64']){
+   for(const id of ['npc-venn','npc-syn-7','plugplay-nia','plugplay-lyra','plugplay-raze','npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64']){
     await page.route('**/assets/models/crowd/'+id+'.vrpak*',r=>r.fulfill({path:path.join(base,'assets/models/crowd',id+'.vrpak')}));
    }
    await page.route('**/face-patches-private/npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64.vrpak*',r=>r.fulfill({path:path.join(base,'face-patches-private','npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64.vrpak')}));
