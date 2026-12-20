@@ -92,7 +92,16 @@
     for(const y of [.27,.56]){b('maple',-4.68,y,3.82,.49,.24,.035,.013);b('steel',-4.68,y+.05,3.85,.16,.022,.022);}
     b('linen',-3.78,.829,3.47,.41,.014,.29,.005,.08);
     model('office-chair',-4.06,4.44,1.03,Math.PI,.65,.65);
-    r.print?.('notice',[4.41,2.13,5.05],1.55,1.02);
+    // Matching wood rails cover the black print margins. The backing sits against the wall.
+    for(const [name,x] of [['chart-male',-4.46],['chart-female',4.46]]){
+     const y=2.06,w=1.5,h=1.89,rail=.074;
+     b('wood',x,y,5.066,w+rail,h+rail,.05,.008);
+     r.print?.(name,[x,y,5.037],w,h);
+     for(const side of [-1,1]){
+      b('wood',x+side*w/2,y,5.026,rail,h-rail,.072,.009);
+      b('wood',x,y+side*h/2,5.026,w+rail,rail,.072,.009);
+     }
+    }
     r.print?.('campus',[-6.05,2.05,.04],8.65,1.99,-Math.PI/2);
     for(const z of [-4.31,-2.16,0,2.16,4.31])b('cream',-5.98,2.05,z,.11,2.06,.055);
     for(const y of [1.02,2.65,3.06])b('cream',-5.98,y,.04,.13,.055,8.71);
@@ -293,10 +302,13 @@
      b('metal',x+i*.34,y+.08,4.62,.094,.032,.025);
     }
    }
-   r.print?.('fuji',[-4.46,2.13,5.02],1.53,1.78);
    for(const x of [-2,2]){b('steel',x,3.12,4.76,2.05,.1,.32);b('lamp',x,3.06,4.76,1.91,.035,.14);}
-   for(const [name,x,w] of [['fuji',-4.5,1.55],['orbits',-1.12,3.75],['notice',2.3,2.34],['script',4.52,1.1]]){
+   for(const [name,x,w] of [['fuji',-4.5,1.55],['orbits',-1.12,3.75],['class-notice',2.3,2.34],['script',4.52,1.1]]){
     b('wood',x,2.29,-5.035,w+.12,2,.065);
+    if(name==='script')for(const side of [-1,1]){
+     b('wood',x+side*(w+.06)/2,2.29,-4.981,.06,1.88,.066,.007);
+     b('wood',x,2.29+side*.97,-4.981,w+.12,.06,.066,.007);
+    }
     r.print?.(name,[x,2.29,-4.98],w,1.88,Math.PI);
    }
    for(const z of [-2,1.23]){
@@ -497,10 +509,38 @@
   }
   function primitive(mesh){const d={p:mesh.getVerticesData('position'),n:mesh.getVerticesData('normal'),uv:mesh.getVerticesData('uv'),i:mesh.getIndices()};mesh.dispose();return d;}
   let lessonTexture=null;
+  // Classroom prints follow the same private texture pipeline as companion variants.
+  const charts=new Map();
+  if(id==='college'){
+   const {assetUrl}=await import('./asset-url.js');
+   await Promise.all(['chart-male','chart-female'].map(async name=>{
+    try{
+     const response=await fetch(await assetUrl('void-runner/assets/models/classroom/'+name+'.vrtex'));
+     if(!response.ok)throw Error('Chart HTTP '+response.status);
+     const png=await VoidAssets.open(await response.arrayBuffer());
+     const url=URL.createObjectURL(new Blob([png],{type:'image/png'}));
+     try{
+      const map=await new Promise((resolve,reject)=>{
+       const t=k.own(new B.Texture(url,k.scene,{onLoad:()=>resolve(t),onError:reject}));
+      });
+      charts.set(name,map);
+     }finally{URL.revokeObjectURL(url);}
+    }catch(error){console.warn('Classroom print unavailable',name,error);}
+   }));
+  }
   function panelArt(name){
+   // Analects 6.30, right to left: 己欲立而立人，己欲達而達人. Yuji Syuku lettering baked into the print.
+   if(name==='script'||charts.has(name)){
+    const paper=k.own(new B.PBRMaterial(name,k.scene));
+    paper.metallic=0;paper.roughness=.92;paper.albedoTexture=name==='script'?texture('scenery/analects-6-30.webp'):charts.get(name);
+    return paper;
+   }
+   if(name==='chart-male')name='fuji';
+   if(name==='chart-female')name='notice';
    const m=k.own(new B.StandardMaterial('set-art-'+name,k.scene));m.specularColor=B.Color3.Black();
    if(name==='campus'||name==='skyline'){m.emissiveTexture=texture('scenery/'+name+'.jpg');m.disableLighting=true;return m;}
-   m.diffuseTexture=k.paint(name,name==='lesson'?1536:512,512,(g,w,h)=>{
+   const size=name==='class-notice'?1024:512;
+   m.diffuseTexture=k.paint(name,name==='lesson'?1536:size,size,(g,w,h)=>{
     if(name==='clock'){const cx=w/2,cy=h/2;
      g.fillStyle='#485455';g.beginPath();g.arc(cx,cy,245,0,Math.PI*2);g.fill();g.fillStyle='#f5f1db';g.beginPath();g.arc(cx,cy,228,0,Math.PI*2);g.fill();
      g.fillStyle='#222c29';g.textAlign='center';g.textBaseline='middle';g.font='bold 37px sans-serif';
@@ -519,12 +559,6 @@
      }
      g.fillStyle='#ffc362';g.beginPath();g.arc(256,264,18,0,Math.PI*2);g.fill();return;
     }
-    if(name==='script'){
-     g.fillStyle='#e9dfcc';g.fillRect(0,0,w,h);
-     g.textAlign='center';g.fillStyle='#232932';g.font='bold 94px serif';
-     Array.from('温故知新').forEach((ch,i)=>g.fillText(ch,256,116+i*108));
-     g.fillStyle='#a53522';g.fillRect(85,406,44,46);return;
-    }
     if(name==='fuji'){
      g.fillStyle='#e8d7b7';g.fillRect(0,0,w,h);
      g.fillStyle='#bf5037';g.beginPath();g.arc(339,158,89,0,Math.PI*2);g.fill();
@@ -533,8 +567,36 @@
      for(let j=0;j<8;j++){g.fillStyle=j%2?'#284755':'#47747b';for(let x=0;x<w;x++)g.fillRect(x,338+j*19+12*Math.sin(x/53+j),1,180);}
      g.fillStyle='#23353c';g.font='bold 42px serif';g.fillText('富士山',29,74);return;
     }
-    if(name==='notice'){g.fillStyle='#bd9e71';g.fillRect(0,0,w,h);
-     for(let i=0;i<4;i++){const x=18+(i%2)*248,y=18+Math.floor(i/2)*244;g.fillStyle='#e9e6d8';g.fillRect(x,y,220,215);g.fillStyle='#365052';g.font='24px sans-serif';g.fillText(['時間割','お知らせ','図書室','行事予定'][i],x+12,y+36);for(let j=0;j<5;j++)g.fillRect(x+13,y+60+j*24,171-(j%2)*28,2);}return;
+    if(name==='notice'||name==='class-notice'){
+     if(name==='class-notice')g.scale(w/512,h/512);
+     g.fillStyle='#bd9e71';g.fillRect(0,0,512,512);
+     for(let i=0;i<4;i++){
+      const x=18+(i%2)*248,y=18+Math.floor(i/2)*244;
+      g.fillStyle='#e9e6d8';g.fillRect(x,y,220,215);
+      if(name==='class-notice'&&i>0){
+       g.save();g.translate(x,y);g.textAlign='center';
+       if(i===1){
+        g.fillStyle='#913c2b';g.font='bold 24px sans-serif';
+        g.fillText('加点のチャンス！',110,40);g.fillRect(16,55,188,2);
+        g.fillStyle='#263e40';g.font='23px sans-serif';
+        ['希望者は放課後、','教室に残って','ください。'].forEach((line,row)=>g.fillText(line,110,99+row*39));
+       }else{
+        const [title,start,end]=i===2?['貝合わせ','15:30','16:30']:['四十八手','17:00','18:00'];
+        g.fillStyle='#284848';g.font='bold 27px serif';g.fillText(title,110,62);
+        g.fillStyle='#a17b52';g.fillRect(26,85,73,1.5);g.fillRect(121,85,73,1.5);
+        g.save();g.translate(110,86);g.rotate(Math.PI/4);g.fillRect(-3,-3,6,6);g.restore();
+        g.fillStyle='#d7ded2';g.fillRect(15,111,190,57);
+        g.fillStyle='#203f40';g.font='26px "Segoe UI", Arial, sans-serif';
+        g.fillText(start,62,148);g.fillText(end,158,148);
+        g.fillStyle='#94603d';g.fillRect(102,138,16,2);
+       }
+       g.restore();continue;
+      }
+      g.fillStyle='#365052';g.font='24px sans-serif';
+      g.fillText(['時間割','お知らせ','図書室','行事予定'][i],x+12,y+36);
+      for(let j=0;j<5;j++)g.fillRect(x+13,y+60+j*24,171-(j%2)*28,2);
+     }
+     return;
     }
     g.fillStyle='#24483e';g.fillRect(0,0,w,h);
    },name==='clock');if(name==='clock')m.useAlphaFromDiffuseTexture=true;
