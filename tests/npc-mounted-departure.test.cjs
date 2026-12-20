@@ -4,7 +4,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..','void-runner',f),'utf8');
 function part(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i);assert.ok(i>=0&&j>i);return s.slice(i,j);}
 const policySource=part(read('live-content.js'),' function scheduledTravelPlan(id){',' function saySocial(id,pool){');
 const mountedSource=part(read('npc-made.js'),'  function gateDepartureCandidate(id){','  function step(p,dt,cam)');
-function fixture(){
+function fixture({lateGeneration,earlyGeneration=null}={}){
+ let grant=lateGeneration;
  const id='walker',session={story:{}},user={uid:'pilot'},scene={},self={},c={model:'npc-model'};
  const authored={tier:2,schedule:[{}]},P={why:'schedule',tier:2,key:'schedule',crossings:{avenue:{depart:{x:4,z:5},via:'gate:north',next:'port'},port:{entry:{x:7,z:5}}}};
  const projected={...P,area:'avenue',key:'schedule:avenue'};
@@ -28,9 +29,9 @@ function fixture(){
  root.VoidGateTransit={observeActorGate(q){assert.equal(q.position.identity,node);observationHook();return {atSource:!state.centre,atCentre:state.centre,playerBusy:state.player,scannerActive:state.scan,lane:'north',quarter:'avenue'};}};
  const retired=new Map();
  const catalog={asset:c.model,clips:['idle','walk']};let assetSource='assets/models/crowd/npc-model.glb',assetHook=()=>{};
- const deps={modelOf:m=>{assetHook();return m===catalog.asset?catalog:null;},fileOf:m=>{assetHook();return assetSource;},people,retired,wl:()=>L,root,NPX:()=>X,retirementScopeCurrent:()=>state.session===session&&state.user===user,mountedSession:session,mountedUser:user,sourceSuppressed:()=>state.suppressed,convo:()=>state.conversation,chars:()=>({[id]:c}),present:()=>true,atHome:()=>false,where,self,scene,HERE};
+ const deps={sourceGeneration:earlyGeneration,readCompletedMountGeneration:lateGeneration===undefined?null:()=>typeof grant==='function'?grant():grant,modelOf:m=>{assetHook();return m===catalog.asset?catalog:null;},fileOf:m=>{assetHook();return assetSource;},people,retired,wl:()=>L,root,NPX:()=>X,retirementScopeCurrent:()=>state.session===session&&state.user===user,mountedSession:session,mountedUser:user,sourceSuppressed:()=>state.suppressed,convo:()=>state.conversation,chars:()=>({[id]:c}),present:()=>true,atHome:()=>false,where,self,scene,HERE};
  const candidate=new Function(...Object.keys(deps),mountedSource+'return gateDepartureCandidate;')(...Object.values(deps));
- return {id,state,env,authored,P,projected,p,node,people,root,X,social,socialPoses,retired,session,user,catalog,setAssetSource:v=>assetSource=v,assetHook:f=>assetHook=f,policy:()=>root.VoidLiveContent.scheduledTravelPlan(id),candidate:()=>candidate(id),hook:f=>{observationHook=f;},reads:()=>gateReads};
+ return {id,state,env,authored,P,projected,p,node,people,root,X,social,socialPoses,retired,session,user,catalog,setGrant:v=>grant=v,setAssetSource:v=>assetSource=v,assetHook:f=>assetHook=f,policy:()=>root.VoidLiveContent.scheduledTravelPlan(id),candidate:()=>candidate(id),hook:f=>{observationHook=f;},reads:()=>gateReads};
 }
 test('fresh schedule eligibility and exact mounted physical departure are connected',()=>{
  const f=fixture();assert.equal(f.policy(),f.P);const q=f.candidate();assert.ok(q);assert.equal(q.identity,f.node);assert.equal(q.position.identity,f.node);assert.equal(q.lane,'north');assert.ok(Object.isFrozen(q));assert.ok(Object.isFrozen(q.position));assert.equal(f.reads(),2);
@@ -96,8 +97,8 @@ test('entry policy rechecks mission, route and physical state during observation
  }
 });
 
-function retiredFixture(){
- const f=fixture(),q=f.candidate();assert.ok(q);
+function retiredFixture(options){
+ const f=fixture(options),q=f.candidate();assert.ok(q);
  const owner=Object.freeze({account:'pilot',session:f.session,actor:f.id,generation:1,leg:0,quarter:q.from,identity:f.node,controller:f.root.VoidBabylon.district.gates});
  const successor=Object.freeze({...owner,leg:1,quarter:q.to,identity:{},controller:{}});
  const record={person:f.p,scope:Object.freeze({actor:f.id,identity:f.node,quarter:q.from,session:f.session,user:f.user,destinationOwner:successor})};
@@ -275,8 +276,8 @@ test('actual mounted start constructs the owned driver only with an explicitly s
  policy=null;assert.equal(mounted.claimGateDeparture(f.id),null);policy=driver;owner.session={};assert.equal(mounted.claimGateDeparture(f.id),null);
 });
 
-function admissionFixture(){
- const f=fixture(),{createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js'),ledger=createOwnershipLedger();
+function admissionFixture(options){
+ const f=fixture(options),{createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js'),ledger=createOwnershipLedger();
  const s=read('npc-made.js'),a=s.indexOf('  const ownedDriver=sourceOwnership===null'),b=s.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
  const driver={claim:()=>{throw Error('registration must not claim');},releaseDisposedInitial:o=>ledger.releaseDisposedInitial(o)};
@@ -622,4 +623,35 @@ test('replacement street cannot spawn over a reserved scan even when original tr
  assert.equal(x.ledger.read('pilot',x.f.id),x.owner);
  assert.equal(replacementStreetGuard(x,{account:'other'})(x.f.id),false);
  assert.equal(replacementStreetGuard(x,{account:'other',scopeCurrent:()=>false})(x.f.id),true);
+});
+
+test('ordinary late-reader mount fails closed without an exact positive grant',()=>{
+ for(const grant of [null,0,-1,1.2,'1',Infinity,()=>{throw Error('revoked');}]){
+  const f=fixture({lateGeneration:grant});assert.equal(f.candidate(),null);
+ }
+ const legacy=fixture({lateGeneration:null,earlyGeneration:7});assert.ok(legacy.candidate());
+});
+test('issued late departure cannot borrow a replacement grant or outlive revocation',()=>{
+ const f=fixture({lateGeneration:7}),q=f.candidate();assert.ok(q);assert.equal(q.mountGeneration,7);
+ assert.equal(q.sourcePolicyCurrent(),true);assert.equal(q.entryPolicyCurrent(entryRequest(f,q)),true);
+ f.state.centre=true;f.state.x=8;assert.equal(q.scanPolicyCurrent(),true);
+ f.setGrant(8);assert.equal(q.sourcePolicyCurrent(),false);assert.equal(q.entryPolicyCurrent(entryRequest(f,q)),false);assert.equal(q.scanPolicyCurrent(),false);
+ f.setGrant(null);assert.equal(f.candidate(),null);
+});
+test('late grant revoked during source observation cannot issue or use a candidate',()=>{
+ const a=fixture({lateGeneration:7});a.hook(()=>a.setGrant(null));assert.equal(a.candidate(),null);
+ const b=fixture({lateGeneration:7}),q=b.candidate();assert.ok(q);b.hook(()=>b.setGrant(null));
+ assert.equal(q.entryPolicyCurrent(entryRequest(b,q)),false);
+ const c=fixture({lateGeneration:7}),t=c.candidate();assert.ok(t);c.state.centre=true;c.state.x=8;c.hook(()=>c.setGrant(null));
+ assert.equal(t.scanPolicyCurrent(),false);
+});
+test('late initial source registration requires the exact authorized generation',()=>{
+ const x=admissionFixture({lateGeneration:7});
+ assert.equal(x.register(8),null);assert.equal(x.ledger.read('pilot',x.f.id),null);
+ const row=x.register(7);assert.ok(row);assert.equal(row.generation,7);
+ x.f.setGrant(null);assert.equal(x.register(7),null);assert.equal(x.ledger.read('pilot',x.f.id),row);
+});
+test('late grant revocation does not invalidate already retired settlement policy',()=>{
+ const {f,q,owner,successor}=retiredFixture({lateGeneration:1});
+ f.setGrant(null);assert.equal(q.retiredPolicyCurrent(owner,successor),true);assert.equal(q.sourcePolicyCurrent(),false);
 });

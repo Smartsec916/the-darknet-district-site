@@ -285,7 +285,7 @@
   finally{if(!committed)disposePropMeshes(meshes);}}
  // ---- one scene's figures (every street quarter and the District interior)
  let returnSuspensions=null;
- function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null,sourceLedger=null,sourceGeneration=null,destinationRegistry=null,rendererSceneEvidence=null}={}){
+ function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null,sourceLedger=null,sourceGeneration=null,destinationRegistry=null,rendererSceneEvidence=null,readCompletedMountGeneration=null}={}){
   const A=root.VoidAssets,SP=root.VoidStreetPair,Ar=AR(),HERE=new Set(Ar?Ar.here(where.scene||'street',where.quarter||null):[]),cfg=SP&&SP.config;if(!A||!SP||!cfg||!scene)return null;
   const shift=Ar?.SCENE_SHIFT?.[where.scene]||null,scenePlan=P=>{if(!shift||!P)return P;const u=q=>q&&Number.isFinite(q.x)?{...q,x:q.x-shift.x,z:q.z-shift.z}:q;if(P.mode==='stay')return u(P);if(P.mode==='path')return {...P,points:(P.points||[]).map(u)};if(P.mode==='escort')return {...P,to:u(P.to),from:u(P.from),resume:u(P.resume),final:u(P.final)};return P;};
   const people=new Map(),asked=new Map(),items=new Map(),away=new Set(),rnd=Math.random;let clock=0,scan=0,disposed=false;
@@ -458,11 +458,18 @@
   function gateDepartureCandidate(id){
    try{
     const p=people.get(id),n=p?.node,L=wl(),district=root.VoidBabylon?.district,g=district?.gates,T=root.VoidGateTransit,C=root.VoidLiveContent,X=NPX();
-    const current=()=>retirementScopeCurrent()&&!!mountedSession&&!!mountedUser&&!sourceSuppressed(id)&&!convo()&&
+    // Bind a late grant to this exact issued candidate. The ordinary mount's
+    // null reader is not permission; an explicit early driver stays compatible.
+    const late=typeof readCompletedMountGeneration==='function'&&(!Number.isSafeInteger(sourceGeneration)||sourceGeneration<1);
+    const mountGeneration=late?readCompletedMountGeneration():null;
+    if(late&&(!Number.isSafeInteger(mountGeneration)||mountGeneration<1))return null;
+    const grantCurrent=()=>!late||readCompletedMountGeneration()===mountGeneration;
+    const mountedCurrent=()=>retirementScopeCurrent()&&!!mountedSession&&!!mountedUser&&!sourceSuppressed(id)&&!convo()&&
      people.get(id)===p&&p?.node===n&&p.c===chars()[id]&&present(id)&&!atHome(p.c)&&!p.going&&!p.hold&&!p.returnJourney&&p.s?.mode!=='esc'&&
      wl()===L&&L?.id==='neochinatown'&&L.area==='street'&&L.quarter===where.quarter&&root.VoidBabylon?.district===district&&
      district?.streetPair?.made===self&&district.gates===g&&g?.quarter===where.quarter&&root.VoidGateTransit===T&&root.VoidLiveContent===C&&
      n?.getScene?.()===scene&&n.isDisposed?.()===false&&n.isEnabled?.()===true;
+    const current=()=>grantCurrent()&&mountedCurrent()&&(!late||grantCurrent()&&mountedCurrent());
     if(!p||!n||!current())return null;
     const position=g.actorPosition(id);
     if(position?.identity!==n||position.quarter!==where.quarter||!Number.isFinite(position.x)||!Number.isFinite(position.z))return null;
@@ -581,7 +588,7 @@
       return Object.freeze({actor:id,model:authoredModel,src,clip:'idle'});
      }catch{return null;}
     }
-    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,sourcePolicyCurrent,entryPolicyCurrent,scanPolicyCurrent,retiredPolicyCurrent,destinationPreparation});
+    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,mountGeneration,sourcePolicyCurrent,entryPolicyCurrent,scanPolicyCurrent,retiredPolicyCurrent,destinationPreparation});
    }catch{return null;}
   }
   // Opt-in frame binding for a lease already issued by the trusted travel coordinator.
@@ -594,7 +601,10 @@
    const same=()=>retirementScopeCurrent()&&mountedUser.uid===account&&!sourceSuppressed(p.id)&&people.get(p.id)===p&&p.node===n&&
     root.VoidGateTransit===T&&root.VoidBabylon?.district===district&&district.streetPair?.made===self&&district.gates===g&&
     g.quarter===where.quarter&&n.getScene?.()===scene&&n.isEnabled?.()===true&&n.isDisposed?.()===false;
-   const current=()=>same()&&gatePinned(p)&&same();
+   const late=typeof readCompletedMountGeneration==='function'&&(!Number.isSafeInteger(sourceGeneration)||sourceGeneration<1);
+   let mountGeneration=null;
+   const grantCurrent=()=>!late||Number.isSafeInteger(mountGeneration)&&mountGeneration>0&&readCompletedMountGeneration()===mountGeneration;
+   const current=()=>grantCurrent()&&same()&&gatePinned(p)&&same()&&(!late||grantCurrent()&&same());
    let token=null,result=null;
    // The mounted ownership driver must release its own coordinator record.
    // A refused cancellation (for example committed settlement) is final.
@@ -604,6 +614,7 @@
    }catch{}return false;};
    mountedGateStepping=true;
    try{
+    if(late)mountGeneration=readCompletedMountGeneration();
     if(!current())return false;
     const at={x:n.position.x,z:n.position.z},unchanged=()=>n.position.x===at.x&&n.position.z===at.z;
     if(!Number.isFinite(at.x)||!Number.isFinite(at.z))return false;
@@ -936,6 +947,7 @@
        gateSourcePolicy()!==ownedDriver)return null;
     const candidate=gateDepartureCandidate(id),g=root.VoidBabylon?.district?.gates;
     if(!candidate||!g||candidate.from!==where.quarter||
+       (candidate.mountGeneration!=null&&candidate.mountGeneration!==generation)||
        candidate.sourcePolicyCurrent()!==true||gateSourcePolicy()!==ownedDriver||
        root.VoidBabylon?.district?.gates!==g)return null;
     const matches=o=>!!o&&o.account===mountedAccount&&o.actor===id&&o.session===mountedSession&&
@@ -955,7 +967,9 @@
    try{
     if(!ownedDriver||gateSourcePolicy()!==ownedDriver)return null;
     const candidate=gateDepartureCandidate(id),owner=sourceLedger.read(mountedAccount,id),g=root.VoidBabylon?.district?.gates;
-    if(!candidate||!owner||(expectedOwner!==undefined&&owner!==expectedOwner)||owner.identity!==candidate.identity||owner.controller!==g||owner.session!==mountedSession||
+    if(!candidate||!owner||(expectedOwner!==undefined&&owner!==expectedOwner)||
+       (owner.leg===0&&candidate.mountGeneration!=null&&owner.generation!==candidate.mountGeneration)||
+       owner.identity!==candidate.identity||owner.controller!==g||owner.session!==mountedSession||
        owner.account!==mountedAccount||owner.quarter!==where.quarter||gateSourcePolicy()!==ownedDriver)return null;
     return ownedDriver.claim(owner,candidate);
    }catch{return null;}

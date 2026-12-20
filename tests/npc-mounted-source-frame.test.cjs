@@ -4,7 +4,8 @@ const source=require('node:fs').readFileSync(require.resolve('../void-runner/npc
 const start=source.indexOf('  let mountedGateStepping=false;'),end=source.indexOf('  function step(p,dt,cam)',start);
 assert.ok(start>=0&&end>start);
 const body=source.slice(start,end);
-function fixture({optIn=true,realCoordinator=false}={}){
+function fixture({optIn=true,realCoordinator=false,lateGeneration,earlyGeneration=null}={}){
+ let grant=lateGeneration;
  const scene={},self={},session={},user={uid:'pilot'},token={},g={quarter:'oldtown'};
  let scope=true,pin=true,enabled=true,dead=false,hook=()=>{},leaseHook=()=>{},groundHook=()=>{},calls=0,cancels=0,leaseCalls=0;
  const n={getScene:()=>scene,isEnabled:()=>enabled,isDisposed:()=>dead,position:{x:4,y:1,z:5,set(x,y,z){Object.assign(this,{x,y,z});}},rotation:{y:0}};
@@ -24,9 +25,9 @@ function fixture({optIn=true,realCoordinator=false}={}){
  }
  const sourceOwnership=optIn?{sourceLeaseFor(q){leaseCalls++;assert.equal(q.identity,n);assert.equal(q.controller,g);assert.equal(q.session,session);leaseHook();if(realCoordinator)return coordinator.sourceLeaseFor(q);assert.equal(q.user,'pilot');return token;}}:null;
  if(realCoordinator&&sourceOwnership)sourceOwnership.cancel=t=>coordinator.cancel(t);
- const deps={sourceOwnership,root,self,scene,retirementScopeCurrent:()=>scope,sourceSuppressed:()=>false,people,items,where:{quarter:'oldtown'},mountedSession:session,mountedUser:user,gatePinned:()=>pin,cfg:{speed:1},yAt:()=>{groundHook();return 2;}};
+ const deps={sourceOwnership,sourceGeneration:earlyGeneration,readCompletedMountGeneration:lateGeneration===undefined?null:()=>grant,root,self,scene,retirementScopeCurrent:()=>scope,sourceSuppressed:()=>false,people,items,where:{quarter:'oldtown'},mountedSession:session,mountedUser:user,gatePinned:()=>pin,cfg:{speed:1},yAt:()=>{groundHook();return 2;}};
  const advance=new Function(...Object.keys(deps),body+'return advanceMountedGateSource;')(...Object.values(deps));
- return {n,p,item,root,people,user,reclaim,setPending:v=>pending=v,leaseCalls:()=>leaseCalls,advance:()=>advance(p,.08),calls:()=>calls,cancels:()=>cancels,hook:f=>hook=f,leaseHook:f=>leaseHook=f,groundHook:f=>groundHook=f,scope:v=>scope=v,pin:v=>pin=v,enabled:v=>enabled=v,dead:v=>dead=v,proposal:v=>proposal=v};
+ return {n,p,item,root,people,user,reclaim,setGrant:v=>grant=v,setPending:v=>pending=v,leaseCalls:()=>leaseCalls,advance:()=>advance(p,.08),calls:()=>calls,cancels:()=>cancels,hook:f=>hook=f,leaseHook:f=>leaseHook=f,groundHook:f=>groundHook=f,scope:v=>scope=v,pin:v=>pin=v,enabled:v=>enabled=v,dead:v=>dead=v,proposal:v=>proposal=v};
 }
 test('opt-in mounted frame applies the controller proposal and preserves itinerary',()=>{
  const f=fixture();assert.equal(f.advance(),true);assert.equal(f.n.position.x,4.08);assert.equal(f.n.position.y,2);assert.equal(f.n.rotation.y,1);assert.equal(f.p.s.x,4.08);assert.equal(f.p.s.itineraryRoute,'keep');assert.equal(f.item.position[0],4.08);assert.equal(f.p.clip,'walk');assert.equal(f.calls(),1);
@@ -343,4 +344,23 @@ test('ordinary unbound mounted source disposal keeps its existing cleanup',()=>{
  const f=mountedDisposalFixture(source,{pump:false});f.dispose();
  assert.deepEqual(f.events,['clear-retired',['leave','monk'],'reconcile']);
  assert.equal(f.isDisposed(),true);assert.equal(f.root.VoidMadeNPCs.live,null);
+});
+
+test('late source frame requires a grant before lease lookup',()=>{
+ const a=fixture({lateGeneration:null});assert.equal(a.advance(),false);assert.equal(a.leaseCalls(),0);
+ const b=fixture({lateGeneration:7});assert.equal(b.advance(),true);assert.equal(b.n.position.x,4.08);
+ const c=fixture({lateGeneration:null,earlyGeneration:7});assert.equal(c.advance(),true);
+});
+test('late grant revocation or substitution during controller or ground prevents physical write',()=>{
+ for(const change of [f=>f.setGrant(null),f=>f.setGrant(8)]){
+  for(const boundary of ['hook','groundHook']){
+   const f=fixture({lateGeneration:7});f[boundary](()=>change(f));assert.equal(f.advance(),false);
+   assert.equal(f.calls(),1);assert.equal(f.cancels(),1);assert.equal(f.n.position.x,4);assert.equal(f.n.position.y,1);assert.equal(f.item.position[0],4);
+  }
+ }
+ const f=fixture({lateGeneration:7});f.leaseHook(()=>f.setGrant(null));assert.equal(f.advance(),false);assert.equal(f.calls(),0);
+});
+test('late grant revocation during ground preserves a pending exact settlement',()=>{
+ const f=fixture({lateGeneration:7,realCoordinator:true});f.groundHook(()=>{f.setPending(true);f.setGrant(null);});
+ assert.equal(f.advance(),false);assert.equal(f.calls(),1);assert.equal(f.cancels(),0);assert.equal(f.n.position.x,4);assert.equal(f.reclaim(),null);
 });
