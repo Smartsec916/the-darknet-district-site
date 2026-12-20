@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "5285330afd4a41cc",
+  "revision": "24f72af178df3801",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -104237,7 +104237,7 @@
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
     "void-runner/vr-suite-environments.js": "d86732b7b0d481be8d90f574152d3ba2a226417636cd1a9dc87aaaee114feea1",
     "void-runner/vr-suite-room.js": "5dbd0afc03b79d0390aacb50e4a343c30bd962b6935c699032e5df5962a59508",
-    "void-runner/vr-suite.js": "b94de857d6329bf1e8474338b933472ed02e0b18e4aceb80c40de4c17dd0a19a",
+    "void-runner/vr-suite.js": "5f1e3f7d95043c1bbfaab2700a4fa859eae3b036989a7861d26740039007015a",
     "void-runner/vr-tropical.js": "093635e6848f8b2dea73bc2fb9031e4158ac613363d2e337f1b7a8610175055b",
     "void-runner/wardrobe-layers.js": "1e08d0519ef832995cea6f1fff78bae255c4ad1f9ebae3401cb4042dbd3bb15f",
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",

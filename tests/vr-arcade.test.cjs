@@ -46,21 +46,27 @@ test('the bedroom geometry builds outward-facing boxes and draped cloth',()=>{
     const f=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];assert.ok(f[0]*(N[a]+N[b]+N[c])+f[1]*(N[a+1]+N[b+1]+N[c+1])+f[2]*(N[a+2]+N[b+2]+N[c+2])>=-1e-9);}}
 });
 
-test('the classroom tile launches without a party and retains classroom interactions on shared visits',()=>{
- const suite=registered.find(e=>e.id==='suite'),direct=suite.picker.destinations.filter(d=>d.launchOptions);
- assert.deepEqual(direct.map(d=>d.id),['college']);
- const opts=direct[0].launchOptions;
- assert.deepEqual(opts,{environment:'college'});
- assert.equal(suite.validate(opts),true);
- const wire=suite.shareOpts(opts);
- assert.ok(require('../tools/district-hub/protocol.cjs').parse(JSON.stringify({t:'vr-create',exp:'suite',opts:JSON.stringify(wire),private:false})));
- assert.deepEqual(suite.fromShare(wire),opts);
- const ids=suite.layout(opts).interactions.map(i=>i.id);
- assert.ok(ids.includes('vr-chalkboard')&&ids.includes('vr-sit-sofa'));
- assert.ok(!ids.includes('vr-companion'));
- assert.ok(suite.layout({environment:'college',companion:'ava'}).interactions.some(i=>i.id==='vr-companion'));
- assert.equal(suite.validate({environment:'office'}),false);
- assert.equal(suite.validate(suite.fromShare({environment:'college',party:'../bad'})),false);
+test('each arcade destination launches directly and keeps its room on shared visits',()=>{
+ const suite=registered.find(e=>e.id==='suite'),destinations=suite.picker.destinations;
+ const protocol=require('../tools/district-hub/protocol.cjs');
+ assert.deepEqual(destinations.map(d=>d.id),suite.picker.steps[2].choices([]).slice(1).map(d=>d.id));
+ for(const {id,label,launchOptions:opts} of destinations){
+  assert.deepEqual(opts,{environment:id});
+  assert.equal(suite.validate(opts),true,id);
+  const wire=suite.shareOpts(opts);
+  assert.deepEqual(wire,opts);
+  assert.ok(protocol.parse(JSON.stringify({t:'vr-create',exp:'suite',opts:JSON.stringify(wire),private:false})),id);
+  assert.deepEqual(suite.fromShare(wire),opts);
+  const room=suite.layout(opts),ids=room.interactions.map(i=>i.id);
+  assert.equal(room.name,label);
+  assert.equal(ids.includes('vr-chalkboard'),id==='college');
+  assert.ok(ids.includes('vr-sit-sofa'));
+  assert.ok(!ids.some(i=>i.startsWith('vr-companion')),id);
+  assert.ok(suite.layout({...opts,companion:'ava'}).interactions.some(i=>i.id==='vr-companion'));
+  assert.equal(suite.validate(suite.fromShare({...wire,party:'../bad'})),false);
+ }
+ assert.equal(suite.validate({environment:'missing'}),false);
+ assert.equal(suite.validate({}),false);
 });
 
 test('companion environments share their picker selection and keep furniture and adjoining rooms reachable',()=>{
