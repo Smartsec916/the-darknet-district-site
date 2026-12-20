@@ -5,6 +5,7 @@
     return Object.freeze({name,pointerLock:lock,cursor:!lock,camera,movement,ui,shortcuts});
   }
   const states={
+    headset:policy('exploration',false,true,true,false,'game'),
     exploration:policy('exploration',true,true,true,false,'game'),
     flight:policy('flight',false,true,true,false,'game'),
     feed:policy('feed',true,true,false,false,'activity'),
@@ -34,7 +35,7 @@
     if(/prepar|loading|transition/.test(mode))return states.loading;
     if(manual)return states.cursor;
     if(seated||['vr-seated','food-seated','pod-waking'].includes(mode))return states.seated;
-    if(['walking','skirmish-fps'].includes(mode))return states.exploration;
+    if(['walking','station-ctf','skirmish-fps'].includes(mode))return states.exploration;
     if(['play','transit3d'].includes(mode))return states.flight;
     if(mode==='dialogue')return states.conversation;
     if(mode==='equipment')return states.store;
@@ -62,7 +63,11 @@
   const visible=el=>!el.closest('[hidden],.hidden,[aria-hidden="true"]')&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
   let surface=null,panel=null,manual=false,away=document.hidden||document.hasFocus?.()===false,previous=null,tip=null;
   const gameMode=()=>typeof mode==='string'?mode:'menu';
-  const current=()=>resolve(gameMode(),surface,away||document.hidden,manual,root.VoidTeaDuo?.seated||root.VoidVehicle?.driving);   // driving the utility vehicle (vehicle.js) uses the seated policy
+  const current=()=>{
+    const immersive=root.VoidHeadset?.immersive;
+    const resolved=resolve(gameMode(),surface,!immersive&&(away||document.hidden),!immersive&&manual,root.VoidTeaDuo?.seated||root.VoidVehicle?.driving);
+    return immersive&&resolved===states.exploration?states.headset:resolved;
+  };   // driving the utility vehicle (vehicle.js) uses the seated policy
   function clear(keepWalking=false){
     if(typeof walkingKeys!=='undefined'){
       if(keepWalking){
@@ -82,13 +87,13 @@
     if(previous!==state){if(!state.movement||state.ui)clear(!!previous?.movement&&state.movement);previous=state;}
     // A pending pod request can resolve after the exit to walking. Only the current view may keep capture.
     if(lock&&(!state.pointerLock||(lock.id==='pod-wake'&&gameMode()!=='pod-waking')))document.exitPointerLock?.();
-    const game=['walking','skirmish-fps','food-seated','vr-seated'].includes(gameMode());
+    const game=['walking','station-ctf','skirmish-fps','food-seated','vr-seated'].includes(gameMode());
     if(!tip&&game){tip=document.createElement('div');tip.id='resume-hint';tip.style.cssText='position:fixed;bottom:7%;right:2%;padding:4px 8px;color:#9bded6;background:#08151bcc;font:11px monospace;letter-spacing:.07em;pointer-events:none;z-index:40';document.body.append(tip);}
     if(tip){
       const cursorKey=root.VoidInput?.label?.(root.VoidInput.bindings.cursor)||'ESC';
       const label=state===states.background?'CLICK TO RETURN TO THE GAME':state.pointerLock?(lock?(state.ui?cursorKey+' · FREE CURSOR':'MOUSE LOOK'):'CLICK VIEW FOR MOUSE LOOK'):'CURSOR';
       if(tip.textContent!==label)tip.textContent=label;
-      tip.hidden=!game||root.VoidControls?.deviceClass==='touch-first';
+      tip.hidden=!game||root.VoidHeadset?.immersive||root.VoidControls?.deviceClass==='touch-first';
     }
     return state;
   }

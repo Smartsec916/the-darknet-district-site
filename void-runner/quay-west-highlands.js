@@ -52,6 +52,19 @@
    const r=lakeRadius(s,side),bed=-2.8+4.45*ramp(.62,1,r)+(shore-1.65)*ramp(1,1.19,r);
    return original+(bed-original)*preserve;
   }
+  const dock={s:pool.s,start:163,landing:178,end:195,width:3.4,top:pool.water+1.05};
+  dock.rack=at(dock.s-dock.width/2+.27,dock.landing-2);
+  dock.contains=(s,side,r=0)=>Math.abs(s-dock.s)<=dock.width/2-r&&side>=dock.start-r&&side<=dock.end-r;
+  dock.floor=side=>Math.max(height(dock.s,side)+.04,dock.top+(height(dock.s,dock.start)-dock.top)*(1-ramp(dock.start,dock.landing,side)));
+  dock.target=(x,z,yaw)=>{
+   const p=relative(x,z);
+   if(!dock.contains(p.s,p.side)||p.side<dock.landing)return null;
+   if(Math.cos(yaw)<-.9)return null;
+   for(const offset of [0,.3,-.3,.6,-.6])for(let d=10;d>=3;d--){const tx=x+d*Math.sin(yaw+offset),tz=z+d*Math.cos(yaw+offset),q=relative(tx,tz);
+    if(lakeRadius(q.s,q.side)<.98&&!dock.contains(q.s,q.side,-.4))return {x:tx,z:tz};
+   }
+   return null;
+  };
   const lots={s0:4064,s1:4160,left:12,right:67};
   // A single row of pull-throughs separates the entry and departure aisles.
   // The bay angle is measured from the westbound road in the (station, side) plane.
@@ -94,7 +107,7 @@
   const footpath=(s,side,r=0)=>s>3860&&s<4050&&side>55&&side<418&&
    (pathDistance(s,side)<=3.15-r||(side>378+r&&side<410-r&&height(s,side)>-42.55&&Math.abs(s-3947)<28-r));
   const approachSky=s=>1-ramp(last+320,inspection-48,s);
-  return {approachSky,warehouse,inspection,trails,pool,lakeRadius,pathDistance,footpath,key:'highlands',island,sea,firstSector,ranges,last,end,stations,at,relative,height,deck,marker,lots,parking,truckBays,arrays,buildings,crew,solids,
+  return {dock,approachSky,warehouse,inspection,trails,pool,lakeRadius,pathDistance,footpath,key:'highlands',island,sea,firstSector,ranges,last,end,stations,at,relative,height,deck,marker,lots,parking,truckBays,arrays,buildings,crew,solids,
    gates:[{s:2000,from:firstSector,to:island},{s:last,from:island,to:sea},{s:inspection,from:sea,to:warehouse}]};
  }
  if(typeof module!=='undefined'&&module.exports)module.exports=route;else root.VoidWestHighlands=route;

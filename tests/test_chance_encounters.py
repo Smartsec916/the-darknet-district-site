@@ -294,6 +294,19 @@ class ChanceTests(unittest.TestCase):
             self.edit('publish', 2)
         self.assertNotIn('live', self.edit('unpublish', 2))
 
+    def test_watcher_recording_must_match_and_be_uploaded(self):
+        self.graph = encounters.cast_seed('street-tacos')
+        row = next(n for n in self.graph['nodes'] if n.get('gathering'))['gathering']['spectator']['playlists']['sugar']['flirt'][0]
+        clip = dict(who=row['speaker'], text=row['text'], hash='a'*64, type='audio/mpeg', bytes=1200, duration=1.5)
+        row['recording'] = clip
+        with patch.object(encounters, 'validate', return_value=set()), patch.object(world, 'clips_missing', return_value=[clip['hash']]) as missing:
+            with self.assertRaisesRegex(encounters.DraftError, 'Upload the dialogue recordings'):
+                self.edit('publish', 0)
+            self.assertIn(clip['hash'], missing.call_args.args[1])
+            clip['who'] = 'spice'
+            with self.assertRaisesRegex(encounters.DraftError, 'matches the spectator line'):
+                self.edit('publish', 0)
+
     def test_unpublish_builtin_before_first_activation(self):
         for identity in encounters.BUILTIN_CAST:
             with self.subTest(identity=identity):

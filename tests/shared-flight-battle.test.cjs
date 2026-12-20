@@ -6,7 +6,7 @@ function engine(band){
  const c=vm.createContext({VoidFlightBattle:B,VOID_BALANCE:{...balance},VoidWarp:require('../void-runner/warp.js'),VoidEnemyPilots:require('../void-runner/enemy-pilots.js'),FM:require('../void-runner/cockpit-math.js'),
   flight:{rocks:[],route:{phase:'encounter'}},enemies:[],spawned:0,spawnClock:0,elapsed:0,mode:'play',current:band,VoidUniverse:universe,
   state:{location:'earth',creditGear:[],loadout:{},shipLoadouts:{}},VoidShips:{ships:{starter:{}}},C:{flight:()=>band,switchShip:noop},localStorage:{getItem:()=>null},SAVE_KEY:'test',trialGear:null,devMissileTrial:false,
-  save:noop,update:noop,hurt:noop,fireMissile:noop,arrive:noop,openGameMenu:noop,drawWarpMarker:noop,announce:noop,performance:{now:()=>0},$:()=>({}),screen:{classList:{add:noop}},button:noop,menuShell:noop,document:{addEventListener:(event,fn)=>{if(event==='click')c.click=fn;}}});
+  save:noop,draw:noop,update:noop,hurt:noop,fireMissile:noop,arrive:noop,openGameMenu:noop,drawWarpMarker:noop,announce:noop,performance:{now:()=>0},$:()=>({}),screen:{classList:{add:noop}},button:noop,menuShell:noop,document:{addEventListener:(event,fn)=>{if(event==='click')c.click=fn;}}});
  c.launch=()=>{c.current=c.C.flight();};c.flightBasis=()=>c.FM.basis(0,0,0);c.VoidStory={hostile:e=>e.relationship==='hostile'};
  const s=read('cockpit'),expansion=read('expansion');vm.runInContext(read('game').match(/function spawnEnemy\(\) \{[\s\S]*?\n\}/)[0]+'\n'+expansion.slice(expansion.indexOf('const expansionSpawn='),expansion.indexOf('function activateDrive'))+'\n'+s.slice(s.indexOf('const cockpitSpawn='),s.indexOf('function moveRelative')),c);
  return c;

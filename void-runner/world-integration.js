@@ -287,7 +287,7 @@ setInterval(()=>{try{const c=$('credits'),n=document.querySelector('header .wide
 const missionTracker=document.createElement('div');missionTracker.id='mission-tracker';missionTracker.hidden=true;document.body.append(missionTracker);
 const missionLogButton=document.createElement('button');missionLogButton.id='mission-log-button';missionLogButton.type='button';missionLogButton.textContent='MISSION LOG';missionLogButton.setAttribute('aria-keyshortcuts','L');missionLogButton.hidden=true;missionLogButton.addEventListener('click',()=>openMissionLog());document.body.append(missionLogButton);
 // Which markers: nav-coords.js (every location once Rook's coordinates are in; before that only the route to the mission and the way home). The angle follows the full list, so a marker never moves when the set changes.
-function flightRoutes(){const all=VoidUniverse.destinations(state),shown=globalThis.VoidNav?new Set(VoidNav.shown()):null;return all.filter(id=>!shown||shown.has(id)).map(id=>({id,vector:VoidWarp.direction(state.location,id)}));}
+function flightRoutes(){const all=VoidUniverse.destinations(state),shown=globalThis.VoidNav?new Set(VoidNav.shown()):null;return all.filter(id=>(!shown||shown.has(id))&&(!globalThis.VoidFlightNav||VoidFlightNav.visibleMarker(id)||VoidFlightNav.guidedMarker(id))).map(id=>({id,vector:VoidWarp.direction(state.location,id)}));}
 const worldUpdate=update;
 update=function(dt){
  if(mode==='play'&&flight.route?.phase==='departure'&&!globalThis.VoidDockingFlight?.departureStep(dt)){const speed=Math.max(0,Math.min(18,(flight.route.departure-1)*9));flight.velocity={x:0,y:0,z:speed};}

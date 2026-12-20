@@ -22,6 +22,57 @@
  const node=typeof module!=='undefined'&&module.exports;
  const W=node?require('./vesper-world.js'):root.VoidVesperWorld,DATA=(node?require('./vesper-sites-data.js'):root.VoidVesperSitesData)||{};
  const VILLAGE_NAME='Cinderwash Crossing';
+ // Site-local metres, before the match centres the village on its Z axis.
+ const yards=[[-49,20],[40,-20]];
+ const ammoCrates=[{id:'bar',x:2,z:17},{id:'store',x:16,z:-19}];
+ const crateSolids=ammoCrates.map(({id,x,z})=>({id:'ammo-'+id,rect:[x-.46,x+.46,z-.28,z+.28],h:.625}));
+ // The model's open-rail yard fences are visual meshes. Turn outside their ends.
+ const backLane=[yards[0],[-46,24],[-46,28.5],[-31,28.5],[-13,27],[5.8,27],
+  [7.1,24],[7.1,19.5],[18.9,19.5],[19,8],[19,-5],[19.5,-10],[22,-14],[22,-25],[38,-25],yards[1]];
+ const streetRun=[yards[0],[-49,13],[-45,6],[-38,0],[26,0],[39,-7],yards[1]];
+ function refillReserve(inventory,capacity){
+  const added=Math.max(0,capacity-inventory.reserve);
+  inventory.reserve+=added;
+  return added;
+ }
+ function campaignResupply(){
+  const added=refillReserve(state.progression.personal,VoidProgression.tuning.ground.reserve);
+  if(added)save();
+  announce(added?'Pistol reserve restocked · +'+added+' rounds':'Pistol reserve is full.');
+ }
+ function yardFlag(B,scene,parent,x,z,side,y=0){
+  const node=new B.TransformNode(side?'east-base':'west-base',scene);node.parent=parent;node.position.set(x,y,z);
+  const metal=new B.StandardMaterial('yard-pole-metal',scene);metal.diffuseColor=B.Color3.FromHexString('#746f66');
+  const pole=B.MeshBuilder.CreateCylinder('yard-flagpole',{height:3,diameter:.10},scene);pole.parent=node;pole.position.y=1.5;pole.material=metal;
+  const cloth=new B.StandardMaterial('yard-flag-cloth',scene);cloth.diffuseColor=B.Color3.FromHexString(side?'#d75562':'#38acbe');cloth.emissiveColor=cloth.diffuseColor.scale(.22);
+  const banner=B.MeshBuilder.CreateBox('yard-banner',{width:1.2,height:.7,depth:.035},scene);banner.parent=node;banner.position.set(.6,2.55,0);banner.material=cloth;
+  pole.isPickable=banner.isPickable=false;return {x,z,banner,root:node};
+ }
+ function townProps(B,scene,parent,zOffset,floor,flags){
+  const group=new B.TransformNode('cinderwash-yard-props',scene);group.parent=parent;group.position.z=zOffset;
+  const material=(name,color)=>{const m=new B.StandardMaterial(name,scene);m.diffuseColor=B.Color3.FromHexString(color);return m;};
+  const shell=material('ammo-case-steel','#586658'),trim=material('ammo-case-latches','#bba465');
+  const part=(id,x,y,z,width,height,depth,mat)=>{const m=B.MeshBuilder.CreateBox('v_int_ammo-'+id,{width,height,depth},scene);m.parent=group;m.position.set(x,y,z);m.material=mat;m.isPickable=false;return m;};
+  for(const {id,x,z} of ammoCrates){
+   part(id,x,.28,z,.86,.56,.52,shell);part(id+'-lid',x,.58,z,.92,.09,.56,shell);
+   for(const offset of [-.26,.26])part(id+'-strap',x+offset,.34,z,.055,.56,.54,trim);
+  }
+  // A worn service track behind the shops. Leave the existing gravel street visible at the crossing.
+  const track=material('yard-packed-earth','#d0bfa8');
+  track.diffuseTexture=root.VoidVesperVisuals.surfaceTexture(B,scene,'yard-track','soil','#998570','low');
+  track.diffuseTexture.uScale=2;track.diffuseTexture.vScale=3;
+  track.specularColor=B.Color3.Black();
+  for(let i=1;i<backLane.length;i++){
+   const [ax,az]=backLane[i-1],[bx,bz]=backLane[i],dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),steps=Math.ceil(len);
+   let edges=[[],[]];
+   function flush(){if(edges[0].length>1){const m=B.MeshBuilder.CreateRibbon('back-lot-track',{pathArray:edges,sideOrientation:B.Mesh.DOUBLESIDE},scene);m.parent=group;m.material=track;m.isPickable=false;}edges=[[],[]];}
+   for(let j=0;j<=steps;j++){const x=ax+dx*j/steps,z=az+dz*j/steps;if(Math.abs(z)<4.6){flush();continue;}
+    for(let k=0;k<2;k++){const offset=k?1.15:-1.15,px=x-dz/len*offset,pz=z+dx/len*offset;edges[k].push(new B.Vector3(px,floor(px,pz)+.035,pz));}
+   }flush();
+  }
+  if(flags)yards.forEach(([x,z],side)=>yardFlag(B,scene,group,x,z,side,floor(x,z)));
+  return group;
+ }
  const LOAD_M=3000,UNLOAD_M=3600,LIGHT_M=170,MAX_LIGHTS=6,POOL=4;
  /* THE MINE'S DEPTH: a placeholder (the owner, 27 Nov 2026: "My plan is to make the mine go far down. Make the depth a placeholder for now."). Metres from the
     adit level's floor down to the bottom level's floor; any multiple of 10 (the shaft's sections). */
@@ -36,10 +87,10 @@
    const deep=d.deep||{solids:[],lamps:[],floors:[]};
    return {id,name:id==='village'?VILLAGE_NAME:id,origin:[ox,oz],y,model:d.zone.model,deepModel:d.zone.deep||null,cage:d.zone.cage?[d.zone.cage[0]+ox,d.zone.cage[1]+oz]:null,section:d.zone.shaftSection||10,
     area:R(d.zone.area),pad:R(d.zone.pad),hole:d.zone.hole?R(d.zone.hole):null,
-    solids:[...d.solids.map(s=>solid(s,0)),...deep.solids.map(s=>solid(s,1))],
+    solids:[...d.solids.concat(id==='village'?crateSolids:[]).map(s=>solid(s,0)),...deep.solids.map(s=>solid(s,1))],
     lamps:[...d.lamps.map(l=>lamp(l,0)),...deep.lamps.map(l=>lamp(l,1))],shaftLamps:(d.shaftLamps||[]).map(l=>({...l,pos:[l.pos[0]+ox,l.pos[1]+y,l.pos[2]+oz]})),
     floors:[...(d.floors||[]),...deep.floors].map(f=>({level:f.level,rect:R(f.rect),y:y+f.y+levelY(f.level)})),
-    interactions:[...(d.interactions||[]).map(i=>({...i,position:[i.position[0]+ox,i.position[1]+y,i.position[2]+oz],hidden:i.level!==level})),
+    interactions:[...(id==='village'?ammoCrates.map(({id,x,z})=>({id:'cinderwash-ammo-'+id,action:'cinderwash-ammo',label:'RESTOCK PISTOL AMMO',position:[ox+x,y+.6,oz+z],range:1.65,level:0,hidden:level!==0})):[]),...(d.interactions||[]).map(i=>({...i,position:[i.position[0]+ox,i.position[1]+y,i.position[2]+oz],hidden:i.level!==level})),
      ...(d.zone.cage?[{id:'vesper-'+id+'-cage-up',action:'vesper-mine-cage',label:'RIDE THE CAGE UP',position:[d.zone.cage[0]+ox,y+levelY(1)+1.5,d.zone.cage[1]+oz],range:1.8,level:1,dir:-1,hidden:level!==1}]:[])],
     places:d.places.map(p=>({...p,rect:R(p.rect),approach:[p.approach[0]+ox,p.approach[1]+oz],inside:p.inside?[p.inside[0]+ox,p.inside[1]+oz]:null}))};});return cache;}
  const inRect=(r,x,z,m=0)=>x>=r[0]+m&&x<=r[1]-m&&z>=r[2]+m&&z<=r[3]-m;
@@ -63,7 +114,7 @@
  const RIDE={vmax:8,acc:2.5,hold:15};
  function rideAdvance(r,dt,ready){const remaining=Math.abs(r.target-r.y);let goal=Math.min(RIDE.vmax,Math.sqrt(2*RIDE.acc*Math.max(0,remaining-(ready?0:RIDE.hold))));
   if(!ready&&remaining<=RIDE.hold+.5){goal=0;r.waited=(r.waited||0)+dt;}r.v=r.v<goal?Math.min(goal,r.v+RIDE.acc*dt):Math.max(goal,r.v-RIDE.acc*2*dt);r.y+=r.dir*Math.min(remaining,r.v*dt);return r;}
- const api={VILLAGE_NAME,RIDE,rideAdvance,LOAD_M,UNLOAD_M,LIGHT_M,MINE_DEPTH_M,LEVELS,levelY,sites,walkable,walkPoint,floorAt,solids,interactions,siteAt,holes,inRect,setLevel,get level(){return level;},ride:null,_reset(){cache=null;level=0;}};
+ const api={VILLAGE_NAME,yards,ammoCrates,crateSolids,backLane,streetRun,townProps,yardFlag,refillReserve,RIDE,rideAdvance,LOAD_M,UNLOAD_M,LIGHT_M,MINE_DEPTH_M,LEVELS,levelY,sites,walkable,walkPoint,floorAt,solids,interactions,siteAt,holes,inRect,setLevel,get level(){return level;},ride:null,_reset(){cache=null;level=0;}};
 
  /* ---------------- browser: streaming the models, lamps, the cage ---------------- */
  api.create=function({scene,parent,quality,terrain}){
@@ -82,7 +133,13 @@
   const compile=meshes=>Promise.all(meshes.filter(m=>m.material&&m.getTotalVertices()>0).map(m=>m.material.forceCompilationAsync?.(m).catch(()=>{})));
   async function load(st){st.phase='loading';const gen=++st.gen;
    try{const {c,holder,meshes}=await instance(st,st.s.model,st.s.id,[st.s.origin[0],st.s.y,st.s.origin[1]]);if(disposed||gen!==st.gen||st.phase!=='loading'){holder.dispose(false,false);c.dispose();return;}
-    st.container=c;st.node=holder;st.interior=meshes.filter(m=>/[vm]_int_/.test(m.name));exclude(st.interior);
+    st.container=c;st.node=holder;
+    if(st.s.id==='village'){
+     const [ox,oz]=st.s.origin;
+     st.props=townProps(B,scene,holder,0,(x,z)=>W.groundAt(ox+x,oz+z)-st.s.y,true);
+     meshes.push(...st.props.getChildMeshes());
+    }
+    st.interior=meshes.filter(m=>/[vm]_int_/.test(m.name));exclude(st.interior);
     st.cage=holder.getChildren(n=>/m_int_cage/.test(n.name),false)[0]||null;
     // compile while hidden: the frame it appears costs nothing extra
     await compile(meshes);if(disposed||gen!==st.gen){unload(st);return;}
@@ -99,7 +156,7 @@
    }catch(e){D.phase='failed';console.warn('[VOID Vesper] the mine\'s bottom level is unavailable (the cage stays at the adit):',e.message);}}
   function unload(st){st.gen++;for(const l of st.lights)l.dispose();st.lights=[];for(const l of st.pool)l.dispose();st.pool=[];include(st.interior);
    for(const m of st.deep.shaft)m.dispose();st.deep.shaft=[];st.deep.node?.dispose(false,false);st.deep.container?.dispose();st.deep={phase:'idle',node:null,container:null,shaft:[]};
-   st.node?.dispose(false,false);st.container?.dispose();st.node=null;st.container=null;st.interior=[];st.cage=null;st.phase='idle';}
+   st.props?.dispose(false,true);st.props=null;st.node?.dispose(false,false);st.container?.dispose();st.node=null;st.container=null;st.interior=[];st.cage=null;st.phase='idle';}
   function lights(st,cam){const near=Math.hypot(cam.x-st.s.origin[0],cam.z-st.s.origin[1])<LIGHT_M;
    const mine=!!st.s.deepModel,fixed=st.s.lamps.filter(l=>!(mine&&l.inside));
    if(near&&!st.lights.length&&st.phase==='ready'){const ext=st.node.getChildMeshes(false).filter(m=>!st.interior.includes(m));
@@ -125,6 +182,7 @@
    if(Math.abs(r.target-r.y)<.005&&deepReady){setLevel(r.to);api.ride=null;try{root.VoidAudio?.eventAt?.('door',{x:cx,y:r.y+1,z:cz});}catch{}}
    return true;};
   if(typeof document!=='undefined'){const wait=setInterval(()=>{if(typeof VoidInteractions==='undefined'||!VoidInteractions.register)return;clearInterval(wait);
+   VoidInteractions.register('cinderwash-ammo',campaignResupply);
    VoidInteractions.register('vesper-mine-cage',({item})=>{if(!startRide(item.dir||1)&&cageState()?.deep.phase==='failed')try{announce('The cage does not move.');}catch{}});},300);}
   let frame=0;
   return api.current={state,startRide,

@@ -240,3 +240,5 @@ body.v1-side header{padding-right:calc(max(430px,50vw - 12px) + 28px)}
 body.v1-side #campaign-save-status{right:calc(max(430px,50vw - 12px) + 24px)}
 body.v1-side #service-status{left:calc((100vw - 12px - max(430px,50vw - 12px))/2);max-width:calc(100vw - 48px - max(430px,50vw - 12px))}
 body.v1-side #walking-ui{right:calc(max(430px,50vw - 12px) + 12px)}
+
+#personal-device [data-nav-filter][aria-pressed="true"]{border-color:currentColor;box-shadow:inset 0 -2px currentColor;font-weight:bold}

@@ -202,3 +202,16 @@ test('each system arrival restores open space; each registered landing has a uni
   }
  }
 });
+
+test('flight marker filters distinguish destinations without changing discovery',()=>{
+ const pilot=newPilot();
+ const original=JSON.stringify(pilot.universe);
+ for(const [id,kind] of Object.entries({'erebus-arrival':'warp','mars':'planet','servo-orbital':'station','vantor-relay':'relay','relay-t07':'relay'})){
+  assert.equal(FN.kindFor(pilot,id,U),kind);
+  assert.ok(FN.matches('all',kind));
+  assert.ok(FN.matches(kind,kind));
+  assert.equal(FN.matches('planet',kind),kind==='planet');
+ }
+ assert.ok(FN.matches('station','anchorage'));
+ assert.equal(JSON.stringify(pilot.universe),original);
+});
