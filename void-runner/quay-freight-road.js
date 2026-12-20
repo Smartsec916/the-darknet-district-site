@@ -4,7 +4,10 @@
  'use strict';
  const CITY='planet-low-quay',LOT='quay-freight-apron',WEST='quay-west-causeway',HUB='quay-receiving-hub';
  const LENGTH=2000,CHECK=1232,STEP=8,HALF=10,stations=[];
- const bends=[[48,624,.54],[840,1152,-.52],[1320,1664,.65],[1664,1936,-.58]];
+ // End the last bend early. The new amplitude preserves its longitudinal
+ // displacement, keeping the two inspection gates and all downstream sites fixed.
+ const rampRadius=104;
+ const bends=[[48,624,.54],[840,1152,-.52],[1320,1664,.65],[1664,LENGTH-rampRadius-32,-.6790385567364213]];
  function heading(s){
   const bend=bends.find(([a,b])=>s>=a&&s<b);
   return bend?bend[2]*Math.sin(2*Math.PI*(s-bend[0])/(bend[1]-bend[0])):0;
@@ -46,6 +49,26 @@
  const HQ=typeof module!=='undefined'&&module.exports?require('./high-quay.js'):root.VoidHighQuay;
  const returning=(typeof module!=='undefined'&&module.exports?require('./quay-return-causeway.js'):root.VoidQuayReturn)(highlands,LOT);
  const sectorIds=[LOT,WEST,...branches.map(b=>b.sector),highlands.island,highlands.sea,highlands.warehouse,returning.west,returning.east];
+ // Two tangential connectors. Positive side faces the inside of each curve.
+ // Split exactly at the highway shoulder and the centre seam of the north merge.
+ const rampStart=Math.acos((rampRadius-HALF)/(rampRadius+HALF));
+ const rampJoin=Math.asin(rampRadius/(rampRadius+HALF));
+ const ramps=[1,-1].map(sign=>{
+  function at(angle,side=0){
+   const nx=sign*Math.sin(angle),nz=Math.cos(angle);
+   return {s:rampRadius*angle,x:end.x+sign*rampRadius-(rampRadius-side)*nx,
+    z:end.z+rampRadius-(rampRadius-side)*nz,nx,nz,angle};
+  }
+  const angles=[...Array.from({length:33},(_,i)=>i*Math.PI/64),rampStart,rampJoin].sort((a,b)=>a-b);
+  const points=angles.map(a=>at(a));
+  return {sign,at,points};
+ });
+ const interchange={radius:rampRadius,ramps,rampStart,rampJoin,
+  islandHalf:rampRadius-2*Math.sqrt(rampRadius*HALF)};
+ function onRamp(x,z,r){
+  const dx=rampRadius-Math.abs(x-end.x),dz=rampRadius-(z-end.z);
+  return dx>=0&&dz>=0&&Math.abs(Math.hypot(dx,dz)-rampRadius)<=HALF-r-.25;
+ }
  function branchDeck(id,x,z,r){
   return branches.some(b=>{
    if(id!==WEST&&id!==b.sector)return false;
@@ -53,7 +76,7 @@
    const after=id===b.sector,limit=after?b.length:b.check+32;
    if(after&&b===north&&farms.onFarm(s,side,r))return true;
    const halfWidth=after&&s>b.length-58+r?23:HALF;
-   return s>=(after?b.check-32:-9.75)+r&&s<=limit-r-.3&&Math.abs(side)<=halfWidth-r-.25;
+   return s>=(after?b.check-32:b===north?rampRadius-8:-9.75)+r&&s<=limit-r-.3&&Math.abs(side)<=halfWidth-r-.25;
   });
  }
  const rectangle=(x,z,r,x0,x1,z0,z1)=>x-r>=x0&&x+r<=x1&&z-r>=z0&&z+r<=z1;
@@ -67,7 +90,7 @@
   if(returning.deck(id,x,z,r))return true;
   if(highlands.ranges[id])return highlands.deck(id,x,z,r);
   if(id===LOT&&(rectangle(x,z,r,-52,38,-34,34)||rectangle(x,z,r,depot.x-42,depot.x+42,depot.z+5,depot.z+46)))return true;
-  if(id===WEST&&rectangle(x,z,r,end.x-24,end.x+24,end.z-9.75,end.z+16))return true;
+  if(id===WEST&&onRamp(x,z,r))return true;
   if(id!==LOT&&branchDeck(id,x,z,r))return true;
   if(id!==WEST&&id!==LOT)return false;
   const i=segmentAt(x),a=stations[i],b=stations[i+1],dx=b.x-a.x,dz=b.z-a.z,s=metresAt(x,z,i);
@@ -150,8 +173,105 @@
   return {id,name:onReturn?'Low Quay Return Causeway':id===highlands.warehouse?'High Quay Freight Terminal':indoor?'West Quay Receiving Hub':id===highlands.island?'Solar Highlands':(entry||beyond)?'Freight Causeway':west?'West Causeway':'West Quay Freight Parking',location:'low-quay',kind:'planet',planet:id,
    bounds:indoor?[12,9]:[0,0],...(id===north.sector?{walkFloor:farms.groundHeight}:{}),...(id===highlands.island?{walkFloor:(x,z)=>{const p=highlands.relative(x,z);return p.side>65?highlands.height(p.s,p.side):0;}}:{}),walkable:indoor?undefined:(x,z,r)=>{if(deck(id,x,z,r))return true;if(id===highlands.warehouse)return HQ.warehouseFloor(highlands,x,z,r);if(id!==highlands.island)return false;const p=highlands.relative(x,z);return highlands.footpath(p.s,p.side,r);},solids,interactions,signs:[],spawn:indoor?[0,1.7,-5]:arrival?[arrival.x,1.7,arrival.z]:west?[gate.x-24,1.7,gate.z]:[29,1.7,0],yaw:onReturn?Math.atan2(-arrival.nz,arrival.nx):indoor?0:(beyond?.yaw??-Math.PI/2)};
  }
+ // Mission 014. The person receiving the freight is only the target once
+ // the assigned rig is parked in that person's bay and the driver is outside.
+ function inBay(p,bay){return Math.abs(p.x-bay.x)<=5&&Math.abs(p.z-bay.z)<=8;}
+ const routes=new Map();
+ function freightPath(key,id,loam,arm){
+  if(routes.has(key))return routes.get(key);
+  const span=(pts,start,finish,lane=4)=>{
+   const dir=start<finish?1:-1;
+   const path=pts.filter(p=>(p.s-start)*dir>=0&&(finish-p.s)*dir>=0);
+   if(dir<0)path.reverse();
+   return path.map(p=>({x:p.x+dir*lane*p.nx,z:p.z+dir*lane*p.nz}));
+  };
+  let path,exitIndex;
+  if(id===CITY)path=[{x:entrance.position[0],z:entrance.position[2]}];
+  if(id===LOT)path=[{x:19,z:0},...span(stations,0,CHECK)];
+  if(id===WEST){
+   const trunk=span(stations,CHECK,LENGTH-rampRadius);
+   const west=span(straight.stations,rampRadius,straight.check);
+   const fork=span(north.stations,rampRadius,north.check);
+   if(loam){
+    const approach=arm==='west'?span(straight.stations,straight.check,rampRadius):trunk;
+    const ramp=arm==='west'?ramps[1]:ramps[0];
+    exitIndex=approach.length-1;
+    path=[...approach,...ramp.points.slice(1,-1).map(p=>ramp.at(p.angle,ramp.sign*4)),...fork];
+   }else if(arm==='north'){
+    const ramp=ramps[1];
+    const approach=span(north.stations,north.check,rampRadius);
+    exitIndex=approach.length-1;
+    path=[...approach,
+     ...ramp.points.slice(1,-1).reverse().map(p=>ramp.at(p.angle,4)),...west];
+   }else path=[...span(stations,CHECK,LENGTH-STEP),...span(straight.stations,0,straight.check)];
+  }
+  if(id===north.sector){
+   // Enter the apron beyond the last service building, clear of the rail stairs.
+   const turn=farms.arrival+248;
+   path=loam?[...span(north.stations,north.check,turn),north.at(turn,18),docks[id].bay]:
+    [north.at(turn,18),...span(north.stations,turn,north.check)];
+  }
+  if(highlands.ranges[id]){
+   const [a,b]=highlands.ranges[id];
+   const start=a+32,finish=id===highlands.warehouse?highlands.end-88:b-32;
+   path=span(highlands.stations,loam?finish:start,loam?start:finish);
+   if(!loam&&id===highlands.warehouse)path.push(docks[id].bay);
+  }
+  if(id===returning.west||id===returning.east){
+   const i=id===returning.west?0:1;
+   path=span(returning.spans[id],returning.gates[i].s,returning.gates[i+1].s);
+  }
+  if(!path?.length)return null;
+  let length=0;
+  const route=path.map((p,i)=>{
+   if(i)length+=Math.hypot(p.x-path[i-1].x,p.z-path[i-1].z);
+   return {x:p.x,z:p.z,length};
+  });
+  const result={points:route,exit:route[exitIndex]?.length};
+  routes.set(key,result);return result;
+ }
+ // Aim a short way down the actual carriageway, with distance to the gate or bay.
+ // Pedestrian pathfinding would aim through the guardrails and across open water.
+ function roadAim({points:path,exit},p){
+  let best=Infinity,along=0,index=0;
+  for(let i=1;i<path.length;i++){
+   const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z;
+   const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz)));
+   const d=(p.x-a.x-t*dx)**2+(p.z-a.z-t*dz)**2;
+   if(d<best){best=d;index=i;along=a.length+t*(b.length-a.length);}
+  }
+  const ahead=along+Math.min(36,16+Math.abs(p.speed||0));
+  while(index<path.length-1&&path[index].length<ahead)index++;
+  const b=path[index],a=path[index-1],t=a?Math.min(1,(ahead-a.length)/(b.length-a.length)):1;
+  const x=a?a.x+t*(b.x-a.x):b.x,z=a?a.z+t*(b.z-a.z):b.z;
+  const distance=Math.hypot(x-p.x,z-p.z)+Math.max(0,path.at(-1).length-ahead);
+  const beforeExit=exit!=null&&exit-along>6;
+  return {position:[x,1.7,z],distance:beforeExit?exit-along:distance,beforeExit};
+ }
+ function storyGuide(missionId,s,loc,V){
+  if(missionId!==story.mission||!loc||V?.location!==loc.id)return null;
+  const stage=story.stage(s),loam=stage==='driving';
+  if(!loam&&stage!=='electronics')return null;
+  const rig=V.fleet.find(r=>r.key===story.rig);
+  if(!rig)return null;
+  const id=loc.id,p=rig.state,dock=docks[id],destination=loam?'farm':'high';
+  const parked=dock?.site===destination&&inBay(p,dock.bay);
+  const key=story.mission+'|'+stage+'|'+id+'|';
+  if(!V.driving||V.vehicle!==p){
+   const receiver=loam?'greenhouse-receiver':'high-quay-receiver';
+   const item=parked&&!V.driving?loc.interactions.find(i=>i.id===receiver):rig.item;
+   return item?{key:key+item.id,position:item.position,targetItem:item,label:item.label,freight:true}:null;
+  }
+  const arm=id!==WEST?'':loam?(p.x<end.x?'west':'east'):(p.z>end.z+HALF&&Math.abs(p.x-end.x)<rampRadius?'north':'straight');
+  const path=freightPath(stage+'|'+id+'|'+arm,id,loam,arm);
+  if(!path)return null;
+  const aim=roadAim(path,p);
+  return {...aim,key:key+'drive',driver:p,freight:true,parked,
+   label:parked?'PARK AND EXIT':id===CITY?'WEST FREIGHT GATE':dock?.site===destination?'LOADING BAY':
+    aim.beforeExit?(loam?'GREENHOUSE EXIT':'HIGH QUAY EXIT'):'INSPECTION'};
+ }
  let journey=null;
- const api={get railDestination(){return journey?.next||'Low Quay';},railway,north,farms,highlands,docks,returning,branches,sectorIds,atInspection,LOT,WEST,HUB,LENGTH,CHECK,stations,road,markerStations,nextMarker,metresAt,starVisibility,deck,layout,entrance,depot,hubDoor,gate,end};
+ const api={get railDestination(){return journey?.next||'Low Quay';},railway,storyGuide,interchange,north,farms,highlands,docks,returning,branches,sectorIds,atInspection,LOT,WEST,HUB,LENGTH,CHECK,stations,road,markerStations,nextMarker,metresAt,starVisibility,deck,layout,entrance,depot,hubDoor,gate,end};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  api.cityTractor=(key,base)=>{restoreCargo();return warehouseTractors.has(key)?warehouseTractors.get(key):base;};
  function resumeDriver(V,id){
@@ -184,7 +304,8 @@
   const parked=stay.get(id);
   const distance=p=>Math.hypot(p.x-sx,p.z-sz);
   const stationsHere=[...(returning.spans[id]||[]),...(highlands.ranges[id]?highlands.stations:[]),
-   ...(id===LOT||id===WEST?stations:[]),...branches.filter(b=>id===WEST||b.sector===id).flatMap(b=>b.stations)];
+   ...(id===LOT||id===WEST?stations:[]),...branches.filter(b=>id===WEST||b.sector===id).flatMap(b=>b.stations.filter(p=>b!==north||p.s>=rampRadius)),
+   ...(id===WEST?ramps.flatMap(r=>r.points):[])];
   const nearest=[...stationsHere].sort((a,b)=>distance(a)-distance(b));
   const yaw=Math.atan2(-nearest[0].nz,nearest[0].nx);
   const spec=trailerSpec();
@@ -278,7 +399,7 @@
  }
  api.deliverySite=()=>{
   const V=root.VoidVehicle,id=V?.location,dock=docks[id];if(!dock||V.driving)return '';
-  const r=V.fleet.find(r=>r.key===story.rig);return r&&Math.abs(r.state.x-dock.bay.x)<=5&&Math.abs(r.state.z-dock.bay.z)<=8?dock.site:'';
+  const r=V.fleet.find(r=>r.key===story.rig);return r&&inBay(r.state,dock.bay)?dock.site:'';
  };
  function freightDesk({item,state,resume,save}){
   const jobs=root.VoidQuayJobs,f=state.story.flags,job=jobs.routes[f.quayManifest];

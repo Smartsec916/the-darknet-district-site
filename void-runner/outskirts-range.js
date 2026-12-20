@@ -34,7 +34,11 @@
   }
   function clear(){if(owned){animation?.dispose();actor?.dispose();}actor=null;animation=null;owned=false;}
   function tick(dt){
-   if(typeof mode==='undefined'||mode!=='walking'||(typeof speech!=='undefined'&&speech)||!walker||walkingLocation?.quarter!==quarter||!state?.story?.flags||root.VoidPersonalDevice?.isOpen||document.querySelector('dialog[open]'))return;
+   if(typeof speech!=='undefined'&&speech){
+    if(actor&&!speech.lines?.some(line=>line.who===who))animation?.play('idle');
+    return;
+   }
+   if(typeof mode==='undefined'||mode!=='walking'||!walker||walkingLocation?.quarter!==quarter||!state?.story?.flags||root.VoidPersonalDevice?.isOpen||document.querySelector('dialog[open]'))return;
    const flags=state.story.flags,second=quarter==='outskirts';
    const leading=second&&flags.rangeLookout==='leading';
    if(root.VoidEncounterGame?.active||(!leading&&!root.VoidWarFlyingSellers?.canApproach()))return;
@@ -52,6 +56,7 @@
    const p=actor.position,dx=walker.x-p.x,dz=walker.z-p.z,d=Math.hypot(dx,dz);actor.rotation.y=Math.atan2(dx,dz);
    if(d>2){const s=Math.min(d-1.9,dt*1.45),x=p.x+s*dx/d,z=p.z+s*dz/d;
     if(!VoidExplorer.blocked(x,z,walkingLocation)){p.x=x;p.z=z;time+=dt;animation?.walk(time);}else animation?.play('idle');return;}
+   animation?.play('idle');
    // Let the player see the speaker before opening the conversation.
    if(!actor.isEnabled()||!actor.getChildMeshes().some(m=>m.isEnabled()&&m.isVisible&&m.getTotalVertices()>0&&scene.activeCamera?.isInFrustum(m)))return;
    if(d>.01&&(-(dx*Math.sin(walker.yaw)+dz*Math.cos(walker.yaw))/d<.75||VoidExplorer.blocked((p.x+walker.x)/2,(p.z+walker.z)/2,walkingLocation)))return;

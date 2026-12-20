@@ -53,17 +53,46 @@ test('both fork approaches fit a loaded rig and cross only their own inspection 
  for(const b of freight.branches){
   const out=main.interactions.find(i=>i.to===b.sector),back=freight.layout(b.sector).interactions[0];
   assert.equal(back.to,freight.WEST);
-  for(const dir of [-1,1])for(let s=24;s<b.length-24;s+=4){
+  for(const dir of [-1,1])for(let s=b===freight.north?freight.interchange.radius:24;s<b.length-24;s+=4){
    const id=s<b.check?freight.WEST:b.sector,p=b.at(s,dir*4);
    assert.equal(vehicles.collides(p.x,p.z,b.yaw+(dir<0?Math.PI:0),{inBounds:(x,z,r)=>freight.deck(id,x,z,r)},loaded),false,b.key+' '+s);
   }
   assert.ok(freight.atInspection(out,b.at(b.check,5)));assert.ok(!freight.atInspection(out,b.at(b.check,20)));
   assert.ok(!freight.atInspection(back,b.at(b.check+24)));
  }
- // A quarter circle from the westbound lane into the northbound lane.
- for(let deg=0;deg<=90;deg++){
-  const a=deg*Math.PI/180,r=16,x=freight.end.x+4+r*(1-Math.sin(a)),z=freight.end.z+4+r*(1-Math.cos(a));
-  assert.equal(vehicles.collides(x,z,-Math.PI/2+a,{inBounds:(x,z,r)=>freight.deck(freight.WEST,x,z,r)},loaded),false,'turn '+deg);
+});
+
+test('the greenhouse ramps join both directions tangentially and carry the full trailer through each merge',()=>{
+ const {radius,ramps}=freight.interchange;
+ const loaded={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ const inBounds=(x,z,r)=>freight.deck(freight.WEST,x,z,r);
+ assert.ok(radius>=80);
+ assert.equal(ramps.length,2);
+ assert.equal(inBounds(freight.end.x,freight.end.z+24,.38),false,'no square shortcut over the water');
+ for(const {at,sign} of ramps){
+  const approach=sign===1?freight.road(freight.LENGTH-radius):freight.branches[0].at(radius);
+  const start=at(0),finish=at(Math.PI/2),merge=freight.north.at(radius);
+  assert.ok(Math.hypot(start.x-approach.x,start.z-approach.z)<1e-6);
+  assert.ok(Math.hypot(finish.x-merge.x,finish.z-merge.z)<1e-6);
+  // Drive the actual bicycle model at both limits, without braking or snapping the yaw.
+  for(const boost of [false,true]){
+   const speed=boost?loaded.boostSpeed:loaded.maxSpeed,laneRadius=radius-sign*4.6;
+   const rig=vehicles.create({...at(0,sign*4.6),yaw:-sign*Math.PI/2},loaded);
+   rig.vx=-sign*speed;
+   const steer=sign*Math.atan(loaded.wheelbase/laneRadius)*(1+speed/loaded.steerFalloff)/loaded.maxSteer;
+   const frames=Math.round(60*Math.PI/2*laneRadius/speed);
+   for(let i=0;i<frames;i++)vehicles.step(rig,{steer,throttle:1,boost},1/60,{inBounds});
+   assert.ok(rig.speed>speed-.1&&Math.abs(rig.yaw)<.01);
+   assert.ok(Math.hypot(rig.x-merge.x-4.6,rig.z-merge.z)<4);
+  }
+  for(const dir of [-1,1])for(let i=-20;i<=380;i++){
+   const angle=Math.max(0,Math.min(i,360))*Math.PI/720;
+   const p=at(angle,sign*dir*4.6);
+   if(i<0)p.x-=sign*i;
+   if(i>360)p.z+=i-360;
+   const yaw=sign*(angle-Math.PI/2)+(dir<0?Math.PI:0);
+   assert.equal(vehicles.collides(p.x,p.z,yaw,{inBounds},loaded),false,'ramp '+sign+' step '+i+' dir '+dir);
+  }
  }
 });
 
@@ -274,8 +303,8 @@ test('loaded trucks have continuous lane clearance in both directions along the 
  };
  verify('main approach',0,2000,trunk,s=>s<freight.CHECK?freight.LOT:freight.WEST);
  verify('west fork',0,west.check,west.at,()=>freight.WEST);
- // The quarter-circle junction test above covers the turn up to the northbound straight.
- verify('north fork',20,north.length-18,north.at,s=>s<north.check?freight.WEST:north.sector);
+
+ verify('north fork',freight.interchange.radius,north.length-18,north.at,s=>s<north.check?freight.WEST:north.sector);
  verify('solar to High Quay',0,h.end-18,h.at,s=>sector(s,west.sector,h.gates));
  verify('southern return',18,r.length-18,r.at,s=>sector(s,h.warehouse,r.gates));
  for(const loc of rooms.values())for(const gate of loc.interactions.filter(i=>i.axis)){
@@ -283,4 +312,61 @@ test('loaded trucks have continuous lane clearance in both directions along the 
   const dest=rooms.get(gate.to);
   assert.equal(vehicles.collides(gate.spawn[0],gate.spawn[2],gate.yaw,{inBounds:dest.walkable,solids:dest.solids},truck),false,gate.id+' arrival');
  }
+});
+
+test('014 guides the driver from Ivo to the assigned door, each road leg and both receivers',()=>{
+ const story=require('../void-runner/quay-story-freight.js'),G=require('../void-runner/guide-route.js');
+ const objectives={nia:true},state={universe:{missions:{[story.mission]:{acquired:true,objectives}}}};
+ const p=vehicles.create(city.rigSpots()[0],vehicles.RIG_SPEC),item={id:'door',position:vehicles.doorPoint(p)};
+ const V={location:story.city,vehicle:p,driving:false,fleet:[{key:'decoy'},{key:story.rig,state:p,item}]};
+ let loc=city.layout();
+ const guide=()=>freight.storyGuide(story.mission,state,loc,V);
+ assert.equal(guide(),null,'let the original guide handle collection from Ivo');
+ objectives.collect=true;
+ assert.equal(freight.storyGuide('another-mission',state,loc,V),null);
+ assert.equal(guide().targetItem,item);
+ assert.deepEqual(guide().position,vehicles.doorPoint(p));
+ assert.equal(freight.storyGuide(story.mission,state,loc,{...V,driving:true,vehicle:{}}).targetItem,item);
+ V.driving=true;
+ assert.deepEqual([guide().position[0],guide().position[2]],[-137,360]);
+ const follower=G.follower();
+ function drive(id,point){
+  if(id!==loc.id){loc=freight.layout(id);V.location=id;}
+  Object.assign(p,{x:point.x,z:point.z,speed:17});item.position=vehicles.doorPoint(p);
+  const g=guide();assert.equal(g.driver,p);
+  assert.ok(Number.isFinite(g.distance)&&g.distance>=0);
+  const [x,y,z]=g.position;
+  assert.ok(Number.isFinite(follower.update({scene:id,key:g.key,goal:{x,y,z},player:p,dt:.016}).bearing));
+  return {x,z};
+ }
+ const {LOT,WEST,north,highlands:h,docks,interchange}=freight;
+ assert.ok(drive(LOT,{x:19,z:0}).x<19);
+ for(let s=0;s<freight.CHECK-40;s+=8){
+  const a=freight.road(s,4),b=drive(LOT,a);
+  assert.ok(b.x<a.x&&freight.deck(LOT,b.x,b.z,1.46),'follows the bend at '+s);
+ }
+ drive(WEST,freight.road(freight.LENGTH-interchange.radius-32,4));
+ assert.equal(guide().label,'GREENHOUSE EXIT');
+ assert.ok(Math.abs(guide().distance-32)<.01);
+ const entry=interchange.ramps[0].at(0,4);
+ assert.ok(drive(WEST,entry).z>entry.z+3,'leads onto the new exit');
+ assert.ok(drive(north.sector,north.at(584,4)).z>584);
+ V.driving=false;assert.equal(guide().targetItem,item,'early exit leads back to the truck');
+ V.driving=true;drive(north.sector,docks[north.sector].bay);
+ assert.equal(guide().label,'PARK AND EXIT');
+ V.driving=false;assert.equal(guide().targetItem.id,'greenhouse-receiver');
+ objectives.loam=true;assert.equal(guide().targetItem,item,'return to the same truck for High Quay');
+ V.driving=true;assert.ok(drive(north.sector,north.at(2200,-4)).z<2200);
+ drive(WEST,north.at(interchange.radius+50,-4));
+ assert.equal(guide().label,'HIGH QUAY EXIT');
+ assert.equal(guide().distance,50);
+ const exit=interchange.ramps[1].at(Math.PI/2,4);
+ assert.ok(drive(WEST,exit).x<exit.x-3,'follows the west ramp');
+ for(const [id,[from]] of Object.entries(h.ranges)){
+  const a=h.at(from+56,4);assert.ok(drive(id,a).x<a.x);
+ }
+ drive(h.warehouse,docks[h.warehouse].bay);
+ V.driving=false;assert.equal(guide().targetItem.id,'high-quay-receiver');
+ state.universe.missions[story.mission].completed=true;
+ assert.equal(guide(),null);
 });

@@ -875,14 +875,7 @@
     console.warn('[Low Quay] Warehouse receiver:',error);
    }finally{receiverLoading=false;}
   }
-  const story=root.VoidQuayStoryFreight,nia=club().east.NIA;
-  let niaPending=false,niaRetry=0;
-  function showNia(){
-   if(niaPending||Date.now()<niaRetry||root.VoidLowQuayClub?.state?.rehearsal)return;
-   niaPending=true;story.actor(scene,parent,'plugplay-nia',niaSource,nia.x,CITY_Y,nia.z,nia.yaw,/Waiting$/i)
-    .then(anchor=>crewKey(anchor,nia.x+.95,2.84,nia.z+1.65,'#ffc5bc',27))
-    .catch(()=>{niaPending=false;niaRetry=Date.now()+10000;});
-  }
+  const story=root.VoidQuayStoryFreight;
   const rules=root.VoidVehicleRules;
   if(rules)root.VoidVehicle?.configure?.('planet-low-quay',{
    spots:[],extraSpots:()=>rigSpots().flatMap((s,i)=>{
@@ -1162,7 +1155,6 @@
     const remaining=ride?(ride.dur-ride.t)+(trainStop===stop?0:35):commuting?(17-(clock-commuting.start))+(commuting.to===stop?0:35):departure-clock+(docked?0:17);
     draw(docked,remaining);
    }
-   if(Math.hypot(wx-nia.x,wz-nia.z)<30)showNia();
    if(Math.hypot(wx-receiver.x,wz-receiver.z)<55)void showReceiver();
    city?.tick?.(time,{x:wx,z:wz});
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;

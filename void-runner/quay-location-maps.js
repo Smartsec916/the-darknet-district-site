@@ -47,7 +47,8 @@
  mark(H.warehouse,'return-truck-pickup','Low Quay Return Truck Pickup',pickup.x-4,pickup.z+21,undefined,'transit');
  function paths(scene){
   if(scene===F.LOT)return [F.stations.filter(p=>p.s<=F.CHECK+32)];
-  if(scene===F.WEST)return [F.stations.filter(p=>p.s>=F.CHECK-32),...F.branches.map(b=>b.stations.filter(p=>p.s<=b.check+32))];
+  if(scene===F.WEST)return [F.stations.filter(p=>p.s>=F.CHECK-32),...F.branches.map(b=>b.stations.filter(p=>p.s<=b.check+32&&(b!==north||p.s>=F.interchange.radius))),
+   ...F.interchange.ramps.map(r=>r.points)];
   if(scene===north.sector)return [north.stations.filter(p=>p.s>=north.check-32)];
   const range=H.ranges[scene];return range?[H.stations.filter(p=>p.s>=range[0]&&p.s<=range[1])]:[];
  }

@@ -14,7 +14,7 @@ test('freight rigs have headlights, drawn by vehicle-lights.js on every rig',()=
  assert.ok(V.RIG_MODEL.headlights&&V.RIG_MODEL.headlights.z>4);
  assert.match(read('vehicle.js'),/VoidVehicleLights\?\.headlights\(b,sc,made\.root,model\.headlights\)/);assert.match(read('ncz-industrial.js'),/VoidVehicleLights\?\.headlights/);
  const html=fs.readFileSync(path.join(__dirname,'../void-runner.html'),'utf8');assert.ok(html.indexOf('vehicle-lights.js')>0&&html.indexOf('vehicle-lights.js')<html.indexOf('void-runner/vehicle.js'));});
-test('the rigs are slightly faster (was 10.5 m/s, boost 12.5)',()=>{assert.ok(V.RIG_SPEC.maxSpeed>10.5&&V.RIG_SPEC.maxSpeed<=14);assert.ok(V.RIG_SPEC.boostSpeed>12.5);});
+test('freight rigs reach 61 km/h, or 79 with boost',()=>{assert.equal(Math.round(V.RIG_SPEC.maxSpeed*3.6),61);assert.equal(Math.round(V.RIG_SPEC.boostSpeed*3.6),79);});
 test('the road is drawn well past each inspection gate, not 32 m',()=>{const art=read('quay-freight-art.js');const view=+art.match(/const VIEW=(\d+)/)[1];assert.ok(view>=200);
  assert.ok(!/CHECK\+32|CHECK-32|check\+32|check-32/.test(art),'no 32 m road ends left');});
 test('the West Causeway sign points to the GREENHOUSE',()=>{assert.match(read('quay-freight-art.js'),/sign\('GREENHOUSE  →'/);assert.ok(!/sign\('01  →'/.test(read('quay-freight-art.js')));});

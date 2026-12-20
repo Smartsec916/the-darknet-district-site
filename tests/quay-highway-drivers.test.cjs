@@ -106,3 +106,29 @@ test('no billboards on the stretch by the solar truck parking and rail entrance 
  const spots=H.adSpots(h.stations).map(p=>p.s);for(const s of [3576,4536])assert.ok(spots.includes(s)&&s>lo&&s<hi,'billboard at '+s+' m is removed');
  for(const s of [3240,4920])assert.ok(spots.includes(s)&&!(s>lo&&s<hi),'its neighbour at '+s+' m stays');
 });
+
+test('greenhouse traffic follows the road at both axles downhill, uphill and on the apron',()=>{
+ const {north,farms}=require('../void-runner/quay-freight-road.js'),V=require('../void-runner/vehicle-rules.js');
+ const node={position:{set(x,y,z){Object.assign(this,{x,y,z});}},rotation:{}};
+ const half=V.RIG_SPEC.wheelbase/2;
+ for(const dir of [-1,1])for(let s=farms.arrival-800;s<=farms.arrival+250;s+=2){
+  const p=north.at(s,dir*H.TRAFFIC.lane);
+  H.placeTruck(node,p.x,p.z,dir===1?0:Math.PI,V,farms.groundHeight);
+  const {x:pitch,z:roll}=node.rotation;
+  assert.ok(Math.abs(roll)<1e-9);
+  for(const axle of [-half,half]){
+   const height=node.position.y-axle*Math.tan(pitch);
+   assert.ok(Math.abs(height-farms.elevation(s+dir*axle))<1e-6,'axle at '+s+' direction '+dir);
+  }
+ }
+ H.placeTruck(node,0,0,0,V);
+ assert.equal(node.position.y,0);
+ assert.equal(node.rotation.x,0);
+});
+
+test('screen bottoms stay at mounting height through the greenhouse descent',()=>{
+ const {north,farms}=require('../void-runner/quay-freight-road.js');
+ const spots=H.adSpots(north.stations.filter(p=>p.s>=north.check-240),{groundHeight:farms.groundHeight,clear:(x,z,s)=>s<farms.arrival-40});
+ assert.ok(spots.some(p=>farms.elevation(p.s)<-20),'sample a billboard well below the start of the road');
+ for(const p of spots)assert.ok(Math.abs(p.y-p.h/2-farms.elevation(p.s)-H.ADS.bottom)<1e-6);
+});
