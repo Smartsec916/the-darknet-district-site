@@ -53,17 +53,46 @@ test('both fork approaches fit a loaded rig and cross only their own inspection 
  for(const b of freight.branches){
   const out=main.interactions.find(i=>i.to===b.sector),back=freight.layout(b.sector).interactions[0];
   assert.equal(back.to,freight.WEST);
-  for(const dir of [-1,1])for(let s=24;s<b.length-24;s+=4){
+  for(const dir of [-1,1])for(let s=b===freight.north?freight.interchange.radius:24;s<b.length-24;s+=4){
    const id=s<b.check?freight.WEST:b.sector,p=b.at(s,dir*4);
    assert.equal(vehicles.collides(p.x,p.z,b.yaw+(dir<0?Math.PI:0),{inBounds:(x,z,r)=>freight.deck(id,x,z,r)},loaded),false,b.key+' '+s);
   }
   assert.ok(freight.atInspection(out,b.at(b.check,5)));assert.ok(!freight.atInspection(out,b.at(b.check,20)));
   assert.ok(!freight.atInspection(back,b.at(b.check+24)));
  }
- // A quarter circle from the westbound lane into the northbound lane.
- for(let deg=0;deg<=90;deg++){
-  const a=deg*Math.PI/180,r=16,x=freight.end.x+4+r*(1-Math.sin(a)),z=freight.end.z+4+r*(1-Math.cos(a));
-  assert.equal(vehicles.collides(x,z,-Math.PI/2+a,{inBounds:(x,z,r)=>freight.deck(freight.WEST,x,z,r)},loaded),false,'turn '+deg);
+});
+
+test('the greenhouse ramps join both directions tangentially and carry the full trailer through each merge',()=>{
+ const {radius,ramps}=freight.interchange;
+ const loaded={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ const inBounds=(x,z,r)=>freight.deck(freight.WEST,x,z,r);
+ assert.ok(radius>=80);
+ assert.equal(ramps.length,2);
+ assert.equal(inBounds(freight.end.x,freight.end.z+24,.38),false,'no square shortcut over the water');
+ for(const {at,sign} of ramps){
+  const approach=sign===1?freight.road(freight.LENGTH-radius):freight.branches[0].at(radius);
+  const start=at(0),finish=at(Math.PI/2),merge=freight.north.at(radius);
+  assert.ok(Math.hypot(start.x-approach.x,start.z-approach.z)<1e-6);
+  assert.ok(Math.hypot(finish.x-merge.x,finish.z-merge.z)<1e-6);
+  // Drive the actual bicycle model at both limits, without braking or snapping the yaw.
+  for(const boost of [false,true]){
+   const speed=boost?loaded.boostSpeed:loaded.maxSpeed,laneRadius=radius-sign*4.6;
+   const rig=vehicles.create({...at(0,sign*4.6),yaw:-sign*Math.PI/2},loaded);
+   rig.vx=-sign*speed;
+   const steer=sign*Math.atan(loaded.wheelbase/laneRadius)*(1+speed/loaded.steerFalloff)/loaded.maxSteer;
+   const frames=Math.round(60*Math.PI/2*laneRadius/speed);
+   for(let i=0;i<frames;i++)vehicles.step(rig,{steer,throttle:1,boost},1/60,{inBounds});
+   assert.ok(rig.speed>speed-.1&&Math.abs(rig.yaw)<.01);
+   assert.ok(Math.hypot(rig.x-merge.x-4.6,rig.z-merge.z)<4);
+  }
+  for(const dir of [-1,1])for(let i=-20;i<=380;i++){
+   const angle=Math.max(0,Math.min(i,360))*Math.PI/720;
+   const p=at(angle,sign*dir*4.6);
+   if(i<0)p.x-=sign*i;
+   if(i>360)p.z+=i-360;
+   const yaw=sign*(angle-Math.PI/2)+(dir<0?Math.PI:0);
+   assert.equal(vehicles.collides(p.x,p.z,yaw,{inBounds},loaded),false,'ramp '+sign+' step '+i+' dir '+dir);
+  }
  }
 });
 
@@ -274,8 +303,8 @@ test('loaded trucks have continuous lane clearance in both directions along the 
  };
  verify('main approach',0,2000,trunk,s=>s<freight.CHECK?freight.LOT:freight.WEST);
  verify('west fork',0,west.check,west.at,()=>freight.WEST);
- // The quarter-circle junction test above covers the turn up to the northbound straight.
- verify('north fork',20,north.length-18,north.at,s=>s<north.check?freight.WEST:north.sector);
+
+ verify('north fork',freight.interchange.radius,north.length-18,north.at,s=>s<north.check?freight.WEST:north.sector);
  verify('solar to High Quay',0,h.end-18,h.at,s=>sector(s,west.sector,h.gates));
  verify('southern return',18,r.length-18,r.at,s=>sector(s,h.warehouse,r.gates));
  for(const loc of rooms.values())for(const gate of loc.interactions.filter(i=>i.axis)){
