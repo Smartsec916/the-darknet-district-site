@@ -313,3 +313,60 @@ test('loaded trucks have continuous lane clearance in both directions along the 
   assert.equal(vehicles.collides(gate.spawn[0],gate.spawn[2],gate.yaw,{inBounds:dest.walkable,solids:dest.solids},truck),false,gate.id+' arrival');
  }
 });
+
+test('014 guides the driver from Ivo to the assigned door, each road leg and both receivers',()=>{
+ const story=require('../void-runner/quay-story-freight.js'),G=require('../void-runner/guide-route.js');
+ const objectives={nia:true},state={universe:{missions:{[story.mission]:{acquired:true,objectives}}}};
+ const p=vehicles.create(city.rigSpots()[0],vehicles.RIG_SPEC),item={id:'door',position:vehicles.doorPoint(p)};
+ const V={location:story.city,vehicle:p,driving:false,fleet:[{key:'decoy'},{key:story.rig,state:p,item}]};
+ let loc=city.layout();
+ const guide=()=>freight.storyGuide(story.mission,state,loc,V);
+ assert.equal(guide(),null,'let the original guide handle collection from Ivo');
+ objectives.collect=true;
+ assert.equal(freight.storyGuide('another-mission',state,loc,V),null);
+ assert.equal(guide().targetItem,item);
+ assert.deepEqual(guide().position,vehicles.doorPoint(p));
+ assert.equal(freight.storyGuide(story.mission,state,loc,{...V,driving:true,vehicle:{}}).targetItem,item);
+ V.driving=true;
+ assert.deepEqual([guide().position[0],guide().position[2]],[-137,360]);
+ const follower=G.follower();
+ function drive(id,point){
+  if(id!==loc.id){loc=freight.layout(id);V.location=id;}
+  Object.assign(p,{x:point.x,z:point.z,speed:17});item.position=vehicles.doorPoint(p);
+  const g=guide();assert.equal(g.driver,p);
+  assert.ok(Number.isFinite(g.distance)&&g.distance>=0);
+  const [x,y,z]=g.position;
+  assert.ok(Number.isFinite(follower.update({scene:id,key:g.key,goal:{x,y,z},player:p,dt:.016}).bearing));
+  return {x,z};
+ }
+ const {LOT,WEST,north,highlands:h,docks,interchange}=freight;
+ assert.ok(drive(LOT,{x:19,z:0}).x<19);
+ for(let s=0;s<freight.CHECK-40;s+=8){
+  const a=freight.road(s,4),b=drive(LOT,a);
+  assert.ok(b.x<a.x&&freight.deck(LOT,b.x,b.z,1.46),'follows the bend at '+s);
+ }
+ drive(WEST,freight.road(freight.LENGTH-interchange.radius-32,4));
+ assert.equal(guide().label,'GREENHOUSE EXIT');
+ assert.ok(Math.abs(guide().distance-32)<.01);
+ const entry=interchange.ramps[0].at(0,4);
+ assert.ok(drive(WEST,entry).z>entry.z+3,'leads onto the new exit');
+ assert.ok(drive(north.sector,north.at(584,4)).z>584);
+ V.driving=false;assert.equal(guide().targetItem,item,'early exit leads back to the truck');
+ V.driving=true;drive(north.sector,docks[north.sector].bay);
+ assert.equal(guide().label,'PARK AND EXIT');
+ V.driving=false;assert.equal(guide().targetItem.id,'greenhouse-receiver');
+ objectives.loam=true;assert.equal(guide().targetItem,item,'return to the same truck for High Quay');
+ V.driving=true;assert.ok(drive(north.sector,north.at(2200,-4)).z<2200);
+ drive(WEST,north.at(interchange.radius+50,-4));
+ assert.equal(guide().label,'HIGH QUAY EXIT');
+ assert.equal(guide().distance,50);
+ const exit=interchange.ramps[1].at(Math.PI/2,4);
+ assert.ok(drive(WEST,exit).x<exit.x-3,'follows the west ramp');
+ for(const [id,[from]] of Object.entries(h.ranges)){
+  const a=h.at(from+56,4);assert.ok(drive(id,a).x<a.x);
+ }
+ drive(h.warehouse,docks[h.warehouse].bay);
+ V.driving=false;assert.equal(guide().targetItem.id,'high-quay-receiver');
+ state.universe.missions[story.mission].completed=true;
+ assert.equal(guide(),null);
+});
