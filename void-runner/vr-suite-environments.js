@@ -655,19 +655,38 @@
     try{container=k.own(await VoidAssets.loadContainer({src:'assets/models/classroom/'+name+'.vrpak'},k.scene,ctx.task,'suite-set:'+name));}
     catch(error){console.warn('VR classroom model unavailable',name,error);return;}
     const student=k.place(container,[x,0,z-.53],0);
-    // The exported faces have painted eyes. Aim the weighted head joint only.
-    const head=student.getDescendants().find(n=>n.name.endsWith('Gaze'));
+    const nodes=student.getDescendants();
+    const head=nodes.find(n=>n.name.endsWith('Gaze'));
     if(head){
      const rest=head.rotationQuaternion?.clone()||B.Quaternion.Identity();
+     const eyes=nodes.filter(n=>/Eye(Left|Right)$/.test(n.name)).map(node=>({node,yaw:0,pitch:0}));
+     const limit=(v,n)=>Math.min(n,Math.max(-n,v));
+     // The seated faces have different natural downward inclinations.
+     const down=[.245,.068,.32,.095][i];
      let yaw=0,pitch=0;
      k.every(dt=>{
       const dx=walker.x-x,dz=walker.z-(z-.53),range=Math.hypot(dx,dz);
       const bearing=Math.atan2(dx,dz);
       const focus=Math.min(1,Math.max(0,(4.7-range)/1.4),Math.max(0,(1.8-Math.abs(bearing))/.55),range/.45);
       const blend=1-Math.exp(-dt*(4+i*.45));
-      yaw+=(-Math.max(-.84,Math.min(.84,bearing))*focus-yaw)*blend;
-      pitch+=(-Math.max(-.22,Math.min(.4,Math.atan2(walker.y-1.16,range)+(i%2?.07:.28)))*focus-pitch)*blend;
+      const elevation=Math.atan2(walker.y-head.position.y-.05,range);
+      yaw+=(-limit(bearing*(eyes.length ? .73 : 1),.84)*focus-yaw)*blend;
+      pitch+=(-limit((elevation+down)*(eyes.length ? .88 : 1),.46)*focus-pitch)*blend;
       head.rotationQuaternion=B.Quaternion.RotationYawPitchRoll(yaw,pitch,0).multiply(rest);
+      if(!eyes.length)return;
+      // The glTF root mirrors world X. Resolve each pupil's own sightline in head space.
+      const target=new B.Vector3(-dx,walker.y,dz).subtractInPlace(head.position);
+      const local=new B.Vector3();
+      target.rotateByQuaternionToRef(head.rotationQuaternion.conjugate(),local);
+      const response=1-Math.exp(-dt*22);
+      for(const eye of eyes){
+       const v=local.subtract(eye.node.position);
+       const turn=limit(Math.atan2(v.x,v.z),.33)*focus;
+       const tilt=down+limit(-Math.atan2(v.y,Math.hypot(v.x,v.z))-down,.19)*focus;
+       eye.yaw+=(turn-eye.yaw)*response;
+       eye.pitch+=(tilt-eye.pitch)*response;
+       eye.node.rotationQuaternion=B.Quaternion.RotationYawPitchRoll(eye.yaw,eye.pitch,0);
+      }
      });
     }
 
