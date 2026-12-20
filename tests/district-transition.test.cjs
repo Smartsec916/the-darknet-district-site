@@ -142,7 +142,9 @@ test('the doors: each environment keeps the door to the other side shut, and the
 
 // ---- wiring in the game files ----
 test('the loader, taxi and VR paths use the area rules',()=>{
- const w=read('void-runner/world-integration.js');assert(w.includes('VoidDistrictArea.keyFor(state),VoidDistrictArea.resume(state,VoidNeoChinatown)'));assert(w.includes('enterWalking=async function(id,options)'));assert(/worldEnterWalking\(id,options\)/.test(w));
+ const w=read('void-runner/world-integration.js');assert.match(w,/const options=VoidDistrictArea\.resume\(state,VoidNeoChinatown\);\s*options\.wakeInPod=state\.story\.flags\.podWakePending===true;\s*return enterWalking\(VoidDistrictArea\.keyFor\(state\),options\)/);
+ assert.match(w,/await worldEnterWalking\(id,options\);\s*if\(options\?\.wakeInPod\)await showPodWake\(\);/);
+ assert(w.includes('enterWalking=async function(id,options)'));assert(/worldEnterWalking\(id,options\)/.test(w));
  const v=read('void-runner/vr-core.js');assert.equal((v.match(/VoidDistrictArea\.keyFor\(state\)/g)||[]).length,2);assert(v.includes('vrEnter(id,options)'));
  const b=read('void-runner/babylon-integration.js');assert(b.includes('async function enterWalking(id, options = {})')&&b.includes('options.silent')&&b.includes('options.spawn'));
  const p=read('void-runner/prologue-integration.js');assert(p.includes("VoidNeoChinatown.layout('street')")&&p.includes("locations['darknet-district']=VoidNeoChinatown.layout('interior')")&&p.includes('function districtBadgeIssued()'));

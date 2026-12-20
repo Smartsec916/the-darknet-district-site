@@ -57,8 +57,11 @@ test('standing players receive new publications and recover from request failure
   assert.match(world.VoidEncounterGame.diagnostic(graph).last,/temporary outage/);
   time+=5001;await tick();assert.equal(attempts,2);
   time+=2000;await tick();assert.equal(attempts,2);
+  time+=121000;await tick();assert.equal(attempts,2,'remaining in range does not reroll Street Tacos');
+  world.walker.x=0;await tick();world.walker.x=15.9;await tick();
+  assert.equal(attempts,3,'a return after the interval can roll again');
   graphs[0].conditions.chance=73;
-  world.VoidEncounterGame.refreshPublication();await tick();assert.equal(attempts,3);
+  world.VoidEncounterGame.refreshPublication();await tick();assert.equal(attempts,4);
   world.VoidDevTest={active:true};await tick();
   assert.match(world.VoidEncounterGame.diagnostic(graph).reason,/Private developer/);
 });

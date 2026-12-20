@@ -19,3 +19,5 @@
 | `steps-wet-*.ogg`, `steps-metal-*.ogg`, `steps-concrete-*.ogg` | Footsteps on the street, on metal (vestibule, Corporate District) and on concrete (everywhere else) |
 
 - Cost: 610 credits for all of them.
+
+berth-pressure.ogg, quay-wash.ogg and salvage-press.ogg are original procedural sounds from tools/audio/build-district-beds.py. No samples or external recordings.

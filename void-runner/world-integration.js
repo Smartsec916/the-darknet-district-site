@@ -40,7 +40,9 @@ enterWalking=async function(id,options){
   await worldEnterWalking('hangar',options);
   if(mode==='walking'){state.universe.station={location:state.location};if(state.location==='meridian')VoidMissions.complete(state,'meet-rook','enter',C);save();}
  }else {const d=VoidExplorationData.locations[id];if(d){d.ship=VoidShips.get(state).id;const board=d.interactions.find(i=>i.action==='board');if(board){if(id!=='sacramento')board.position=[-2,1.7,-25];   /* the NeoChinatown street has its own landing pad (neochinatown.js): moving BOARD to the hangar default put it inside a building, out of reach */
- board.label='BOARD '+VoidShips.get(state).name.toUpperCase();}}await worldEnterWalking(id,options);}
+ board.label='BOARD '+VoidShips.get(state).name.toUpperCase();}}await worldEnterWalking(id,options);
+  if(options?.wakeInPod)await showPodWake();
+ }
 };
 const podWake=document.createElement('section');podWake.id='pod-wake';podWake.hidden=true;podWake.setAttribute('aria-labelledby','pod-wake-title');podWake.innerHTML='<div class="pod-wake-card"><p>THE DARKNET DISTRICT · POD 01</p><h2 id="pod-wake-title">You wake in a Sleeping Pod.</h2><div class="pod-wake-hint">Move the mouse to look around. Look at the music player or the light panel on the right-hand wall, the vending unit or EXIT THE POD on the glass and click them to use them. Click anywhere else to hold the mouse for full turns (Esc frees it). Keys: E exit · V vending · Q turns to the music player and back (not needed).</div><div class="pod-vend" hidden><div class="pod-vend-grid" role="group" aria-label="Vending machine stock"></div><div class="pod-vend-info" aria-live="polite"></div><div class="pod-wake-actions"><a href="#" role="button" data-vend="buy" aria-disabled="true">DISPENSE</a><a href="#" role="button" data-vend="back">BACK</a></div></div></div>';document.body.append(podWake);
 // The pod's built-in vending unit (stock from neochinatown.js VoidPodVending). Flavour only: no credits are charged and nothing is added to the inventory.
@@ -128,7 +130,11 @@ dock=async function(tab='dock'){
  if(tab==='shop'){shop();return;}
  if(walkingLocation&&walker&&!state.story.flags.podWakePending){resumeWalking();return;}
  // NeoChinatown is two environments (street and District interior); a save inside the District resumes inside it (district-area.js).
- if(state.location==='earth'&&globalThis.VoidDistrictArea){await enterWalking(VoidDistrictArea.keyFor(state),VoidDistrictArea.resume(state,VoidNeoChinatown));await showPodWake();return;}
+ if(state.location==='earth'&&globalThis.VoidDistrictArea){
+  const options=VoidDistrictArea.resume(state,VoidNeoChinatown);
+  options.wakeInPod=state.story.flags.podWakePending===true;
+  return enterWalking(VoidDistrictArea.keyFor(state),options);
+ }
  return enterWalking(state.location==='earth'?'sacramento':state.location==='mars'?'mars-terminal':'hangar');
 };
 leaveWalking=async function(){
