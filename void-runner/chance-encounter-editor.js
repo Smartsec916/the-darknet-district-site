@@ -610,6 +610,95 @@
    const segmentTiming=part=>api.timing({before:[],cycle:part.rows,after:[]},part.passes,clipSeconds,part.legacy,part.chance);
    const poseOptions=new Map();
    const watchKey=(node,speaker)=>'watch:'+node.id+':'+speaker;
+    function keepOpen(details,key){
+     details.open=!closed.has(key);
+     details.ontoggle=()=>{if(details.isConnected){if(details.open)closed.delete(key);else closed.add(key);}};
+    }
+   function recordingControls(row,line,audio,uploads,watcher=false){
+     const attach=async file=>{
+      if(!line.text.trim())throw Error('Enter the spoken line first.');
+      const who=line.speaker,text=line.text,I=root.VoidVoiceImports,p=await I.prepare(file);
+      if(!p.ok)throw Error(p.why);
+      if(!await I.store(p.hash,p.type,p.data,p.duration))throw Error('Could not store the recording.');
+      if(line.speaker!==who||line.text!==text)throw Error('The line changed during import.');
+      line.recording={who,text,hash:p.hash,type:p.type,bytes:p.bytes,duration:p.duration};mark();audio.replaceChildren(element('span','Recorded'),I.indicator(p.hash));
+     };
+     uploads?.set(line.id.toLowerCase(),attach);
+     const upload=element('input');upload.type='file';upload.accept='audio/*,.ogg,.mp3,.wav';
+     upload.onchange=async()=>{try{if(upload.files[0])await attach(upload.files[0]);}catch(e){audio.textContent=e.message;}finally{upload.value='';}};
+     const recordings=element('details');recordings.className='encounter-recordings';
+     const recordedSummary=element('summary','Recording and voice');recordedSummary.append(audio);recordings.append(recordedSummary);keepOpen(recordings,'recording:'+line.id);
+     row.insertBefore(recordings,row.querySelector('.encounter-chance-playlist'));
+     field(recordings,'Import recording',upload);
+     const generate=button('Generate voice',async()=>{
+      if(generate.disabled)return;
+      try{
+       const who=line.speaker,text=line.text,tags=(line.tags||'').trim();
+       const voice=tools.voiceNow?.(who)||root.VoidMissionEditor?.shared?.voiceNow(who);
+       if(!text.trim())throw Error('Enter the spoken line first.');
+       if(!voice?.voiceId||voice.kind!=='elevenlabs')throw Error('Choose an ElevenLabs voice for '+who+' under NPCs → Lines & voice, or import a recording.');
+       const spoken=(tags?(tags.startsWith('[')?tags:'['+tags+']')+' ':'')+text;
+       if(spoken.length>700||root.VoidNPCVoices?.tagProblems(spoken).length)throw Error('Check the delivery tags and keep the tagged line under 701 characters.');
+       if(!confirm('Generate this line using '+voice.name+' ('+spoken.length+' input characters)? This uses ElevenLabs credits.'))return;
+       generate.disabled=true;
+       const response=await tools.request('developer/companion-voice',{voiceId:voice.voiceId,text:spoken});
+       if(line.speaker!==who||line.text!==text)throw Error('The line changed during generation.');
+       const bytes=Uint8Array.from(atob(response.audio),c=>c.charCodeAt(0));
+       await attach(new File([bytes],line.id+'.mp3',{type:'audio/mpeg'}));
+      }catch(e){audio.textContent=e.message;}finally{generate.disabled=false;}
+     });
+     const recordTools=element('div');recordTools.className='encounter-action-tools';recordings.append(recordTools);
+     recordTools.append(generate,button('Play recording',async()=>{
+      try{
+       if(!line.recording){
+        if(!watcher)throw Error('Import a recording first.');
+        if(!root.VoidVoiceClips?.has(line.speaker,line.text))throw Error('No recording for this line yet.');
+        const bus=root.VoidAudio?.bus('voice');
+        if(!bus)throw Error('Enable game audio to preview this voice.');
+        await bus.node.context.resume();
+        await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:bus.node});
+        return;
+       }
+       const data=await root.VoidVoiceImports.getData(line.recording.hash);
+       const url=URL.createObjectURL(new Blob([data],{type:line.recording.type})),player=new Audio(url);
+       player.onended=player.onerror=()=>URL.revokeObjectURL(url);
+       try{await player.play();}catch(e){URL.revokeObjectURL(url);throw e;}
+      }catch(e){audio.textContent=e.message;}
+     }));
+
+     if(watcher){
+      const mic=button('Record',async()=>{
+       if(recorder?.state==='recording'){recorder.stop();return;}
+       if(!line.text.trim()){audio.textContent='Enter the spoken line first.';return;}
+       const text=line.text;mic.disabled=true;
+       let stream,observer,limit;
+       const release=()=>{clearTimeout(limit);observer?.disconnect();stream?.getTracks().forEach(track=>track.stop());};
+       try{
+        if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Microphone recording is unavailable in this browser.');
+        stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        if(!mic.isConnected){release();return;}
+        const type=['audio/ogg;codecs=opus','audio/mp4','audio/webm;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t));
+        const take=new MediaRecorder(stream,type?{mimeType:type}:undefined),chunks=[];recorder=take;
+        observer=new MutationObserver(()=>{if(!mic.isConnected&&take.state==='recording')take.stop();});
+        observer.observe(host,{subtree:true,childList:true});
+        take.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+        take.onerror=()=>{release();audio.textContent='Microphone recording failed.';};
+        take.onstop=async()=>{
+         release();recorder=null;mic.textContent='Record';mic.disabled=true;
+         try{if(mic.isConnected&&line.text===text&&chunks.length)await attach(new File(chunks,'watcher-take',{type:take.mimeType}));}
+         catch(e){audio.textContent=e.message;}finally{mic.disabled=false;}
+        };
+        take.start();limit=setTimeout(()=>{if(take.state==='recording')take.stop();},root.VoidVoiceImports.LIMIT.seconds*1000);mic.textContent='Stop recording';audio.textContent='Recording…';
+       }catch(e){release();audio.textContent=e.message;}finally{mic.disabled=false;}
+      });
+      let recorder;
+      recordTools.prepend(mic);
+      recordTools.append(button('Remove recording',()=>{
+       if(!line.recording){audio.textContent='No attached recording to remove.';return;}
+       delete line.recording;mark();audio.textContent='No attached recording';
+      }));
+     }
+   }
    function drawWatcher(group,speaker,pools){
     function insertWatcherLine(key,index){
      const id='watch_'+crypto.randomUUID().replaceAll('-','');
@@ -624,11 +713,18 @@
       const item=element('fieldset');item.dataset.watcherLine=row.id;
       item.append(element('legend','Line '+(index+1)));list.append(item);
       field(item,'Delivery',input(row.tags,v=>{row.tags=v;mark();}));
-      field(item,'Line',input(row.text,v=>{row.text=v;mark();}));
+      const audio=element('output',row.recording?'Recorded':root.VoidVoiceClips?.has(speaker,row.text)?'Packaged recording':'No recording');
+      field(item,'Line',input(row.text,v=>{row.text=v;delete row.recording;audio.textContent='No recording';mark();}));
       field(item,'Category',select([['flirt','Flirt or jealousy'],['comedy','Comedy']],key,v=>{
+       if(pool.length===1){draw();return;}
        pool.splice(index,1);pools[v].push(row);mark();draw();
       }));
-      item.append(button('Insert line after',()=>insertWatcherLine(key,index+1)));
+      recordingControls(item,row,audio,null,true);
+      item.append(button('Insert line after',()=>insertWatcherLine(key,index+1)),button('Remove line',()=>{
+       if(pool.length===1){audio.textContent='Keep at least one line in this category.';return;}
+       if(!confirm('Remove this watcher line?'))return;
+       pool.splice(index,1);mark();draw();
+      }));
      }
     }
    }
@@ -915,10 +1011,6 @@
      }
      selectionBar.append(button('Clear selection',()=>{checked.clear();draw();}));
      for(const [button,eligible] of selectionControls)button.disabled=!eligible.some(line=>checked.has(line.id));
-    }
-    function keepOpen(details,key){
-     details.open=!closed.has(key);
-     details.ontoggle=()=>{if(details.isConnected){if(details.open)closed.delete(key);else closed.add(key);}};
     }
     const newKey=()=> 'main_'+crypto.randomUUID().replaceAll('-','');
     function setMembers(rows,key,passes,legacyRows=[],chance){
@@ -1254,48 +1346,7 @@
        }));
       }
      }
-     const attach=async file=>{
-      if(!line.text.trim())throw Error('Enter the spoken line first.');
-      const who=line.speaker,text=line.text,I=root.VoidVoiceImports,p=await I.prepare(file);
-      if(!p.ok)throw Error(p.why);
-      if(!await I.store(p.hash,p.type,p.data,p.duration))throw Error('Could not store the recording.');
-      if(line.speaker!==who||line.text!==text)throw Error('The line changed during import.');
-      line.recording={who,text,hash:p.hash,type:p.type,bytes:p.bytes,duration:p.duration};mark();audio.replaceChildren(element('span','Recorded'),I.indicator(p.hash));
-     };
-     uploads.set(line.id.toLowerCase(),attach);
-     const upload=element('input');upload.type='file';upload.accept='audio/*,.ogg,.mp3,.wav';
-     upload.onchange=async()=>{try{if(upload.files[0])await attach(upload.files[0]);}catch(e){audio.textContent=e.message;}finally{upload.value='';}};
-     const recordings=element('details');recordings.className='encounter-recordings';
-     const recordedSummary=element('summary','Recording and voice');recordedSummary.append(audio);recordings.append(recordedSummary);keepOpen(recordings,'recording:'+line.id);
-     row.insertBefore(recordings,row.querySelector('.encounter-chance-playlist'));
-     field(recordings,'Import recording',upload);
-     const generate=button('Generate voice',async()=>{
-      if(generate.disabled)return;
-      try{
-       const who=line.speaker,text=line.text,tags=(line.tags||'').trim();
-       const voice=tools.voiceNow?.(who)||root.VoidMissionEditor?.shared?.voiceNow(who);
-       if(!text.trim())throw Error('Enter the spoken line first.');
-       if(!voice?.voiceId||voice.kind!=='elevenlabs')throw Error('Choose an ElevenLabs voice for '+who+' under NPCs → Lines & voice, or import a recording.');
-       const spoken=(tags?(tags.startsWith('[')?tags:'['+tags+']')+' ':'')+text;
-       if(spoken.length>700||root.VoidNPCVoices?.tagProblems(spoken).length)throw Error('Check the delivery tags and keep the tagged line under 701 characters.');
-       if(!confirm('Generate this line using '+voice.name+' ('+spoken.length+' input characters)? This uses ElevenLabs credits.'))return;
-       generate.disabled=true;
-       const response=await tools.request('developer/companion-voice',{voiceId:voice.voiceId,text:spoken});
-       if(line.speaker!==who||line.text!==text)throw Error('The line changed during generation.');
-       const bytes=Uint8Array.from(atob(response.audio),c=>c.charCodeAt(0));
-       await attach(new File([bytes],line.id+'.mp3',{type:'audio/mpeg'}));
-      }catch(e){audio.textContent=e.message;}finally{generate.disabled=false;}
-     });
-     const recordTools=element('div');recordTools.className='encounter-action-tools';recordings.append(recordTools);
-     recordTools.append(generate,button('Play recording',async()=>{
-      try{
-       if(!line.recording)throw Error('Import a recording first.');
-       const data=await root.VoidVoiceImports.getData(line.recording.hash);
-       const url=URL.createObjectURL(new Blob([data],{type:line.recording.type})),player=new Audio(url);
-       player.onended=player.onerror=()=>URL.revokeObjectURL(url);
-       try{await player.play();}catch(e){URL.revokeObjectURL(url);throw e;}
-      }catch(e){audio.textContent=e.message;}
-     }));
+     recordingControls(row,line,audio,uploads);
      if(owner||branchOf(line))actionFooter(row,'Add action',()=>insertAction(line,owner,segment,true));
     }
     const names={opening:g.cast?'Encounter dialogue':'Arrival',remaining:'Arrival after choices',free:'Free Lace',be_kade:'Be Kade',wait:'Waiting for choice'};

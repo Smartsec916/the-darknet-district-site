@@ -1,6 +1,6 @@
 /* Shared device input for Campaign, Skirmish, and flight. Gameplay owns consequences. */
 (function(root){
-  const input=VoidInput,canvas=document.getElementById('space'),activeModes=new Set(['walking','skirmish-fps','play']);
+  const input=VoidInput,canvas=document.getElementById('space'),activeModes=new Set(['walking','skirmish-fps','station-ctf','play']);
   const isWindows=/Win/i.test(navigator.platform||'')||/Windows/i.test(navigator.userAgent||'');
   const coarse=matchMedia('(pointer:coarse)').matches,fine=matchMedia('(any-pointer:fine)').matches;
   const touchFirst=!isWindows&&((coarse&&!fine)||(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&coarse));
@@ -81,11 +81,16 @@
   function poll(dt){
     if(lastMode!==mode){clearTouch();for(const id of padHeld)input.virtual.delete(id);padHeld.clear();lastMode=mode;buttons.dataset.signature='';}
     if(capture&&!document.getElementById('device-binding-status'))capture=null;
-    const gameplay=activeModes.has(mode)&&VoidInputState.current.shortcuts==='game',show=touchFirst&&gameplay&&active!=='gamepad';
+    const gameplay=activeModes.has(mode)&&VoidInputState.current.shortcuts==='game',show=touchFirst&&gameplay&&active!=='gamepad'&&!root.VoidHeadset?.immersive;
     layer.classList.toggle('visible',show);document.body.classList.toggle('mobile-gameplay',show);
     layer.classList.toggle('flight',mode==='play');layer.classList.toggle('portrait',show&&innerHeight>innerWidth);
     if(show)refreshButtons();
     for(const key of axisKeys)input.axes[key]=0;
+    if(root.VoidHeadset?.immersive){
+      const move=root.VoidHeadset.movement();
+      input.axes.moveX=move.x;input.axes.moveZ=move.z;
+      return;
+    }
     pollPad(dt);
     if(show){input.axes.moveX=move.x;input.axes.moveZ=move.z;if(mode==='play'){input.axes.flightX=move.x;input.axes.flightY=-move.z;}}
     if(touchHeld.has('fire')&&mode==='walking')dispatch('fire',true);

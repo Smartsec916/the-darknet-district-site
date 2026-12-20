@@ -15,3 +15,15 @@ test('each jump crosses exactly one adjacent system and system changes cannot tr
  assert.equal(ctf.pass(g,'p',0,p,ctf.bases[1]),undefined);
  assert.ok(ctf.jump(p,1));assert.equal(p.system,2);assert.equal(ctf.jump(p,1),false);
 });
+test('station flags can only be stolen and scored in their own bar rooms',()=>{
+ const game=ctf.create(true);
+ for(const team of [0,1]){
+  const theirs=ctf.bases[1-team],ours=ctf.bases[team];
+  assert.equal(ctf.pass(game,'pilot',team,theirs,theirs),undefined);
+  const touch=(system,spot)=>ctf.pass(game,'pilot',team,null,{system,...spot},true);
+  assert.equal(touch(theirs.system,ctf.hangar),undefined);
+  assert.equal(touch(theirs.system,ctf.bar),'pickup');
+  assert.equal(ctf.pass(game,'pilot',team,ours,ours),undefined);
+  assert.equal(touch(ours.system,ctf.bar),'score');
+ }
+});

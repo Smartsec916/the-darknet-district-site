@@ -22,7 +22,7 @@
  for(const scene of ids){
   const loc=F.layout(scene);
   for(const item of loc.interactions){
-   if(item.action==='quay-fish')continue;
+   if(item.action==='quay-fish'||item.action==='quay-dock-cast')continue;
    let [x,,z]=item.position;
    if(item.axis){x-=(item.spawn[0]-x)/3;z-=(item.spawn[2]-z)/3;}
    mark(scene,scene+'-'+item.id,item.label,x,z,undefined,item.vendor?'shop':item.character?'service':'transit');
@@ -38,7 +38,7 @@
  for(const [key,name,s,side] of [['solar-field','Solar Panel Area',3910,10],['truck-parking','Diagonal Truck Parking',4112,39.5]]){
   const {x,z}=H.at(s,side);mark(H.island,key,name,x,z,undefined,'service');
  }
- for(const [key,name,s,b] of [['trailhead','Solar Forest Trail',3930,62],['fishing-bank','Lake Fishing Rack',3960,163],['forest-beach','Forest Beach',3947,400]]){
+ for(const [key,name,s,b] of [['trailhead','Solar Forest Trail',3930,62],['fishing-bank','Lake Fishing Dock',H.dock.s,H.dock.landing],['forest-beach','Forest Beach',3947,400]]){
   const p=H.at(s,b);mark(H.island,key,name,p.x,p.z,undefined,'service');
  }
  for(const [key,name,x,z] of [['central-avenue','Central Avenue',0,-112],['freight-exchange','Freight Exchange',112,0],['civic-square','Civic Square',0,60]])mark('high-quay-city',key,name,x,z,undefined,'service');

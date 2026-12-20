@@ -475,6 +475,7 @@
   if(t.dataset.voiceMute){const V=root.VoidVoice,id=t.dataset.voiceMute;if(V)V.setPlayer(id,{muted:!(V.settings.players[id]?.muted)});render({keepScroll:true});return;}
   if(t.dataset.install||t.dataset.uninstall){const id=t.dataset.install||t.dataset.uninstall,apps=t.dataset.install?D.install(dev,id):D.uninstall(dev,id);if(apps){dev.apps=apps;if(t.dataset.uninstall&&id==='warflying')root.VoidWarFlyingScanner?.setActive(false);commit();}render({keepScroll:true});return;}
   if(t.dataset.openApp){go([t.dataset.openApp],'open');return;}
+  if(t.dataset.navFilter!==undefined){root.VoidFlightNav?.setFilter(t.dataset.navFilter);render({keepScroll:true});return;}
   if(t.dataset.nav!==undefined){root.VoidFlightNav?.act(t.dataset.nav);render({keepScroll:true});return;}   // the Map app in flight: navigation target
   if(t.dataset.loadout){root.VoidShipLoadout?.act(t.dataset.loadout);render({keepScroll:true});return;}   // the Ship Loadout app (ship-loadout.js)
   if(t.dataset.wf){const X=root.VoidWarFlyingScanner;if(X){if(t.dataset.wf==='send')X.upload(true);else X.setActive(t.dataset.wf==='on');}render({keepScroll:true});setTimeout(()=>{if(open&&stack[0]==='warflying')render({keepScroll:true});},1500);return;}

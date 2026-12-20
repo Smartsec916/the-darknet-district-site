@@ -593,7 +593,30 @@ def edit(db, user, body):
                 raise DraftError('This encounter is available for private playtests only.')
             effects = validate(graph)
             from void_runner_live_content import clips_missing
-            hashes = {line['recording']['hash'] for line in graph.get('dialogue', []) + [row for group in graph.get('savedActions', []) for row in group] if 'recording' in line}
+            from void_runner_live_content import clip_problems
+            watchers = []
+            for node in graph.get('nodes', []):
+                spectator = (node.get('gathering') or {}).get('spectator')
+                if spectator is None:
+                    continue
+                if not isinstance(spectator, dict) or not isinstance(spectator.get('playlists'), dict):
+                    raise DraftError('Check the spectator playlists.')
+                for speaker, pools in spectator['playlists'].items():
+                    if not isinstance(pools, dict):
+                        raise DraftError('Check the spectator categories.')
+                    for key in ('flirt', 'comedy'):
+                        rows = pools.get(key)
+                        if not isinstance(rows, list):
+                            raise DraftError('Check the spectator categories.')
+                        for row in rows:
+                            if not isinstance(row, dict) or row.get('speaker') != speaker or not isinstance(row.get('text'), str):
+                                raise DraftError('Check the spectator line and speaker.')
+                            if 'recording' in row:
+                                clip = row['recording']
+                                if clip_problems([clip]) or clip['who'] != speaker or clip['text'] != row['text']:
+                                    raise DraftError('Attach a recording that matches the spectator line.')
+                                watchers.append(row)
+            hashes = {line['recording']['hash'] for line in graph.get('dialogue', []) + [row for group in graph.get('savedActions', []) for row in group] + watchers if 'recording' in line}
             if body['id'] == 'tea-duo' and hashes:
                 from void_runner_live_content import clips_check
                 ordered = sorted(hashes)

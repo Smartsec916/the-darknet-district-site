@@ -20,7 +20,7 @@ const cockpitSpawn=spawnEnemy;
 function battleBlocksSegment(a,b,pad=0){return !!flight.battle&&VoidFlightBattle.blocked(flight.battle.rocks,a,b,pad);}
 function battleLineBlocked(e){return battleBlocksSegment(e,{x:0,y:0,z:0},2);}
 function beginBattle(){
- if(flight.battle||globalThis.VoidFlightSkirmish?.active?.selected.arena==='ctf')return;
+ if(flight.battle||['ctf','station-ctf'].includes(globalThis.VoidFlightSkirmish?.active?.selected.arena))return;
  flight.battle=VoidFlightBattle.site();flight.battle.scenery=flight.rocks;flight.rocks=flight.battle.rocks;
 }
 spawnEnemy=function(){cockpitSpawn();beginBattle();const e=enemies[enemies.length-1];
@@ -136,7 +136,7 @@ function canEscapeInterdiction(){
  return !['salvage','escort','hazard'].includes(current.kind);
 }
 function advanceWarp(route,dt,forward,ship){
- const before=route.phase,visible=warpMarkerOpacity()>0;
+ const before=route.phase,visible=warpMarkerOpacity()>0&&!flightMarkerHidden(route);
  const trainingReady=current.kind!=='training'||['throttle','steer','roll'].every(id=>state.progression.flags[id]);
  const clear=routeClear()&&(current.kind!=='hazard'||elapsed>=current.duration);
  const changed=VoidWarp.step(route,dt,visible&&trainingReady?forward:{x:0,y:0,z:0},clear,{

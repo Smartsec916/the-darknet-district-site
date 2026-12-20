@@ -465,6 +465,7 @@
         diagnostics.ready = false;
         diagnostics.exteriorReady = false;
         VoidLoading.graphicsState?.('lost');
+        root.VoidHeadset?.exit();
       });
       engine.onContextRestoredObservable.add(() => {
         diagnostics.ready = true;
@@ -1675,7 +1676,7 @@
       await task.wait('scene',()=>scene.whenReadyAsync(),'vr');diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;}
     if(def.kind==='village-skirmish'){
       await task.wait('assets',()=>VoidAssets.prepare(scene,def.actorModels,task),'village teams');
-      zoneHandle=await task.wait('scene',()=>root.VoidVillageArena.build(b,scene,roomRoot),'Cinderwash Crossing');
+      zoneHandle=await task.wait('scene',()=>root.VoidVillageArena.build(b,scene,roomRoot,def.soloYards),'Cinderwash Crossing');
       await task.wait('scene',()=>scene.whenReadyAsync(),'village arena');diagnostics.location=def.name;return;
     }
     if(def.kind==='derelict'){
@@ -1815,9 +1816,11 @@
   }
   let handGun=null;
   function handWeapon(drawn,aim,reloading){
-    if(!camera||!scene||openingHandle)return;
-    if(handGun&&(handGun.isDisposed()||handGun.parent!==camera)){handGun.dispose();handGun=null;}
-    if(!handGun){if(!drawn)return;handGun=wardPistol(scene,camera,'hand-ward-pistol');}
+    if(!camera||!scene)return;
+    const headset=root.VoidHeadset?.immersive,view=headset?scene.activeCamera:camera;
+    if(openingHandle&&!headset){handGun?.setEnabled(false);return;}
+    if(handGun&&(handGun.isDisposed()||handGun.parent!==view)){handGun.dispose();handGun=null;}
+    if(!handGun){if(!drawn)return;handGun=wardPistol(scene,view,'hand-ward-pistol');}
     handGun.setEnabled(drawn);handGun.position.set(aim?0:.21,reloading?-.40:aim?-.07:-.23,aim?.5:.55);handGun.rotation.set(reloading?.65:0,0,reloading?.4:0);
   }
   function clearRoom() {
@@ -1842,7 +1845,8 @@
      moment it is near or in view. Only animation evaluation stops; positions, activities and clip choices keep running, so nothing is ever out of place. Switchable for A/B tests. */
   let crowdThrottleOn = true;
   function crowdThrottle() {
-    const planes = B().Frustum.GetPlanes(camera.getTransformationMatrix()), cp = camera.position;let paused = 0;
+    const view=root.VoidHeadset?.immersive?scene.activeCamera:camera;
+    const planes = B().Frustum.GetPlanes(view.getTransformationMatrix()), cp = view.globalPosition;let paused = 0;
     for (const actor of actors) {
       const c = actor.crowd;if (!c?.setActive || actor.node.isDisposed?.() || !actor.node.isEnabled()) continue;
       const p = actor.node.getAbsolutePosition();let seen = !crowdThrottleOn || (p.x - cp.x) ** 2 + (p.z - cp.z) ** 2 < 16;
@@ -1855,12 +1859,19 @@
     if (!roomRoot) return null;
     sweepStreetOwnership();
     cockpit?.setEnabled(false);
-    resize(width, height);
-    camera.unfreezeProjectionMatrix();
-    camera.fov = openingHandle&&camera.metadata?.openingAim ? .8 : 1.05;
-    camera.position.set(player.x, player.y, player.z);
-    camera.upVector.set(0, 1, 0);
-    camera.rotation.set(player.pitch, player.yaw, 0);
+    const headset=root.VoidHeadset?.immersive;
+    if(headset){
+      root.VoidHeadset.positionCamera(player);
+      openingHandle?.weapon(false,false,false);
+      handWeapon(groundState.drawn,groundState.aim,!!groundState.reload);
+    }else{
+      resize(width, height);
+      camera.unfreezeProjectionMatrix();
+      camera.fov = openingHandle&&camera.metadata?.openingAim ? .8 : 1.05;
+      camera.position.set(player.x, player.y, player.z);
+      camera.upVector.set(0, 1, 0);
+      camera.rotation.set(player.pitch, player.yaw, 0);
+    }
     for (const s of signs) {
       s.mesh.setEnabled(!s.def.when || allowed(s.def.when));
       s.material.alpha = s.def.animation === 'flicker' ? .72 + Math.sin(time * 13) * .07 : s.def.animation === 'pulse' ? .8 + Math.sin(time) * .08 : .9;
@@ -1885,7 +1896,7 @@
     if(player.x!==placed.x||player.y!==placed.y||player.z!==placed.z){camera.position.x+=player.x-placed.x;camera.position.y+=player.y-placed.y;camera.position.z+=player.z-placed.z;}
     scene.render();
     diagnostics.frames++;
-    return surface;
+    return headset?null:surface;
   }
 
   function qualitySet(value) {
@@ -1908,7 +1919,7 @@
   }
   function renderMenu(width,height,time,reduced){if(!menuHandle)return null;resize(width,height);menuHandle.render(time,width,height,reduced);return surface;}
   root.VoidBabylon = {prepareMenu,renderMenu,releaseMenu,get menuScene(){return menuHandle?.scene;},
-    resizeViewport(width,height){if(engine)resize(width,height);},
+    resizeViewport(width,height){if(engine&&!root.VoidHeadset?.immersive)resize(width,height);},
     initialize,
     handWeapon,
     wardPistol,
@@ -1931,6 +1942,7 @@
       landBoarding(def);return true;
     },
     get opening(){return openingHandle;},get district(){return districtHandle;},get zone(){return zoneHandle;},
+    get roomReady(){return !!roomRoot;},
     get scene() {
       return scene;
     }

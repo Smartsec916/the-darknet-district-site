@@ -13,6 +13,17 @@
  /* The markers flight shows now (nav-coords.js: every location with Rook's coordinates, else the route to the mission and the way home, else the known places). act: active missions. */
  const shownList=(s,U,act)=>{const N=Nav();return N?N.markers(s,act||[]):U.destinations(s);};
  const nameOf=(U,id)=>(U.locations[id]?.name)||(root.C?.stations?.[id]?.name)||id.replace(/(^|-)./g,m=>m.toUpperCase().replace('-',' '));
+ const filters={all:'All markers',warp:'Other systems',station:'Space stations',planet:'Planet landing pads',relay:'Comms relays'};
+ const contactId='satellite:relay-t07';
+ function kindFor(s,id,U=Uof()){
+  if(id===contactId)return 'relay';
+  const place=U.locations[id];
+  if(place?.type==='arrival'&&U.system(id)!==U.system(s.location))return 'warp';
+  if(place?.type==='relay'||place?.navKind==='relay')return 'relay';
+  if(place?.type==='anchorage')return 'anchorage';
+  return place?.type==='pad'||place?.surface||place?.planet?'planet':'station';
+ }
+ function matches(filter,kind){return filter==='all'||filter===kind||filter==='station'&&kind==='anchorage';}
  function alignedMarker(markers,forward,target){
   let closest=null,best=.993;
   for(const {id,vector} of markers){
@@ -28,9 +39,9 @@
   return list.includes(hop)?hop:null;}
  /* What the Map app lists in flight. kind: 'station' | 'planet' | 'warp' (the jump to another system's hub). */
  function entries(s,U=Uof(),act){const here=U.system(s.location),N=Nav(),routeOnly=!!N&&N.mode(s,act||[])==='route',known=routeOnly?[]:s.universe?.discoveredLocations||[],out=[];
-  for(const id of shownList(s,U,act)){const other=U.system(id)!==here,l=U.locations[id]||{};out.push({id,name:nameOf(U,id),system:U.system(id),systemName:U.systems[U.system(id)]?.name||'',kind:other?'warp':l.type==='relay'?'relay':l.type==='anchorage'?'anchorage':(l.surface||l.planet)?'planet':'station',marker:id,direct:true});}
+  for(const id of shownList(s,U,act)){const other=U.system(id)!==here;out.push({id,name:nameOf(U,id),system:U.system(id),systemName:U.systems[U.system(id)]?.name||'',kind:other?'warp':kindFor(s,id,U),marker:id,direct:true});}
   // known places in other systems that are not their hub: reached through that system's warp marker
-  for(const id of known)if(U.locations[id]?.type!=='arrival'&&id!==s.location&&U.system(id)!==here&&!out.some(e=>e.id===id)){const m=markerFor(s,id,U,act);if(!m)continue;const l=U.locations[id]||{};out.push({id,name:nameOf(U,id),system:U.system(id),systemName:U.systems[U.system(id)]?.name||'',kind:l.type==='relay'?'relay':(l.surface||l.planet)?'planet':'station',marker:m,direct:false});}
+  for(const id of known)if(U.locations[id]?.type!=='arrival'&&id!==s.location&&U.system(id)!==here&&!out.some(e=>e.id===id)){const m=markerFor(s,id,U,act);if(!m)continue;out.push({id,name:nameOf(U,id),system:U.system(id),systemName:U.systems[U.system(id)]?.name||'',kind:kindFor(s,id,U),marker:m,direct:false});}
   return out.map(entry=>{
    const v=Warp().direction(s.location,entry.marker),degrees=180/Math.PI;
    const bearing=(Math.round(Math.atan2(v.x,v.z)*degrees)+360)%360;
@@ -43,7 +54,7 @@
  function select(s,id,U=Uof()){if(!s?.story?.flags)return false;if(id==null||id===''){delete s.story.flags.navTarget;return true;}if(!U.locations[id]||!U.destinations(s).includes(id)&&!(s.universe?.discoveredLocations||[]).includes(id)||id===s.location)return false;s.story.flags.navTarget=id;return true;}
  /* Arriving where the target is ends it. */
  function arrived(s){if(target(s)&&s.story.flags.navTarget===s.location){delete s.story.flags.navTarget;return true;}return false;}
- const api={markerFor,alignedMarker,entries,missionMarkers,target,select,arrived};
+ const api={kindFor,matches,markerFor,alignedMarker,entries,missionMarkers,target,select,arrived};
  if(typeof module!=='undefined'){module.exports=api;return;}
  root.VoidFlightNav=api;
 
@@ -56,6 +67,20 @@
   if(p.z<=0||p.x<W*.06||p.x>W*.94||p.y<H*.08||p.y>H*.8){try{cockpitArrow({x:v.x*140,y:v.y*140,z:v.z*140},label,color);}catch{}return 'edge';}
   ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;ctx.shadowColor='#000';ctx.shadowBlur=6;if(dash)ctx.setLineDash(dash);ctx.strokeRect(p.x-size,p.y-size,size*2,size*2);ctx.setLineDash([]);
   ctx.font='bold 11px Consolas';ctx.textAlign='center';ctx.fillText(label,p.x,below?p.y+size+16:p.y-size-7);ctx.restore();return 'on';}
+ let filter='all';
+ try{const value=localStorage.getItem('void-flight-marker-filter');if(Object.hasOwn(filters,value))filter=value;}catch{}
+ function setFilter(value){
+  if(!Object.hasOwn(filters,value))return;
+  filter=value;try{localStorage.setItem('void-flight-marker-filter',value);}catch{}
+ }
+ function visibleMarker(id){return matches(filter,kindFor(state,id));}
+ function guidedMarker(id){
+  if(filter==='all')return true;
+  const s=st(),t=target(s);
+  if(t&&markerFor(s,t,Uof(),active())===id)return true;
+  const destination=root.VoidMissions?.guidance(s,VoidMissions.tracked(s,C),false)?.destination;
+  return !!destination&&markerFor(s,destination,Uof(),active())===id;
+ }
  const shown={nav:null,mission:[]};
  if(typeof drawWarpMarker==='function'){const base=drawWarpMarker;drawWarpMarker=function(){base.apply(this,arguments);shown.nav=null;shown.mission=[];
   try{const s=st();if(!s||mode!=='play'||root.VoidFlightSkirmish?.active||!flight.route||!['align','departure'].includes(flight.route.phase))return;if(typeof navigationReveal!=='undefined'&&VoidNavigationReveal.opacity(navigationReveal)<=0)return;
@@ -87,10 +112,11 @@
   }).join('');
   return (pilots.length?'<p>Other pilots at this arrival point · '+pilots.map(esc).join(', ')+'</p>':'')+'<details><summary>Universe map</summary>'+universe+'</details><div class="pd-note">FLIGHT NAVIGATION · '+esc(here.toUpperCase())+' · choose a place: its marker gets a <b style="color:'+BLUE+'">blue ■ square</b>. A mission in another system marks its warp marker with a <b style="color:'+YELLOW+'">yellow ◆ square</b>. Fly into a marker to set course.</div>'
    +(navMode==='route'?'<div class="pd-note" data-nav-mode="route">ROUTE ONLY · the markers on the way to your mission, and the way home. Other locations are added when you receive their nav data.</div>':navMode==='known'?'<div class="pd-note" data-nav-mode="known">KNOWN PLACES · the places you have already found. Other locations are added when you receive their nav data.</div>':'<div class="pd-note" data-nav-mode="full">ALL LOCATIONS · nav data received.</div>')
+   +'<h2>SHOW FLIGHT MARKERS</h2><div class="pd-tabs">'+Object.entries(filters).map(([id,label])=>'<button type="button" data-nav-filter="'+id+'" aria-pressed="'+(id===filter)+'">'+label+'</button>').join('')+'</div>'
    +'<h2>IN THIS SYSTEM</h2>'+(inSys.length?inSys.map(row).join(''):'<div class="pd-empty">'+(navMode==='route'?'None on your route.':'No other known places in this system.')+'</div>')
    +'<h2>WARP MARKERS TO OTHER SYSTEMS</h2>'+(warps.length?warps.map(row).join(''):'<div class="pd-empty">No other system known yet.</div>')
    +(far.length?'<h2>KNOWN PLACES IN OTHER SYSTEMS</h2>'+far.map(row).join(''):'')
    +(t?'<div class="pd-tabs" style="margin-top:10px"><button type="button" data-nav="">CLEAR NAV TARGET</button></div>':'');}
  function act(id){const s=st();if(!s)return false;const ok=select(s,id||null);if(ok){try{save();}catch{}try{VoidAudio.event('confirm');}catch{}}return ok;}
- Object.assign(api,{view,act,BLUE,YELLOW});Object.defineProperty(api,'shown',{get(){return {nav:shown.nav,mission:[...shown.mission]};}});   // what the last frame drew (tests)
+ Object.assign(api,{setFilter,visibleMarker,guidedMarker,view,act,BLUE,YELLOW});Object.defineProperty(api,'shown',{get(){return {nav:shown.nav,mission:[...shown.mission]};}});   // what the last frame drew (tests)
 })(globalThis);
