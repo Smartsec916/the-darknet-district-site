@@ -83,7 +83,12 @@
    const instance=model.instantiateModelsToScene(n=>'warflying-'+a.id+'-'+n,false);
    instance.rootNodes.forEach(n=>n.parent=a.node);root.VoidAssets.ownInstance(instance,a.node);
    a.walk=instance.animationGroups.find(g=>g.name.endsWith('Walking'));
-   a.walk?.start(true);a.walk?.goToFrame(a.walk.from);a.walk?.pause();
+   // Both sellers have only running and walking clips. Keep their rig's planted
+   // lower body for conversation and use the relaxed arms from the walk.
+   a.stance=(a.node.getChildTransformNodes?.()||[]).filter(n=>n.rotationQuaternion&&
+    /:(Hips|(Left|Right)(UpLeg|Leg|Foot|ToeBase))$/.test(n.name))
+    .map(n=>({n,q:n.rotationQuaternion.clone(),p:n.position.clone()}));
+   a.walk?.start(true);stand(a);
    a.node.metadata={npc:true,character:'warflying-seller-'+a.id};
    a.node.position.set(a.x,0,a.z);
   }catch(e){a.node?.dispose();a.model?.dispose();a.node=null;a.model=null;a.retry=performance.now()+15000;}
@@ -92,6 +97,7 @@
  function stand(a){
   if(!a?.walk?.isPlaying)return;
   a.walk.goToFrame(a.walk.from);a.walk.pause();
+  for(const {n,q,p} of a.stance){n.rotationQuaternion.copyFrom(q);n.position.copyFrom(p);}
  }
  function offer(a){
   stand(a);
