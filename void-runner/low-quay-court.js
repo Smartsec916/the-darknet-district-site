@@ -163,7 +163,59 @@
   const front=dx*s+dz*c,along=dx*c-dz*s;
   return front>0&&front<3.15&&Math.abs(along)<4.8&&Math.cos(yaw-stand.yaw)<-.3?stand.yaw:yaw;
  }
- const api={materialSamples,greetingYaw,SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
+ // Shared turn across the plaza and both clubs. Never resume a punchline
+ // after the player walked away, changed rooms or started a conversation.
+ const overheard={
+  'table-0':[
+   ['I woke up with somebody’s number written on my arm.','That’s your locker code. You called it twice.'],
+   ['He said he cooks.','He puts the hot sauce in before he heats the noodles.']],
+  'table-7':[
+   ['My date brought her husband.','Oh, good. You’ve been dying to meet him.'],
+   ['We said one drink, no shop talk.','How’d that go?','We’re starting a union.']],
+  'table-9':[
+   ['Night ferry’s running late again.','Good. Means I’m early for work.'],
+   ['I had to comp a whole table last night.','Was it the birthday cake?','It was the second birthday cake.']],
+  east:[
+   ['She left me a voice note at four.','And?','Eleven seconds of bass. Think it went well.'],
+   ['Tell me you didn’t wear your work badge on stage.','I got three new clients.'],
+   ['You still seeing the sound tech?','We’re taking a break. Apparently I don’t listen.']],
+  west:[
+   ['How much did you tip him?','Enough that my bank asked if I was still at the bar.'],
+   ['Ike keeps asking for his jacket back.','Give it back.','He looks better without it.'],
+   ['They cut our break to ten minutes.','Takes twelve just to get out of these boots.']],
+  walk:[
+   ['I told her I’d meet her under the pink sign.','That narrows it down to the entire block.'],
+   ['Did we ever pay for breakfast?','You paid. I apologized. We’re square.'],
+   ['My ex is working the door tonight.','Which door?','That’s what I’m trying to find out.']]
+ };
+ let turn=null,after=0;
+ const cycle=new Map();
+ function gossip(key,place,pair,opening){
+  const now=performance.now()/1000;
+  if(!pair.every(p=>p?.node&&!p.node.isDisposed?.())||typeof mode==='undefined'||mode!=='walking'||
+    root.VoidEncounterGame?.active||root.VoidCinematicPresentation?.active||root.VoidPersonalDevice?.isOpen||
+    root.VoidLiveContent?.nearBlocked?.()||root.VoidConversationUI?.isOpen||(typeof speech!=='undefined'&&speech)){
+   turn=null;return;
+  }
+  if(now<after||root.VoidAudio?.voiceStatus?.active||root.VoidVoice?.speaking?.length)return;
+  if(turn&&now>turn.until)turn=null;
+  if(turn&&(turn.key!==key||turn.node!==pair[0].node))return;
+  if(!turn){
+   const options=opening?[opening,...overheard[place]]:overheard[place];
+   const n=cycle.get(key)??(opening?0:Math.floor(Math.random()*options.length));
+   cycle.set(key,(n+1)%options.length);
+   turn={key,node:pair[0].node,lines:options[n],i:0};
+  }
+  const p=pair[turn.i%2],line=turn.lines[turn.i++];
+  (p.anim||p.ctrl)?.playOnce?.('sit-talk','sit');
+  if(typeof announce==='function')announce(p.name+': '+line);
+  root.VoidAudio?.speak(p.name,line,false,false,true,undefined,p.node);
+  after=now+Math.max(3.3,1.3+line.length/13);
+  if(turn.i===turn.lines.length){turn=null;after+=12+Math.random()*10;return 'finished';}
+  turn.until=after+4;
+  return 'speaking';
+ }
+ const api={materialSamples,gossip,overheard,greetingYaw,SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
  if(node){module.exports=api;return;}
 
  // Allocate the clone under its normal parent during scene construction. Its original
@@ -186,7 +238,6 @@
   const pairs=DINING_PAIRS.map(([index,...guests])=>({index,table:TABLES[index],turn:0,next:0,guests:guests.map(([look,name,line])=>({look,name,line,retry:0}))}));
   for(const pair of pairs)pair.guests.forEach((g,i)=>seating?.claim('lq-seat-'+pair.index+(i?'e':'w')+'1','diner:'+g.name));   // the middle stool each side: nobody else is ever given it
   for(const pair of pairs)for(const guest of pair.guests)reserveFigure(guest,guest.look,parent);
-  let quietUntil=0;
   return {tick(time,walker){
    if(!walker)return;
    for(const pair of pairs){
@@ -202,13 +253,10 @@
      }
      guest.anim?.setActive(distance<40);
     });
-    if(distance>6||time<pair.next||time<quietUntil||!pair.guests.every(g=>g.anim))continue;
+    if(distance>6||time<pair.next||!pair.guests.every(g=>g.anim))continue;
     if(typeof mode==='undefined'||mode!=='walking'||root.VoidConversationUI?.isOpen||root.VoidAudio?.voiceStatus?.active)continue;
-    const speaker=pair.guests[pair.turn];
-    speaker.anim.playOnce('sit-talk','sit');
-    if(typeof announce==='function')announce(speaker.name+': '+speaker.line);
-    root.VoidAudio?.speak(speaker.name,speaker.line,false,false,true,undefined,speaker.node);
-    pair.turn=1-pair.turn;quietUntil=time+5;pair.next=time+(pair.turn?5:95);
+    const table='table-'+pair.index;
+    if(gossip(table,table,pair.guests,pair.guests.map(g=>g.line))==='finished')pair.next=time+95;
    }
   },dispose(){for(const pair of pairs)for(const g of pair.guests){g.reserved?.dispose(false,false);g.anim?.dispose();g.node?.dispose(false,false);}}};
  }
@@ -316,7 +364,7 @@
      const s=cook.stand,near=Math.hypot(walker.x-s.x,walker.z-s.z)<55;
      if(!cook.node&&near&&time>=cook.nextLoad){
       const key='crowd:'+s.cook,node=takeFigure(cook,key,parent);
-      if(!node){root.VoidAssets.requestModel(key,{src:'assets/models/crowd/'+s.cook+'.glb'},scene);cook.nextLoad=time+1;continue;}
+      if(!node){root.VoidAssets.requestModel(key,{src:'assets/models/crowd/'+s.cook+'.glb'},scene,'foreground');cook.nextLoad=time+1;continue;}
       const sin=Math.sin(s.yaw),cos=Math.cos(s.yaw),back=-.32;
       node.position.set(s.x+s.prepX*cos+back*sin,Y+.06,s.z-s.prepX*sin+back*cos);
       node.rotation.y=s.yaw;node.metadata={...node.metadata,npc:true,foodVendor:s.id};
@@ -618,16 +666,20 @@
       const mate=visitors.find(v=>v.indexInCrowd===(actor.indexInCrowd^1));
       if(mate?.node&&Math.hypot(mate.at.x-actor.at.x,mate.at.z-actor.at.z)<2.5){
        chatting=true;actor.yaw=Math.atan2(mate.at.x-actor.at.x,mate.at.z-actor.at.z);
-       if(Math.hypot(player.x-actor.at.x,player.z-actor.at.z)<7&&time>(actor.flirtAfter||0)&&
-          !root.VoidAudio?.voiceStatus?.active&&!root.VoidConversationUI?.isOpen){
-        const words=compliments[Math.floor(actor.indexInCrowd/2)][actor.indexInCrowd%2];
-        if(typeof announce==='function')announce(actor.name+': '+words);
-        root.VoidAudio?.speak(actor.name,words,false,false,true,undefined,actor.node);
-        actor.flirtAfter=time+100;mate.flirtAfter=Math.max(mate.flirtAfter||0,time+4.5);
+       if(!(actor.indexInCrowd%2)&&Math.hypot(player.x-actor.at.x,player.z-actor.at.z)<7&&time>(actor.flirtAfter||0)){
+        const key=actor.indexInCrowd/2;
+        if(gossip('walk-'+key,'walk',[actor,mate],compliments[key])==='finished')actor.flirtAfter=time+100;
        }
       }else if(actor.wait<2&&!actor.waitedForMate){actor.wait=mate?.node&&actor.style==='Older'?150:32;actor.waitedForMate=true;}
      }else actor.waitedForMate=false;
-     const pose=moving?'Walking':stopped||(chatting&&!listening)||actor.wait>3&&stop.order?'talk':stop.activity==='watching'?'watch':'idle';
+     // Use the full talk take for a short opening, then let the shared dialogue gestures carry the line.
+     if(!stopped)actor.intro=null;
+     else{
+      if(actor.intro==null)actor.intro=1.4+Math.random()*1.8;
+      actor.intro-=dt;
+     }
+     const pose=moving?'Walking':stopped?(actor.intro>0?'talk':'idle'):
+      (chatting&&!listening)||actor.wait>3&&stop.order?'talk':stop.activity==='watching'?'watch':'idle';
      actor.node.metadata.activity=moving?'walking':chatting?(stop.activity==='meeting'?'flirting':'chatting'):stop.activity||'standing';
      if(moving&&elapsed)actor.clips.Walking.speedRatio=Math.hypot(actor.at.x-startX,actor.at.z-startZ)/(elapsed*1.55);
      if(pose!==actor.pose){
@@ -657,7 +709,7 @@
   if(typeof VoidInteractions!=='undefined')VoidInteractions.register('low-quay-visitor-talk',({item,resume})=>{
    if(typeof talk==='function'){
     visitorChat=item.id;
-    talk('',[{who:item.name,text:item.line,ambient:true,dismissAfterSpeech:true}],()=>{visitorChat=null;resume();},'CLOSE');
+    talk('',[{who:item.name,npc:item.id,text:item.line,ambient:true,dismissAfterSpeech:true}],()=>{visitorChat=null;resume();},'CLOSE');
    }
    else resume();
   });
@@ -839,7 +891,7 @@
   // Install a complete replacement only when the packed geometry is ready.
   // The lightweight service shells and the signs work even on a failed request.
   const deliveries=[];
-  function appliance(key,locations,fallback,printed){
+  function appliance(key,locations,fallback,printed,priority){
    const assets=root.VoidAssets,id='quay:'+key;
    if(fallback.length)for(const p of locations)place(fallback,p.x,Y,p.z,p.yaw||0);
    if(!assets?.requestModel||!assets.onLoaded||!assets.container)return;
@@ -872,12 +924,12 @@
     if(assets.container(id)){install();return;}
     const stop=assets.onLoaded((k,ok)=>{if(k===id){stop();if(ok)install();}});
     parent.onDisposeObservable.addOnce(stop);
-    assets.requestModel(id,{src:'assets/models/low-quay/'+key+'.glb'},scene);
+    assets.requestModel(id,{src:'assets/models/low-quay/'+key+'.glb'},scene,priority);
    });
   }
   for(const st of STANDS){
    const west=st.side==='west',s=K(),shell=K();
-   const skin=mat(st.id+'-skin',west?'#274864':'#70314d',{spec:.3});
+   const skin=mat(st.id+'-skin',west?'#112334':'#38172a',{spec:.095});
    const light=glow(st.id+'-worklamp',west?'#aadfff':'#ffe7b2',1.08);
    const neon=glow(st.id+'-neon',st.color,1.22);
    const nameplate=enamelSign(st.id+'-brand',1280,288,(g,w,h)=>{
@@ -918,13 +970,24 @@
     shell.box(skin,2.78,1.24,.16,x,1.96,.36);
    }
    shell.box(skin,9.54,1,.64,0,.50,.39);
-   shell.box(steel,9.58,.071,.83,0,.974,.3);
+   // Reuse just two shell materials for the worktop and the recessed
+   // grill. They remain usable if a request times out on the approach.
+   const iron=mat('counter-iron','#24262a',{spec:.13,pow:20}),grill=west?-.68:.57;
+   shell.box(iron,9.58,.071,.83,0,.974,.3);
+   shell.box(skin,1.41,.083,.61,grill,1.051,.296);
+   for(let i=-6;i<=6;i++)shell.box(iron,.03,.024,.55,grill+i*.099,1.104,.296);
+   for(const sign of [-1,1]){
+    shell.box(iron,.044,.078,.58,grill+sign*.68,1.124,.296);
+    shell.box(iron,.82,.036,.29,sign*.83,1.026,-.035);
+    shell.box(iron,2.83,.082,.145,sign*3.16,1.058,.42);
+   }
+   for(let i=0;i<8;i++)shell.box(iron,2.64,.04,.048,0,1.74+i*.071,-.592);
    shell.box(skin,9.54,2.56,.12,0,1.28,-.67);
    shell.box(skin,9.56,.16,1.34,0,2.57,-.028);
    shell.box(skin,3.11,.75,.36,0,2.95,.45);
-   for(const x of [-4.64,-1.55,1.55,4.64])shell.box(steel,.12,1.7,.13,x,1.8,.55);
+   for(const x of [-4.64,-1.55,1.55,4.64])shell.box(iron,.12,1.7,.13,x,1.8,.55);
    place(s.done('court-brand-'+st.side),st.x,Y,st.z,st.yaw);
-   appliance(west?'buns':'socket',[st],shell.done('court-stall-'+st.side),sleeves.done('court-print-'+st.side));
+   appliance(west?'buns':'socket',[st],shell.done('court-stall-'+st.side),sleeves.done('court-print-'+st.side),'foreground');
   }
   // shared tables: a long table with six stools
   const tk=K();tk.box(mat('court-table','#2a1e1a',{spec:.3}),1,.06,3.2,0,.76,0);for(const sz of [-1.3,1.3])tk.box(steel,.8,.72,.06,0,.37,sz);for(const sx of [-.85,.85])for(const sz of [-1.1,0,1.1]){tk.cyl(mat('court-seat','#382733',{spec:.25}),.29,.11,sx,.48,sz,12);tk.cyl(steel,.03,.46,sx,.23,sz,6);}const tableKit=tk.done('court-table');

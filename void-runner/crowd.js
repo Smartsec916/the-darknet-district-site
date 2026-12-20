@@ -221,7 +221,7 @@
   // the figure's prefix (crowd:look-walk), so compare the group itself, never the bare clip name. Comparing
   // names restarted the clip each frame and froze it on one pose while the figure slid along.
   // Shared actions are bound on first explicit use. Ambient selection still uses the native catalog.
-  let requested=null;const unavailable=new Set();
+  let requested=null,plainIdle=false;const unavailable=new Set();
   function loadShared(name){
    if(isolated)return false; // Only clips already owned by the private model.
    const L=root.VoidAnimLibrary,src=L?.clip?.(name),m=/^([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(name);
@@ -236,6 +236,7 @@
    }).catch(()=>{if(requested===name)requested=null;});return true;
   }
   function play(name){
+   plainIdle=name==='idle'||name==='idle-f'||name==='idle-m';
    if(disposed)return;if(perf){perf.wanted=name;return;}if(!groupFor(name)&&loadShared(name))return;requested=null;name=groupFor(name)?name:clipIn(look,name);const next=groupFor(name)||list[0];if(!next)return;named=name;
    if(current===next&&!walking&&!once)return;walking=false;once=null;
    for(const g of list)if(g!==next)g.stop();
@@ -286,9 +287,13 @@
    heldAt=current.from+(((heldAt-current.from+heldFor*fps*(current.speedRatio??speed))%span)+span)%span;heldFor=0;current.goToFrame(heldAt);
   }
   let cleanupComplete=false;
-  function dispose(){if(disposed)return;disposed=true;once=null;if(perf){clearTimeout(perf.timer);perf=null;}let failed=false,firstError;for(const g of list){groups.delete(g);try{g.stop();}catch(error){if(!failed){failed=true;firstError=error;}}}controllers.delete(api);if(ctrls.get(node)===api)ctrls.delete(node);cleanupComplete=!failed;if(failed)throw firstError;}
+  function dispose(){if(disposed)return;disposed=true;layer?.dispose();once=null;if(perf){clearTimeout(perf.timer);perf=null;}let failed=false,firstError;for(const g of list){groups.delete(g);try{g.stop();}catch(error){if(!failed){failed=true;firstError=error;}}}controllers.delete(api);if(ctrls.get(node)===api)ctrls.delete(node);cleanupComplete=!failed;if(failed)throw firstError;}
   const controllerCleanupVerified=()=>disposed&&cleanupComplete&&!controllers.has(api)&&ctrls.get(node)!==api;
   const serial=isolated?0:made++,api={play,playOnce,walk,look,node,setWalkRate(rate){if(current&&named==='walk'&&!perf&&!once)current.speedRatio=rate;},setActive,setCulled,lod,dispose,controllerCleanupVerified,has:name=>clipIn(look,name)===name,perform,get performing(){return perf?perf.clip:null;},get busy(){return !!once||!!perf;},get clip(){return named;},get active(){return active;},get culled(){return culled;},get held(){return held;}};
+  // A fallback idle for an unsupported scripted action is not an invitation to improvise.
+  const layer=robots.models[look]||/^(npc-)?(nomi|se7en|cherry-byte|sugar|spice)$/.test(look)?null:
+   root.VoidIdleLife?.standing?.(node,()=>live()&&!held&&!walking&&!once&&!perf&&!requested&&plainIdle&&current?.isPlaying,{group:()=>current});
+  Object.defineProperty(api,'idleVariation',{get:()=>layer?.current||null});
   controllers.add(api);node.onDisposeObservable?.addOnce(dispose);play(clip);return api;
  }
  function release(){for(const c of [...controllers])c.dispose();groups.clear();}

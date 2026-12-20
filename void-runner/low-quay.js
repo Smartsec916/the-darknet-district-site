@@ -868,7 +868,8 @@
     crewKey(anchor,-70.2,2.94,WAREHOUSES[0].dock,'#ffdbac',52);
     root.VoidLipSync?.bind(anchor,receiver.id);
     anchor.onDisposeObservable.addOnce(()=>container.dispose());
-    actor.animationGroups.find(g=>g.name.endsWith('-idle'))?.start(true);
+    const idle=actor.animationGroups.find(g=>g.name.endsWith('-idle'));idle?.start(true);
+    root.VoidIdleLife?.direct?.(anchor,idle);
     receiverAnchor=anchor;
    }catch(error){
     anchor?.dispose();container?.dispose();receiverRetry=Date.now()+15000;

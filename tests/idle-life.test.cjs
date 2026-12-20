@@ -3,6 +3,47 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const L=require('../void-runner/idle-life.js');
 const seeded=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
 
+test('standing detail shares observers, restores the base pose, yields to speech and never moves feet',t=>{
+ class Q{
+  constructor(v=0){this.v=v;}
+  clone(){return new Q(this.v);}
+  copyFrom(q){this.v=q.v;}
+  equals(q){return this.v===q.v;}
+  multiplyToRef(q,out){out.v=this.v+q.v;}
+  static RotationYawPitchRollToRef(x,y,z,out){out.v=x+y+z;}
+ }
+ global.BABYLON={Quaternion:Q};
+ let speaking=false,resting=true;
+ global.VoidLipSync={isSpeaking:n=>n&&speaking};
+ t.after(()=>{delete global.BABYLON;delete global.VoidLipSync;});
+ function channel(){const obs=new Set();return {obs,add(f){obs.add(f);return f;},remove(f){obs.delete(f);}};}
+ const before=channel(),after=channel(),scene={onBeforeAnimationsObservable:before,onAfterAnimationsObservable:after};
+ const rig=()=>['Head','Neck','Spine','Spine2','LeftHand','RightHand','LeftFoot'].map(n=>({name:'mixamorig:'+n,rotationQuaternion:new Q(1)}));
+ const bones=rig(),node={getScene:()=>scene,getDescendants:()=>bones,isEnabled:()=>true};
+ const a=L.standing(node,()=>resting,{random:seeded(5)}),b=L.standing({...node,getDescendants:rig},()=>true);
+ assert.equal(before.obs.size,1);assert.equal(after.obs.size,1);
+ const picks=[];let prev=null;
+ for(let i=0;i<6400;i++){
+  a.restore();assert.ok(bones.every(j=>j.rotationQuaternion.v===1));
+  a.tick(.1);
+  if(a.current&&a.current!==prev)picks.push(a.current);
+  prev=a.current;assert.equal(bones.at(-1).rotationQuaternion.v,1);
+ }
+ assert.deepEqual(new Set(picks),new Set(L.STANDING));
+ assert.ok(picks.every((p,i)=>p!==picks[i-1]));
+ for(const stop of ['talk','walk']){
+  for(let i=0;i<220&&!a.current;i++){a.restore();a.tick(.1);}
+  assert.ok(a.current);a.restore();a.tick(.1);
+  assert.ok(bones.some(j=>j.rotationQuaternion.v!==1));
+  speaking=stop==='talk';resting=stop!=='walk';a.restore();a.tick(.1);
+  assert.equal(a.current,null);assert.ok(bones.every(j=>j.rotationQuaternion.v===1));
+  speaking=false;resting=true;
+ }
+ a.dispose();a.dispose();assert.equal(before.obs.size,1);b.dispose();
+ assert.equal(before.obs.size+after.obs.size,0);
+ assert.equal(L.standing({...node,getDescendants:()=>[]},()=>true),null);
+});
+
 test('while she stands she drifts into a variation, holds it, then settles back, never repeating the same one twice running',()=>{
  const shown=[];let resting=true;const life=L.life({variants:()=>L.VARIANTS,resting:()=>resting,seconds:()=>6,show:v=>{shown.push(v);},random:seeded(3)});
  for(let i=0;i<30*240;i++)life.tick(1/30);

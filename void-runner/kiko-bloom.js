@@ -70,7 +70,15 @@
  // Where she stands during a ride: in the aisle a few metres ahead of the player (who rides at the car's doors facing the way the train goes), facing him
  // (dir: +1 riding toward the city, -1 toward the pad). The aisle is clear there: the seats are either side of it (low-quay.js makeTrain).
  function trainSpot(dir){return {x:.18,z:dir*(TRAIN.car+3.3),yaw:dir>0?Math.PI:0};}
- const api={ID,NAME,ASSET,SRC,SCALE,CLIPS,WALK,SIT,FADE,STAY,ODDS,GLANCE,LEAN,RIDE,SPOTS,TRAIN,spots,approach,choose,mixer,leanYaw,forward,trainSpot,wrap};
+ // Add a small acknowledgment over the authored clip. Both ends ease to zero.
+ function acknowledgment(t,variant){
+  if(t<=0||t>=1)return [0,0,0];
+  const envelope=Math.sin(Math.PI*t)**2;
+  const nod=variant===0?Math.sin(2*Math.PI*t):variant===1?-.42:.32;
+  const side=[.2,1,-1][variant];
+  return [envelope*nod*.115,envelope*side*.085,envelope*side*.052];
+ }
+ const api={acknowledgment,ID,NAME,ASSET,SRC,SCALE,CLIPS,WALK,SIT,FADE,STAY,ODDS,GLANCE,LEAN,RIDE,SPOTS,TRAIN,spots,approach,choose,mixer,leanYaw,forward,trainSpot,wrap};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  root.VoidKikoBloom=api;
  api.models=()=>({[ASSET]:{src:SRC,scale:SCALE}});
@@ -101,10 +109,38 @@
    // her clips are stepped here before the frame (apply), so the head turn is taken off at the start of apply, not by npc-look before the animations
    lookTurn=root.VoidNPCLook?.trackEncounter?.(n,()=>false,{focus:()=>look.on?'glance':null,target:()=>look.eye,soft:true,posedBefore:true})||null;
    return n;}
-  function apply(dt){lookTurn?.undo?.();const w=mix.tick(dt);
+  let joints,ack=null,nextAck=0,variant=-1;
+  const undo=[];
+  function apply(dt){lookTurn?.undo?.();
+   for(const [q,base] of undo)q.copyFrom(base);
+   undo.length=0;
+   const w=mix.tick(dt);
    for(const [k,g] of Object.entries(groups)){const wt=w.get(k)||0;g.weight=wt;if(wt<=0)continue;
     if(k==='sitDown'){const f=Math.max(0,Math.min(g.to,g.from+clock.sitDown*FPS));g.goToFrame(f);continue;}
-    const len=(g.to-g.from)/FPS;g.goToFrame(g.from+((clock[k]%len)+len)%len*FPS);}}
+    const len=(g.to-g.from)/FPS;g.goToFrame(g.from+((clock[k]%len)+len)%len*FPS);}
+   if(aboard||!['seated','pose','lean'].includes(phase)||root.VoidEncounterGame?.active||
+      root.VoidConversationUI?.isOpen||root.VoidCinematicPresentation?.active){ack=null;return;}
+   if(look.on&&!ack&&now>=nextAck){
+    nextAck=now+11+Math.random()*17;
+    variant=(variant+1+Math.floor(Math.random()*2))%3;
+    ack={start:now,duration:variant===0?1.25:2.1};
+   }
+   if(!ack)return;
+   const t=(now-ack.start)/ack.duration;
+   if(t>=1){ack=null;return;}
+   if(!joints){
+    const nodes=node.getChildTransformNodes?.(false)||[];
+    joints=['Neck','Spine2','RightShoulder'].map(name=>nodes.find(n=>n.name.endsWith(':'+name)));
+   }
+   const [pitch,roll,yaw]=acknowledgment(t,variant);
+   function offset(j,p,r,y){
+    const q=j?.rotationQuaternion;if(!q)return;
+    undo.push([q,q.clone()]);q.multiplyInPlace(B.Quaternion.RotationYawPitchRoll(y,p,r));
+   }
+   offset(joints[0],pitch,roll,yaw);
+   offset(joints[1],pitch*.22,-roll*.3,yaw*.8);
+   if(phase==='pose')offset(joints[2],0,roll*.65,0);
+  }
   // ---- who she glances at: the nearest player, you or anyone in your instance ----
   function nearest(me,at){const cand=[];if(me)cand.push({x:me.x,z:me.z,local:true});
    for(const p of root.VoidRemotePlayers?.peers||[])if(p.drawn&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&!p.under)cand.push({x:p.x,z:p.z});
@@ -162,7 +198,7 @@
    node.position.set(pos.x,plan?.seat?(plan.seat.height-SIT.height)*Math.min(1,seated):0,pos.z);node.rotation.y=state.yaw;
    attend(time,me);apply(dt);}
   return {tick,advance(seconds,me=null){   // tests: run her routine forward without waiting
-   for(let t=0;t<seconds;t+=1/30)step(1/30,me);},get node(){return node;},state:()=>({station:where,phase,plan:plan&&{kind:plan.kind,id:plan.id},aboard:!!aboard,x:pos.x,z:pos.z,yaw:state.yaw,speed:state.speed,weights:Object.fromEntries(mix.weights),looking:look.on}),
+   for(let t=0;t<seconds;t+=1/30)step(1/30,me);},get node(){return node;},state:()=>({station:where,phase,plan:plan&&{kind:plan.kind,id:plan.id},aboard:!!aboard,x:pos.x,z:pos.z,yaw:state.yaw,speed:state.speed,weights:Object.fromEntries(mix.weights),looking:look.on,acknowledging:!!ack,posedJoints:undo.length}),
    place(kind,id){const s=list.find(x=>x.kind===kind&&(!id||x.id===id));if(!s)return false;plan=s;pos.x=s.x;pos.z=s.z;state.yaw=s.yaw;state.speed=0;route=[];   // tests and Dev Tools: put her straight into an activity (no transition)
     phase=kind==='sit'?'seated':kind;mix.set(kind);clock[kind]=0;until=now+120;return true;},
    go(kind,id){const s=list.find(x=>x.kind===kind&&x.id!==plan?.id&&(!id||x.id===id));if(s)begin(s);return !!s;},   // tests and Dev Tools: send her to a spot of that kind now

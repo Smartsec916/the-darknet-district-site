@@ -208,6 +208,101 @@ class ChanceTests(unittest.TestCase):
         self.graph['conditions']['chance'] = 100
         self.uid = 'owner'
 
+    def test_city_graphs_and_earned_followup(self):
+        for identity in encounters.STREETS:
+            with self.subTest(identity=identity):
+                encounters.validate(encounters.cast_seed(identity))
+        for uid, ending in [('private', 'crew'), ('public', 'exposed')]:
+            g = encounters.cast_seed('split-bill')
+            body = dict(id=g['id'], position=g['playtest'], clientId='editor-test')
+            with patch.object(encounters.time, 'time', return_value=1100), patch.object(encounters.secrets, 'randbelow', return_value=0):
+                start = encounters.opportunity(self.db, uid, body)
+                encounters.outcome(self.db, uid, dict(body, run=start['run'], outcome=ending))
+            follow = encounters.cast_seed('counter-sign')
+            with patch.object(encounters.time, 'time', return_value=1400):
+                reply = encounters.opportunity(self.db, uid, dict(id=follow['id'], position=follow['playtest'], clientId='editor-test'))
+                self.assertEqual(reply['active'], ending == 'exposed')
+
+    def test_nested_exchanges_survive_publication_without_replacing_existing_records(self):
+        for identity in encounters.STREETS:
+            with self.subTest(identity=identity):
+                encounters.register_cast_seed(self.db, identity)
+                ref = encounters.refs(self.db).document(identity)
+                raw = ref.get().to_dict()
+                self.assertIsInstance(raw['live']['nodes'], str)
+                self.assertEqual(encounters._publication(ref.get())['live'], encounters.cast_seed(identity))
+                tombstone = dict(id=identity, revision=8, live=None)
+                self.db.data[ref.key] = tombstone
+                encounters.register_cast_seed(self.db, identity)
+                self.assertEqual(ref.get().to_dict(), tombstone)
+
+        snapshots = [encounters.refs(self.db).document(key).get() for key in encounters.STREETS]
+        with patch.object(type(encounters.refs(self.db)), 'stream', return_value=snapshots, create=True):
+            published = encounters.catalog(self.db)['encounters']
+        self.assertFalse(set(encounters.STREETS).intersection(g['id'] for g in published))
+
+    def scheduled_pair(self):
+        bodies = []
+        for identity in ('street-tacos', 'street-meat'):
+            g = encounters.cast_seed(identity)
+            g['conditions'].update(chance=100, betweenSeconds=35)
+            self.db.data[encounters.refs(self.db).document(identity).key] = dict(id=identity, live=g)
+            bodies.append(dict(id=identity, clientId='one', position=g['playtest']))
+        return bodies
+
+    def test_per_player_transaction_excludes_other_graphs_devices_and_room(self):
+        one, two = self.scheduled_pair()
+        with patch.object(encounters.time, 'time', return_value=1000):
+            token = encounters.opportunity(self.db, self.uid, one)['run']
+            self.assertEqual(token, encounters.opportunity(self.db, self.uid, one)['run'])
+            for attempt in (two, dict(one, clientId='two')):
+                result = encounters.opportunity(self.db, self.uid, attempt)
+                self.assertTrue(result['busy'])
+                self.assertNotIn('rolled', result)
+            self.assertTrue(encounters.schedule(self.db, self.uid, dict(id='tea-duo', clientId='one', action='tea'))['busy'])
+            self.assertTrue(encounters.opportunity(self.db, 'someone-else', two)['active'])
+            self.assertNotIn(self.db.collection('vr_encounter_runs').document(items._tag(self.uid+'/street-meat')).key, self.db.data)
+            encounters.outcome(self.db, self.uid, dict(one, run=token, outcome='end'))
+        with patch.object(encounters.time, 'time', return_value=1034):
+            self.assertEqual(encounters.opportunity(self.db, self.uid, two)['next'], 1035)
+        with patch.object(encounters.time, 'time', return_value=1035):
+            self.assertTrue(encounters.opportunity(self.db, self.uid, two)['active'])
+            self.assertFalse(encounters.schedule(self.db, self.uid, dict(one, run=token, action='release'))['active'])
+            self.assertTrue(encounters.opportunity(self.db, self.uid, one)['busy'])
+
+    def test_reservation_renewal_disconnect_and_cooldown(self):
+        one, two = self.scheduled_pair()
+        with patch.object(encounters.time, 'time', return_value=1000):
+            run = encounters.opportunity(self.db, self.uid, one)['run']
+        with patch.object(encounters.time, 'time', return_value=1050):
+            body = dict(one, run=run, action='renew')
+            self.assertFalse(encounters.schedule(self.db, self.uid, dict(body, clientId='another'))['active'])
+            self.assertTrue(encounters.schedule(self.db, self.uid, body)['active'])
+        with patch.object(encounters.time, 'time', return_value=1171):
+            self.assertFalse(encounters.schedule(self.db, self.uid, body)['active'])
+            self.assertEqual(encounters.opportunity(self.db, self.uid, two)['next'], 1205)
+        with patch.object(encounters.time, 'time', return_value=1205):
+            self.assertTrue(encounters.opportunity(self.db, self.uid, two)['active'])
+
+    def test_invited_cherry_shares_lease_without_releasing_host(self):
+        one, two = self.scheduled_pair()
+        one['id'] = 'street-tacos'
+        host = encounters.opportunity(self.db, self.uid, one)
+        g = encounters.cast_seed('cherry-byte')
+        g['conditions']['chance'] = 100
+        self.db.data[encounters.refs(self.db).document(g['id']).key] = dict(live=g)
+        request = dict(id=g['id'], clientId='one', parent=one['id'], parentRun=host['run'], position=g['playtest'])
+        child = encounters.opportunity(self.db, self.uid, request)
+        encounters.outcome(self.db, self.uid, dict(request, run=child['run'], outcome='end'))
+        self.assertTrue(encounters.opportunity(self.db, self.uid, two)['busy'])
+        self.assertEqual(encounters.schedule_ref(self.db,self.uid).get().to_dict()['run'],host['run'])
+
+    def test_editor_gap_validation(self):
+        for bad in (-1, 2.5, 86401, True):
+            self.graph['conditions']['betweenSeconds'] = bad
+            with self.assertRaises(encounters.DraftError):
+                encounters.validate(self.graph)
+
     def test_preview_only_graph_cannot_be_published(self):
         self.graph['previewOnly'] = True
         with self.assertRaisesRegex(encounters.DraftError, 'private playtests'):

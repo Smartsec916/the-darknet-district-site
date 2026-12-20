@@ -46,7 +46,8 @@
  function play(figure,name,loop=true,speed=1,blendMs=CLIP_BLEND_MS){
   const all=figure.made.metadata.animationGroups||[];
   const key=name.toLowerCase();
-  const clip=all.find(g=>g.name.toLowerCase()===key||g.name.toLowerCase().endsWith('-'+key));
+  const clip=all.find(g=>g.name.toLowerCase()===key||g.name.toLowerCase()==='cast-'+figure.parent?.metadata?.character+'-'+key)||
+   all.find(g=>g.name.toLowerCase().endsWith('-'+key));
   if(!clip)throw Error('The assigned animation is unavailable: '+name);
   figure.motion=key;
   figure.selectedClips?.delete(clip);
@@ -191,8 +192,79 @@
   return {door,slot:home.slot,number:root.VoidApartments.slotNumber(home.slot,door.style),
    target:root.VoidApartments.residenceKey(door.id,home.slot)};
  }
+ // One foreground visit per tab. The server arbitrates campaign tabs and
+ // devices. Editor previews and temporary Admin histories never write a lease.
+ const clientId=root.crypto?.randomUUID?.()||'';
+ let quietUntil=0,roomRun=null,roomPending=null;
+ function occupied(){
+  return !!(running||roomRun||roomPending||Date.now()<quietUntil);
+ }
+ function blocked(){
+  return occupied()||typeof mode==='undefined'||mode!=='walking'||typeof speech!=='undefined'&&!!speech||
+   root.VoidLiveContent?.nearBlocked?.()||root.VoidConversationUI?.isOpen||root.VoidPersonalDevice?.isOpen||
+   root.VoidGraphics?.busy||root.VoidCinematicPresentation?.active||root.VoidZoneRun?.alarmed?.()||
+   root.VoidLowQuay?.live?.riding?.()||root.document?.hidden||root.document?.querySelector?.('dialog[open]');
+ }
+ function clearPulses(){startEvents.clear();nearEvents.clear();}
+ function schedule(action,run){
+  return root.VoidConsumableGame.request('chance-encounters/schedule',{action,id:run.graph.id,run:run.token,clientId});
+ }
+ function startLease(run){
+  clearPulses();
+  run.uid=root.VoidAccount?.user?.uid;
+  if(!run.private)run.validUntil=Date.now()+110000;
+ }
+ function endLease(run){
+  if(!run||run.private&&!run.adminHistory)return;
+  clearPulses();
+  quietUntil=Date.now()+(run.graph.conditions.betweenSeconds??90)*1000;
+  if(!run.private&&run.token&&run.uid===root.VoidAccount?.user?.uid)
+   schedule('release',run).catch(()=>{}); // Server expiry also handles closing a tab.
+ }
+ function leaveRoom(){
+  roomPending=null;
+  if(roomRun){const old=roomRun;roomRun=null;endLease(old);}
+ }
+ function enterRoom(graph,admit){
+  if(blocked()||checking)return false;
+  const user=root.VoidAccount?.user,session=encounterSession();
+  const run={graph,private:!!root.VoidDevTest?.active||!hasCampaignAccount(user),adminHistory:session||null,uid:user?.uid};
+  const start=()=>{roomRun=run;startLease(run);admit();};
+  if(run.private){start();return true;}
+  roomPending=run;
+  schedule('tea',run).then(event=>{
+   const waiting=roomPending===run;
+   if(waiting)roomPending=null;
+   if(!event.active)return;
+   run.token=event.run;
+   if(!waiting||user.uid!==root.VoidAccount?.user?.uid||session!==encounterSession()||blocked()||!root.VoidTeaDuo?.canAdmit?.(graph))endLease(run);
+   else start();
+  }).catch(()=>{if(roomPending===run)roomPending=null;});
+  return true;
+ }
+ setInterval(async()=>{
+  const run=roomRun||running;
+  if(!run||run.private||!run.validUntil)return;
+  const current=()=>roomRun===run||running===run;
+  function lost(){
+   if(!current())return;
+   if(roomRun===run){leaveRoom();root.VoidTeaDuo?.cancelVisit?.();}
+   else stop();
+  }
+  const now=Date.now();
+  if(run.uid!==root.VoidAccount?.user?.uid||now>=run.validUntil)return lost();
+  if(run.renewing||now<run.validUntil-80000)return;
+  run.renewing=true;
+  try{
+   const result=await schedule('renew',run);
+   if(result.active)run.validUntil=now+110000;
+   else lost();
+  }catch{/* Retry on the next tick, never beyond the lease. */}
+  finally{run.renewing=false;}
+ },5000);
  function stop(ending=false){
   if(!running)return;
+  endLease(running);
   if(ending===true){
    running.endSounds?.();
    running.sounds?.finish();
@@ -379,7 +451,7 @@
  async function drop(run){
   const home=address(run),at=run.graph.dropPosition;
   const request=run.private?Promise.resolve({name:"Kade and Lace's Apartment Key",position:at,range:run.graph.pickupDistance,model:keyModel}):
-   root.VoidConsumableGame.request('chance-encounters/drop',{id:run.graph.id,run:run.token}).catch(error=>({error}));
+   root.VoidConsumableGame.request('chance-encounters/drop',{id:run.graph.id,run:run.token,clientId}).catch(error=>({error}));
   await run.cardLoad;
   let card=await model(run,'encounter-key:'+keyModel,keyModel);
   const plan={drop:at,hit:run.plan?.hit||{x:at.x+1.65,z:at.z-.45}};
@@ -766,6 +838,11 @@
     figure.idle=figure.shared('idle')||figure.idle;
    }
    if(!figure.idle&&instance.animationGroups.some(group=>/(^|-)idle$/i.test(group.name)))figure.idle='idle';
+   // The standard street rigs ship 'walk' beside 'drunk-walk'. Use only
+   // the exact authored clip and preserve custom walk/Walking overrides.
+   if(!parent.metadata.animationGroups.some(g=>/(^|-)walking$/i.test(g.name))&&
+      parent.metadata.animationGroups.some(g=>g.name.toLowerCase()==='cast-'+actor.id+'-walk'))
+    figure.walkClip='walk';
    if(femaleWalk){
     const embedded=parent.metadata.animationGroups.some(g=>g.name.toLowerCase().endsWith('-walk-f'));
     if(embedded)figure.walkClip='walk-f';
@@ -873,7 +950,7 @@
   if(!resident||!preview&&!resident.canJoin(run,graph))return;
   let token,adminHistory;
   if(!run.private||run.adminHistory){
-   const session=encounterSession(),body={id:graph.id,parent:run.graph.id,parentRun:run.token,position:position()};
+   const session=encounterSession(),body={id:graph.id,parent:run.graph.id,parentRun:run.token,clientId,position:position()};
    const trigger=graph.conditions.startTrigger||{};
    body.startEvent=trigger.kind==='near'?nearEvents.get(graph.id+'/near/'+trigger.target+'/'+trigger.distance):startEvents.get(trigger.kind+'/'+(trigger.target||''));
    let event;
@@ -1572,7 +1649,7 @@
  async function finishOutcome(run,outcome){
   if(run.consumed)return;
   if(run.adminHistory)Object.assign(run.adminHistory,{finished:true,stage:'finished',outcome});
-  else if(!run.private)await root.VoidConsumableGame.request('chance-encounters/outcome',{id:run.graph.id,run:run.token,outcome});
+  else if(!run.private)await root.VoidConsumableGame.request('chance-encounters/outcome',{id:run.graph.id,run:run.token,clientId,outcome});
  }
  async function runGraph(run,start){
   const sequence=root.VoidChanceEncounter.createRun(run.graph,start);
@@ -1609,7 +1686,7 @@
       }
      }else if(!run.private){
       const result=await root.VoidConsumableGame.request('chance-encounters/outcome',{
-       id:run.graph.id,run:run.token,outcome:declined.to,declinedAt:node.id
+       id:run.graph.id,run:run.token,clientId,outcome:declined.to,declinedAt:node.id
       });
       if(result.retryPending)nearby.delete(run.graph.id+'/inside');
      }
@@ -1662,10 +1739,10 @@
    try{
     if(left){
      const ending=run.ending||run.graph.nodes.find(n=>n.id==='leave'&&n.kind==='end')?.id||run.graph.nodes.find(n=>n.kind==='end')?.id;
-     await root.VoidConsumableGame.request('chance-encounters/outcome',{id:run.graph.id,run:run.token,outcome:ending});
+     await root.VoidConsumableGame.request('chance-encounters/outcome',{id:run.graph.id,run:run.token,clientId,outcome:ending});
      return;
     }
-    const state=await root.VoidConsumableGame.request('chance-encounters/resume',{id:run.graph.id});
+    const state=await root.VoidConsumableGame.request('chance-encounters/resume',{id:run.graph.id,clientId});
     if(state.expired&&state.run===run.token)return;
     run.nextExpiryCheck=Date.now()+15000;
    }catch(e){nextPoll=Date.now()+3000;console.warn('[Chance encounters]',e.message);}
@@ -1697,10 +1774,11 @@
   await runGraph(run,node.id);
  }
  async function begin(graph,start,privateTest,token,preview,adminHistory,cherryPreview){
+  if((!privateTest||adminHistory)&&occupied())return;
   stop();if(graph.id==='no-strings')clubDancer?.dispose();soundTail?.dispose();soundTail=null;const controller=new AbortController();
   const run={graph:root.VoidChanceEncounter.withWaitingDialogue(graph),private:privateTest,adminHistory,cherryPreview,token,controller,signal:controller.signal,owned:new Set(),holds:false,expiresAt:Infinity};
   run.participating=!!preview||graph.id!=='dropped-cardkey'||graph.nodes.some(node=>node.id===start&&node.kind==='location');
-  run.tracked=run.participating;running=run;
+  run.tracked=run.participating;running=run;startLease(run);
   const encounters=root.VoidChanceEncounter;
   run.sounds=encounters.soundTimeline((cue,done,source)=>encounters.playSound(cue,done,privateTest&&!adminHistory,
    source||run.cast?.get(run.host)?.parent||run.cast?.values().next().value?.parent||run.lace?.parent||run.actor?.parent||graph.playtest));
@@ -1817,7 +1895,7 @@
  function recordStartEvent(kind,target){
   const user=root.VoidAccount?.user;
   const session=encounterSession();
-  if(!hasCampaignAccount(user)||session===false||running?.private&&!running.adminHistory)return;
+  if(!hasCampaignAccount(user)||session===false||occupied())return;
   if(eventUser!==user.uid||eventSession!==session){startEvents.clear();eventUser=user.uid;eventSession=session;}
   startEvents.set(kind+'/'+(target||''),{kind,target,token:crypto.randomUUID()});
  }
@@ -1831,11 +1909,12 @@
   if(lastUser!==user?.uid||lastSession!==session){
    if(running&&(!running.private||running.adminHistory))stop();
    if(lastUser!==user?.uid&&lastSession===session&&session)session.clear();
-   catalog=null;nextCheck.clear();results.clear();nearby.clear();nearEvents.clear();refreshAt=0;catalogError='';
+   if(roomRun||roomPending){leaveRoom();root.VoidTeaDuo?.cancelVisit?.();}
+   quietUntil=0;catalog=null;nextCheck.clear();results.clear();nearby.clear();nearEvents.clear();refreshAt=0;catalogError='';
    if(eventUser!==user?.uid||eventSession!==session){startEvents.clear();eventUser=user?.uid;eventSession=session;}
    lastUser=user?.uid;lastSession=session;
   }
-  if(checking||running||session===false||!hasCampaignAccount(user)||typeof mode==='undefined'||mode!=='walking')return;
+  if(checking||blocked()||session===false||!hasCampaignAccount(user)||typeof mode==='undefined'||mode!=='walking')return;
   const inside=walkingLocation?.part==='flat';
 
   checking=true;
@@ -1859,7 +1938,7 @@
    }
    for(const graph of catalog||[]){
     if(graph.id==='tea-duo'||graph.id==='cherry-byte'&&!graph.independent)continue; // Resident controllers own these actors and triggers.
-    if(!current())return;
+    if(!current()||blocked())return;
     const c=graph.conditions,p=graph.playtest;
     const trigger=c.startTrigger||{},visit=root.VoidChanceEncounter.isVisitTrigger(trigger.kind);
     // Poll the same moving TALK point as the Mission Editor, including visits outside the staging area.
@@ -1882,7 +1961,10 @@
      const location=graph.nodes.find(n=>n.kind==='location'),key=graph.id+'/resume';
      if(!location||!target||target!==walkingLocation.inst||now<(nextCheck.get(key)||0))continue;
      nextCheck.set(key,now+30000);
-     const saved=await root.VoidConsumableGame.request('chance-encounters/resume',{id:graph.id});
+     const saved=await root.VoidConsumableGame.request('chance-encounters/resume',{id:graph.id,clientId});
+     if(saved.active&&(!current()||blocked()||saved.target!==walkingLocation?.inst)){
+      if(current())endLease({graph,token:saved.run,uid:user.uid});return;
+     }
      if(saved.active&&saved.target===walkingLocation?.inst&&root.VoidAccount?.user?.uid===user.uid&&!root.VoidDevTest?.active)
       begin(graph,location.id,false,saved.run).catch(e=>{if(e.name!=='AbortError')console.warn('[Chance encounters]',e.message);});
      break;
@@ -1892,11 +1974,12 @@
     const usedKey=graph.id+'/event/'+trigger.kind+'/'+(trigger.target||''),pending=pulse&&pulse.token!==nextCheck.get(usedKey);
     if(!graph.enabled||!walker||Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius||(!pending&&now<(nextCheck.get(graph.id)||0))||now<(nextCheck.get(graph.id+'/retry')||0))continue;
     let event;
-    const body={id:graph.id,...(pending?{startEvent:pulse}:{}),position:position()};
-    try{event=session?await VoidDevTools.request('developer/chance-encounters/opportunity',{...body,adminSession:adminSnapshot(graph,session)}):
+    const body={id:graph.id,clientId,...(pending?{startEvent:pulse}:{}),position:position()};
+    try{event=session?await VoidDevTools.request('developer/chance-encounters/opportunity',{...body,adminSession:{...adminSnapshot(graph,session),previous:c.afterEncounter?session.get(c.afterEncounter):undefined}}):
      await root.VoidConsumableGame.request('chance-encounters/opportunity',body);}
     catch(e){if(!current())return;results.set(graph.id,'Opportunity request failed: '+e.message);nextCheck.set(graph.id+'/retry',Date.now()+5000);continue;}
     if(!current())return;
+    if(event.busy){quietUntil=Math.max(quietUntil,Math.min(Date.now()+15000,event.next*1000));clearPulses();return;}
     if(c.oncePerEntry&&event.rolled)nearby.add(entryKey);
     if(session&&event.history)session.set(graph.id,event.history);
     nextCheck.set(graph.id,event.next?event.next*1000:now+c.intervalSeconds*1000);
@@ -1906,9 +1989,13 @@
      else nextCheck.set(graph.id+'/retry',event.next?event.next*1000:now+5000);
     }
     if(!event.active)continue;
+    if(blocked()||!position()||!root.VoidChanceEncounter.matchesScene(graph.cast?p:{quarter:c.quarter},walkingLocation)||
+       Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius||
+       (c.blockedMissions||[]).some(id=>{const m=state.universe?.missions?.[id];return m?.acquired&&!m.completed;})){
+     if(!session)endLease({graph,token:event.run,uid:user.uid});
+     return;
+    }
     const start=event.stage==='collected'?'flat':event.stage==='dropped'?'drop':graph.start;
-    if((c.blockedMissions||[]).some(id=>{const m=state.universe?.missions?.[id];return m?.acquired&&!m.completed;}))continue;
-    if(!position()||!root.VoidChanceEncounter.matchesScene(graph.cast?p:{quarter:c.quarter},walkingLocation)||Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius)continue;
     begin(graph,start,!!session,event.run,undefined,session?.get?.(graph.id)).catch(e=>{if(e.name!=='AbortError'){results.set(graph.id,'Cast or encounter failed: '+e.message);console.warn('[Chance encounters]',e.message);}});break;
    }
   }catch(e){console.warn('[Chance encounters]',e.message);}finally{checking=false;}
@@ -1951,7 +2038,7 @@
   else position=[run.graph.playtest.x,1,run.graph.playtest.z];
   return position?{position,quarter,key:'encounter:'+run.graph.id+'|'+run.node.id,label:run.node.name,encounter:true}:null;
  }
-  root.VoidEncounterGame={marketHosts:()=>running?.participating&&typeof walker!=='undefined'&&walker?[...running.cast].filter(([,f])=>f.parent&&Math.hypot(f.parent.position.x-walker.x,f.parent.position.z-walker.z)<4).map(([id])=>id):[],get active(){return !!running;},get tacoDialogue(){return running?.graph?.id==='street-tacos'&&!!(running.tacoConversation||running.castTransition||running.castRoom);},diagnostic,refreshPublication,recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.graph.id==='no-strings'?undefined:running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
+  root.VoidEncounterGame={enterRoom,leaveRoom,marketHosts:()=>running?.participating&&typeof walker!=='undefined'&&walker?[...running.cast].filter(([,f])=>f.parent&&Math.hypot(f.parent.position.x-walker.x,f.parent.position.z-walker.z)<4).map(([id])=>id):[],get active(){return !!running||!!roomRun||!!roomPending;},get tacoDialogue(){return running?.graph?.id==='street-tacos'&&!!(running.tacoConversation||running.castTransition||running.castRoom);},diagnostic,refreshPublication,recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.graph.id==='no-strings'?undefined:running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
    const view=running?.castView;
    if(view&&view.w===w&&walkingLocation===view.scene&&!view.head.isDisposed()){
     view.head.computeWorldMatrix(true);
