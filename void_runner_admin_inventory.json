@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "24f72af178df3801",
+  "revision": "94f45c6c5d81dd9e",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -102812,79 +102812,79 @@
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 145,
+      "line": 170,
       "text": "const say=t=>announce(t);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 149,
-      "text": "say(tool==='ram'?'Ram lifted. Use Fire at the gate, or interact with the ram to set it down.':tool==='bow'?'Bow equipped. Use Fire to loose an arrow.':tool==='shield'?'Shield equipped. Use Fire to guard.':'Sword equipped. Use Fire to swing.');",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 152,
-      "text": "if(attack){if(!gateHP)return;gateHP=Math.max(0,gateHP-power);if(!gateHP){gate.setEnabled(false);keepFlag.setEnabled(false);const h=walkingLocation.solids.find(s=>s.id==='castle-gate');if(h)h.open=true;}say(gateHP?'Gate integrity '+gateHP+'/3.':'Gate breached. The courtyard is open.');}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 153,
-      "text": "else{if(!campHP)return;campHP=Math.max(0,campHP-power);if(!campHP)campFlag.setEnabled(false);say(campHP?'Camp standard '+campHP+'/3.':'The defenders captured the field standard.');}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 163,
-      "text": "if(equipped==='shield'){guard=2;say('Shield raised.');return;}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 164,
-      "text": "const bow=equipped==='bow';if(bow&&!arrows){say('Quiver empty. Refill at your equipment rack.');return;}if(bow)arrows--;",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 177,
-      "text": "if(tool==='arrows'){arrows=8;say('Quiver refilled · 8 arrows.');}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 178,
-      "text": "else if(tool==='ram'&&equipped==='ram'){ramStand.position.set(walker.x,.65,walker.z);ramStand.setEnabled(true);hand.dispose();hand=null;equipped='';say('Ram set down.');}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 180,
-      "text": "else if(tool==='catapult'&&!flights.some(f=>f.arm)){const [x,z]=battery[side];flight([x,1.65,z],target(),5,1.25,false,()=>damage(1));flights.at(-1).arm=arms[side];say('Catapult launched.');}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 181,
-      "text": "else if(tool.startsWith('tower-')){const i=Number(tool.slice(-1)),e=engines[i];if(e.position.z>=-6.651){walker.x=e.position.x;walker.z=-3.95;say('You cross the tower bridge into the courtyard.');}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 182,
-      "text": "else{travel[i]=Math.min(-6.65-e.position.z,2.8);say('Pushing the tower toward the wall.');}}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 194,
-      "text": "if(equipped&&gateHP&&campHP&&((Math.abs(w.x)<6&&w.z<-7&&w.z>-16)||(!attack&&Math.abs(w.x)<2&&w.z>-3&&w.z<2))){volley+=dt;if(volley>=5&&!warning){warning=true;say('Incoming volley · raise a shield or leave the approach.');}",
+      "line": 191,
+      "text": "say(returning?'Equipment returned.':shield?'Shield equipped. Right-click to guard.':tool==='sword'?'Sword equipped. Left-click to swing.':tool==='ram'?'Ram lifted. Use Fire at the gate.':'Bow equipped. Use Fire to loose an arrow.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
       "line": 195,
+      "text": "guard=2.5;say('Shield raised.');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 198,
+      "text": "if(attack){if(!gateHP)return;gateHP=Math.max(0,gateHP-power);if(!gateHP){gate.setEnabled(false);keepFlag.setEnabled(false);const h=walkingLocation.solids.find(s=>s.id==='castle-gate');if(h)h.open=true;}say(gateHP?'Gate integrity '+gateHP+'/3.':'Gate breached. The courtyard is open.');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 199,
+      "text": "else{if(!campHP)return;campHP=Math.max(0,campHP-power);if(!campHP)campFlag.setEnabled(false);say(campHP?'Camp standard '+campHP+'/3.':'The defenders captured the field standard.');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 210,
+      "text": "const bow=equipped==='bow';if(bow&&!arrows){say('Quiver empty. Refill at your equipment rack.');return;}if(bow)arrows--;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 223,
+      "text": "if(tool==='arrows'){arrows=8;say('Quiver refilled · 8 arrows.');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 224,
+      "text": "else if(tool==='ram'&&equipped==='ram'){ramStand.position.set(walker.x,.65,walker.z);ramStand.setEnabled(true);hand.dispose();hand=null;equipped='';say('Ram set down.');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 226,
+      "text": "else if(tool==='catapult'&&!flights.some(f=>f.arm)){const [x,z]=battery[side];flight([x,1.65,z],target(),5,1.25,false,()=>damage(1));flights.at(-1).arm=arms[side];say('Catapult launched.');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 227,
+      "text": "else if(tool.startsWith('tower-')){const i=Number(tool.slice(-1)),e=engines[i];if(e.position.z>=-6.651){walker.x=e.position.x;walker.z=-3.95;say('You cross the tower bridge into the courtyard.');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 228,
+      "text": "else{travel[i]=Math.min(-6.65-e.position.z,2.8);say('Pushing the tower toward the wall.');}}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 253,
+      "text": "if((equipped||offhand)&&gateHP&&campHP&&((Math.abs(w.x)<6&&w.z<-7&&w.z>-16)||(!attack&&Math.abs(w.x)<2&&w.z>-3&&w.z<2))){volley+=dt;if(volley>=5&&!warning){warning=true;say('Incoming volley · raise a shield or leave the approach.');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 254,
       "text": "if(volley>=7){if(guard)say('Volley blocked.');else{w.x=attack?spawn[0]:0;w.z=attack?spawn[2]:1.7;say('Volley hit · back at your starting point.');}volley=0;warning=false;}}",
       "kind": "source-reference"
     },
@@ -103334,31 +103334,31 @@
     },
     {
       "source": "void-runner/vr-core.js",
-      "line": 240,
+      "line": 267,
       "text": "if(policy.name==='conversation'&&policy.camera&&walkKey){stand();return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-forest.js",
-      "line": 88,
+      "line": 95,
       "text": "if(id==='bench')api.sit({x:-30,z:18.6,yaw:0,eye:1.2,text:'You sit on the bench. The forest goes on around you.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-forest.js",
-      "line": 89,
+      "line": 96,
       "text": "else if(id==='log')api.sit({x:19.4,z:10.6,yaw:Math.PI/2,eye:1.1,text:'You sit on the log. The stream runs past your feet.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-forest.js",
-      "line": 90,
+      "line": 97,
       "text": "else if(id==='clearing')api.sit({x:0,z:6,yaw:0,eye:.45,pitch:-1.15,text:'You lie back in the grass. Light comes through the leaves.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-forest.js",
-      "line": 91,
+      "line": 98,
       "text": "else if(id==='hide'){api.sit({x:-30,z:18.6,yaw:0.2,eye:1.2,text:'You keep still and watch. Birds come wheeling over the trees.'});flock=14;for(let i=0;i<4;i++)setTimeout(()=>api.sfx(2600+Math.random()*1200,.18,'sine',.04),i*350);}",
       "kind": "source-reference"
     },
@@ -103497,7 +103497,7 @@
     {
       "source": "void-runner/vr-suite.js",
       "line": 438,
-      "text": "return {useFieldTool:room.field?.fire,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},",
+      "text": "return {useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},",
       "kind": "source-reference"
     },
     {
@@ -103508,7 +103508,7 @@
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 469,
+      "line": 470,
       "text": "{title:'CHOOSE A COMPANION',prompt:'Pick who you would like to meet: one companion alone, or two together where a card says so. You can change your mind by leaving the simulation and choosing again.',",
       "kind": "source-reference"
     },
@@ -104228,16 +104228,17 @@
     "void-runner/vesper.js": "bea434dd77ba6c3e39ff0af1e1ff564e021df76799e9ea2fa3d0b7dc6fef1232",
     "void-runner/voice-clips.js": "0f005c0084d2b06a5fd23c0a9ce70768cf7eb90a821b6687c891ea7e05648a7d",
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
-    "void-runner/vr-castle-field.js": "34976de1d402548b6fa96912b40a5e31ab817a13ffc645b1da20777e073673f7",
+    "void-runner/vr-castle-field.js": "118bc9de108d7370bad142102d19eefe9dfbdb9239b6f1c0dd18d000cd850483",
+    "void-runner/vr-classroom-campus.js": "5ab2b7e927ce4396d0cb295f6e2bb1bf5b439ed20d7cc614304b4b03841a398b",
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",
     "void-runner/vr-companion-studio.js": "bac94c7ba342660516aa9792a89ef70eacf1e8e957d4dba04fab2cb83c0660d3",
     "void-runner/vr-companions.js": "3dab8a7458516b470cd82369f6d05ebbbe0e99e1c8d4fbb40779e5ad6a1460c1",
-    "void-runner/vr-core.js": "f81e4bd1ffe4c2b78e1ce0b30f6de9cc706db4261fb013f60ea5c60bd6ebded0",
-    "void-runner/vr-forest.js": "6f3d4e0566de2bf9b5a73021a5a97471e8a735e582ff38bf09fbb960a544bf2b",
+    "void-runner/vr-core.js": "c2da55cd1abe7f88c72974a754f766eb9ef72bebcbba85eee6946d07cf79f825",
+    "void-runner/vr-forest.js": "01b2b3bd52543e4d00e9ff3e87f1dd7422b586342adfeb5d5721f155afd2f9c8",
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
-    "void-runner/vr-suite-environments.js": "d86732b7b0d481be8d90f574152d3ba2a226417636cd1a9dc87aaaee114feea1",
+    "void-runner/vr-suite-environments.js": "ce034c013a6e20231cc6f2f7593e8571eb8488d79a958380afa0e955cfc0128a",
     "void-runner/vr-suite-room.js": "5dbd0afc03b79d0390aacb50e4a343c30bd962b6935c699032e5df5962a59508",
-    "void-runner/vr-suite.js": "5f1e3f7d95043c1bbfaab2700a4fa859eae3b036989a7861d26740039007015a",
+    "void-runner/vr-suite.js": "54c0926465fa8affef052246c8837d4e42e13a491a8cc55d2045e1fc42f8fb0d",
     "void-runner/vr-tropical.js": "093635e6848f8b2dea73bc2fb9031e4158ac613363d2e337f1b7a8610175055b",
     "void-runner/wardrobe-layers.js": "1e08d0519ef832995cea6f1fff78bae255c4ad1f9ebae3401cb4042dbd3bb15f",
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",

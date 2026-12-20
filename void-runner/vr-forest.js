@@ -5,8 +5,15 @@
  const {kit,spot}=VoidVRKit;
  // The stream runs north-south along the east side; the walk area is flat-ish, rising into hills at the edges.
  const streamX=z=>22+6*Math.sin(z/14),R=46;
- function height(x,z){const d=Math.abs(x-streamX(z)),edge=Math.max(0,Math.max(Math.abs(x),Math.abs(z))-R+4);
-  return .22*Math.sin(x*.11)*Math.cos(z*.09)+.12*Math.sin(x*.31+z*.23)-(d<3.4?.75*(1-d/3.4)**1.5:0)+edge**1.6*.35;}
+ function height(x,z){
+  const d=Math.abs(x-streamX(z));
+  // Roll into low, irregular ridges beyond the walking boundary. A power ramp
+  // to the square mesh perimeter used to hide most of the panoramic sky.
+  const edge=Math.hypot(Math.max(0,Math.abs(x)-R),Math.max(0,Math.abs(z)-R));
+  const t=Math.min(1,edge/17);
+  const ridge=t*t*(3-2*t)*(4.2+1.35*Math.sin(x*.17+z*.09)+1.1*Math.cos(z*.24-x*.07));
+  return .22*Math.sin(x*.11)*Math.cos(z*.09)+.12*Math.sin(x*.31+z*.23)-(d<3.4?.75*(1-d/3.4)**1.5:0)+ridge;
+ }
  const spots={bench:[-30,18],log:[19.4,10],water:[20.2,-2],clearing:[0,6],chimes:[-6.5,12.5],hide:[-30,18]};
  function layout(){
   const trunk=(x,z)=>({id:'vr-tree',position:[x,1,z],size:[.7,2,.7]});

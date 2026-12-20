@@ -2,10 +2,25 @@
 const test=require('node:test'),assert=require('node:assert/strict'),E=require('../void-runner/exploration-controller.js');
 const registered=[];
 globalThis.VoidVR={register:e=>registered.push(e)};
-globalThis.VoidVRKit={kit(){},spot:(id,label,x,z,range=2.4)=>({id:'vr-'+id,label,position:[x,1.7,z],action:'vr-act',range})};
+globalThis.VoidVRKit={kit:ctx=>ctx.testKit,spot:(id,label,x,z,range=2.4)=>({id:'vr-'+id,label,position:[x,1.7,z],action:'vr-act',range})};
 for(const f of ['vr-forest','vr-tropical','vr-combat','vr-suite'])require('../void-runner/'+f+'.js');
-function reachable(L){const S=.5,seen=new Set(),key=(x,z)=>x.toFixed(1)+','+z.toFixed(1),q=[[L.spawn[0],L.spawn[2]]];seen.add(key(...q[0]));
+function reachable(L,S=.5){const seen=new Set(),key=(x,z)=>x.toFixed(1)+','+z.toFixed(1),q=[[L.spawn[0],L.spawn[2]]];seen.add(key(...q[0]));
  for(let i=0;i<q.length&&i<120000;i++){const [x,z]=q[i];for(const [dx,dz] of [[S,0],[-S,0],[0,S],[0,-S]]){const nx=x+dx,nz=z+dz,k=key(nx,nz);if(seen.has(k)||E.blocked(nx,nz,L))continue;seen.add(k);q.push([nx,nz]);}}return q;}
+
+test('forest terrain leaves the panorama visible above the clearing on all sides',async()=>{
+ const forest=registered.find(e=>e.id==='forest');
+ const stop=new Error('terrain captured');
+ let sample,half;
+ const testKit={light(){},sky(){},material(){},terrain(name,size,div,height){
+  half=size/2;sample=height;throw stop;
+ }};
+ await assert.rejects(forest.build({testKit}),e=>e===stop);
+ for(let x=-half;x<=half;x++)for(let z=-half;z<=half;z++){
+  const rise=sample(x,z);
+  assert.ok(rise<8,'sky obstructed at '+[x,z]);
+  if(Math.abs(x)<=46&&Math.abs(z)<=46)assert.ok(rise<.4,'walkable area raised at '+[x,z]);
+ }
+});
 
 test('the four experiences are registered with titles, descriptions and a status',()=>{
   assert.deepEqual(registered.map(e=>e.id).sort(),['combat','forest','suite','tropical']);
@@ -85,6 +100,46 @@ test('companion environments share their picker selection and keep furniture and
   assert.equal(L.interactions.some(i=>i.id==='vr-sit-bed'),['future','chamber','studio'].includes(room.id));
  }
  assert.deepEqual(suite.fromShare({party:'ava',environment:'missing'}),{companion:'ava'});
+});
+
+test('classroom windows have open sight lines while the wall still blocks walking',()=>{
+ const sets=require('../void-runner/vr-suite-environments.js');
+ const boxes=[],prints=[];
+ const plan=sets.plan('college',{box:(mat,p,size)=>boxes.push({p,size}),print:name=>prints.push(name)});
+ assert.ok(!prints.includes('campus'));
+ for(const z of [-3.25,-1,1,3.25]){
+  assert.ok(E.blocked(-6.2,z,plan));
+  const blocksSight=boxes.some(({p:[x,y,cz],size:[w,h,d]})=>
+   x-w/2<-5.8&&Math.abs(y-1.68)<h/2&&Math.abs(cz-z)<d/2);
+  assert.equal(blocksSight,false,'clear pane at '+z);
+ }
+});
+
+test('office aisles connect each cubicle, break room, restroom and director’s desk',()=>{
+ const L=registered.find(e=>e.id==='suite').layout({environment:'office'});
+ const cells=reachable(L,.2);
+ for(const [x,z] of [[-3.7,1.6],[-.7,1.6],[2.3,1.6],[-8.5,3.1],[-8,-3.4],[-10.5,-3.4],[7,-1.4],[8,3.6]]){
+  assert.ok(cells.some(([a,b])=>Math.hypot(a-x,b-z)<.42),'walk to '+[x,z]);
+ }
+ for(const [x,z] of [[-6.1,2.35],[-6.1,-3.4],[6,-1.26]])assert.ok(!E.blocked(x,z,L),'door '+[x,z]);
+ for(const [x,z] of [[6,1],[8,-2],[-1.4,2],[-9.48,-2],[-8,-1.08],[-9.28,1.38]])assert.ok(E.blocked(x,z,L),'obstacle '+[x,z]);
+});
+
+test('one Castle Siege card launches either role with medieval music and reachable racks',()=>{
+ const suite=registered.find(e=>e.id==='suite');
+ const roles=suite.picker.destinations.filter(d=>d.group?.id==='castle');
+ assert.deepEqual(roles.map(d=>d.id).sort(),['siege','siege-attacker']);
+ assert.deepEqual(suite.visitDefaults({environment:'college'}),{});
+ for(const {id,launchOptions} of roles){
+  assert.equal(launchOptions.environment,id);
+  assert.equal(suite.visitDefaults(launchOptions).music,'medieval');
+  const L=suite.layout(launchOptions),attack=id==='siege-attacker';
+  for(const tool of ['sword','shield']){
+   const item=L.interactions.find(i=>i.id==='vr-castle-'+tool);
+   const [x,y,z]=item.position;
+   assert.equal(E.select({x,y,z:z+(attack?1.35:-1.35),yaw:attack?Math.PI:0},L),item);
+  }
+ }
 });
 
 test('expanded castle grounds hide the attacking party and give each side its field equipment',()=>{
