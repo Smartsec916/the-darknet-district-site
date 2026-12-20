@@ -1071,7 +1071,7 @@
   }
   function advanceStagedGateDestination(dt,time){
    const pump=stagedGateDestination;
-   if(!stagedGateOptedIn()||!pump||disposed||stagedGateStopRequested||stagedGateFrameBusy||
+   if(!pump||disposed||stagedGateStopRequested||stagedGateFrameBusy||
       !Number.isFinite(dt)||dt<=0||!Number.isFinite(time))return false;
    stagedGateFrameBusy=true;
    const finish=failed=>{
@@ -1084,6 +1084,12 @@
     const phase=pump.status();
     if(!stagedGateCurrent(pump)){finish(true);return false;}
     if(!['waiting','crossing','settling'].includes(phase)){finish(false);return false;}
+    // A consumed receipt owns a settlement obligation, not movement authority.
+    // A waiting ordinary mount stays inert; a revoked crossing is stopped.
+    if(phase!=='settling'&&!stagedGateOptedIn()){
+     if(phase==='crossing')stopStagedGateFrame(pump);
+     finish(false);return false;
+    }
     // One outstanding asynchronous preparation/frame at a time. A terminal
     // pump cannot trigger another automatic source admission.
     Promise.resolve(pump.advance(Math.min(dt,.08),time)).then(()=>finish(false),()=>finish(true));

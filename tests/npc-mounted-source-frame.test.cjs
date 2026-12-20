@@ -118,8 +118,8 @@ function stagedDestinationFixture(sourceText,{registry=true,evidence=true,genera
  const rendererSceneEvidence=evidence?Object.freeze({register:()=>true,confirm:()=>true}):null;
  const dependencies={ownedDriver,sourceLedger,destinationRegistry,rendererSceneEvidence,root,gateSourcePolicy:()=>active?ownedDriver:null,scene,NPL:()=>looks,
   sessionNow:()=>actualSession,userNow:()=>actualUser,mountedSession:session,mountedUser:user,mountedAccount:'pilot',B,A,quality:'medium',self,sourceGeneration:generation,disposed:false};
- const {stage,ready,frame}=new Function(...Object.keys(dependencies),sourceText.slice(a,b)+'return {stage:stageGateDestinationTransfer,ready:stagedGateMayAcquire,frame:advanceStagedGateDestination};')(...Object.values(dependencies));
- return {stage,ready,frame,frames,phase:v=>phase=v,advanceHook:f=>advanceHook=f,ownedDriver,self,sourceLedger,destinationRegistry,rendererSceneEvidence,controller,transfer,engine,B,A,looks,owner,root,user,
+ const {stage,ready,frame,setGeneration}=new Function(...Object.keys(dependencies),sourceText.slice(a,b)+'return {stage:stageGateDestinationTransfer,ready:stagedGateMayAcquire,frame:advanceStagedGateDestination,setGeneration:v=>sourceGeneration=v};')(...Object.values(dependencies));
+ return {stage,ready,frame,setGeneration,frames,phase:v=>phase=v,advanceHook:f=>advanceHook=f,ownedDriver,self,sourceLedger,destinationRegistry,rendererSceneEvidence,controller,transfer,engine,B,A,looks,owner,root,user,
   controllerOptions:()=>controllerOptions,transferOptions:()=>transferOptions,counts:()=>[controllerCalls,transferCalls,stops],
   controllerHook:f=>controllerHook=f,transferHook:f=>transferHook=f,active:v=>active=v,session:v=>actualSession=v,userNow:v=>actualUser=v,
   retained:v=>retained=v,row:v=>row=v,outstanding:v=>outstanding=v};
@@ -275,6 +275,36 @@ test('failed staged frame revokes movement before any further pump work',async()
  f.advanceHook(()=>Promise.reject(Error('test stop')));
  assert.equal(f.frame(.08,1),true);await Promise.resolve();
  assert.equal(current(),false);assert.equal(f.frame(.08,2),false);
+});
+
+
+test('revoked movement grant does not strand the exact staged settlement',async()=>{
+ const f=stagedDestinationFixture(source);f.stage({});
+ f.advanceHook(()=>{f.phase('settling');return 'settling';});
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();
+ f.setGeneration(null);assert.equal(f.ready(),false);
+ assert.equal(f.transferOptions().movementCurrent(),false);
+ f.advanceHook(()=>{f.phase('retained');return 'retained';});
+ assert.equal(f.frame(.08,2),true);await Promise.resolve();
+ assert.deepEqual(f.frames,[[.08,1],[.08,2]]);
+ assert.deepEqual(f.counts(),[1,1,0]);assert.equal(f.frame(.08,3),false);
+});
+test('revoked crossing stops without advancing another movement frame',async()=>{
+ const f=stagedDestinationFixture(source);f.stage({});
+ f.advanceHook(()=>{f.phase('crossing');return 'crossing';});
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();
+ f.setGeneration(null);assert.equal(f.transferOptions().movementCurrent(),false);
+ assert.equal(f.frame(.08,2),false);assert.deepEqual(f.frames,[[.08,1]]);
+ assert.deepEqual(f.counts(),[1,1,1]);f.setGeneration(1);
+ assert.equal(f.frame(.08,3),false);assert.deepEqual(f.counts(),[1,1,1]);
+});
+test('revoked settlement authority cannot override loss of the exact mounted scope',async()=>{
+ const f=stagedDestinationFixture(source);f.stage({});
+ f.advanceHook(()=>{f.phase('settling');return 'settling';});
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();
+ f.setGeneration(null);f.active(false);
+ assert.equal(f.frame(.08,2),false);assert.deepEqual(f.frames,[[.08,1]]);
+ assert.deepEqual(f.counts(),[1,1,1]);
 });
 
 function mountedDisposalFixture(sourceText,{pump=true,stopResult=true,throwOnStop=false}={}){
