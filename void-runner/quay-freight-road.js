@@ -149,8 +149,12 @@
    interactions.push(point('high-quay-freight-city-gate','PASS PEDESTRIAN SECURITY TO HIGH QUAY',p.x,p.z,HQ.city,{x:163,z:0},-Math.PI/2));
   }
   if(id===highlands.island){
-   const rack=highlands.at(3960,163);
-   interactions.push({id:'forest-fishing-rack',action:'quay-fish',label:'TAKE A ROD AND CAST',position:[rack.x,highlands.height(3960,163)+1.2,rack.z],range:4});
+   const d=highlands.dock,rack=d.rack;
+   solids.push({id:'lake-pole-rack',position:[rack.x,d.floor(d.landing-2)+.65,rack.z],size:[.36,1.3,1.4]});
+   const bench=highlands.at(d.s+1.05,d.end-2.6);
+   solids.push({id:'lake-dock-bench',position:[bench.x,d.top+.45,bench.z],size:[.52,.9,1.85]});
+   interactions.push({id:'forest-fishing-rack',action:'quay-fish',label:'TAKE A FISHING ROD',position:[highlands.at(d.s,d.landing-2).x,d.floor(d.landing-2)+1.1,highlands.at(d.s,d.landing-2).z],range:2.2});
+   interactions.push({id:'lake-dock-cast',action:'quay-dock-cast',label:'CAST INTO THE LAKE',position:[rack.x,0,rack.z],range:1,hidden:true});
   }
   const dock=docks[id];
   if(dock){
@@ -171,7 +175,7 @@
   const inbound=checkpoints.find(g=>g.to===id),onReturn=id===returning.west||id===returning.east;
   const arrival=onReturn?returning.at(inbound.s+24):entry?highlands.at(entry.s+24):beyond?.at(beyond.check+24);
   return {id,name:onReturn?'Low Quay Return Causeway':id===highlands.warehouse?'High Quay Freight Terminal':indoor?'West Quay Receiving Hub':id===highlands.island?'Solar Highlands':(entry||beyond)?'Freight Causeway':west?'West Causeway':'West Quay Freight Parking',location:'low-quay',kind:'planet',planet:id,
-   bounds:indoor?[12,9]:[0,0],...(id===north.sector?{walkFloor:farms.groundHeight}:{}),...(id===highlands.island?{walkFloor:(x,z)=>{const p=highlands.relative(x,z);return p.side>65?highlands.height(p.s,p.side):0;}}:{}),walkable:indoor?undefined:(x,z,r)=>{if(deck(id,x,z,r))return true;if(id===highlands.warehouse)return HQ.warehouseFloor(highlands,x,z,r);if(id!==highlands.island)return false;const p=highlands.relative(x,z);return highlands.footpath(p.s,p.side,r);},solids,interactions,signs:[],spawn:indoor?[0,1.7,-5]:arrival?[arrival.x,1.7,arrival.z]:west?[gate.x-24,1.7,gate.z]:[29,1.7,0],yaw:onReturn?Math.atan2(-arrival.nz,arrival.nx):indoor?0:(beyond?.yaw??-Math.PI/2)};
+   bounds:indoor?[12,9]:[0,0],...(id===north.sector?{walkFloor:farms.groundHeight}:{}),...(id===highlands.island?{walkFloor:(x,z)=>{const p=highlands.relative(x,z);if(highlands.dock.contains(p.s,p.side))return highlands.dock.floor(p.side);return p.side>65?highlands.height(p.s,p.side):0;}}:{}),walkable:indoor?undefined:(x,z,r)=>{if(deck(id,x,z,r))return true;if(id===highlands.warehouse)return HQ.warehouseFloor(highlands,x,z,r);if(id!==highlands.island)return false;const p=highlands.relative(x,z);return highlands.dock.contains(p.s,p.side,r)||highlands.footpath(p.s,p.side,r);},solids,interactions,signs:[],spawn:indoor?[0,1.7,-5]:arrival?[arrival.x,1.7,arrival.z]:west?[gate.x-24,1.7,gate.z]:[29,1.7,0],yaw:onReturn?Math.atan2(-arrival.nz,arrival.nx):indoor?0:(beyond?.yaw??-Math.PI/2)};
  }
  // Mission 014. The person receiving the freight is only the target once
  // the assigned rig is parked in that person's bay and the driver is outside.
@@ -444,15 +448,22 @@
   const p=HQ.residents.find(person=>person.id===item.character);
   if(p)talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role);
  });
- let cast=null;
- const rackLabel='TAKE A ROD AND CAST';
- function resetFishing(item){cast=null;if(item)item.label=rackLabel;}
+ let cast=null,hasLakeRod=false;
  VoidInteractions.register('quay-fish',({item,resume})=>{
+  hasLakeRod=!hasLakeRod;cast=null;
+  item.label=hasLakeRod?'RETURN THE FISHING ROD':'TAKE A FISHING ROD';resume();
+ });
+ VoidInteractions.register('quay-dock-cast',({resume})=>{
+  if(!hasLakeRod||!walker)return;
   const now=performance.now();
-  if(!cast){cast={bite:now+2400+Math.random()*4200,item};item.label='REEL IN';resume();return;}
-  const elapsed=now-cast.bite;resetFishing(item);
+  if(!cast){
+   const target=highlands.dock.target(walker.x,walker.z,walker.yaw);
+   if(!target)return;
+   cast={bite:now+2400+Math.random()*4200,target};resume();return;
+  }
+  const elapsed=now-cast.bite;cast=null;
   const result=elapsed<0?'You reel the line back before a bite.':elapsed<3900?'You land a silver lake perch and release it into the shallows.':'The fish slipped the hook.';
-  talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE BANK');
+  talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE DOCK');
  });
  VoidInteractions.register('quay-freight-door',({item})=>pass(item));
  VoidInteractions.register('quay-coastal-board',async({item})=>{
@@ -518,9 +529,19 @@
    const savedRig=story.parked(state),storySpot=savedRig?.id===id&&['driving','electronics','done'].includes(story.stage(state))?[{...savedRig,id:story.rig,model:R.RIG_MODEL,spec:long,decorate:made=>story.deck(scene,made.root,state,made.parts.wheel)}]:[];
    V.configure(id,{extraSpots:()=>storySpot,groundHeight:id===north.sector?farms.groundHeight:undefined,spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:isTractor(s.id)?R.RIG_SPEC:long,decorate:isTractor(s.id)?undefined:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});
   }
-  return {dispose(){if(id===highlands.island&&cast)resetFishing(cast.item);graphics.dispose();},tick(){
-   if(cast&&id===highlands.island){const elapsed=performance.now()-cast.bite;cast.item.label=elapsed<0?'LINE CAST · WAIT FOR A BITE':elapsed<3900?'BITE! REEL IN':'RETRIEVE YOUR LINE';}
-   graphics.fishing?.(cast?.bite);
+  const lakeItems=id===highlands.island?VoidExplorationData.locations[id].interactions:null;
+  const fishingPrompt=lakeItems?.find(i=>i.id==='lake-dock-cast');
+  return {dispose(){if(fishingPrompt){cast=null;hasLakeRod=false;fishingPrompt.hidden=true;lakeItems.find(i=>i.id==='forest-fishing-rack').label='TAKE A FISHING ROD';}graphics.dispose();},tick(){
+   if(fishingPrompt&&walker&&walkingLocation?.id===id){
+    const p=highlands.relative(walker.x,walker.z);
+    if(cast&&!highlands.dock.contains(p.s,p.side))cast=null;
+    fishingPrompt.hidden=!hasLakeRod||!(cast||highlands.dock.target(walker.x,walker.z,walker.yaw));
+    if(!cast&&fishingPrompt.hidden===false){const dx=highlands.dock.rack.x-walker.x,dz=highlands.dock.rack.z-walker.z;
+     if(Math.hypot(dx,dz)<2.2&&dx*Math.sin(walker.yaw)+dz*Math.cos(walker.yaw)>0)fishingPrompt.hidden=true;}
+    if(!fishingPrompt.hidden){fishingPrompt.position=[walker.x,walker.y,walker.z];const elapsed=cast?performance.now()-cast.bite:0;
+     fishingPrompt.label=!cast?'CAST INTO THE LAKE':elapsed<0?'LINE CAST · WAIT FOR A BITE':elapsed<3900?'BITE! REEL IN':'RETRIEVE YOUR LINE';}
+    graphics.fishing?.(cast,walker,hasLakeRod);
+   }
    graphics.tick(typeof walker==='undefined'?null:walker);
    if(id===HUB||typeof walker==='undefined'||walkingLocation?.id!==id||mode!=='walking'||transit)return;
    resumeDriver(V,id);

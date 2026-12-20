@@ -121,16 +121,16 @@ function setHudHidden(element,hidden) {
 }
 // Location, tutorial and mission updates can each supply a caption during the same frame.
 let walkingCaption;
-function loop(now) {
+function runGameFrame(now,afterUpdate) {
   frameMetrics.sample(now,['walking','play','skirmish-fps','vr-seated','road-taxi'].includes(mode)&&!document.hidden);
-  const elapsedSeconds = (now - last) / 1000;
+  const elapsedSeconds = Math.max(0,(now - last) / 1000);
   const dt = Math.min(elapsedSeconds, .04);
   last = now;
   if (noticeTime > 0) {
     noticeTime = Math.max(0, noticeTime - elapsedSeconds);
     if (noticeTime === 0) $('notice').textContent = '';
   }
-  if(VoidLoading.graphicsLost){globalThis.VoidTransitionVeil?.beforeDraw('');requestAnimationFrame(loop);return;}
+  if(VoidLoading.graphicsLost){globalThis.VoidTransitionVeil?.beforeDraw('');return;}
   try{
     if(mode==='character-creator'&&globalThis.VoidCharacterCreator?.framePaused)return;
     update(dt);
@@ -139,11 +139,17 @@ function loop(now) {
       walkingCaption = undefined;
     }
     globalThis.VoidTransitionVeil?.beforeDraw(mode);
-    draw();
+    if(afterUpdate?.()!==false)draw();
   }catch(error){
+    if(afterUpdate)throw error;
     if(mode==='character-creator'&&globalThis.VoidCharacterCreator?.pausePreview?.()){
       console.error('[VOID preview]',error);
       return;
     }
-    console.error('[VOID frame]',{mode,location:state.location,phase:typeof flight!=='undefined'?flight.route?.phase:null,error});mode='recovery';if(typeof walkingLocation!=='undefined'){walkingLocation=walker=null;}if(globalThis.VoidFlightSession){if(VoidFlightSession.active)VoidFlightSession.end();else VoidFlightSession.exclusive(()=>VoidBabylon.release());}else globalThis.VoidBabylon?.release();clearInput();flightUI(false);panel('FLIGHT RECOVERY','Flight <em>held.</em>','<p>Your last checkpoint is safe. Retry the route or return to the station.</p>',button('RETRY ROUTE','launch')+button('RETURN TO STATION','dock',true));}finally{requestAnimationFrame(loop);} }
+    console.error('[VOID frame]',{mode,location:state.location,phase:typeof flight!=='undefined'?flight.route?.phase:null,error});mode='recovery';if(typeof walkingLocation!=='undefined'){walkingLocation=walker=null;}if(globalThis.VoidFlightSession){if(VoidFlightSession.active)VoidFlightSession.end();else VoidFlightSession.exclusive(()=>VoidBabylon.release());}else globalThis.VoidBabylon?.release();clearInput();flightUI(false);panel('FLIGHT RECOVERY','Flight <em>held.</em>','<p>Your last checkpoint is safe. Retry the route or return to the station.</p>',button('RETRY ROUTE','launch')+button('RETURN TO STATION','dock',true));}
+}
+function loop(now) {
+  try{if(!globalThis.VoidHeadset?.immersive)runGameFrame(now);}
+  finally{requestAnimationFrame(loop);}
+}
 // bootstrap.js starts the only animation loop after all modules are registered.

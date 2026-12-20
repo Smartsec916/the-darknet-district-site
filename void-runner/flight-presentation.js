@@ -27,7 +27,8 @@ function drawNavigationEdge(vector,name,color='#ffe58b'){
 function warpMarkerOpacity(){
  return flight.route?.phase==='encounter'||typeof navigationReveal==='undefined'?1:VoidNavigationReveal.opacity(navigationReveal);
 }
-function drawWarpMarker(){const r=flight.route;if(!VoidWarp.canSpool(r))return;const p=flightPoint(flight.nav);
+function flightMarkerHidden(route){return state.universe.freeTravel&&route.phase==='align'&&!current?.districtFreight&&!!globalThis.VoidFlightNav&&!VoidFlightNav.visibleMarker(route.destination)&&!VoidFlightNav.guidedMarker(route.destination);}
+function drawWarpMarker(){const r=flight.route;if(!VoidWarp.canSpool(r)||flightMarkerHidden(r))return;const p=flightPoint(flight.nav);
  const name=C.stations[r.destination].name.toUpperCase(),color='#ffe58b';
  if(p.z<1||p.x<W*.12||p.x>W*.88||p.y<H*.16||p.y>H*.72){drawNavigationEdge(flight.nav,name,color);return;}
  ctx.save();ctx.translate(p.x,p.y);ctx.shadowColor='#07131c';ctx.shadowBlur=12;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(24,0);ctx.lineTo(0,24);ctx.lineTo(-24,0);ctx.closePath();ctx.stroke();ctx.fillStyle=color;ctx.fillRect(-3,-3,6,6);ctx.font='bold 12px Consolas';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#07131c';ctx.strokeText(name,0,43);ctx.fillText(name,0,43);ctx.restore();
@@ -35,7 +36,7 @@ function drawWarpMarker(){const r=flight.route;if(!VoidWarp.canSpool(r))return;c
 function drawWarpSpool(){
  const r=flight.route;
  if(!VoidWarp.canSpool(r)||r.phase==='encounter'&&!canEscapeInterdiction())return;
- if(warpMarkerOpacity()<=0)return;
+ if(warpMarkerOpacity()<=0||flightMarkerHidden(r))return;
  const p=flightPoint(flight.nav);
  if(p.z<=0||!VoidWarp.aligned(r,flightBasis().f))return;
  const progress=FM.clamp(r.aligned/warpSpoolSeconds(),0,1);

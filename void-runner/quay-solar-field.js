@@ -156,7 +156,7 @@
   for(let i=0;i<1550;i++){
    const a=rand()*Math.PI*2,r=1.02+rand()*.25,beach=i%3===0;
    const s=beach?3895+rand()*120:lake.s+Math.cos(a)*lake.rx*r,b=beach?368+rand()*44:lake.side+Math.sin(a)*lake.rz*r;
-   if(route.pathDistance(s,b)<2.7)continue;
+   if(route.pathDistance(s,b)<2.7||Math.abs(s-route.dock.s)<route.dock.width/2+1&&b>=route.dock.start-1&&b<=route.dock.end+1)continue;
    const p=at(s,b),y=route.height(s,b),size=.15+rand()**3*(beach?1.45:.86),stone=beach||i%5===0;
    (stone?stonesAt:grassAt).push(...B.Matrix.Compose(stone?new B.Vector3(size*1.4,size*.57,size):new B.Vector3(.8,1,.8),
     B.Quaternion.FromEulerAngles(0,rand()*6.28,0),new B.Vector3(p.x,y-.07,p.z)).m);
@@ -177,17 +177,52 @@
    {attributes:['position','uv'],uniforms:['worldViewProjection','t'],needAlphaBlending:true});
   foam.backFaceCulling=false;foam.disableDepthWrite=true;surf.material=foam;
   world.onDisposeObservable.addOnce(()=>foam.dispose());
-  for(const [s,b,label] of [[3930,69,'LAKE TRAIL'],[3958,164,'FISHING BANK'],[3958,260,'BEACH  ›'],[3946,53,'HIGH-SPEED RAIL  ›']]){
+  for(const [s,b,label] of [[3930,69,'LAKE TRAIL'],[3958,164,'FISHING DOCK'],[3958,260,'BEACH  ›'],[3946,53,'HIGH-SPEED RAIL  ›']]){
    const p=at(s,b+3),y=route.height(s,b+3);box(bark,p.x,y+.85,p.z,.18,1.7,.18);sign(label,p.x,y+1.6,p.z-.12,2.1,.36,0);
   }
-  const rack=at(3960,163),ry=route.height(3960,163);
-  for(const dx of [-1.4,1.4])box(bark,rack.x+dx,ry+.52,rack.z, .15,1.04,.18);
-  for(const y of [.3,.85])box(bark,rack.x,ry+y,rack.z,3,.10,.18);
-  for(let i=-2;i<=2;i++){
-   const rod=B.MeshBuilder.CreateCylinder('banked-fishing-rod',{height:2.4,diameterBottom:.052,diameterTop:.012,tessellation:8},scene);
-   rod.parent=world;rod.material=steel;rod.position.set(rack.x+i*.45,ry+1.17,rack.z+.2);rod.rotation.x=.23;
-   box(steel,rack.x+i*.45,ry+.52,rack.z+.12,.11,.11,.09);
+  const dock=route.dock,wood=material('lake-pier-planks','#ac8560',.91),beams=material('lake-pier-timber','#715642',.97);
+  wood.albedoTexture=grain;
+  for(let n=dock.start+.2;n<dock.end;n+=.4){
+   const p=at(dock.s,n),y=dock.floor(n),tilt=-Math.atan2(dock.floor(n+.2)-dock.floor(n-.2),.4);
+   box(wood,p.x,y-.055,p.z,dock.width,.11,.388,0,0,tilt);
   }
+  for(let n=dock.start+1;n<dock.end;n+=3)for(const offset of [-1.34,1.34]){
+   const p=at(dock.s+offset,n),surface=dock.floor(n),bed=route.height(dock.s+offset,n)-.55;
+   box(beams,p.x,(surface+bed)/2-.08,p.z,.22,surface-bed,.22);
+  }
+  for(let n=dock.start+.5;n<dock.end;n++)for(const offset of [-1.25,1.25]){
+   const p=at(dock.s+offset,n),rise=dock.floor(n+.5)-dock.floor(n-.5);
+   box(beams,p.x,dock.floor(n)-.16,p.z,.14,.21,Math.hypot(1,rise)+.02,0,0,-Math.atan(rise));
+  }
+  // A side bench leaves the lake-facing end clear for casting.
+  for(const side of [dock.landing,dock.end-1]){
+   const p=at(dock.s-1.55,side);
+   box(beams,p.x,dock.top+.36,p.z,.16,.72,.16);
+   box(amber,p.x,dock.top+.78,p.z,.19,.13,.19);
+   practical(p.x,dock.top+.9,p.z);
+  }
+  const bench=at(dock.s+1.05,dock.end-2.6);
+  for(const dz of [-.68,.68])box(beams,bench.x,dock.top+.2,bench.z+dz,.37,.4,.13);
+  box(wood,bench.x,dock.top+.46,bench.z,.52,.12,1.85);
+  box(wood,bench.x-.22,dock.top+.75,bench.z,.1,.48,1.85);
+  const rack=dock.rack,ry=dock.floor(dock.landing-2);
+  box(wood,rack.x-.04,ry+.07,rack.z,.34,.07,1.36);
+  box(wood,rack.x+.1,ry+1.12,rack.z,.1,.08,1.36);
+  box(wood,rack.x+.1,ry+.5,rack.z,.06,.06,1.3);
+  for(const dz of [-.64,.64])box(wood,rack.x+.1,ry+.62,rack.z+dz,.09,1.24,.09);
+  for(const dz of [-.21,.21])box(wood,rack.x+.04,ry+1.12,rack.z+dz,.16,.05,.04);
+  const rackRods=[-.42,0,.42].map((dz,i)=>{
+   const rod=new B.TransformNode('lake-rack-rod-'+i,scene);rod.parent=world;
+   rod.position.set(rack.x-.06,ry+.09,rack.z+dz);rod.rotation.set(.07*Math.sin(i*.9-.9),i*.9-.9,-.07*Math.cos(i*.9-.9));
+   function part(name,options,y,z,mat){
+    const mesh=B.MeshBuilder.CreateCylinder('lake-rack-'+name,options,scene);
+    mesh.parent=rod;mesh.position.set(0,y,z);mesh.material=mat;mesh.isPickable=false;return mesh;
+   }
+   part('shaft',{diameterTop:.01,diameterBottom:.028,height:2.7,tessellation:6},1.35,0,steel);
+   part('grip',{diameter:.042,height:.42,tessellation:8},.2,0,dark);
+   part('reel',{diameter:.07,height:.045,tessellation:10},.5,.055,steel).rotation.x=Math.PI/2;
+   return rod;
+  });
   const bob=B.MeshBuilder.CreateSphere('line-float',{diameter:.24,segments:10},scene);
   bob.material=amber;bob.parent=world;bob.position.set(rack.x,lake.water+.12,rack.z+22);bob.setEnabled(false);
   function slab(m,s,side,y,w,h,d){const p=at(s,side);box(m,p.x,y,p.z,w,h,d);}
@@ -251,11 +286,18 @@
     if(work){work.start(true,.88+index*.095);work.goToFrame(work.from+(work.to-work.from)*index*.28);}
    }).catch(error=>console.warn('[solar field] worker model',error.message));
   }
+  const held=new B.TransformNode('lake-held-rod',scene);held.parent=world;
+  const shaft=B.MeshBuilder.CreateCylinder('lake-rod-shaft',{height:1.9,diameterBottom:.035,diameterTop:.009,tessellation:8},scene);
+  shaft.parent=held;shaft.material=steel;shaft.rotation.x=1.22;shaft.position.set(0,.32,.89);held.setEnabled(false);
   const tip=new B.Vector3(rack.x+.45,ry+2.36,rack.z+.5);
   const linePoints=Array.from({length:14},(_,i)=>B.Vector3.Lerp(tip,bob.position,i/13));
   const fishingLine=B.MeshBuilder.CreateLines('cast-monofilament',{points:linePoints,updatable:true},scene);
   fishingLine.color=new B.Color3(.45,.58,.59);fishingLine.parent=world;fishingLine.isPickable=false;fishingLine.setEnabled(false);
-  const updateFloat=bite=>{foam.setFloat('t',performance.now()*.001);bob.setEnabled(Number.isFinite(bite));fishingLine.setEnabled(Number.isFinite(bite));if(Number.isFinite(bite)){const t=performance.now(),biting=t>=bite&&t<bite+3900;bob.position.y=lake.water+.12+Math.sin(t*(biting?.015:.002))*(biting?.16:.045);for(let i=0;i<linePoints.length;i++){const f=i/(linePoints.length-1);linePoints[i].y=tip.y*(1-f)+bob.position.y*f-.55*Math.sin(f*Math.PI);}B.MeshBuilder.CreateLines('cast-monofilament',{points:linePoints,instance:fishingLine},scene);}};
+  const updateFloat=(cast,player,carried)=>{
+   held.setEnabled(carried);rackRods[0].setEnabled(!carried);
+   const dx=Math.sin(player.yaw),dz=Math.cos(player.yaw);
+   if(carried){held.position.set(player.x+.28*dz+.2*dx,player.y-.37,player.z-.28*dx+.2*dz);held.rotation.y=player.yaw;}
+   const bite=cast?.bite;foam.setFloat('t',performance.now()*.001);bob.setEnabled(Number.isFinite(bite));fishingLine.setEnabled(Number.isFinite(bite));if(Number.isFinite(bite)){tip.set(held.position.x+1.78*dx,held.position.y+.64,held.position.z+1.78*dz);bob.position.x=cast.target.x;bob.position.z=cast.target.z;const t=performance.now(),biting=t>=bite&&t<bite+3900;bob.position.y=lake.water+.12+Math.sin(t*(biting?.015:.002))*(biting?.16:.045);for(let i=0;i<linePoints.length;i++){const f=i/(linePoints.length-1);linePoints[i].x=tip.x*(1-f)+bob.position.x*f;linePoints[i].z=tip.z*(1-f)+bob.position.z*f;linePoints[i].y=tip.y*(1-f)+bob.position.y*f-.55*Math.sin(f*Math.PI);}B.MeshBuilder.CreateLines('cast-monofilament',{points:linePoints,instance:fishingLine},scene);}};
   world.onDisposeObservable.addOnce(()=>{for(const value of containers.values())value.then(c=>c.dispose()).catch(()=>{});});
   return updateFloat;
  }

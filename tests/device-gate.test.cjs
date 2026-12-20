@@ -29,6 +29,16 @@ test('a phone that asks for the desktop site is still caught: a touch-only scree
  assert.equal(r.kind,'phone');assert.equal(r.allow,false);
 });
 
+test('Quest Browser can load the game in mobile mode without opening the gate for Android phones with WebXR',()=>{
+ const mobile={uaMobile:true,pointerCoarse:true,anyPointerFine:false,screenShort:495};
+ const quest={...mobile,ua:'Mozilla/5.0 (X11; Linux x86_64; Quest 3) OculusBrowser/39.2 Chrome/136.0 Mobile VR',xrAvailable:true};
+ assert.equal(c(quest).kind,'headset');
+ assert.equal(c(quest).allow,true);
+ assert.equal(c({...quest,webgl:false}).reason,'no-webgl');
+ assert.equal(c({...quest,xrAvailable:false}).allow,false);
+ assert.equal(c({...mobile,ua:UA.pixel,xrAvailable:true}).allow,false);
+});
+
 test('tablets: touch-only tablets get the landing page with a "try anyway" choice; tablets with a mouse or trackpad and enough power are let in',()=>{
  for(const [ua,short,platform] of [[UA.ipadOS,820,'MacIntel'],[UA.galaxyTab,800,'Linux armv8l']]){
   const touch=c({ua,maxTouchPoints:5,pointerCoarse:true,anyPointerFine:false,screenShort:short,platform,cores:6,memory:4});

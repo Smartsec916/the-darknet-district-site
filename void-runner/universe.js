@@ -31,9 +31,9 @@
   'order-homeworld':{name:'Eden Prime',provisional:true,pad:'order-homeworld',settlement:'Haven’s Reach',settlementProvisional:true,facility:'Harvest Landing',facilityProvisional:true,orbital:'holdfast'}
  };
  Object.assign(locations,{
-  'vesper-relay':{system:'erebus',name:'Vesper Relay',type:'station',placeholder:true},
+  'vesper-relay':{system:'erebus',name:'Vesper Relay',navKind:'relay',type:'station',placeholder:true},
   'servo-orbital':{system:'sol',name:'Servo Orbital Exchange',type:'station',placeholder:true},
-  'vantor-relay':{system:'sol',name:'Vantor Relay',type:'station',placeholder:true},
+  'vantor-relay':{system:'sol',name:'Vantor Relay',navKind:'relay',type:'station',placeholder:true},
   'cinder-landing':{system:'erebus',name:'Survey Landing',surface:true,placeholder:true}
  });
  // Fixed navigation chart. World-up is +Y and chart north is +Z.

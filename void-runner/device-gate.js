@@ -12,10 +12,11 @@
  'use strict';
  const PHONE_UA=/iPhone|iPod|Windows Phone|Android.*\bMobile\b|\bMobile\b.*Firefox|BlackBerry|Opera Mini|IEMobile|webOS/i;
  const TABLET_UA=/iPad|Tablet|Silk|PlayBook|Kindle|Nexus 7|Nexus 9|SM-T|Android(?!.*\bMobile\b)/i;
+ const QUEST_UA=/\bOculusBrowser\/|\bQuest(?: [0-9]+S?| Pro)?[);]/i;
  const SHORT_SIDE_PHONE=500,SHORT_SIDE_TABLET=1100;
 
- /* env: {ua, platform, maxTouchPoints, uaMobile, pointerCoarse, anyPointerFine, screenShort, cores, memory, webgl, forced}
-    Returns {kind:'desktop'|'tablet'|'phone', allow, reason, overridable, signals}. */
+ /* env: {ua, platform, maxTouchPoints, uaMobile, pointerCoarse, anyPointerFine, screenShort, cores, memory, webgl, forced, xrAvailable}
+    Returns {kind:'desktop'|'tablet'|'phone'|'headset', allow, reason, overridable, signals}. */
  function classify(env){
   const e=Object.assign({ua:'',platform:'',maxTouchPoints:0,uaMobile:undefined,pointerCoarse:false,anyPointerFine:true,screenShort:1080,cores:8,memory:undefined,webgl:true,forced:false},env||{});
   const windows=/Windows NT/i.test(e.ua)&&!/Windows Phone/i.test(e.ua),cros=/\bCrOS\b/.test(e.ua);
@@ -23,10 +24,12 @@
   const touchOnly=!!e.pointerCoarse&&!e.anyPointerFine;
   const signals={windows,cros,ipadOS,touchOnly,phoneUA:PHONE_UA.test(e.ua),tabletUA:TABLET_UA.test(e.ua)||ipadOS,uaMobile:e.uaMobile,screenShort:e.screenShort};
   let kind='desktop';
-  if(!windows&&!cros&&(signals.phoneUA||(e.uaMobile===true&&!signals.tabletUA)||(touchOnly&&e.screenShort<=SHORT_SIDE_PHONE)))kind='phone';
+  if(e.xrAvailable&&QUEST_UA.test(e.ua)&&!/iPhone|iPod|iPad|Windows Phone/i.test(e.ua))kind='headset';
+  else if(!windows&&!cros&&(signals.phoneUA||(e.uaMobile===true&&!signals.tabletUA)||(touchOnly&&e.screenShort<=SHORT_SIDE_PHONE)))kind='phone';
   else if(!windows&&!cros&&(signals.tabletUA||(touchOnly&&e.screenShort<=SHORT_SIDE_TABLET)))kind='tablet';
   if(kind==='phone')return {kind,allow:false,reason:'phone',overridable:false,signals};
   if(!e.webgl)return {kind,allow:false,reason:'no-webgl',overridable:false,signals};
+  if(kind==='headset')return {kind,allow:true,reason:'headset',overridable:false,signals};
   if(kind==='tablet'){
    const capable=!!e.anyPointerFine&&e.cores>=4&&(e.memory===undefined||e.memory>=4);
    if(capable||e.forced)return {kind,allow:true,reason:capable?'capable-tablet':'tablet-override',overridable:false,signals};
@@ -53,7 +56,7 @@
    if(gl){const x=gl.getExtension('WEBGL_debug_renderer_info');if(x)renderer=String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)||'');const l=gl.getExtension('WEBGL_lose_context');if(l)l.loseContext();}}catch(e){webgl=false;}
   let forced=false;try{forced=root.sessionStorage.getItem('tdd-force-3d')==='1';}catch(e){/* storage blocked */}
   return {env:{ua:n.userAgent||'',platform:n.platform||'',maxTouchPoints:n.maxTouchPoints||0,uaMobile:n.userAgentData&&typeof n.userAgentData.mobile==='boolean'?n.userAgentData.mobile:undefined,
-   pointerCoarse:mm('(pointer: coarse)'),anyPointerFine:mm('(any-pointer: fine)'),screenShort:Math.min(screenRef.width||9999,screenRef.height||9999),cores:n.hardwareConcurrency||4,memory:n.deviceMemory,webgl,forced},
+   pointerCoarse:mm('(pointer: coarse)'),anyPointerFine:mm('(any-pointer: fine)'),screenShort:Math.min(screenRef.width||9999,screenRef.height||9999),cores:n.hardwareConcurrency||4,memory:n.deviceMemory,webgl,forced,xrAvailable:typeof n.xr?.isSessionSupported==='function'},
    software:/swiftshader|llvmpipe|software/i.test(renderer)};
  }
 
