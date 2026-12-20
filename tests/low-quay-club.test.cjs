@@ -106,3 +106,22 @@ test('each diner has a registered crowd model and its configured animation clip'
   assert.ok(Crowd.clips[look]?.includes(clip),look+' is missing animation '+clip);
  }
 });
+
+test('seated poses keep the diners on the cushions and clear of the curved backs',()=>{
+ // Rear reach and shoe depth from the animated meshes, relative to each rig origin.
+ const bounds={'npc-club-f':[.412,.063],'npc-club-m':[.574,.211],
+  'npc-casual-f':[.539,.179],'npc-hacker':[.499,.052],
+  'npc-cyber-pvc':[.438,.034],'npc-casual-m':[.596,.211],
+  'npc-student':[.54,.143],'npc-lookout':[.414,.04]};
+ for(const [x,z,yaw,look,clip,lift] of CL.DINERS){
+  assert.ok(lift>0&&lift<.12,look+' seat height');
+  const [rear,heel]=bounds[look];
+  if(z<360){assert.ok(z-rear>CL.SOFAS[0].z0+.41,look+' clears the lounge pillows');continue;}
+  const r=Math.min(...CL.BOOTHS.map(([bx,bz])=>Math.hypot(bx-x,bz-z)));
+  assert.ok(r+rear<1.15,look+' clears the backrest');
+  assert.ok(r+heel<.71,look+' clears the seat front');
+  const hips=r+(clip==='sit' ? .36 : .28);
+  assert.ok(hips>.79&&hips<1.04,look+' sits over the cushion');
+  assert.ok(CL.BOOTHS.some(([bx,bz])=>Math.hypot(x+r*Math.sin(yaw)-bx,z+r*Math.cos(yaw)-bz)<.001),look+' faces the table');
+ }
+});
