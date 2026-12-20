@@ -17,6 +17,8 @@
  const sets=globalThis.VoidVRSuiteEnvironments||require('./vr-suite-environments.js');
  const castle=globalThis.VoidVRCastle||require('./vr-castle-field.js');
  const roomOpts=id=>sets.known(id)?{environment:id}:{};
+ // The arcade classroom tile is a standalone visit. Explicit parties still come through the suite picker.
+ const classroomVisit=opts=>opts?.environment==='college'&&opts.companion==null&&opts.companions==null&&opts.choice==null;
  const seats={sofa:{x:-4.4,z:-1.2,yaw:.4,eye:1.1},sofa2:{x:-3.6,z:.2,yaw:Math.PI/2,eye:1.1},bed:{x:1.2,z:3.2,yaw:Math.PI/2,eye:1.08},bed2:{x:-1.2,z:3.2,yaw:-Math.PI/2,eye:1.08},armchair:{x:4.3,z:-3.4,yaw:.9,eye:1.08},balcony:{x:8.4,z:0,yaw:Math.PI/2,eye:1.6}};
  // Each companion of a party has a slot: their spot by the window, their place on the sofa (and where they walk to
  // before sitting) and the side they keep when following you. With two, you sit between them on the sofa.
@@ -27,7 +29,7 @@
    const id=opts.environment,{solids,bounds}=sets.plan(id);
    const field=sets.isCastle(id)?castle.layout(id,spot):{solids:[],interactions:[]};
    return {id:'vr-suite',name:sets.choices.find(c=>c.id===id).label,bounds,solids:solids.concat(field.solids),spawn:id==='siege-attacker'?castle.spawn.slice():id==='siege'?[0,1.7,1.7]:[-3,1.7,-3.9],yaw:id==='siege-attacker'?2.55:id==='siege'?Math.PI:.5,music:null,signs:[],
-    interactions:[...field.interactions,...(id==='college'?[spot('chalkboard','DRAW ON THE CHALKBOARD',0,4.45,2)]:[]),spot('companion','TALK',0,0,6),...(C.party(opts).length>1?[spot('companion-2','TALK',0,0,6)]:[]),
+    interactions:[...field.interactions,...(id==='college'?[spot('chalkboard','DRAW ON THE CHALKBOARD',0,4.45,2)]:[]),...(classroomVisit(opts)?[]:[spot('companion','TALK',0,0,6)]),...(C.party(opts).length>1?[spot('companion-2','TALK',0,0,6)]:[]),
      spot('sit-sofa','TAKE A SEAT',-3.8,-1.2,1.8),...(sets.hasBed(id)?[spot('sit-bed','SIT ON THE BED',1.9,3.2,1.8)]:[])]};
   }
   return {id:'vr-suite',name:'VR · PLAY IN A BEDROOM',bounds:[11,7],spawn:[-3,1.7,-3.9],yaw:.5,music:null,signs:[],
@@ -40,7 +42,7 @@
    interactions:[spot('companion','TALK',0,0,6),...(C.party(opts||{}).length>1?[spot('companion-2','TALK',0,0,6)]:[]),spot('lamp','MOOD LIGHTING',-2.8,4.2,1.8),spot('music','MUSIC',1.4,-3.9,1.8),spot('curtains','CURTAINS',5.2,-2.6,2),
     spot('sit-sofa','SIT ON THE SOFA',-3.8,-1.2,1.8),spot('sit-bed','SIT ON THE BED',1.9,3.2,1.8),spot('sit-armchair','SIT IN THE ARMCHAIR',3.8,-2.8,1.6),spot('balcony','LEAN ON THE BALCONY RAIL',8.3,0,2.2)]};}
  async function build(ctx){
-  const k=kit(ctx),B=k.B,api=ctx.api,party=C.party(ctx.opts);if(!party.length)party.push(C.resolve({choice:'f'}));
+  const k=kit(ctx),B=k.B,api=ctx.api,party=C.party(ctx.opts);if(!party.length&&!classroomVisit(ctx.opts))party.push(C.resolve({choice:'f'}));
   // Night: little sky light, a violet glow from the city through the glass, deep haze over the streets.
   k.light({clear:[.012,.008,.02],fog:[.14,.06,.16],fogDensity:.0028,sunColor:[.5,.42,.85],sunIntensity:.4,sunDir:[-1,-.35,.1],sky:[.5,.38,.62],ground:[.18,.11,.15],ambient:1,exposure:1.45,contrast:1.1,env:.3});
   const environment=ctx.opts?.environment,alternate=sets.known(environment),canRecline=!alternate||sets.hasBed(environment);
@@ -405,7 +407,7 @@
    const placement=environment==='siege-attacker'?{...slots[slot],home:[castle.spawn[0]+(slot?-1.6:1.6),castle.spawn[2]+1]}:slots[slot];
    comps.push(await companion(who,placement,slot));
   }
-  const first=comps[0];
+  const first=comps[0]||{};
   // The editor draws into this visit's Babylon texture. Reopening reads those same pixels.
   let boardDialog=null;
   function closeBoard(){boardDialog?.remove();boardDialog=null;if(mode==='vr-chalkboard')resumeWalking();}
@@ -435,7 +437,7 @@
   const dispose=()=>{boardDialog?.remove();boardDialog=null;screen.removeEventListener('click',onChoice);window.removeEventListener('keydown',onMenuKey,true);line.remove();for(const x of comps)x.dispose();for(const c2 of k._containers||[])c2.dispose();k.dispose();};
   return {useFieldTool:room.field?.fire,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},
    // The first companion greets you; a second one waves a moment later.
-   onEnter(){k.after(()=>{if(api.session&&mode==='walking')first.greet();},1200);if(comps[1])k.after(()=>{if(api.session&&mode==='walking')comps[1].gesture('greet');},2600);},
+   onEnter(){if(!comps.length)return;k.after(()=>{if(api.session&&mode==='walking')first.greet();},1200);if(comps[1])k.after(()=>{if(api.session&&mode==='walking')comps[1].gesture('greet');},2600);},
    onStand(){for(const x of comps)x.onStand();},
    interact(item){const id=item.id.slice(3);if(id==='chalkboard'){openBoard();return;}if(room.field?.interact(id))return;
     if(id.startsWith('companion')){comps[id==='companion'?0:+id.slice(10)-1]?.open();}
@@ -452,7 +454,7 @@
  const registered={id:'suite',shared:true,title:'Play in a Bedroom',status:'ready',station:1,tint:'linear-gradient(135deg,#1a0820,#ff2d96)',preview:'void-runner/assets/vr/preview-suite.jpg',
   description:'Choose a companion and an environment, from the original NeoChinatown apartment to a Roman arena. Talk, sit together, dance, or simply enjoy the room. Romance is optional and never explicit.',
   picker:{
-   destinations:sets.choices,
+   destinations:sets.choices.map(d=>d.id==='college'?{...d,launchOptions:{environment:d.id}}:d),
    // Model files are checked when the picker opens; a missing one is shown but can't be chosen. Only companions
    // offered here are checked (Una's file isn't published, so asking for it would only log a 404).
    installed:{},
@@ -477,9 +479,9 @@
      choices:()=>[{id:'apartment',label:'NeoChinatown apartment',preview:'void-runner/assets/vr/preview-suite.jpg'},...sets.choices]}],
    options:([,sel,environment])=>{const p=C.pairs.find(x=>x.id===sel),ids=p?p.companions:[sel];rememberParty(ids);return {...(ids.length>1?{companions:ids}:{companion:ids[0]}),...roomOpts(environment)};}},
   // The session's options as the hub carries them (plain short text): the companions' ids joined with ':'. fromShare turns that back into the picker's own options.
-  shareOpts:opts=>({party:C.party(opts).map(e=>e.id).join(':').slice(0,40),...roomOpts(opts?.environment)}),
-  fromShare:o=>{const ids=String(o?.party||'').split(':').filter(id=>/^[a-z0-9-]{1,24}$/.test(id)).slice(0,2);return {...(ids.length>1?{companions:ids}:{companion:ids[0]||''}),...roomOpts(o?.environment)};},
-  validate:opts=>{const all=C.list({has:m=>(globalThis.VoidCrowd?.clips[m]||[]),installed:suitePicker().installed}),party=C.party(opts);return party.length>0&&party.every(e=>C.offered(e)&&all.find(x=>x.id===e.id)?.usable);},
+  shareOpts:opts=>classroomVisit(opts)?roomOpts(opts.environment):({party:C.party(opts).map(e=>e.id).join(':').slice(0,40),...roomOpts(opts?.environment)}),
+  fromShare:o=>{if(o?.environment==='college'&&o.party==null)return roomOpts(o.environment);const ids=String(o?.party||'').split(':').filter(id=>/^[a-z0-9-]{1,24}$/.test(id)).slice(0,2);return {...(ids.length>1?{companions:ids}:{companion:ids[0]||''}),...roomOpts(o?.environment)};},
+  validate:opts=>{if(classroomVisit(opts))return true;const all=C.list({has:m=>(globalThis.VoidCrowd?.clips[m]||[]),installed:suitePicker().installed}),party=C.party(opts);return party.length>0&&party.every(e=>C.offered(e)&&all.find(x=>x.id===e.id)?.usable);},
   defaults:{mood:'rose',music:'velvet'},   // The owner, 16 Nov 2026: the companion rooms' music is sensual and electronic (the Velvet recording) unless the player picks another
   // The VR menu's settings: mood and music, then each companion's looks (outfit, hairstyle, glasses, colours) that
   // have a choice, named for the companion when two are in the room.
