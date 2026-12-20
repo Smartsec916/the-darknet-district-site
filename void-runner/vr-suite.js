@@ -14,12 +14,22 @@
  // The apartment: 12 x 10 m, the bed against the fluted wall to the north, floor-to-ceiling glass to the east with a
  // sliding door onto a balcony, the lounge to the west, the desk and shelves to the south.
  // The sofa seat is angled toward the cushion beside it, so a companion sitting there is in view.
+ const sets=globalThis.VoidVRSuiteEnvironments||require('./vr-suite-environments.js');
+ const castle=globalThis.VoidVRCastle||require('./vr-castle-field.js');
+ const roomOpts=id=>sets.known(id)?{environment:id}:{};
  const seats={sofa:{x:-4.4,z:-1.2,yaw:.4,eye:1.1},sofa2:{x:-3.6,z:.2,yaw:Math.PI/2,eye:1.1},bed:{x:1.2,z:3.2,yaw:Math.PI/2,eye:1.08},bed2:{x:-1.2,z:3.2,yaw:-Math.PI/2,eye:1.08},armchair:{x:4.3,z:-3.4,yaw:.9,eye:1.08},balcony:{x:8.4,z:0,yaw:Math.PI/2,eye:1.6}};
  // Each companion of a party has a slot: their spot by the window, their place on the sofa (and where they walk to
  // before sitting) and the side they keep when following you. With two, you sit between them on the sofa.
  const slots=[{home:[3.6,.3],sofa:{x:-4.32,z:.2,from:[-3.7,.55]},side:1},{home:[3.6,-1.5],sofa:{x:-4.32,z:-1.55,from:[-3.7,-1.95]},side:-1}];
  const pairSeat={x:-4.4,z:-.65,yaw:Math.PI/2,eye:1.1};
  function layout(opts){const wall=(id,x,z,w,d)=>({id:'vr-'+id,position:[x,1.5,z],size:[w,3,d]});
+  if(sets.known(opts?.environment)){
+   const id=opts.environment,{solids,bounds}=sets.plan(id);
+   const field=sets.isCastle(id)?castle.layout(id,spot):{solids:[],interactions:[]};
+   return {id:'vr-suite',name:sets.choices.find(c=>c.id===id).label,bounds,solids:solids.concat(field.solids),spawn:id==='siege-attacker'?castle.spawn.slice():id==='siege'?[0,1.7,1.7]:[-3,1.7,-3.9],yaw:id==='siege-attacker'?2.55:id==='siege'?Math.PI:.5,music:null,signs:[],
+    interactions:[...field.interactions,...(id==='college'?[spot('chalkboard','DRAW ON THE CHALKBOARD',0,4.45,2)]:[]),spot('companion','TALK',0,0,6),...(C.party(opts).length>1?[spot('companion-2','TALK',0,0,6)]:[]),
+     spot('sit-sofa','TAKE A SEAT',-3.8,-1.2,1.8),...(sets.hasBed(id)?[spot('sit-bed','SIT ON THE BED',1.9,3.2,1.8)]:[])]};
+  }
   return {id:'vr-suite',name:'VR · PLAY IN A BEDROOM',bounds:[11,7],spawn:[-3,1.7,-3.9],yaw:.5,music:null,signs:[],
    solids:[wall('p-cart',3.25,-4.5,.9,.6),wall('p-vanity',-5.55,2.55,.6,1.3),wall('p-sculpture',-5.2,4.2,.7,.7),wall('p-seat',7.75,-1.35,.9,1.6),wall('w-n',0,5.1,12.4,.3),wall('w-s',0,-5.1,12.4,.3),wall('w-w',-6.1,0,.3,10),wall('w-e1',6.1,-3.1,.3,3.8),wall('w-e2',6.1,3.1,.3,3.8),
     {id:'vr-rail',position:[8.95,.55,0],size:[.2,1.1,5.4]},{id:'vr-rail-n',position:[7.5,.55,2.75],size:[3,1.1,.2]},{id:'vr-rail-s',position:[7.5,.55,-2.75],size:[3,1.1,.2]},
@@ -33,7 +43,8 @@
   const k=kit(ctx),B=k.B,api=ctx.api,party=C.party(ctx.opts);if(!party.length)party.push(C.resolve({choice:'f'}));
   // Night: little sky light, a violet glow from the city through the glass, deep haze over the streets.
   k.light({clear:[.012,.008,.02],fog:[.14,.06,.16],fogDensity:.0028,sunColor:[.5,.42,.85],sunIntensity:.4,sunDir:[-1,-.35,.1],sky:[.5,.38,.62],ground:[.18,.11,.15],ambient:1,exposure:1.45,contrast:1.1,env:.3});
-  const room=await VoidVRSuiteRoom.build(k,ctx);k.every((dt,t)=>room.tick(dt,t));
+  const environment=ctx.opts?.environment,alternate=sets.known(environment),canRecline=!alternate||sets.hasBed(environment);
+  const room=alternate?await sets.build(k,ctx,environment):await VoidVRSuiteRoom.build(k,ctx);k.every((dt,t)=>room.tick(dt,t));
   const moods={warm:{label:'Warm'},rose:{label:'Rose'},night:{label:'Night'},candle:{label:'Candlelight'}};
   function mood(name){room.mood(name);k.mood=moods[name]?name:'rose';}
   mood(ctx.settings.mood||'rose');room.music(ctx.settings.music||'lounge');
@@ -295,7 +306,7 @@
     else if(i.do==='watch'){c.watch=2.5;}
     else if(c.mode!=='free')return;
     else if(i.do==='approach')approach(()=>{remark(i.pool);gesture(Math.random()<cfg.flirtatiousness?'flirt':'greet');});
-    else if(i.do==='invite'){if(talks&&!(i.kind==='recline'&&others(self).some(o=>o.c.reclining)))invite(i.kind,i.pool);}
+    else if(i.do==='invite'){if(talks&&!(i.kind==='recline'&&(!canRecline||others(self).some(o=>o.c.reclining))))invite(i.kind,i.pool);}
     else if(i.do==='activity'){
      if(i.kind==='gesture')gesture(Math.random()<.5?'idleAlt':Math.random()<cfg.flirtatiousness?'shy':'confident');
      else if(i.kind==='window')walkTo(5.1,(Math.random()-.5)*3.4,()=>{c.state='window';c.windowFor=7+Math.random()*6;turnTo(Math.PI/2);if(Math.random()<.5)k.after(()=>{if(api.session&&c.state==='window')gesture('glance');},2500);});
@@ -337,7 +348,7 @@
     const lib=self.library||[],offer=(label,ids)=>ids.some(i=>lib.includes(i))?[[label,()=>perform(ids),'Together']]:[],moves=c.dancing?[]:[...offer('Dance for me',['ac-sensual-dance-3','ac-sensual-movement-1']),...offer('Strike a pose',['ac-stand-curve-2','ac-stand-curve-3']),...offer('Relax on the floor',['ac-ground-pose-2','ac-ground-pose-3','ac-ground-pose-4'])];
     const localMoves=(self.localMotions||[]).map(id=>[String(globalThis.VoidVRCompanionStudio?.motionName(id)||'Imported motion').replace(/[<>&]/g,''),()=>perform([id]),'Imported animations']);
     const opts=far?[['Come over here',comeHere,'Together'],...together,...commands,never]:
-     [...(talks?[['Chat',chat,'Talk'],['Compliment them',compliment,'Talk'],['Flirt',flirt,'Talk']]:[]),...together,...moves,...(has('recline')&&!others(self).some(o=>o.c.reclining)?[['Lie back together',()=>recline(),'Together']]:[]),
+     [...(talks?[['Chat',chat,'Talk'],['Compliment them',compliment,'Talk'],['Flirt',flirt,'Talk']]:[]),...together,...moves,...(canRecline&&has('recline')&&!others(self).some(o=>o.c.reclining)?[['Lie back together',()=>recline(),'Together']]:[]),
       ['Hold hands',hands,'Together'],...(talks?[['Kiss',kiss,'Together'],['Relax together',relax,'Together']]:[]),...localMoves,...commands,...(talks?[['Say goodnight',goodbye,'Leave']]:[]),never];
     const opening=c.greeted?C.pick(L.chat,mem,'menu'):C.pick(L.greet,mem,'greet');c.greeted=true;ask2(self,far?C.pick(L.approach,mem,'menu-far'):opening,[...authored,...opts]);}
    const after=()=>{resumeWalking();idle();};
@@ -355,7 +366,7 @@
     const s=party2?S.side*.55:0;walkTo(walker.x+Math.sin(walker.yaw)*1.2+Math.cos(walker.yaw)*s,walker.z+Math.cos(walker.yaw)*1.2-Math.sin(walker.yaw)*s,()=>{c.dancing=true;anim.play(c.danceClip);});
     if(!asked)say(self,C.pick(L.dance,mem,'dance'),()=>{resumeWalking();anim.play(c.danceClip);});else resumeWalking();}
    // Lying back on the bed together: they stretch out on the duvet; you sit on its edge beside them.
-   function recline(){resumeWalking();walkTo(1.95,2.9,()=>{c.reclining=true;c.state='idle';c.faceTo=null;glide({x:.95,y:.5,z:3.35,yaw:-Math.PI/2},.8);c.looping=false;anim.play('recline');remark('recline');},true);api.sit({x:-.35,z:3.1,yaw:Math.PI/2+.25,eye:1.05,text:'You stretch out on the bed. The ceiling glows violet.'});}
+   function recline(){resumeWalking();walkTo(1.95,2.9,()=>{c.reclining=true;c.state='idle';c.faceTo=null;glide({x:.95,y:.5,z:3.35,yaw:-Math.PI/2},.8);c.looping=false;anim.play('recline');remark('recline');},true);api.sit({x:-.35,z:3.1,yaw:Math.PI/2+.25,eye:1.05,text:alternate?'You stretch out on the bed.':'You stretch out on the bed. The ceiling glows violet.'});}
    function hands(){c.affection++;const near=Math.hypot(walker.x-node.position.x,walker.z-node.position.z);if(!c.sitting&&near>1.3)approach(()=>gesture('interact'));else gesture('interact');say(self,C.pick(L.hands,mem,'hands'),after);}
    // A kiss is the companion's choice too: only when you've been close (sitting or dancing) and talking a while.
    function kiss(){if(!c.sitting&&!c.dancing&&!c.reclining)return say(self,C.pick(L.notNow,mem,'notNow'));if(c.affection<3)return say(self,C.pick(L.notYet,mem,'notYet'));
@@ -390,14 +401,43 @@
     follow:followMe,stay:stayHere,goBack,
     dispose(){k.scene.onAfterAnimationsObservable.remove(lookObserver);k.scene.onAfterAnimationsObservable.remove(lifeObserver);k.scene.onBeforeAnimationsObservable.remove(lifeUndo);node.dispose(false,false);for(const t of Object.values(loaded))t.then(x=>x.dispose(),()=>{});}});
    return self;}
-  for(const [slot,who] of party.entries())comps.push(await companion(who,slots[slot],slot));
+  for(const [slot,who] of party.entries()){
+   const placement=environment==='siege-attacker'?{...slots[slot],home:[castle.spawn[0]+(slot?-1.6:1.6),castle.spawn[2]+1]}:slots[slot];
+   comps.push(await companion(who,placement,slot));
+  }
   const first=comps[0];
-  const dispose=()=>{screen.removeEventListener('click',onChoice);window.removeEventListener('keydown',onMenuKey,true);line.remove();for(const x of comps)x.dispose();for(const c2 of k._containers||[])c2.dispose();k.dispose();};
-  return {tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>k.overlayFn(g,W,H),
+  // The editor draws into this visit's Babylon texture. Reopening reads those same pixels.
+  let boardDialog=null;
+  function closeBoard(){boardDialog?.remove();boardDialog=null;if(mode==='vr-chalkboard')resumeWalking();}
+  function openBoard(){
+   if(boardDialog||!room.lessonTexture)return;
+   const texture=room.lessonTexture,ink=texture.getContext(),dialog=document.createElement('dialog');
+   dialog.id='vr-chalkboard';dialog.setAttribute('aria-label','Classroom chalkboard');
+   dialog.innerHTML='<h2>Classroom chalkboard</h2><p>Drag to draw. Your chalk marks last until you leave the classroom.</p><canvas aria-label="Drawing surface"></canvas><button type="button" autofocus>Done</button>';
+   const pad=dialog.querySelector('canvas'),view=pad.getContext('2d');pad.width=ink.canvas.width;pad.height=ink.canvas.height;
+   view.drawImage(ink.canvas,0,0);
+   let pointer=null,previous=null;
+   function point(e){const bounds=pad.getBoundingClientRect();return [(e.clientX-bounds.left)*pad.width/bounds.width,(e.clientY-bounds.top)*pad.height/bounds.height];}
+   function mark(e){
+    const [x,y]=point(e);ink.strokeStyle=ink.fillStyle='#f4efdc';ink.lineWidth=4;ink.lineCap='round';
+    ink.beginPath();if(previous){ink.moveTo(...previous);ink.lineTo(x,y);ink.stroke();}else{ink.arc(x,y,2,0,2*Math.PI);ink.fill();}
+    previous=[x,y];view.drawImage(ink.canvas,0,0);texture.update();
+   }
+   pad.onpointerdown=e=>{if(pointer!==null||e.button!==0)return;e.preventDefault();pointer=e.pointerId;pad.setPointerCapture(pointer);mark(e);};
+   pad.onpointermove=e=>{if(pointer===e.pointerId)mark(e);};
+   pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===pointer){pointer=null;previous=null;}};
+   dialog.querySelector('button').onclick=closeBoard;
+   dialog.oncancel=e=>{e.preventDefault();closeBoard();};
+   boardDialog=dialog;mode='vr-chalkboard';clearInput();walkingKeys.clear();document.exitPointerLock?.();
+   document.body.append(dialog);dialog.showModal();
+  }
+
+  const dispose=()=>{boardDialog?.remove();boardDialog=null;screen.removeEventListener('click',onChoice);window.removeEventListener('keydown',onMenuKey,true);line.remove();for(const x of comps)x.dispose();for(const c2 of k._containers||[])c2.dispose();k.dispose();};
+  return {useFieldTool:room.field?.fire,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},
    // The first companion greets you; a second one waves a moment later.
    onEnter(){k.after(()=>{if(api.session&&mode==='walking')first.greet();},1200);if(comps[1])k.after(()=>{if(api.session&&mode==='walking')comps[1].gesture('greet');},2600);},
    onStand(){for(const x of comps)x.onStand();},
-   interact(item){const id=item.id.slice(3);
+   interact(item){const id=item.id.slice(3);if(id==='chalkboard'){openBoard();return;}if(room.field?.interact(id))return;
     if(id.startsWith('companion')){comps[id==='companion'?0:+id.slice(10)-1]?.open();}
     else if(id==='lamp'){const order=Object.keys(moods),next=order[(order.indexOf(k.mood)+1)%order.length];mood(next);api.session.settings.mood=next;announce('Lighting: '+moods[next].label+'.');}
     else if(id==='music'){const order=['off','lounge','velvet','midnight'],next=order[(order.indexOf(api.session.settings.music||'off')+1)%order.length];api.setPad(next);room.music(next);api.session.settings.music=next;announce('Music: '+(next==='off'?'off':next)+'.');}
@@ -410,8 +450,9 @@
  // Offered in the VR arcade and shareable as a public or private session (owner's decision, 2026-11-12). What is shared is which companions are in the room and
  // where each player stands; every player's game runs the companions itself, so what a companion is doing at a given moment can differ between players.
  const registered={id:'suite',shared:true,title:'Play in a Bedroom',status:'ready',station:1,tint:'linear-gradient(135deg,#1a0820,#ff2d96)',preview:'void-runner/assets/vr/preview-suite.jpg',
-  description:'A private apartment high above NeoChinatown at night, with an adult companion of your choice. Talk, sit together, dance, or simply enjoy the room. Romance is optional and never explicit.',
+  description:'Choose a companion and an environment, from the original NeoChinatown apartment to a Roman arena. Talk, sit together, dance, or simply enjoy the room. Romance is optional and never explicit.',
   picker:{
+   destinations:sets.choices,
    // Model files are checked when the picker opens; a missing one is shown but can't be chosen. Only companions
    // offered here are checked (Una's file isn't published, so asking for it would only log a 404).
    installed:{},
@@ -431,11 +472,13 @@
       return [...one,...two];},
      // The last choice is remembered and picked again (where it can still be chosen here).
      initial([sex]){const ids=lastParty(),id=C.pairs.find(p=>p.companions.join()===ids.join())?.id||(ids.length===1?ids[0]:null);
-      return id&&this.choices([sex]).some(c=>c.id===id&&c.usable!==false)?id:null;}}],
-   options:([,sel])=>{const p=C.pairs.find(x=>x.id===sel),ids=p?p.companions:[sel];rememberParty(ids);return ids.length>1?{companions:ids}:{companion:ids[0]};}},
+      return id&&this.choices([sex]).some(c=>c.id===id&&c.usable!==false)?id:null;}},
+    {title:'ENVIRONMENT',prompt:'Where would you like to meet?',initial:()=>'apartment',confirmLabel:'ENTER ENVIRONMENT',
+     choices:()=>[{id:'apartment',label:'NeoChinatown apartment',preview:'void-runner/assets/vr/preview-suite.jpg'},...sets.choices]}],
+   options:([,sel,environment])=>{const p=C.pairs.find(x=>x.id===sel),ids=p?p.companions:[sel];rememberParty(ids);return {...(ids.length>1?{companions:ids}:{companion:ids[0]}),...roomOpts(environment)};}},
   // The session's options as the hub carries them (plain short text): the companions' ids joined with ':'. fromShare turns that back into the picker's own options.
-  shareOpts:opts=>({party:C.party(opts).map(e=>e.id).join(':').slice(0,40)}),
-  fromShare:o=>{const ids=String(o?.party||'').split(':').filter(id=>/^[a-z0-9-]{1,24}$/.test(id)).slice(0,2);return ids.length>1?{companions:ids}:{companion:ids[0]||''};},
+  shareOpts:opts=>({party:C.party(opts).map(e=>e.id).join(':').slice(0,40),...roomOpts(opts?.environment)}),
+  fromShare:o=>{const ids=String(o?.party||'').split(':').filter(id=>/^[a-z0-9-]{1,24}$/.test(id)).slice(0,2);return {...(ids.length>1?{companions:ids}:{companion:ids[0]||''}),...roomOpts(o?.environment)};},
   validate:opts=>{const all=C.list({has:m=>(globalThis.VoidCrowd?.clips[m]||[]),installed:suitePicker().installed}),party=C.party(opts);return party.length>0&&party.every(e=>C.offered(e)&&all.find(x=>x.id===e.id)?.usable);},
   defaults:{mood:'rose',music:'velvet'},   // The owner, 16 Nov 2026: the companion rooms' music is sensual and electronic (the Velvet recording) unless the player picks another
   // The VR menu's settings: mood and music, then each companion's looks (outfit, hairstyle, glasses, colours) that

@@ -45,3 +45,42 @@ test('the bedroom geometry builds outward-facing boxes and draped cloth',()=>{
    for(let t=0;t<d.i.length;t+=3){const [a,b,c]=[d.i[t]*3,d.i[t+1]*3,d.i[t+2]*3],P=d.p,N=d.n,u=[P[a]-P[b],P[a+1]-P[b+1],P[a+2]-P[b+2]],v=[P[c]-P[b],P[c+1]-P[b+1],P[c+2]-P[b+2]];
     const f=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];assert.ok(f[0]*(N[a]+N[b]+N[c])+f[1]*(N[a+1]+N[b+1]+N[c+1])+f[2]*(N[a+2]+N[b+2]+N[c+2])>=-1e-9);}}
 });
+
+test('companion environments share their picker selection and keep furniture and adjoining rooms reachable',()=>{
+ const suite=registered.find(e=>e.id==='suite'),rooms=suite.picker.steps[2].choices([]);
+ assert.equal(rooms.length,9);
+ for(const room of rooms.slice(1)){
+  const opts=suite.picker.options(['female','ava+eva',room.id]),L=suite.layout(opts);
+  assert.deepEqual(suite.fromShare(suite.shareOpts(opts)),opts);
+  assert.ok(require('node:fs').existsSync(room.preview));
+  const cells=reachable(L);
+  for(const [x,z] of [[-3,-3.9],[3.6,.3],[3.6,-1.5],[-3.7,.55],[-3.7,-1.95]]){
+   assert.ok(!E.blocked(x,z,L),room.id+' open at '+[x,z]);
+  }
+  for(const i of L.interactions)assert.ok(cells.some(([x,z])=>Math.hypot(x-i.position[0],z-i.position[2])<=i.range),room.id+' '+i.label);
+  if(['college','future'].includes(room.id))assert.ok(cells.some(([x,z])=>x>7&&z>1),room.id+' adjoining room');
+  assert.equal(L.interactions.some(i=>i.id==='vr-sit-bed'),['future','chamber','studio'].includes(room.id));
+ }
+ assert.deepEqual(suite.fromShare({party:'ava',environment:'missing'}),{companion:'ava'});
+});
+
+test('expanded castle grounds hide the attacking party and give each side its field equipment',()=>{
+ const suite=registered.find(e=>e.id==='suite');
+ const A=suite.layout({environment:'siege-attacker'}),D=suite.layout({environment:'siege'});
+ assert.deepEqual(A.bounds,[35,38]);
+ for(const L of [A,D]){
+  assert.equal(E.blocked(L.spawn[0],L.spawn[2],L),false);
+  assert.ok(E.blocked(0,-5.45,L),'gate starts shut');
+  for(const id of ['sword','shield','bow','arrows','catapult'])assert.ok(L.interactions.some(s=>s.id==='vr-castle-'+id));
+  for(const id of ['ram','tower-0','tower-1'])assert.equal(L.interactions.some(s=>s.id==='vr-castle-'+id),L===A);
+ }
+ const rocks=A.solids.filter(s=>s.id.startsWith('castle-rock-'));
+ for(const [tx,tz] of [[A.spawn[0],A.spawn[2]],[A.spawn[0]-1.6,A.spawn[2]+1],[A.spawn[0]+1.6,A.spawn[2]+1]]){
+  let hidden=false;
+  for(let i=0;i<=100;i++){
+   const x=D.spawn[0]+(tx-D.spawn[0])*i/100,z=D.spawn[2]+(tz-D.spawn[2])*i/100;
+   if(rocks.some(r=>Math.abs(x-r.position[0])<r.size[0]/2&&Math.abs(z-r.position[2])<r.size[2]/2&&r.size[1]>2))hidden=true;
+  }
+  assert.ok(hidden,'continuous rock cover between starts');
+ }
+});
