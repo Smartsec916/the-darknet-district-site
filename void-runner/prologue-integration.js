@@ -136,7 +136,7 @@ function groundAction(action){if(mode!=='walking'||globalThis.VoidInputState?.cu
 }
 groundControls.addEventListener('click',e=>groundAction(e.target.dataset.ground));
 addEventListener('keydown',e=>{if(mode!=='walking'||VoidInputState.current.shortcuts!=='game'||e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const a={KeyI:'inventory',Digit1:'draw',KeyH:'draw',KeyR:'reload',Space:'jump'}[e.code];if(a){e.preventDefault();groundAction(a);}});
-function groundPointerButton(e){if(mode!=='walking')return;if(e.button===2){groundState.aim=false;groundAction('aim');}else if(e.button===0&&groundState.drawn)groundAction('fire');}
+function groundPointerButton(e){if(mode!=='walking')return;if(e.button===2){groundState.aim=false;groundAction('aim');}else if(e.button===0&&(groundState.drawn||globalThis.VoidVR?.session?.world?.useFieldTool))groundAction('fire');}
 // Mouse pointerdown only fires for the first pressed button; mousedown also fires while right-click aim is held.
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')groundPointerButton(e);});
 canvas.addEventListener('mousedown',groundPointerButton);

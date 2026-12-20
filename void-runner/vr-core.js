@@ -106,7 +106,7 @@
   shareNote='';return launch(exp.id,opts,{joined:s});}
  // Experiences marked listed:false (the Combat Simulator, for now) keep their code but are not offered.
  const listed=()=>order.map(id=>registry.get(id)).filter(e=>e.listed!==false);
- function renderMenu(){if(!menu)return;const exps=listed();
+ function renderMenu(){if(!menu)return;const exps=listed().flatMap(e=>[e,...(e.picker?.destinations||[]).map(d=>({...e,id:e.id+':'+d.id,title:d.label,description:d.description,preview:d.preview}))]);
   if(menuPage.view==='pick')return renderPicker();
   if(menuPage.view==='list')menu.innerHTML='<div class="vr-head"><b>DARKNET DISTRICT · VR ARCADE</b><span>Choose a simulation. Nothing inside counts out here: no credits, ammunition or injuries carry over.</span><button type="button" data-vr="close">CLOSE · ESC</button></div>'+shareBar()+'<div class="vr-grid">'+
    exps.map(e=>'<article class="vr-card'+(e.status!=='ready'?' vr-soon':'')+'">'+(e.preview?'<img alt="" src="'+esc(e.preview)+'">':'<div class="vr-preview" style="background:'+esc(e.tint||'#0b2a31')+'"></div>')+'<h2>'+esc(e.title)+'</h2><p>'+esc(e.description)+'</p>'+
@@ -119,19 +119,20 @@
  // from the experience; a final step is chosen, then confirmed. Unusable choices show why and can't be picked.
  // A choice with `previews` shows them side by side (a gallery, a room for two); with initial() a final step starts
  // from the last choice.
- function renderPicker(){const e=registry.get(menuPage.id),steps=e.picker.steps,i=menuPage.step,step=steps[i],last=i===steps.length-1,choices=step.choices(menuPage.picks);
-  if(last&&menuPage.selected===null&&step.initial)menuPage.selected=step.initial(menuPage.picks)||'';
+ function lastPickerStep(e){return e.picker.steps.length-(menuPage.destination?2:1);}
+ function renderPicker(){const e=registry.get(menuPage.id),steps=e.picker.steps,i=menuPage.step,step=steps[i],last=i===lastPickerStep(e),choices=step.choices(menuPage.picks);
+  if(menuPage.selected===null&&step.initial)menuPage.selected=step.initial(menuPage.picks)||'';
   const picked=[].concat(menuPage.selected||[]).filter(id=>choices.some(c=>c.id===id&&c.usable!==false)),sel=picked.length?picked:null,on=id=>picked.includes(id);
-  const card=c=>'<article class="vr-card vr-choice'+(c.usable===false?' vr-soon':'')+(last&&on(c.id)?' vr-selected':'')+'" data-choice="'+esc(c.id)+'">'+
+  const card=c=>'<article class="vr-card vr-choice'+(c.usable===false?' vr-soon':'')+(on(c.id)?' vr-selected':'')+'" data-choice="'+esc(c.id)+'">'+
    (c.previews?.length?'<div class="vr-preview vr-mosaic" style="background:'+esc(c.tint||'#0b2a31')+'">'+c.previews.map(p=>'<img alt="" src="'+esc(p)+'" onerror="this.remove()">').join('')+'</div>':
     c.preview?'<img alt="" src="'+esc(c.preview)+'" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'vr-preview\'}))">':'<div class="vr-preview" style="background:'+esc(c.tint||'#0b2a31')+'"></div>')+
-   '<h2>'+esc(c.label)+(last&&on(c.id)?' <span class="vr-check">✓ SELECTED</span>':'')+'</h2><p>'+esc(c.description||'')+'</p>'+
+   '<h2>'+esc(c.label)+(on(c.id)?' <span class="vr-check">✓ SELECTED</span>':'')+'</h2><p>'+esc(c.description||'')+'</p>'+
    (c.usable===false?'<p class="vr-tag">'+esc(c.reason||'Not available.')+'</p>':'<button type="button" data-vr="choose:'+esc(c.id)+'">'+(last?(on(c.id)?'SELECTED':'SELECT'):'NEXT →')+'</button>')+'</article>';
-  menu.innerHTML='<div class="vr-head"><b>'+esc(e.title.toUpperCase())+' · '+esc(step.title||'')+'</b><span>'+esc(step.prompt)+'</span><button type="button" data-vr="back">← BACK</button></div>'+
+  menu.innerHTML='<div class="vr-head"><b>'+esc((menuPage.destination?.label||e.title).toUpperCase())+' · '+esc(step.title||'')+'</b><span>'+esc(step.prompt)+'</span><button type="button" data-vr="back">← BACK</button></div>'+
    (choices.length?'<div class="vr-grid">'+choices.map(card).join('')+'</div>':'<p class="vr-empty">No companions are available in this category yet.</p>')+
-   (last?'<div class="vr-confirm"><button type="button" data-vr="confirm"'+(sel?'':' disabled')+'>'+(sel?'ENTER VR WITH '+esc(picked.map(id=>(choices.find(c=>c.id===id)||{}).label||'').join(' & ')).toUpperCase()+' →':'SELECT A COMPANION')+'</button></div>':'');
-  (menu.querySelector('[data-vr="confirm"]:not([disabled])')||menu.querySelector('[data-vr^="choose:"]')||menu.querySelector('button'))?.focus();}
- function openPicker(e){menuPage={view:'pick',id:e.id,step:0,picks:[],selected:null};renderMenu();Promise.resolve(e.picker.prepare?.()).then(()=>{if(menu&&menuPage.view==='pick')renderMenu();});}
+   (last?'<div class="vr-confirm"><button type="button" data-vr="confirm"'+(sel?'':' disabled')+'>'+(sel?(step.confirmLabel?esc(step.confirmLabel)+' · ':'ENTER VR WITH ')+esc(picked.map(id=>(choices.find(c=>c.id===id)||{}).label||'').join(' & ')).toUpperCase()+' →':'SELECT A COMPANION')+'</button></div>':'');
+  (menu.querySelector('[data-vr="confirm"]:not([disabled])')||menu.querySelector('.vr-selected button')||menu.querySelector('[data-vr^="choose:"]')||menu.querySelector('button'))?.focus();}
+ function openPicker(e,destination=null){menuPage={view:'pick',id:e.id,destination,step:0,picks:[],selected:null};renderMenu();Promise.resolve(e.picker.prepare?.()).then(()=>{if(menu&&menuPage.view==='pick')renderMenu();});}
  function closeMenu(){if(!menu)return;menu.remove();menu=null;menuPage={view:'list'};if(mode==='vr-menu')resumeWalking();}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-vr]');if(!b)return;const a=b.dataset.vr;e.stopPropagation();
   if(a==='close')return closeMenu();
@@ -140,10 +141,12 @@
   if(a==='code'){const v=(menu?.querySelector('#vr-code')?.value||'').trim();if(v)joinShared({code:v});return;}
   if(a==='quick'){RP()?.vrList().then(list=>{const s=(list||[]).find(x=>x.count<x.cap&&registry.get(x.exp)?.shared&&registry.get(x.exp).status==='ready');if(s)joinShared({id:s.id});else{shareNote='No public session is open. Choose PUBLIC SESSION and launch one: others can then join you.';renderMenu();}});return;}
   if(a==='back'){if(menuPage.view==='pick'&&menuPage.step>0){menuPage.step--;menuPage.picks.pop();menuPage.selected=null;}else menuPage={view:'list'};return renderMenu();}
-  if(a.startsWith('pick:')){const exp=registry.get(a.slice(5));if(!exp||exp.listed===false)return;if(exp.picker)return openPicker(exp);if(exp.options){menuPage={view:'options',id:exp.id};return renderMenu();}return launch(exp.id,{});}
+  if(a.startsWith('pick:')){const [,expId,roomId]=a.split(':');const exp=registry.get(expId);if(!exp||exp.listed===false)return;
+   const destination=exp.picker?.destinations?.find(d=>d.id===roomId);if(roomId&&!destination)return;
+   if(exp.picker)return openPicker(exp,destination);if(exp.options){menuPage={view:'options',id:exp.id};return renderMenu();}return launch(exp.id,{});}
   if(a.startsWith('choose:')&&menuPage.view==='pick'){const id=a.slice(7),e=registry.get(menuPage.id),step=e.picker.steps[menuPage.step],c=step.choices(menuPage.picks).find(x=>x.id===id);if(!c||c.usable===false)return;
-   if(menuPage.step<e.picker.steps.length-1){menuPage.picks.push(id);menuPage.step++;menuPage.selected=null;}else menuPage.selected=step.select?step.select(menuPage.selected,id):id;return renderMenu();}
-  if(a==='confirm'&&menuPage.view==='pick'&&[].concat(menuPage.selected||[]).length){const e=registry.get(menuPage.id);return launch(e.id,e.picker.options([...menuPage.picks,menuPage.selected]));}
+   if(menuPage.step<lastPickerStep(e)){menuPage.picks.push(id);menuPage.step++;menuPage.selected=null;}else menuPage.selected=step.select?step.select(menuPage.selected,id):id;return renderMenu();}
+  if(a==='confirm'&&menuPage.view==='pick'&&[].concat(menuPage.selected||[]).length){const e=registry.get(menuPage.id);const picks=[...menuPage.picks,menuPage.selected];if(menuPage.destination)picks.push(menuPage.destination.id);return launch(e.id,e.picker.options(picks));}
   if(a.startsWith('launch:')){const [,id,choice]=a.split(':');return launch(id,{choice});}
   if(a==='exit')return exit();if(a==='resume')return closePause();
   if(a.startsWith('opt:')){const [,key,val]=a.split(':');session?.world?.setOption?.(key,val);session.settings[key]=val;return renderPause();}},true);
@@ -202,13 +205,14 @@
    '<div class="vr-setting"><button type="button" class="vr-exit" data-vr="exit">EXIT VR → BACK TO THE TERMINAL</button></div>';pauseMenu.querySelector('button')?.focus();}
  function closePause(silent){if(!pauseMenu)return;pauseMenu.remove();pauseMenu=null;if(!silent&&session)resumeWalking();}
  // Esc in a simulation releases the mouse; the browser's release opens the VR menu instead of the game menu.
- const vrGameMenu=openGameMenu;openGameMenu=function(...a){if(session&&!busy){if(performance.now()-lastToggle>=150){lastToggle=performance.now();openPause();}return;}return vrGameMenu.apply(this,a);};
+ const vrGameMenu=openGameMenu;openGameMenu=function(...a){if(mode==='vr-chalkboard')return;if(session&&!busy){if(performance.now()-lastToggle>=150){lastToggle=performance.now();openPause();}return;}return vrGameMenu.apply(this,a);};
  addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.code==='Escape'&&document.querySelector('#vr-chalkboard[open]')){e.preventDefault();e.stopImmediatePropagation();document.querySelector('#vr-chalkboard button').click();return;}
   if(menu&&e.code==='Escape'){e.preventDefault();e.stopPropagation();return menuPage.view==='list'?closeMenu():(menuPage={view:'list'},renderMenu());}
   if(!session)return;
   if(e.code==='Backspace'&&!busy){e.preventDefault();e.stopPropagation();return exit();}
   // One press, one toggle (a key press can reach here twice: directly and through the game menu's Esc handling).
-  if(e.code==='Escape'){e.preventDefault();e.stopPropagation();if(performance.now()-lastToggle<150)return;lastToggle=performance.now();return pauseMenu?closePause():openPause();}
+  if(e.code==='Escape'&&mode!=='vr-chalkboard'){e.preventDefault();e.stopPropagation();if(performance.now()-lastToggle<150)return;lastToggle=performance.now();return pauseMenu?closePause():openPause();}
  },true);
  // A world's own overlay (the range's scoreboard), drawn over the view.
  const vrDraw=draw;draw=function(){vrDraw();if(session&&!busy&&['walking','vr-seated'].includes(mode))try{session.world?.overlay?.(ctx,W,H);}catch{}};
@@ -218,6 +222,7 @@
   if(session){trackedWalkWaypoint=null;if(mode==='walking')session.world?.update?.(dt);}};
  // Pistol inside a simulation: simulated ammunition, never the real magazine, and the world decides what was hit.
  const realPistol=pistolAction;pistolAction=function(action){if(!session)return realPistol.apply(this,arguments);
+  if(session.world?.useFieldTool){if(action==='fire'&&!busy&&mode==='walking')session.world.useFieldTool();return;}
   const before=session.ammo.ammo;realPistol(action,session.ammo,{ammunitionChanged(){},mark(){}});
   if(action==='fire'&&session.ammo.ammo<before){const dir={x:Math.sin(walker.yaw)*Math.cos(walker.pitch),y:-Math.sin(walker.pitch),z:Math.cos(walker.yaw)*Math.cos(walker.pitch)};session.world?.onFire?.({x:walker.x,y:walker.y,z:walker.z},dir);sfx(880,.12,'square',.05);}};
  const realReload=finishPistolReload;finishPistolReload=function(){if(!session)return realReload.apply(this,arguments);return realReload(session.ammo,{ammunitionChanged(){},mark(){}});};
