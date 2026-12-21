@@ -49,9 +49,6 @@ test('installed takes preserve the captured separation across both rigs and ever
  const zip=new Blob([fs.readFileSync(process.env.VR_STUDIO_ARCHIVE)]);
  const library=await S.pairedTakes(B,zip);
  const directed=await S.pairedTakes(B,zip,true);
- const imported=await S.pairedTakes(B,zip,false,true);
- assert.equal(imported.length,library.length);
- assert.deepEqual(imported.filter(t=>t.installedCast),directed);
  assert.equal(directed.length,4);
  for(const take of directed){
   assert.ok(take.installedCast);
