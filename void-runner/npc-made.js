@@ -792,17 +792,31 @@
   function stageVisibleArrival(owner,rendererAttest){
    const id=owner?.actor;
    if(typeof id!=='string'||!id||typeof rendererAttest!=='function'||!ownedDriver||!sourceLedger||!destinationRegistry||
-    !Number.isSafeInteger(sourceGeneration)||sourceGeneration<1||stagingVisibleArrivals.has(id)||stagedVisibleArrivals.has(id)||publishedVisibleArrivals.has(id))return null;
+    stagingVisibleArrivals.has(id)||stagedVisibleArrivals.has(id)||publishedVisibleArrivals.has(id))return null;
    stagingVisibleArrivals.add(id);
    let record=null,success=false;
    try{
+    // Mount permission and retained itinerary generation are distinct.
+    // Never let a previously staged clone borrow a replacement grant.
+    const early=Number.isSafeInteger(sourceGeneration)&&sourceGeneration>0;
+    const read=typeof readCompletedMountGeneration==='function'?readCompletedMountGeneration:null;
+    const generation=early?sourceGeneration:read?.();
+    if(!Number.isSafeInteger(generation)||generation<1)return null;
+    let revoked=false;
+    const grantCurrent=()=>{
+     if(early)return true;
+     if(revoked)return false;
+     try{if(read()===generation)return true;}catch{}
+     revoked=true;return false;
+    };
+    if(!grantCurrent())return null;
     const c=chars()[id],district=root.VoidBabylon?.district,g=district?.gates,C=root.VoidLiveContent,X=NPX();
-    const same=(expected=owner,retained=owner)=>gateSourcePolicy()===ownedDriver&&root.VoidBabylon?.district===district&&district?.gates===g&&
+    const same=(expected=owner,retained=owner)=>grantCurrent()&&gateSourcePolicy()===ownedDriver&&root.VoidBabylon?.district===district&&district?.gates===g&&
      g?.quarter===where.quarter&&root.VoidLiveContent===C&&NPX()===X&&scene.isDisposed===false&&
      owner.account===mountedAccount&&owner.session===mountedSession&&owner.quarter===where.quarter&&
      Number.isSafeInteger(owner.leg)&&owner.leg>0&&Number.isFinite(owner.x)&&Number.isFinite(owner.z)&&
      sourceLedger.read(mountedAccount,id)===expected&&destinationRegistry.retainedOwner(id)===retained&&
-     !people.has(id)&&!sourceSuppressed(id)&&c&&chars()[id]===c&&present(id)&&!atHome(c)&&!convo();
+     !people.has(id)&&!sourceSuppressed(id)&&c&&chars()[id]===c&&present(id)&&!atHome(c)&&!convo()&&grantCurrent();
     const projectedPlan=(expected=owner,retained=owner)=>{
      if(!same(expected,retained))return null;
      const P=C?.scheduledTravelPlan?.(id),projected=X?.scheduledScenePlan?.(id,P,HERE);
@@ -821,7 +835,7 @@
      rendererAttest(expected,candidate,enabled)===true&&eligible(expected,retained)&&
      (!candidate||candidate.identity.getScene?.()===scene&&candidate.identity.isDisposed?.()===false&&
       candidate.identity.isEnabled?.()===enabled&&candidate.identity.position.x===owner.x&&candidate.identity.position.z===owner.z&&
-      candidate.identity.position.y===record.person.y);
+      candidate.identity.position.y===record.person.y)&&grantCurrent();
     if(!current(null)||modelOf(c.model)?.clips?.includes('idle')!==true)return null;
     if(!has(c.model)){ask(c.model);return null;}
     if(!current(null))return null;

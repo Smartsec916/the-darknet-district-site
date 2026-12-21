@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'..','void-runner/npc-made.js'),'utf8');
-function fixture({nativeScene=null,makeNode=null}={}){
+function fixture({nativeScene=null,makeNode=null,sourceGeneration=5,readCompletedMountGeneration=null}={}){
  const a=source.indexOf('  const stagedVisibleArrivals=new Map()'),b=source.indexOf('  function sync()',a);
  assert.ok(a>=0&&b>a);
  const scene=nativeScene||{isDisposed:false},session={},owner=Object.freeze({actor:'monk',account:'pilot',session,generation:4,leg:1,quarter:'avenue',x:10,z:20}),gates={quarter:'avenue'};
@@ -22,7 +22,7 @@ function fixture({nativeScene=null,makeNode=null}={}){
   const n={metadata:{},position:{set(x,y,z){Object.assign(this,{x,y,z});}},rotation:{},
   getChildMeshes:()=>[mesh],getScene:()=>scene,isEnabled:()=>enabled,setEnabled:v=>{if(!v&&disableFails)throw Error('renderer disable failed');enabled=v;if(v)enableHook();},isDisposed:()=>dead,
   dispose(){if(!disposeFails)dead=true;}};nodes.push(n);cloneHook();return n;}};
- const args={root,scene,parent:{},cfg:{blend:.1},where:{scene:'street',quarter:'avenue'},sourceGeneration:5,ownedDriver:driver,
+ const args={root,scene,parent:{},cfg:{blend:.1},where:{scene:'street',quarter:'avenue'},sourceGeneration,readCompletedMountGeneration,ownedDriver:driver,
   sourceLedger:{read:()=>row,releaseDisposedRebound:o=>{if(o!==row||!o.identity.isDisposed())return false;row=null;released++;return true;}},
   destinationRegistry:{retainedOwner:()=>retained,adoptVisibleArrival:(o,c,valid)=>{adoptions++;if(o!==row||o!==retained||!valid()||pending)return null;row=Object.freeze({...o,identity:c.identity,controller:c.controller});retained=null;adoptHook();return row;}},mountedAccount:'pilot',mountedSession:session,people,retired,HERE:here,SEAT_BACK_STREET:.1,
   chars:()=>({monk:character}),NPX:()=>X,gateSourcePolicy:()=>active?driver:null,sourceSuppressed:()=>false,present:()=>true,atHome:()=>false,convo:()=>false,
@@ -359,4 +359,39 @@ test('replacement completed mount cannot adopt a clone staged under the old gran
   assert.equal(s.adopt(),null);assert.equal(f.adoptions(),0);assert.equal(f.row(),f.owner);
   assert.equal(s.discard(),true);assert.equal(s.candidate.identity.isDisposed(),true);assert.equal(f.people.size,0);
  }finally{(next||m).pair.dispose();}
+});
+
+test('late grant stages and publishes exact owner without changing itinerary generation',()=>{
+ const f=fixture({sourceGeneration:null,readCompletedMountGeneration:()=>9});
+ const s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);
+ assert.equal(s.candidate.generation,4);
+ const next=s.adopt();assert.ok(next);assert.equal(next.generation,4);
+ assert.equal(s.publish(),next);assert.equal(f.people.size,1);
+});
+test('late arrival without a positive grant fails before allocation',()=>{
+ for(const read of [null,()=>null,()=>0,()=>{throw Error('revoked');}]){
+  const f=fixture({sourceGeneration:null,readCompletedMountGeneration:read});
+  assert.equal(f.stageVisibleArrival(f.owner,()=>true),null);
+  assert.equal(f.clones(),0);assert.equal(f.adoptions(),0);
+ }
+});
+test('replacement mount during clone preparation never stages that clone',()=>{
+ let generation=9;const f=fixture({sourceGeneration:null,readCompletedMountGeneration:()=>generation});
+ f.onClone(()=>{generation=10;});
+ assert.equal(f.stageVisibleArrival(f.owner,()=>true),null);
+ assert.ok(f.nodes[0]);assert.equal(f.nodes[0].isDisposed(),true);assert.equal(f.people.size,0);assert.equal(f.row(),f.owner);
+});
+test('observed replacement permanently denies adoption even if old grant is returned',()=>{
+ let generation=9;const f=fixture({sourceGeneration:null,readCompletedMountGeneration:()=>generation});
+ const s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);
+ generation=10;assert.equal(s.current(),false);
+ generation=9;assert.equal(s.adopt(),null);assert.equal(f.adoptions(),0);
+ assert.equal(s.discard(),true);assert.equal(f.row(),f.owner);
+});
+test('late grant revocation during enable rolls back exact adopted actor',()=>{
+ let generation=9;const f=fixture({sourceGeneration:null,readCompletedMountGeneration:()=>generation});
+ const s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);assert.ok(s.adopt());
+ f.onEnable(()=>{generation=null;});
+ assert.equal(s.publish(),null);assert.equal(f.people.size,0);
+ assert.equal(s.candidate.identity.isDisposed(),true);assert.equal(f.row(),null);assert.equal(f.released(),1);
 });
