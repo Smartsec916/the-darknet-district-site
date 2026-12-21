@@ -151,6 +151,7 @@
   if(m.t==='welcome'){serverClock={local:performance.now(),server:Number.isFinite(m.serverTime)?m.serverTime:Date.now()};renewFor=null;diag.joins++;emitChat({t:'chat-status',on:true});if(diag.joins>1)diag.reconnects++;selfId=String(m.you||'');clearPeers();retry=0;status='in';clearTimeout(wakeTimer);features={crouch:!!m.features?.crouch,footHeight:!!m.features?.footHeight,teaRoom:!!m.features?.teaRoom,npcDialogue:!!m.features?.npcDialogue,trade:!!m.features?.trade,tradeSimulated:!!m.features?.tradeSimulated,chat:!!m.features?.chat,voice:!!m.features?.voice,dev:!!m.features?.dev,skirmish:!!m.features?.skirmish};devSent='';hubVr=!!m.features?.vr;loadIgnored();for(const [id,mode] of ignored)if(ws?.readyState===1)ws.send(JSON.stringify({t:'ignore',id,on:true}));for(const v of m.peers)upsert(v);emitChat({t:'chat-status',on:features.chat});vrSession=null;skSession=null;skEmit({t:'sk-online'});
    if(vrWant&&vrActive()&&ws?.readyState===1)ws.send(JSON.stringify({t:'vr-join',id:vrWant.id,...(vrWant.side?{side:vrWant.side}:{})}));}   // reconnected during a simulation (or while it loads): go back into the same session
   else if(m.t==='vr-room'){clearPeers();vrSession=m.session||null;vrWant=vrSession?{id:vrSession.id,side:vrSession.siege?(vrSession.siege.slots.indexOf(selfId)<2?'attack':'defend'):null,exp:vrSession.exp,opts:vrSession.siege?JSON.stringify({...JSON.parse(vrSession.opts),environment:vrSession.siege.slots.indexOf(selfId)<2?"siege-attacker":"siege"}):vrSession.opts,private:vrSession.private}:null;for(const v of m.peers||[])upsert(v);vrSettle(true,vrSession);}
+  else if(m.t==='lesson'&&m.room===vrSession?.id)root.dispatchEvent(new CustomEvent('vr-lesson',{detail:m}));
   else if(m.t==='vr-update'){if(vrSession&&m.session?.id===vrSession.id)vrSession=m.session;}
   else if(m.t==='vr-refused'){if(!vrWaiting&&vrWant&&vrActive()&&ws?.readyState===1){const w=vrWant;vrWant=null;ws.send(JSON.stringify({t:'vr-create',exp:w.exp,opts:w.opts||'{}',private:!!w.private}));}   // the session I was in ended while I was reconnecting: open it again, as it was
    vrSettle(false,String(m.reason||'Refused.').slice(0,160));}
@@ -250,7 +251,8 @@
    if(p.targetY!=null)p.footY+=(p.targetY-p.footY)*k;
    p.node.position.set(p.x,peerY(p),p.z);p.node.rotation.y=p.yaw;
    // The quarters of NeoChinatown share one room on the hub (so chat reaches everyone in the city), but a player in another quarter is not drawn here.
-   const here=!!p.under===underNow()&&(!QZ||!walkingLocation?.quarter||walkingLocation.area!=='street'||QZ.inQuarter(walkingLocation.quarter,p.x,p.z,1));if(p.node.isEnabled()!==here)p.node.setEnabled(here);p.elsewhere=!here;if(!here)continue;
+   const siege=vrSession?.siege,defeated=siege?.down[siege.slots.indexOf(p.id)];
+   const here=!defeated&&!!p.under===underNow()&&(!QZ||!walkingLocation?.quarter||walkingLocation.area!=='street'||QZ.inQuarter(walkingLocation.quarter,p.x,p.z,1));if(p.node.isEnabled()!==here)p.node.setEnabled(here);p.elsewhere=!here;if(!here)continue;
    const zf=root.VoidZoom?root.VoidZoom.now():1;   // zoomed with the camera app: tags and faces as the picture shows them (zoom-detail.js)
    if(p.tag)p.tag.isVisible=Math.hypot(p.x-walker.x,p.z-walker.z)*zf<TAG_RANGE;
    if(p.char){const d=Math.hypot(p.x-walker.x,p.z-walker.z)*zf,far=root.VoidGraphics?.quality==='low'?8:14;p.char.setDetail(p.char.detailNear?d<far:d<far*.8);}   // face details only when close (distance-based rendering; hysteresis avoids flicker)   // no name tags across the whole hall
@@ -285,6 +287,7 @@
   get vrSession(){return vrSession;},get vrAvailable(){return status==='in'&&hubVr;},
   vrList(){return new Promise(resolve=>{if(!(ws?.readyState===1&&status==='in'&&hubVr))return resolve(null);if(vrListWaiting){clearTimeout(vrListWaiting.timer);vrListWaiting.resolve([]);}vrListWaiting={resolve,timer:setTimeout(()=>{vrListWaiting=null;resolve([]);},5000)};ws.send('{"t":"vr-list"}');});},
   vrCreate(exp,opts,isPrivate){let text='{}';try{text=JSON.stringify(opts||{});}catch{}return vrAsk({t:'vr-create',exp:String(exp),opts:text,private:!!isPrivate});},
+  lesson(data){if(vrSession?.teacher&&ws?.readyState===1)ws.send(JSON.stringify({t:'lesson',...data}));},
   siege(action,x=0,y=0){if(vrSession?.siege&&ws?.readyState===1)ws.send(JSON.stringify({t:'siege',action,x,y}));},
   vrJoin(target){return vrAsk({t:'vr-join',...(target?.side?{side:target.side}:{}),...(target?.code!==undefined?{code:String(target.code).slice(0,12)}:{id:String(target?.id||'')})});},
   vrLeave(){vrWant=null;if(vrSession&&hubVr&&ws?.readyState===1)ws.send('{"t":"vr-leave"}');vrSession=null;clearPeers();},

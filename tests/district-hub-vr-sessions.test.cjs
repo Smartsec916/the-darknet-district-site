@@ -84,13 +84,14 @@ test('Castle Siege admits two per side, restores NPCs and persists breaches for 
  for(let i=0;i<3;i++){
   act('a','launch',-4,1.6);
   assert.equal(session().siege.hp[2],3-i);
-  r.adv(2250);h.siegeTick();
+  r.adv(4500);h.siegeTick();
   for(const c of 'abcd')assert.equal(r.last(c,'vr-update').session.siege.hp[2],2-i);
  }
  assert.deepEqual(session().siege.hp,[3,2,0,3]);
  h.vrLeave('b');
  assert.equal(session().siege.slots[2],null);
- act('a','hit',2,1);assert.equal(session().siege.down[2],true);
+ for(let i=0;i<4;i++){act('a','hit',2,1);r.adv(500);}
+ assert.equal(session().siege.down[2],true);
  assert.ok(join('e','defend'));
  const replacement=r.last('e','vr-room').session;
  assert.equal(replacement.siege.down[2],false);
@@ -109,4 +110,69 @@ test('private castle codes allow either side and reject malformed moves',()=>{
  assert.equal(parse(JSON.stringify({t:'vr-join',code,side:'third'})),null);
  assert.equal(parse('{"t":"siege","action":"launch","x":99,"y":1}'),null);
  assert.equal(parse('{"t":"siege","action":"hit","x":1,"y":1,"side":"attack"}'),null);
+});
+
+test('siege health, shield recovery, defeat and respawn are symmetric',()=>{
+ for(const [source,target,index] of [['a','b',2],['b','a',0]]){
+  const r=rig(),h=r.hub;
+  r.join('a','user-a');r.join('b','user-b');
+  h.vrCreate('a',{...create(true,'suite'),opts:'{"environment":"siege-attacker"}'});
+  const {code}=r.last('a','vr-room').session;
+  h.vrJoin('b',{t:'vr-join',code,side:'defend'});
+  for(const c of 'ab')h.state(c,{t:'state',x:0,z:c==='a'?-9:-11,yaw:0});
+  const state=()=>r.last(target,'vr-update').session.siege;
+  const hit=(arrow=0)=>{r.adv(510);h.siege(source,{t:'siege',action:'hit',x:index,y:arrow});};
+  const guard=()=>h.siege(target,{t:'siege',action:'guard',x:0,y:0});
+  guard();hit();assert.equal(state().events[index].blocked,true);
+  hit(1);assert.equal(state().events[index].arrow,true);assert.equal(state().health[index],100);
+  guard();r.adv(400);hit();assert.equal(state().health[index],65,'guard cannot be refreshed continuously');
+  hit();assert.equal(state().health[index],30);
+  hit();assert.equal(state().down[index],true);assert.equal(state().health[index],0);
+  r.adv(3100);h.siegeTick();assert.equal(state().health[index],100);assert.equal(state().down[index],false);
+  hit(1);assert.equal(state().health[index],100,'spawn protection');
+  r.adv(2000);
+  for(const value of [75,50,25,0]){hit(1);assert.equal(state().health[index],value);}
+  h.vrLeave(target);assert.equal(r.last(source,'vr-update').session.siege.health[index],100);
+  assert.equal(r.last(source,'vr-update').session.siege.down[index],false);
+ }
+});
+
+test('a defender sees the shared assault leave cover, strike the gate and engage the patrol',()=>{
+ const r=rig(),h=r.hub;
+ r.join('a','user-a');
+ h.vrCreate('a',{...create(true,'suite'),opts:'{"environment":"siege"}'});
+ const a=[...h.sessions.values()][0].siege;
+ assert.ok(a.guards.slice(0,2).every(g=>g.x<-8&&g.z<-24));
+ let fell=-1;
+ for(let k=0;k<180;k++){
+  r.adv(250);h.siegeTick();
+  if(k===32)assert.ok(a.guards[0].z>-20&&a.guards[0].z<-6);
+  if(k===48)assert.equal(a.hp[0],3);
+  fell=a.down.indexOf(true);
+  if(fell>=0)break;
+ }
+ assert.equal(a.hp[0],0);
+ assert.notEqual(fell,-1);
+ const spot={...a.guards[fell]};
+ for(let k=0;k<31;k++){r.adv(250);h.siegeTick();}
+ assert.deepEqual(a.guards[fell],spot);
+ r.adv(250);h.siegeTick();
+ assert.equal(a.health[fell],100);
+ assert.equal(a.down[fell],false);
+ assert.equal(a.guards[fell].next,0);
+});
+
+test('classroom host controls the performance, guests can nominate students, host migration transfers control',()=>{
+ const r=rig();for(const c of ['a','b','c'])r.join(c,'uid-'+c);
+ r.hub.vrCreate('a',{...create(false,'suite'),opts:'{"environment":"college"}'});
+ const session=r.last('a','vr-room').session;
+ assert.ok(session.teacher);
+ r.hub.vrJoin('b',{id:session.id});r.clear();
+ const msg=parse(JSON.stringify({t:'lesson',mask:3,line:190,busy:true}));
+ assert.ok(msg);assert.equal(parse('{"t":"lesson","pick":4}'),null);
+ assert.equal(parse('{"t":"lesson","mask":15,"line":490,"busy":true}'),null);
+ r.hub.lesson('b',msg);assert.equal(r.last('a','lesson'),undefined);
+ r.hub.lesson('a',msg);assert.equal(r.last('b','lesson').line,190);assert.equal(r.last('c','lesson'),undefined);
+ r.hub.lesson('b',parse('{"t":"lesson","pick":2}'));assert.equal(r.last('a','lesson').pick,2);
+ r.hub.vrLeave('a');assert.notEqual(r.last('b','vr-update').session.teacher,session.teacher);
 });

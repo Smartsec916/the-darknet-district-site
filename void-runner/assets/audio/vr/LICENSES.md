@@ -28,3 +28,7 @@ Both sides default to the repeating bard playlist. These six songs intentionally
 | 5 | vr-truce.ogg | What Are We Fighting For? |
 | 6 | vr-prayer.ogg | If Anybody’s Up There |
 | Instrumental | vr-siege.ogg | Siege March |
+
+## Video Production Studio
+
+Wink on Two (vr-wink.ogg) is an original 32-bar instrumental composed and synthesized for Void Runner at 108 BPM. All instruments are generated from oscillators and filtered noise, with no third-party recordings or samples.

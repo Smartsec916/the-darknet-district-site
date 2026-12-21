@@ -1,5 +1,10 @@
 # The Darknet District — Active AI Roadmap
 
+## 2026-12-20 · University classroom (local)
+
+- Implemented the four seated personalities, hand selection, response branches, peer and ambient dialogue, lip and gaze motion, local settings, hub relay and 490 recorded lines. See AI_HANDOFF.md.
+- Remaining work includes a full-body standing rig, additional seated gestures, a mixed-gender cohort if more actors are cast, and native headset and multi-client QA. Check the Japanese phrases and scene timing with a fluent reviewer before publication. The 45,000-credit approval applies only to this classroom batch.
+
 ## 2026-12-20 · Interactive movie studio (local)
 
 - Six comedies and nine roles, assistant director controls, spectator runs, 40 ambient exchanges, 20 interruptions, 21 paired reactions, and 15 success and 15 outtake verdicts. Three studio voices use spatial playback and facial timing. The separate lens feeds the set monitor.

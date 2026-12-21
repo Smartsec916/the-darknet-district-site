@@ -12,6 +12,9 @@ function build(){
  for(const [id,v]of Object.entries(voices))register(id,{name:v.displayName,voice:{voice:v.voice,status:v.status,profile:v.profile},sources:['tools/audio/npc-voice-registry.json']});
  for(const [id,c]of Object.entries(story.characters))register(id,{name:c.name,role:c.role,voiceProfile:c.voiceProfile,sources:['void-runner/story-content.js']});
  for(const [id,l]of Object.entries(manifest.lines||{})){register(l.speaker);lines.push({id,character:l.speaker,text:l.text,source:'void-runner/'+l.source,kind:'recorded-literal',provenance:'Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.',voiceProfile:l.speaker});}
+ const lecture=JSON.parse(read('tools/audio/classroom-takes.json'));
+ for(const v of lecture.voices)register(v.speaker,{name:v.character,role:'VR university student',sources:['void-runner/vr-classroom.js']});
+ for(const {id,speaker,text} of lecture.clips)lines.push({id:'classroom-'+id,character:speaker,text,source:'void-runner/vr-classroom.js',kind:'recorded-literal',voiceProfile:speaker});
  for(const [i,{speaker,text,w}] of JSON.parse(read('tools/audio/studio-takes.json')).entries()){
   register(speaker,{name:['Director','Actor 1','Actor 2'][w],role:'VR movie studio',sources:['void-runner/vr-studio-script.js']});
   lines.push({id:'studio-'+i,character:speaker,text,source:'void-runner/vr-studio-script.js',kind:'recorded-literal',voiceProfile:speaker});
