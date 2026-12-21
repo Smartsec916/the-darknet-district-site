@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "df6c155818611d14",
+  "revision": "90689b2f7f6ac750",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -105668,7 +105668,7 @@
     },
     {
       "source": "void-runner/vr-core.js",
-      "line": 313,
+      "line": 319,
       "text": "if(policy.name==='conversation'&&policy.camera&&walkKey){stand();return;}",
       "kind": "source-reference"
     },
@@ -106639,7 +106639,7 @@
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",
     "void-runner/vr-companion-studio.js": "aa5111101e83573801fd867fac4cbfe24e05e9d07c035b9b73420cb7f1eb708b",
     "void-runner/vr-companions.js": "3dab8a7458516b470cd82369f6d05ebbbe0e99e1c8d4fbb40779e5ad6a1460c1",
-    "void-runner/vr-core.js": "c703037d96f115f10789f5a7a7445e0081638bdf3cf38e530277b69687f03f69",
+    "void-runner/vr-core.js": "ce48b9d290c0004a339e57c716f2e56c554d132db521f775ddbe33bf84ee6405",
     "void-runner/vr-forest.js": "01b2b3bd52543e4d00e9ff3e87f1dd7422b586342adfeb5d5721f155afd2f9c8",
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
     "void-runner/vr-studio-script.js": "3f333bcca60fc1ea56f314dc7bb492de01f294d156d59d8b7b59a182e4383ee6",

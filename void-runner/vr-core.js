@@ -50,6 +50,12 @@
     Fetched when the simulation starts, faded in, faded over when it changes, gone with the rest of the simulation's sound. */
  const MUSIC_DIR='void-runner/assets/audio/vr/',PAD_MUSIC={lounge:'vr-lounge',velvet:'vr-sensual',medieval:'vr-siege',bard:'vr-kings-bard'},musicBuffers=new Map();let musicNow=null;
  const siegeSongs=['vr-kings-bard','vr-well','vr-ladder','vr-armor','vr-truce','vr-prayer'];
+ async function fetchRoomMusic(id){
+  const file=MUSIC_DIR+id+'.ogg';
+  if(id!==PAD_MUSIC.medieval&&!siegeSongs.includes(id))return fetch(file);
+  const {assetUrl}=await import(new URL('void-runner/asset-url.js',document.baseURI).href);
+  return fetch(await assetUrl(file));
+ }
  function setMusic(id,level=.34){
   if(!audio.ctx||!audio.master)return;if(musicNow&&(musicNow.playlist||musicNow.id)===id)return;const c=audio.ctx;
   if(musicNow){const old=musicNow;musicNow=null;try{old.gain.gain.cancelScheduledValues(c.currentTime);old.gain.gain.setTargetAtTime(0,c.currentTime,.5);}catch{}later(()=>{try{old.src?.stop();}catch{}},2500);}
@@ -61,7 +67,7 @@
     if(!live()||failed===siegeSongs.length)return;
     const track=siegeSongs[index],next=(index+1)%siegeSongs.length;
     try{
-     const response=await fetch(MUSIC_DIR+track+'.ogg');
+     const response=await fetchRoomMusic(track);
      if(!response.ok)throw Error(String(response.status));
      const data=await response.arrayBuffer();
      if(!live())return;
@@ -79,7 +85,7 @@
   }
   const start=b=>{if(generation!==audio.generation||musicNow!==cur||!b)return;const s=audioNode(c,'createBufferSource');s.buffer=b;s.loop=true;s.connect(g);s.start();cur.src=s;g.gain.setTargetAtTime(level,c.currentTime,1.2);audio.layers.push({stop:()=>{try{s.stop();}catch{}},music:true});};
   const key=id,have=musicBuffers.get(key);if(have&&have.ctx===c){start(have.buffer);return;}
-  fetch(MUSIC_DIR+id+'.ogg').then(r=>r.ok?r.arrayBuffer():Promise.reject(Error(String(r.status)))).then(b=>c.decodeAudioData(b)).then(buffer=>{musicBuffers.set(key,{ctx:c,buffer});start(buffer);}).catch(e=>console.warn('[VOID VR music]',id,e.message));}
+  fetchRoomMusic(id).then(r=>r.ok?r.arrayBuffer():Promise.reject(Error(String(r.status)))).then(b=>c.decodeAudioData(b)).then(buffer=>{musicBuffers.set(key,{ctx:c,buffer});start(buffer);}).catch(e=>console.warn('[VOID VR music]',id,e.message));}
  // The suite's music setting: Lounge and Velvet are recordings; Midnight is the generated chord pad it always was; Off is silence.
  function setPad(preset){if(!audio.ctx)return;for(const l of audio.layers.filter(l=>l.pad)){l.stop();l.dead=true;}audio.layers=audio.layers.filter(l=>!l.dead);const rec=PAD_MUSIC[preset];setMusic(rec||null,.4);if(preset&&preset!=='off'&&!rec)audio.named.pad=pad(preset);}
  function audioLevel(name,v,ramp=.4){const g=audio.named?.[name],node=g?.gain instanceof AudioParam?g:g?.gain;if(node&&audio.ctx)node.gain.linearRampToValueAtTime(v,audio.ctx.currentTime+ramp);}
