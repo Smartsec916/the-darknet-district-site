@@ -13,6 +13,16 @@
  const known=id=>choices.some(c=>c.id===id);
  const isCastle=id=>id==='siege'||id==='siege-attacker';
  const hasBed=id=>['future','chamber','studio'].includes(id);
+ const studioCast=[
+  {name:'studio-cast-1',x:-1.76,z:1.37,yaw:Math.PI-.44,scale:.667},
+  {name:'studio-cast-2',x:1.76,z:1.37,yaw:Math.PI+.32,scale:.695}
+ ];
+ // The viewfinder is offset from the tripod's geometric center.
+ const cameraStation={x:2.75,z:-2.25,yaw:-.68};
+ function operatorMark(){
+  const {x,z,yaw}=cameraStation,right=.11,back=.85;
+  return [x+right*Math.cos(yaw)-back*Math.sin(yaw),0,z-right*Math.sin(yaw)-back*Math.cos(yaw)];
+ }
  const historical=id=>['arena','siege','chamber'].includes(id);
  function plan(id,r={}){
   if(isCastle(id))id='siege';
@@ -25,7 +35,7 @@
   const sphere=(mat,x,y,z,w,h,d)=>r.sphere?.(mat,[x,y,z],[w,h,d]);
   const floor=id==='arena'?'sand':id==='siege'?'grass':id==='studio'?'metal':id==='future'?'deck':id==='college'?'maple':'wood';
   const side=id==='college'||id==='future',open=id==='siege'||id==='arena';
-  const roomWall=id==='chamber'?'carved':id==='future'?'shell':id==='college'?'cream':id==='studio'?'acoustic':'plaster';
+  const roomWall=id==='chamber'?'carved':id==='future'?'shell':id==='college'?'cream':id==='studio'?'watercolor':'plaster';
   const bench=(x,z,length,upholstery)=>{
    solid(x,z,.98,length);b('wood',x,.23,z,.94,.35,length,.05);
    for(let i=0;i<3;i++)b(upholstery,x+.03,.47,z+(i-1)*length/3,.94,.22,length/3-.018,.09);
@@ -132,7 +142,19 @@
    // Tape registration marks, flight-case hardware and overhead lighting bars anchor the set to the stage.
    for(const x of [-1.95,1.95])for(const z of [1.72,4.87]){b('brass',x,.012,z,.35,.014,.045);b('brass',x,.012,z+.09,.045,.014,.2);}
    desk(-4.85,-4.65,1.75,true);
-   model('camera-tripod',2.75,-2.25,1.62,-.68,.85,.85);model('softbox',-2.7,3.58,2.3,1.12,.9,.9);
+   model('camera-tripod',cameraStation.x,cameraStation.z,1.62,cameraStation.yaw,.85,.85);
+   const [ox,,oz]=operatorMark();
+   solid(ox,oz,.67,.62);solids.at(-1).id='studio-director';
+   for(const {name,x,z} of studioCast){
+    solid(x,z,.58,.44);solids.at(-1).id=name;
+    // Rehearsal stools directly behind the standing marks.
+    const back=z+.35;
+    cylinder('metal',x,.045,back,.39,.05);
+    cylinder('steel',x,.245,back,.063,.37);
+    cylinder('leather',x,.46,back,.45,.10);
+    solid(x,back,.45,.45);
+   }
+   model('softbox',-2.7,3.58,2.3,1.12,.9,.9);
    // The ring's front faces local -Z. Aim it at the mattress center.
    const ringX=3.9,ringZ=3.8;
    model('ring-light',ringX,ringZ,1.95,Math.atan2(ringX,ringZ-3.55),.7,.7);
@@ -611,8 +633,8 @@
    if(!textures.has(path))textures.set(path,k.own(new B.Texture(new URL(path,k.base).href,k.scene)));
    return textures.get(path);
   }
-  const scans={stone:['ashlar',.48],carved:['oak',.4],panel:['ceramic',.44],acoustic:['acoustic',.44]};
-  const surfaces={wine:['#a03234','fabric'],ochre:['#da9c44'],pine:['#21595a'],clay:['#a55c44'],skin:['#dfac7a'],deck:['#667779'],shell:['#c5d4d1'],cream:['#e9e5d5'],maple:['#dbcaa5','wood-floor'],steel:['#a2adaa',null,.4],gasket:['#203338'],grass:['#717558','grass'],carved:['#ffebd0'],panel:['#e6eceb'],acoustic:['#e6dad5'],paving:['#aa9780','kit_concrete'],
+  const scans={stone:['ashlar',.48],carved:['oak',.4],panel:['ceramic',.44]};
+  const surfaces={wine:['#a03234','fabric'],ochre:['#da9c44'],pine:['#21595a'],clay:['#a55c44'],skin:['#dfac7a'],deck:['#667779'],shell:['#c5d4d1'],cream:['#e9e5d5'],maple:['#dbcaa5','wood-floor'],steel:['#a2adaa',null,.4],gasket:['#203338'],grass:['#717558','grass'],carved:['#ffebd0'],panel:['#e6eceb'],watercolor:['#ffffff'],paving:['#aa9780','kit_concrete'],
    wood:['#ab8770','wood-floor'],stone:['#a89982','kit_concrete'],plaster:['#9dabad'],
    marble:['#dfcdaa'],sand:['#d1b589','sand'],tile:['#96abab','kit_tile'],
    ceramic:['#d5dee1','kit_paint'],dark:['#35383b','kit_paint'],metal:['#697078','kit_gunmetal',.55],
@@ -637,6 +659,13 @@
     }
    }
    if(scans[name]){const [file,scale]=scans[name];m.albedoTexture=texture('scenery/'+file+'.jpg');m.albedoTexture.uScale=scale;m.albedoTexture.vScale=scale*1.55;}
+   if(name==='watercolor'){
+    // Wall UVs are in metres. Keep the bouquets upright and equally spaced on every wall.
+    const paper=texture('scenery/studio-watercolor.jpg');
+    paper.uScale=paper.vScale=1.04;
+    paper.wrapU=paper.wrapV=B.Texture.WRAP_ADDRESSMODE;
+    m.albedoTexture=paper;m.roughness=.97;
+   }
    if(name==='screen'){
     m.emissiveTexture=k.paint('workstation-display',512,280,(g,w,h)=>{
      g.fillStyle='#101d24';g.fillRect(0,0,w,h);g.fillStyle='#9fc1bc';g.font='17px monospace';g.fillText('DISTRICT   /   SIGNAL LAB',18,32);
@@ -860,9 +889,43 @@
   for(const p of set.props){
    if(!loaded.has(p.name)){const container=await VoidAssets.loadContainer({src:'assets/models/milked/milked-'+p.name+'.glb'},k.scene,ctx.task,'suite-set:'+p.name);loaded.set(p.name,k.own(container));}
    const node=k.place(loaded.get(p.name),[0,0,0],p.yaw),bounds=node.getHierarchyBoundingVectors(true);
+   if(p.name==='camera-tripod')node.name='studio-tripod';
    const scale=p.height/Math.max(.01,bounds.max.y-bounds.min.y);node.scaling.setAll(scale);
    node.position.set(p.x-(bounds.min.x+bounds.max.x)*scale/2,-bounds.min.y*scale,p.z-(bounds.min.z+bounds.max.z)*scale/2);
    if(shadows)for(const child of node.getChildMeshes()){child.receiveShadows=true;shadows.addShadowCaster(child);}
+  }
+  if(id==='studio'){
+   await Promise.all(studioCast.map(async({name,x,z,yaw,scale})=>{
+    try{
+     const src='assets/models/studio/'+name+'.vrpak';
+     const actor=k.own(await VoidAssets.loadContainer({src},k.scene,ctx.task,'suite-set:'+name));
+     // Both original exports have a centered origin and feet at local Y = -1.25.
+     const node=k.place(actor,[x,1.25*scale,z],yaw,scale);
+     node.name=name;
+     // Align alternate export origins with the same floor mark.
+     node.position.y-=node.getHierarchyBoundingVectors(true).min.y;
+     if(shadows)for(const mesh of node.getChildMeshes()){mesh.receiveShadows=true;shadows.addShadowCaster(mesh);}
+    }catch(error){console.warn('VR studio cast unavailable',name,error);}
+   }));
+   try{
+    const src='assets/models/studio/camera-operator.vrpak';
+    const actor=k.own(await VoidAssets.loadContainer({src},k.scene,ctx.task,'suite-set:camera-operator'));
+    const operator=k.place(actor,operatorMark(),cameraStation.yaw);
+    operator.name='studio-camera-operator';
+    const meshes=operator.getChildMeshes();
+    const bounce=light('viewfinder',[2.85,1.85,-2.12],'#f6f2ff',2.5,1.9);
+    bounce.includedOnlyMeshes=meshes;
+    if(shadows)for(const mesh of meshes){mesh.receiveShadows=true;shadows.addShadowCaster(mesh);}
+    // Small glances between the viewfinder and controls, with hands planted.
+    const focus=operator.getDescendants().find(n=>n.name.endsWith('MonitorFocus'));
+    if(focus){
+     const rest=focus.rotationQuaternion?.clone()||B.Quaternion.Identity();
+     k.every((dt,time)=>{
+      const glance=Math.pow(.5+.5*Math.sin(time*.86),8);
+      focus.rotationQuaternion=B.Quaternion.RotationYawPitchRoll(.026*Math.sin(time*1.28),.012*Math.sin(time*1.65)+.105*glance,0).multiply(rest);
+     });
+    }
+   }catch(error){console.warn('VR studio camera operator unavailable',error);}
   }
   // Seated exports share the chair origin. Their collision is already covered by the desk row.
   if(id==='college'){

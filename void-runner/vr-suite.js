@@ -29,7 +29,7 @@
    const id=opts.environment,{solids,bounds}=sets.plan(id);
    const field=sets.isCastle(id)?castle.layout(id,spot):{solids:[],interactions:[]};
    return {id:'vr-suite',name:sets.choices.find(c=>c.id===id).label,bounds,solids:solids.concat(field.solids),spawn:id==='siege-attacker'?castle.spawn.slice():id==='siege'?[0,1.7,1.7]:[-3,1.7,-3.9],yaw:id==='siege-attacker'?2.55:id==='siege'?Math.PI:.5,music:null,signs:[],
-    interactions:[...field.interactions,...(id==='college'?[spot('chalkboard','DRAW ON THE CHALKBOARD',0,4.45,2)]:[]),...(standaloneVisit(opts)?[]:[spot('companion','TALK',0,0,6)]),...(C.party(opts).length>1?[spot('companion-2','TALK',0,0,6)]:[]),
+    interactions:[...field.interactions,...(id==='studio'&&standaloneVisit(opts)?[{...spot('studio-director','TALK TO DIRECTOR',3.37,-2.84,2.6),targetSolid:'studio-director'}]:[]),...(id==='college'?[spot('chalkboard','DRAW ON THE CHALKBOARD',0,4.45,2)]:[]),...(standaloneVisit(opts)?[]:[spot('companion','TALK',0,0,6)]),...(C.party(opts).length>1?[spot('companion-2','TALK',0,0,6)]:[]),
      spot('sit-sofa','TAKE A SEAT',-3.8,-1.2,1.8),...(sets.hasBed(id)?[spot('sit-bed','SIT ON THE BED',1.9,3.2,1.8)]:[])]};
   }
   return {id:'vr-suite',name:'VR · PLAY IN A BEDROOM',bounds:[11,7],spawn:[-3,1.7,-3.9],yaw:.5,music:null,signs:[],
@@ -65,11 +65,16 @@
   // closes (the last option: "Never mind" / "Not now"). Without a line to open with, the panel shows a plain
   // prompt (not the companion speaking).
   function ask2(comp,text,opts){comp.c.youSeat=mode==='vr-seated'?{...api.session.seat}:null;
-   if(text)say(comp,text,()=>{},'');else talk('',[{who:'',text:'With '+comp.who.name+'. What would you like to do?'}],()=>{},'');
+   if(text)say(comp,text,()=>{},'');else talk('',[{who:'',ambient:!!comp.prompt,unvoiced:!!comp.prompt,text:comp.prompt||'With '+comp.who.name+'. What would you like to do?'}],()=>{},'');
+   if(comp.prompt){speech.auto=false;VoidAudio.cancel();}
    speech.shown=speech.lines[0].text.length;$('speech-next').style.display='none';screen.querySelector('.dialogue-window')?.classList.add('choice-menu','vr-companion-menu');
    choices=opts;let html='',group=null;opts.forEach(([l,,g],i)=>{if(g&&g!==group){html+=(group?'</div>':'')+'<div class="vr-choice-group" role="group" aria-label="'+g+'"><div class="vr-choice-head">'+g.toUpperCase()+'</div>';group=g;}
     html+='<button data-action="vr-choice:'+i+'" role="menuitem" class="vr-choice'+(i===opts.length-1?' quiet':'')+'">'+l.toUpperCase()+'</button>';});if(group)html+='</div>';
-   screen.querySelector('.speech-controls')?.insertAdjacentHTML('beforeend','<div class="vr-choices" role="menu">'+html+'</div>');focusChoice(0);}
+   screen.querySelector('.speech-controls')?.insertAdjacentHTML('beforeend','<div class="vr-choices" role="menu">'+html+'</div>');if(comp.prompt){
+    screen.querySelector('.conversation-minimize')?.remove();
+    choiceButtons().at(-1)?.setAttribute('data-input-dismiss','');
+   }
+   focusChoice(0);}
   const choiceButtons=()=>[...screen.querySelectorAll('.vr-companion-menu button.vr-choice')];
   function focusChoice(i){const all=choiceButtons();if(!all.length)return;const b=all[(i+all.length)%all.length];b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});}
   // Moves the highlight to the nearest option in a direction (the options sit in a grid on wide screens).
@@ -434,12 +439,20 @@
    document.body.append(dialog);dialog.showModal();
   }
 
-  const dispose=()=>{boardDialog?.remove();boardDialog=null;screen.removeEventListener('click',onChoice);window.removeEventListener('keydown',onMenuKey,true);line.remove();for(const x of comps)x.dispose();for(const c2 of k._containers||[])c2.dispose();k.dispose();};
-  return {useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},
+  const studio=environment==='studio'&&!comps.length?VoidMovieStudio.mount(k,
+   (prompt,opts)=>ask2({prompt,c:{},who:{name:'Director'}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),
+   (name,text)=>showLine(name+(studio.state.auto||studio.state.phase==='idle'?'':' · F / SET'),text),()=>{lineTime=0;line.classList.remove('show');}):null;
+  const studioKey=e=>{
+   if(mode!=='walking'||e.code!=='KeyF'||e.repeat||studio.state.phase==='idle'||studio.state.auto)return;
+   e.preventDefault();e.stopImmediatePropagation();studio.open();
+  };
+  if(studio)window.addEventListener('keydown',studioKey,true);
+  const dispose=()=>{window.removeEventListener('keydown',studioKey,true);studio?.dispose();boardDialog?.remove();boardDialog=null;screen.removeEventListener('click',onChoice);window.removeEventListener('keydown',onMenuKey,true);line.remove();for(const x of comps)x.dispose();for(const c2 of k._containers||[])c2.dispose();k.dispose();};
+  return {studio,useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},
    // The first companion greets you; a second one waves a moment later.
    onEnter(){if(!comps.length)return;k.after(()=>{if(api.session&&mode==='walking')first.greet();},1200);if(comps[1])k.after(()=>{if(api.session&&mode==='walking')comps[1].gesture('greet');},2600);},
    onStand(){for(const x of comps)x.onStand();},
-   interact(item){const id=item.id.slice(3);if(id==='chalkboard'){openBoard();return;}if(room.field?.interact(id))return;
+   interact(item){const id=item.id.slice(3);if(id==='studio-director'){studio?.open();return;}if(id==='chalkboard'){openBoard();return;}if(room.field?.interact(id))return;
     if(id.startsWith('companion')){comps[id==='companion'?0:+id.slice(10)-1]?.open();}
     else if(id==='lamp'){const order=Object.keys(moods),next=order[(order.indexOf(k.mood)+1)%order.length];mood(next);api.session.settings.mood=next;announce('Lighting: '+moods[next].label+'.');}
     else if(id==='music'){const order=['off','lounge','velvet','midnight'],next=order[(order.indexOf(api.session.settings.music||'off')+1)%order.length];api.setPad(next);room.music(next);api.session.settings.music=next;announce('Music: '+(next==='off'?'off':next)+'.');}

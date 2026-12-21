@@ -1,5 +1,10 @@
 # The Darknet District — Active AI Roadmap
 
+## 2026-12-20 · Interactive movie studio (local)
+
+- Six comedies and nine roles, assistant director controls, spectator runs, 40 ambient exchanges, 20 interruptions, 21 paired reactions, and 15 success and 15 outtake verdicts. Three studio voices use spatial playback and facial timing. The separate lens feeds the set monitor.
+- Studio rig pass completed locally. Three 20-joint skeletons use arm and leg IK, wrist and finger controls, head turns and speech targets. Added seated transitions on stools and paired celebration blocking. Original packages passed the in-game control matrix and numerical fit checks with the actors’ body surfaces hidden. Before release, review full visual fit, run headset and two-client checks and coordinate the licensed package release. Shared directing and recording export remain open.
+
 ## 2026-11-28 owner direction — District careers and jurisdiction
 
 - **District home base.** Admin offers exclusive equipment and upgrades and more local side jobs. The District is a place to meet other players and find crew. Side jobs tell local stories and add a modest income. The Main Mission shows what is happening across the universe and stays optional once the player can leave Servo.

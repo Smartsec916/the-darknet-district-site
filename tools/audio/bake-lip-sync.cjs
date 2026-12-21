@@ -14,6 +14,9 @@ function list(){
  for(const [file,folder] of [['pixel-neon-dialogue','pixel-neon'],['tacta-iris-dialogue','tacta-iris'],['patch-dialogue','patch'],['market-dialogue','market'],['monk-invitations','monks'],['cherry-dialogue','cherry']])
   for(const exchange of read(path.join(game,file+'.json')).filter(group=>group.recorded!==false))for(const l of exchange.lines)
    lines.push({...l,file:'extra/'+folder+'/'+l.id+'.mp3'});
+ require('../../void-runner/vr-studio-script.js').lines.forEach(({w,text},i)=>{
+  lines.push({speaker:['studio-director','studio-one','studio-two'][w],text,file:'extra/studio/'+i+'.mp3'});
+ });
  return lines;
 }
 async function bake(line,bytes,tmp,localInput){
