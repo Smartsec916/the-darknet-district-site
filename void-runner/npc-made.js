@@ -963,14 +963,16 @@
     return admitted;
    }catch{return null;}
   }
-  function claimGateDeparture(id,expectedOwner){
+  function claimGateDeparture(id,expectedOwner,expectedMountGeneration){
    try{
     if(!ownedDriver||gateSourcePolicy()!==ownedDriver)return null;
     const candidate=gateDepartureCandidate(id),owner=sourceLedger.read(mountedAccount,id),g=root.VoidBabylon?.district?.gates;
     if(!candidate||!owner||(expectedOwner!==undefined&&owner!==expectedOwner)||
+       (expectedMountGeneration!==undefined&&candidate.mountGeneration!==expectedMountGeneration)||
        (owner.leg===0&&candidate.mountGeneration!=null&&owner.generation!==candidate.mountGeneration)||
        owner.identity!==candidate.identity||owner.controller!==g||owner.session!==mountedSession||
        owner.account!==mountedAccount||owner.quarter!==where.quarter||gateSourcePolicy()!==ownedDriver)return null;
+    if(expectedMountGeneration!==undefined&&candidate.sourcePolicyCurrent()!==true)return null;
     return ownedDriver.claim(owner,candidate);
    }catch{return null;}
   }
@@ -978,10 +980,17 @@
   // Never infer a generation, replace an owner, or bypass live departure policy.
   let acquiringGateDeparture=false;
   function tryAcquireGateDeparture(){
-   if(acquiringGateDeparture||!Number.isSafeInteger(sourceGeneration)||sourceGeneration<1||!ownedDriver)return null;
+   if(acquiringGateDeparture||!ownedDriver)return null;
    acquiringGateDeparture=true;
    try{
-    const available=()=>gateSourcePolicy()===ownedDriver&&ownedDriver.canAcquire()===true;
+    // Capture the exact late grant for this poll; a replacement is not permission.
+    // The existing pump gate still controls whether the scheduler invokes it.
+    const early=Number.isSafeInteger(sourceGeneration)&&sourceGeneration>0;
+    const read=typeof readCompletedMountGeneration==='function'?readCompletedMountGeneration:null;
+    const generation=early?sourceGeneration:read?.();
+    if(!Number.isSafeInteger(generation)||generation<1)return null;
+    const grantCurrent=()=>early||read()===generation;
+    const available=()=>grantCurrent()&&gateSourcePolicy()===ownedDriver&&ownedDriver.canAcquire()===true&&grantCurrent();
     if(!available())return null;
     for(const id of people.keys()){
      if(!available())return null;
@@ -991,9 +1000,9 @@
      const owner=arrival?
       (arrival.person===people.get(id)&&Number.isSafeInteger(rebound?.leg)&&rebound.leg>0&&
        sourceLedger.read(mountedAccount,id)===rebound?rebound:null):
-      registerGateSource(id,sourceGeneration);
+      registerGateSource(id,generation);
      if(!owner||!available())continue;
-     const token=claimGateDeparture(id,owner);
+     const token=claimGateDeparture(id,owner,early?undefined:generation);
      if(token)return token;
     }
     return null;

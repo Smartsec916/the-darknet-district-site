@@ -417,24 +417,25 @@ test('mounted scheduler binds the trusted settlement to its own actual actor ada
  assert.ok(s.includes('ownedDriver?.stepSettlement?.();discardVisibleArrivals(true);sync();'));
 });
 
-function automaticAdmissionFixture(generation){
- const f=fixture(),{createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js'),ledger=createOwnershipLedger();
+function automaticAdmissionFixture(generation,lateGeneration){
+ let grant=lateGeneration,beforeCandidate=()=>{};
+ const f=fixture(lateGeneration===undefined?{earlyGeneration:generation}:{earlyGeneration:generation,lateGeneration:()=>grant}),{createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js'),ledger=createOwnershipLedger();
  const s=read('npc-made.js'),a=s.indexOf('  const ownedDriver=sourceOwnership===null'),b=s.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
- const token={},publishedVisibleArrivals=new Map();let busy=false,active=true,calls=0,hook=()=>{},expectedGeneration=generation,expectedLeg=0;
+ const token={},publishedVisibleArrivals=new Map();let busy=false,active=true,calls=0,hook=()=>{},expectedGeneration=Number.isSafeInteger(generation)&&generation>0?generation:lateGeneration,expectedLeg=0;
  const driver={canAcquire:()=>active&&!busy,claim(owner,candidate){
   calls++;assert.equal(ledger.read('pilot',f.id),owner);assert.equal(owner.generation,expectedGeneration);assert.equal(owner.leg,expectedLeg);assert.equal(owner.identity,candidate.identity);
   hook();busy=true;return token;
  }};
  f.root.VoidNpcOwnership={createMountedSourceOwnership:()=>driver};
  const body=s.slice(a,b)+'return {tryAcquireGateDeparture:typeof tryAcquireGateDeparture==="function"?tryAcquireGateDeparture:null};';
- const api=new Function('sourceOwnership','sourceLedger','sourceGeneration','where','root','gateSourcePolicy','gateDepartureCandidate','mountedAccount','mountedSession','people','publishedVisibleArrivals',body)(null,ledger,generation,{scene:'street',quarter:'avenue'},f.root,()=>active?driver:null,()=>f.candidate(),'pilot',f.session,f.people,publishedVisibleArrivals);
+ const api=new Function('sourceOwnership','sourceLedger','sourceGeneration','readCompletedMountGeneration','where','root','gateSourcePolicy','gateDepartureCandidate','mountedAccount','mountedSession','people','publishedVisibleArrivals',body)(null,ledger,generation,lateGeneration===undefined?null:()=>grant,{scene:'street',quarter:'avenue'},f.root,()=>active?driver:null,()=>{beforeCandidate();return f.candidate();},'pilot',f.session,f.people,publishedVisibleArrivals);
  function installRebound(g=3,leg=2){
   const owner=ledger.register({account:'pilot',actor:f.id,session:f.session,generation:g,leg,quarter:'avenue',identity:f.node,controller:f.root.VoidBabylon.district.gates});
   assert.ok(owner);expectedGeneration=g;expectedLeg=leg;
   publishedVisibleArrivals.set(f.id,{person:f.p,rebound:owner});return owner;
  }
- return {f,ledger,token,publishedVisibleArrivals,installRebound,poll:()=>api.tryAcquireGateDeparture?.(),calls:()=>calls,disable:()=>active=false,setHook:v=>hook=v};
+ return {f,ledger,token,publishedVisibleArrivals,installRebound,poll:()=>api.tryAcquireGateDeparture?.(),calls:()=>calls,disable:()=>active=false,setHook:v=>hook=v,setGrant:v=>grant=v,beforeCandidate:v=>beforeCandidate=v};
 }
 test('automatic gate admission remains inactive without explicit positive generation',()=>{
  for(const g of [null,undefined,0,-1,1.2,'1',Infinity]){const x=automaticAdmissionFixture(g);assert.equal(x.poll(),null);assert.equal(x.calls(),0);assert.equal(x.ledger.read('pilot',x.f.id),null);}
@@ -471,6 +472,28 @@ test('automatic claim cannot substitute a successor row during a fresh physical 
  x.f.hook(()=>{if(!successor){assert.equal(x.ledger.invalidate(owner),true);successor=x.ledger.register({...owner,generation:9});assert.ok(successor);}});
  assert.equal(x.poll(),null);assert.ok(successor);assert.equal(x.calls(),0);assert.equal(x.ledger.read('pilot',x.f.id),successor);
 });
+
+test('automatic late grant admits an exact initial departure without an early generation',()=>{
+ const x=automaticAdmissionFixture(null,7);assert.equal(x.poll(),x.token);assert.equal(x.calls(),1);
+ assert.equal(x.ledger.read('pilot',x.f.id).generation,7);assert.equal(x.poll(),null);
+});
+test('automatic late grant rejects denied or malformed generation without registering a row',()=>{
+ for(const g of [null,0,-1,1.2,'7',Infinity]){const x=automaticAdmissionFixture(null,g);assert.equal(x.poll(),null);assert.equal(x.calls(),0);assert.equal(x.ledger.read('pilot',x.f.id),null);}
+});
+test('automatic late grant preserves exact rebound itinerary generation and leg',()=>{
+ const x=automaticAdmissionFixture(null,7),owner=x.installRebound(3,2);
+ assert.equal(x.poll(),x.token);assert.equal(x.calls(),1);assert.equal(x.ledger.read('pilot',x.f.id),owner);
+});
+test('automatic late grant cannot substitute a replacement mount during initial or rebound candidate construction',()=>{
+ for(const rebound of [false,true]){const x=automaticAdmissionFixture(null,7),owner=rebound?x.installRebound(3,2):null;
+  x.beforeCandidate(()=>x.setGrant(8));assert.equal(x.poll(),null);assert.equal(x.calls(),0);assert.equal(x.ledger.read('pilot',x.f.id),owner);
+ }
+});
+test('automatic late grant revoked during fresh observation denies claim and preserves the rebound row',()=>{
+ const x=automaticAdmissionFixture(null,7),owner=x.installRebound(3,2);x.f.hook(()=>x.setGrant(null));
+ assert.equal(x.poll(),null);assert.equal(x.calls(),0);assert.equal(x.ledger.read('pilot',x.f.id),owner);
+});
+
 test('mounted driver admits automatic acquisition only while idle in the original scope',()=>{
  const x=ownedSourceFixture(),d=x.driver;
  assert.equal(typeof d.canAcquire,'function');assert.equal(d.canAcquire(),true);x.setScope(false);assert.equal(d.canAcquire(),false);x.setScope(true);
