@@ -1021,7 +1021,7 @@
   // and the registry supplied by the renderer's trusted street lifecycle.
   // Destination geometry/disposal verification remains a renderer obligation.
   // No tick, scan, asset import or automatic acquisition is initiated here.
-  let stagingGateDestination=false,stagedGateDestination=null,stagedGateApi=null,stagedGateFrameBusy=false,stagedGateStopRequested=false;
+  let stagingGateDestination=false,stagedGateDestination=null,stagedGateApi=null,stagedGateFrameBusy=false,stagedGateStopRequested=false,stagedGateGrantCurrent=null;
   function stageGateDestinationTransfer(deps={}){
    if(stagingGateDestination||!ownedDriver||!sourceLedger||!destinationRegistry||
       typeof rendererSceneEvidence?.register!=='function'||typeof rendererSceneEvidence?.confirm!=='function')return null;
@@ -1029,6 +1029,20 @@
    stagingGateDestination=true;
    try{
     const api=root.VoidNpcDestination;
+    // A pump may stay inert, but cannot borrow a later or substituted mount grant.
+    const readGrant=()=>{
+     if(Number.isSafeInteger(sourceGeneration)&&sourceGeneration>0)return 'early:'+sourceGeneration;
+     const generation=typeof readCompletedMountGeneration==='function'?readCompletedMountGeneration():null;
+     return Number.isSafeInteger(generation)&&generation>0?'late:'+generation:null;
+    };
+    const grant=readGrant();
+    let revoked=false;
+    const grantUnchanged=()=>{
+     if(revoked)return false;
+     try{if(readGrant()===grant)return true;}catch{}
+     revoked=true;return false;
+    };
+    const grantCurrent=()=>grant!==null&&grantUnchanged();
     // A completed pump may be replaced only by a fresh explicit renderer
     // request while its exact promoted owner is safely retained and the
     // source driver has no outstanding claim or settlement.
@@ -1042,7 +1056,7 @@
      ownedDriver.hasOutstandingSourceWork?.()===false&&
      destinationRegistry.retainedOwner?.(retained.actor)===retained&&sourceLedger.read(mountedAccount,retained.actor)===retained&&
      ownedDriver.hasOutstandingSourceWork?.()===false&&previous.status()==='retained';
-    const current=()=>bound()&&settled()&&bound();
+    const current=()=>grantUnchanged()&&bound()&&settled()&&bound()&&grantUnchanged();
     if(!current()||typeof api?.createReservedDestinationController!=='function'||
        typeof api.createReservedDestinationTransfer!=='function')return null;
     const {Q,buildGate,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement}=deps;
@@ -1059,12 +1073,12 @@
     // Bind movement to this exact staged pump, not a caller policy or a later pump.
     // Settlement remains the transfer's responsibility after movement authority ends.
     let transfer=null;
-    const movementCurrent=()=>{try{return !!transfer&&stagedGateOptedIn()&&stagedGateCurrent(transfer)&&sameScope()&&stagedGateCurrent(transfer);}catch{return false;}};
+    const movementCurrent=()=>{try{return !!transfer&&grantCurrent()&&stagedGateCurrent(transfer)&&sameScope()&&stagedGateCurrent(transfer)&&grantCurrent();}catch{return false;}};
     transfer=api.createReservedDestinationTransfer({sourceDriver:ownedDriver,controller,registry:destinationRegistry,sourceActors:self,movementCurrent});
     if(!current()){transfer.requestStop();return null;}
     // Never replace a blocked, active or ambiguous pump. A retained
     // destination remains owned by its session registry, not the new pump.
-    stagedGateDestination=transfer;stagedGateApi=api;
+    stagedGateDestination=transfer;stagedGateApi=api;stagedGateGrantCurrent=grantCurrent;
     return transfer;
    }catch{return null;}finally{stagingGateDestination=false;}
   }
@@ -1072,7 +1086,7 @@
   // A completed pump can be explicitly rearmed, never automatically on a tick.
   // No ordinary street enables acquisition: its generation remains null.
   function stagedGateOptedIn(){
-   return Number.isSafeInteger(sourceGeneration)&&sourceGeneration>0;
+   return stagedGateGrantCurrent?.()===true;
   }
   function stagedGateCurrent(pump){
    return !!pump&&!disposed&&!stagedGateStopRequested&&pump===stagedGateDestination&&
@@ -1082,7 +1096,7 @@
    try{
     const pump=stagedGateDestination;
     return stagedGateOptedIn()&&!stagedGateFrameBusy&&stagedGateCurrent(pump)&&
-     pump.status()==='waiting'&&stagedGateCurrent(pump);
+     pump.status()==='waiting'&&stagedGateCurrent(pump)&&stagedGateOptedIn();
    }catch{return false;}
   }
   function stopStagedGateFrame(pump){

@@ -102,7 +102,7 @@ test('source ground revocation preserves a settlement that refuses cancellation'
 });
 
 
-function stagedDestinationFixture(sourceText,{registry=true,evidence=true,generation=1}={}){
+function stagedDestinationFixture(sourceText,{registry=true,evidence=true,generation=1,lateGeneration=null}={}){
  const a=sourceText.indexOf('  let stagingGateDestination=false,'),b=sourceText.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
  let outstanding=false,retained=null;
@@ -118,9 +118,9 @@ function stagedDestinationFixture(sourceText,{registry=true,evidence=true,genera
  const root={VoidNpcDestination:api},scene={getEngine:()=>engine};
  const rendererSceneEvidence=evidence?Object.freeze({register:()=>true,confirm:()=>true}):null;
  const dependencies={ownedDriver,sourceLedger,destinationRegistry,rendererSceneEvidence,root,gateSourcePolicy:()=>active?ownedDriver:null,scene,NPL:()=>looks,
-  sessionNow:()=>actualSession,userNow:()=>actualUser,mountedSession:session,mountedUser:user,mountedAccount:'pilot',B,A,quality:'medium',self,sourceGeneration:generation,disposed:false};
+  sessionNow:()=>actualSession,userNow:()=>actualUser,mountedSession:session,mountedUser:user,mountedAccount:'pilot',B,A,quality:'medium',self,sourceGeneration:generation,readCompletedMountGeneration:()=>lateGeneration,disposed:false};
  const {stage,ready,frame,setGeneration}=new Function(...Object.keys(dependencies),sourceText.slice(a,b)+'return {stage:stageGateDestinationTransfer,ready:stagedGateMayAcquire,frame:advanceStagedGateDestination,setGeneration:v=>sourceGeneration=v};')(...Object.values(dependencies));
- return {stage,ready,frame,setGeneration,frames,phase:v=>phase=v,advanceHook:f=>advanceHook=f,ownedDriver,self,sourceLedger,destinationRegistry,rendererSceneEvidence,controller,transfer,engine,B,A,looks,owner,root,user,
+ return {stage,ready,frame,setGeneration,setLateGrant:v=>lateGeneration=v,frames,phase:v=>phase=v,advanceHook:f=>advanceHook=f,ownedDriver,self,sourceLedger,destinationRegistry,rendererSceneEvidence,controller,transfer,engine,B,A,looks,owner,root,user,
   controllerOptions:()=>controllerOptions,transferOptions:()=>transferOptions,counts:()=>[controllerCalls,transferCalls,stops],
   controllerHook:f=>controllerHook=f,transferHook:f=>transferHook=f,active:v=>active=v,session:v=>actualSession=v,userNow:v=>actualUser=v,
   retained:v=>retained=v,row:v=>row=v,outstanding:v=>outstanding=v};
@@ -306,6 +306,53 @@ test('revoked settlement authority cannot override loss of the exact mounted sco
  f.setGeneration(null);f.active(false);
  assert.equal(f.frame(.08,2),false);assert.deepEqual(f.frames,[[.08,1]]);
  assert.deepEqual(f.counts(),[1,1,1]);
+});
+
+
+test('late completed mount grant authorizes the exact staged transfer',async()=>{
+ const f=stagedDestinationFixture(source,{generation:null,lateGeneration:7});
+ assert.ok(f.stage({}));assert.equal(f.ready(),true);assert.equal(f.transferOptions().movementCurrent(),true);
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();
+ assert.deepEqual(f.frames,[[.08,1]]);
+});
+test('inert staged transfer cannot borrow a future mount grant',()=>{
+ const f=stagedDestinationFixture(source,{generation:null});
+ assert.ok(f.stage({}));f.setLateGrant(7);
+ assert.equal(f.ready(),false);assert.equal(f.transferOptions().movementCurrent(),false);
+ assert.equal(f.frame(.08,1),false);assert.deepEqual(f.frames,[]);
+});
+test('replacement mount grant during either destination factory rejects staging',()=>{
+ for(const boundary of ['controllerHook','transferHook']){
+  const f=stagedDestinationFixture(source,{generation:null,lateGeneration:7});
+  f[boundary](()=>f.setLateGrant(8));assert.equal(f.stage({}),null);
+  assert.deepEqual(f.counts(),boundary==='controllerHook'?[1,0,0]:[1,1,1]);
+ }
+});
+test('revoked or substituted late grant cannot reactivate the old destination pump',()=>{
+ for(const next of [null,8]){
+  const f=stagedDestinationFixture(source,{generation:null,lateGeneration:7});
+  assert.ok(f.stage({}));assert.equal(f.ready(),true);f.setLateGrant(next);
+  assert.equal(f.ready(),false);f.setLateGrant(7);
+  assert.equal(f.ready(),false);assert.equal(f.transferOptions().movementCurrent(),false);
+  assert.equal(f.frame(.08,1),false);assert.deepEqual(f.frames,[]);
+ }
+});
+test('late grant revocation preserves mandatory exact settlement',async()=>{
+ const f=stagedDestinationFixture(source,{generation:null,lateGeneration:7});assert.ok(f.stage({}));
+ f.advanceHook(()=>{f.phase('settling');return 'settling';});
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();f.setLateGrant(null);
+ assert.equal(f.transferOptions().movementCurrent(),false);
+ f.advanceHook(()=>{f.phase('retained');return 'retained';});
+ assert.equal(f.frame(.08,2),true);await Promise.resolve();
+ assert.deepEqual(f.frames,[[.08,1],[.08,2]]);assert.deepEqual(f.counts(),[1,1,0]);
+});
+test('late grant revocation while crossing work is pending prevents more movement',async()=>{
+ const f=stagedDestinationFixture(source,{generation:null,lateGeneration:7});assert.ok(f.stage({}));
+ let resolve;f.advanceHook(()=>new Promise(r=>resolve=r));
+ assert.equal(f.frame(.08,1),true);f.phase('crossing');f.setLateGrant(8);
+ assert.equal(f.transferOptions().movementCurrent(),false);
+ resolve('crossing');await Promise.resolve();f.setLateGrant(7);
+ assert.equal(f.frame(.08,2),false);assert.deepEqual(f.frames,[[.08,1]]);assert.deepEqual(f.counts(),[1,1,1]);
 });
 
 function mountedDisposalFixture(sourceText,{pump=true,stopResult=true,throwOnStop=false}={}){

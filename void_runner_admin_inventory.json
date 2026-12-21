@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "69e6e9e9e8b8630f",
+  "revision": "15f61821cd6b7fc4",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -106866,19 +106866,19 @@
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 1127,
+      "line": 1141,
       "text": "/* Name cards for the dialogue window (as mission-givers do for their speakers). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 1204,
+      "line": 1218,
       "text": "const contextual=root.VoidNPCServices?.conversation?.(id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 1205,
+      "line": 1219,
       "text": "talk('',(contextual?[contextual]:conversationLines(chars()[id])).map(text=>({who:id,text})),()=>{try{resumeWalking();}catch{}},'CLOSE');",
       "kind": "source-reference"
     },
@@ -110729,7 +110729,7 @@
     "void-runner/npc-lip-sync.js": "cc6457a3b0bc67972e71ce3a8ca10dfe14381ec1d6b580452a52479c6bb0648d",
     "void-runner/npc-look.js": "6d45eeb6217966bc8ac3a2a719303a5bfe1604126dceca66fc77bb81ee2d97bd",
     "void-runner/npc-looks.js": "41818cd45e667d46c2db50742460c8d476476e2eab1456c1b2afc4ad53116a1c",
-    "void-runner/npc-made.js": "650d86ed2376d1e649ec6a679720c4b9820ec37ec9912856fdf96843c98e632e",
+    "void-runner/npc-made.js": "880216d4bae8e0833c753067b8185acf0b569261b2d38dca5b1f4e1cf6540b1d",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
     "void-runner/npc-paths.js": "be10858fb643e00aa05c1f67d4d4352e7af47e8124747def6c8cc0adedeca81f",
     "void-runner/npc-preview.js": "09e42df9a74f8f733ce539447f17f04d84fe2d9f723b4b203923e974f7516761",
