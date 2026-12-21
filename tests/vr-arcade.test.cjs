@@ -75,7 +75,7 @@ test('each arcade destination launches directly and keeps its room on shared vis
   const room=suite.layout(opts),ids=room.interactions.map(i=>i.id);
   assert.equal(room.name,label);
   assert.equal(ids.includes('vr-chalkboard'),id==='college');
-  assert.ok(ids.includes('vr-sit-sofa'));
+  assert.equal(ids.includes('vr-sit-sofa'),!id.startsWith('siege'));
   assert.ok(!ids.some(i=>i.startsWith('vr-companion')),id);
   assert.ok(suite.layout({...opts,companion:'ava'}).interactions.some(i=>i.id==='vr-companion'));
   assert.equal(suite.validate(suite.fromShare({...wire,party:'../bad'})),false);
@@ -115,10 +115,39 @@ test('classroom windows have open sight lines while the wall still blocks walkin
  }
 });
 
+test('studio cast leave the foot of the bed and its seat accessible',()=>{
+ const L=registered.find(e=>e.id==='suite').layout({environment:'studio'});
+ const cells=reachable(L,.2);
+ for(const x of [-1.76,1.76])assert.ok(E.blocked(x,1.37,L));
+ assert.ok(cells.some(([x,z])=>Math.abs(x)<.2&&z>1.5));
+ const seat=L.interactions.find(i=>i.id==='vr-sit-bed');
+ assert.ok(cells.some(([x,z])=>x>2.25&&Math.hypot(x-seat.position[0],z-seat.position[2])<seat.range));
+});
+
+test('studio operator stands behind the tripod and leaves both aisles open',()=>{
+ const sets=require('../void-runner/vr-suite-environments.js');
+ const camera=sets.plan('studio').props.find(p=>p.name==='camera-tripod');
+ const L=registered.find(e=>e.id==='suite').layout({environment:'studio'});
+ const x=camera.x-.85*Math.sin(camera.yaw),z=camera.z-.85*Math.cos(camera.yaw);
+ assert.ok(E.blocked(x,z,L));
+ const cells=reachable(L,.2);
+ for(const side of [-1,1]){
+  const px=x+side*1.35*Math.cos(camera.yaw),pz=z-side*1.35*Math.sin(camera.yaw);
+  assert.ok(cells.some(([a,b])=>Math.hypot(a-px,b-pz)<.25));
+ }
+});
+
 test('office aisles connect each cubicle, break room, restroom and director’s desk',()=>{
  const L=registered.find(e=>e.id==='suite').layout({environment:'office'});
  const cells=reachable(L,.2);
- for(const [x,z] of [[-3.7,1.6],[-.7,1.6],[2.3,1.6],[-8.5,3.1],[-8,-3.4],[-10.5,-3.4],[7,-1.4],[8,3.6]]){
+ assert.ok(L.interactions.some(i=>i.id==='vr-office-exit'));
+ // The route beside the sofa must work without circling behind the desks.
+ const path=[[-3,0],[-3.76,.62],[-3.76,1.45],[-5.35,1.45],[-5.35,2.4],[-8.5,2.4],[-8.5,3.1]];
+ for(let i=1;i<path.length;i++){
+  const [x,z]=path[i-1],[tx,tz]=path[i];
+  for(let j=0;j<=40;j++)assert.ok(!E.blocked(x+(tx-x)*j/40,z+(tz-z)*j/40,L),'break room segment '+i);
+ }
+ for(const [x,z] of [[4.95,-3.6],[-3.7,1.6],[-.7,1.6],[2.3,1.6],[-8.5,3.1],[-8,-3.4],[-10.5,-3.4],[7,-1.4],[8,3.6]]){
   assert.ok(cells.some(([a,b])=>Math.hypot(a-x,b-z)<.42),'walk to '+[x,z]);
  }
  for(const [x,z] of [[-6.1,2.35],[-6.1,-3.4],[6,-1.26]])assert.ok(!E.blocked(x,z,L),'door '+[x,z]);
@@ -132,9 +161,10 @@ test('one Castle Siege card launches either role with medieval music and reachab
  assert.deepEqual(suite.visitDefaults({environment:'college'}),{});
  for(const {id,launchOptions} of roles){
   assert.equal(launchOptions.environment,id);
-  assert.equal(suite.visitDefaults(launchOptions).music,'medieval');
+  assert.equal(suite.visitDefaults(launchOptions).music,'bard');
+  assert.deepEqual(suite.settings(launchOptions).find(s=>s.key==='music').values.map(v=>v[0]),['off','medieval','bard']);
   const L=suite.layout(launchOptions),attack=id==='siege-attacker';
-  for(const tool of ['sword','shield']){
+  for(const tool of ['sword','shield','bow','arrows']){
    const item=L.interactions.find(i=>i.id==='vr-castle-'+tool);
    const [x,y,z]=item.position;
    assert.equal(E.select({x,y,z:z+(attack?1.35:-1.35),yaw:attack?Math.PI:0},L),item);
@@ -161,4 +191,26 @@ test('expanded castle grounds hide the attacking party and give each side its fi
   }
   assert.ok(hidden,'continuous rock cover between starts');
  }
+});
+
+test('siege stairs connect the whole wall walk above a separate gate passage',()=>{
+ const L=registered.find(e=>e.id==='suite').layout({environment:'siege'});
+ const w={x:-3.65,z:.95,y:1.68,yaw:Math.PI};
+ function walk(x,z){
+  for(let i=0;i<360;i++){
+   if(Math.hypot(w.x-x,w.z-z)<.06)break;
+   w.yaw=Math.atan2(x-w.x,z-w.z);
+   E.step(w,{x:0,z:1},1/60,L);
+  }
+  assert.ok(Math.hypot(x-w.x,z-w.z)<.07,'walk to '+[x,z]);
+  w.vx=w.vz=0;
+ }
+ walk(-3.65,-1.51);assert.ok(w.y>2.8&&w.y<3.1);
+ for(const [x,z] of [[-3.65,-4.23],[-5.12,-4.23],[-5.12,4.23],[5.12,4.23],[5.12,-4.23],[-3.65,-4.23],[3.65,-4.23]]){
+  walk(x,z);assert.equal(w.rampart,true);assert.ok(Math.abs(w.y-4.13)<.01);
+  assert.equal(E.select(w,L),null);
+ }
+ walk(3.65,1);assert.equal(w.rampart,false);assert.equal(w.y,1.68);
+ assert.equal(L.walkFloor(0,-4.23),0);
+ assert.ok(!L.interactions.some(i=>i.id==='vr-sit-sofa'));
 });

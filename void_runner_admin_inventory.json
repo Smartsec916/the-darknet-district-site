@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "8e2981e1f4525d49",
+  "revision": "939b74f8a6acca6a",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -80920,6 +80920,30 @@
       "id": "government-announcer",
       "name": "government-announcer",
       "sources": []
+    },
+    {
+      "id": "studio-one",
+      "name": "Actor 1",
+      "sources": [
+        "void-runner/vr-studio-script.js"
+      ],
+      "role": "VR movie studio"
+    },
+    {
+      "id": "studio-two",
+      "name": "Actor 2",
+      "sources": [
+        "void-runner/vr-studio-script.js"
+      ],
+      "role": "VR movie studio"
+    },
+    {
+      "id": "studio-director",
+      "name": "Director",
+      "sources": [
+        "void-runner/vr-studio-script.js"
+      ],
+      "role": "VR movie studio"
     },
     {
       "id": "kai",
@@ -88711,6 +88735,2310 @@
       "kind": "recorded-literal",
       "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
       "voiceProfile": "news-anchor"
+    },
+    {
+      "id": "studio-0",
+      "character": "studio-one",
+      "text": "My agent promised wider exposure.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-1",
+      "character": "studio-two",
+      "text": "Have you tried opening the blinds?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-2",
+      "character": "studio-director",
+      "text": "Keep those shut. We're behind on rent.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-3",
+      "character": "studio-one",
+      "text": "I do my own stunts.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-4",
+      "character": "studio-two",
+      "text": "You sprained a wrist signing a selfie.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-5",
+      "character": "studio-director",
+      "text": "And spelled your name wrong.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-6",
+      "character": "studio-one",
+      "text": "I'm ready for my close-up.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-7",
+      "character": "studio-two",
+      "text": "Your ego needs a wide shot.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-8",
+      "character": "studio-director",
+      "text": "Fetch the fisheye lens.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-9",
+      "character": "studio-one",
+      "text": "My fans are outside.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-10",
+      "character": "studio-two",
+      "text": "Those are debt collectors.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-11",
+      "character": "studio-director",
+      "text": "Let them in. We need extras.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-12",
+      "character": "studio-one",
+      "text": "My smile just broke the internet.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-13",
+      "character": "studio-two",
+      "text": "You unplugged the router.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-14",
+      "character": "studio-director",
+      "text": "Plug it back in, superstar.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-15",
+      "character": "studio-one",
+      "text": "Is this my good side?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-16",
+      "character": "studio-two",
+      "text": "Turn another quarter mile.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-17",
+      "character": "studio-director",
+      "text": "Hold there. Perfect.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-18",
+      "character": "studio-one",
+      "text": "I have a magnetic personality.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-19",
+      "character": "studio-two",
+      "text": "That explains all the cutlery.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-20",
+      "character": "studio-director",
+      "text": "Lose the forks before we roll.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-21",
+      "character": "studio-one",
+      "text": "I brought my own lighting.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-22",
+      "character": "studio-two",
+      "text": "That's a police drone.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-23",
+      "character": "studio-director",
+      "text": "Nobody look directly at it.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-24",
+      "character": "studio-one",
+      "text": "My last film went viral.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-25",
+      "character": "studio-two",
+      "text": "So did the entire editing suite.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-26",
+      "character": "studio-director",
+      "text": "Quarantine the trailer.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-27",
+      "character": "studio-one",
+      "text": "Can I get a little more heat?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-28",
+      "character": "studio-two",
+      "text": "Dinner first, darling.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-29",
+      "character": "studio-director",
+      "text": "The thermostat's locked.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-30",
+      "character": "studio-one",
+      "text": "Do you believe in love at first sight?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-31",
+      "character": "studio-two",
+      "text": "Can we get a second opinion?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-32",
+      "character": "studio-director",
+      "text": "I've seen the rushes. Pass.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-33",
+      "character": "studio-one",
+      "text": "I was promised top billing.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-34",
+      "character": "studio-two",
+      "text": "Check your electricity bill.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-35",
+      "character": "studio-director",
+      "text": "You're paying for the spotlight.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-36",
+      "character": "studio-one",
+      "text": "I'm a method actor.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-37",
+      "character": "studio-two",
+      "text": "What's the method for learning lines?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-38",
+      "character": "studio-director",
+      "text": "Apparently it's classified.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-39",
+      "character": "studio-one",
+      "text": "I can cry on cue.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-40",
+      "character": "studio-two",
+      "text": "Show her the contract.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-41",
+      "character": "studio-director",
+      "text": "Page four. Royalties.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-42",
+      "character": "studio-one",
+      "text": "I hear sparks when we touch.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-43",
+      "character": "studio-two",
+      "text": "Your sleeve is shorting out.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-44",
+      "character": "studio-director",
+      "text": "Kill the power, Casanova.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-45",
+      "character": "studio-one",
+      "text": "I need a private trailer.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-46",
+      "character": "studio-two",
+      "text": "There's a van downstairs.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-47",
+      "character": "studio-director",
+      "text": "Share it with the fog machine.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-48",
+      "character": "studio-one",
+      "text": "My voice has incredible range.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-49",
+      "character": "studio-two",
+      "text": "Three streets at least.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-50",
+      "character": "studio-director",
+      "text": "Inside voices, please.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-51",
+      "character": "studio-one",
+      "text": "I'm the face of luxury.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-52",
+      "character": "studio-two",
+      "text": "You're on a vending machine.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-53",
+      "character": "studio-director",
+      "text": "Best coffee on the block.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-54",
+      "character": "studio-one",
+      "text": "I could get lost in your eyes.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-55",
+      "character": "studio-two",
+      "text": "Your map subscription expired.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-56",
+      "character": "studio-director",
+      "text": "The exit's behind you.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-57",
+      "character": "studio-one",
+      "text": "I never kiss and tell.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-58",
+      "character": "studio-two",
+      "text": "You issue press releases.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-59",
+      "character": "studio-director",
+      "text": "Embargo those until Friday.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-60",
+      "character": "studio-one",
+      "text": "I thought we'd have chemistry.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-61",
+      "character": "studio-two",
+      "text": "I barely passed physics.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-62",
+      "character": "studio-director",
+      "text": "Just hit your marks.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-63",
+      "character": "studio-one",
+      "text": "I bring something special to every set.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-64",
+      "character": "studio-two",
+      "text": "Is that why we change the locks?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-65",
+      "character": "studio-director",
+      "text": "Security has a list.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-66",
+      "character": "studio-one",
+      "text": "My cheekbones were sculpted by hand.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-67",
+      "character": "studio-two",
+      "text": "On a payment plan.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-68",
+      "character": "studio-director",
+      "text": "Keep the receipt.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-69",
+      "character": "studio-one",
+      "text": "I've got a very sensitive mic.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-70",
+      "character": "studio-two",
+      "text": "Has it heard the reviews?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-71",
+      "character": "studio-director",
+      "text": "Spare it the trauma.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-72",
+      "character": "studio-one",
+      "text": "I could play both leads.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-73",
+      "character": "studio-two",
+      "text": "Who's going to play the audience?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-74",
+      "character": "studio-director",
+      "text": "My mum said she'd come.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-75",
+      "character": "studio-one",
+      "text": "My last date was electric.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-76",
+      "character": "studio-two",
+      "text": "You took a charger to dinner?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-77",
+      "character": "studio-director",
+      "text": "Did it pick up the tab?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-78",
+      "character": "studio-one",
+      "text": "I like a little danger.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-79",
+      "character": "studio-two",
+      "text": "Try arriving on time.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-80",
+      "character": "studio-director",
+      "text": "Tomorrow at six. Terrifying.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-81",
+      "character": "studio-one",
+      "text": "I'm the whole package.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-82",
+      "character": "studio-two",
+      "text": "Can we return it unopened?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-83",
+      "character": "studio-director",
+      "text": "We're past the deadline.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-84",
+      "character": "studio-one",
+      "text": "My hologram has a million followers.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-85",
+      "character": "studio-two",
+      "text": "And a better agent.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-86",
+      "character": "studio-director",
+      "text": "See if it's free on Tuesday.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-87",
+      "character": "studio-one",
+      "text": "Can you feel the tension?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-88",
+      "character": "studio-two",
+      "text": "That's the boom cable.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-89",
+      "character": "studio-director",
+      "text": "Watch your step.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-90",
+      "character": "studio-one",
+      "text": "My lips are sealed.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-91",
+      "character": "studio-two",
+      "text": "Finally, a silent picture.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-92",
+      "character": "studio-director",
+      "text": "Sound department owes me a drink.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-93",
+      "character": "studio-one",
+      "text": "I'm trained in stage combat.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-94",
+      "character": "studio-two",
+      "text": "You lost a fight with a curtain.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-95",
+      "character": "studio-director",
+      "text": "That curtain had experience.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-96",
+      "character": "studio-one",
+      "text": "Is this script written by a machine?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-97",
+      "character": "studio-two",
+      "text": "A machine would check the spelling.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-98",
+      "character": "studio-director",
+      "text": "It's a first draft, thank you.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-99",
+      "character": "studio-one",
+      "text": "I only work with stars.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-100",
+      "character": "studio-two",
+      "text": "We can turn the ceiling on.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-101",
+      "character": "studio-director",
+      "text": "Save that for the finale.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-102",
+      "character": "studio-one",
+      "text": "I need a little direction.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-103",
+      "character": "studio-two",
+      "text": "Try north.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-104",
+      "character": "studio-director",
+      "text": "That's actually your mark.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-105",
+      "character": "studio-one",
+      "text": "I want a body double.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-106",
+      "character": "studio-two",
+      "text": "I'd settle for a coffee double.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-107",
+      "character": "studio-director",
+      "text": "Make mine a triple.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-108",
+      "character": "studio-one",
+      "text": "I've got an opening tonight.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-109",
+      "character": "studio-two",
+      "text": "So does the noodle bar.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-110",
+      "character": "studio-director",
+      "text": "Book us a table for three.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-111",
+      "character": "studio-one",
+      "text": "Do I get a love scene?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-112",
+      "character": "studio-two",
+      "text": "You and the mirror, take one.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-113",
+      "character": "studio-director",
+      "text": "That one's a documentary.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-114",
+      "character": "studio-one",
+      "text": "I've been rehearsing my acceptance speech.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-115",
+      "character": "studio-two",
+      "text": "For the parking ticket?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-116",
+      "character": "studio-director",
+      "text": "Keep it under thirty seconds.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-117",
+      "character": "studio-one",
+      "text": "I was born for the silver screen.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-118",
+      "character": "studio-two",
+      "text": "Shame we shoot in neon.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-119",
+      "character": "studio-director",
+      "text": "We'll fix it in post.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-120",
+      "character": "studio-one",
+      "text": "What's my next line?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-121",
+      "character": "studio-director",
+      "text": "Read the cue above the lens.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-122",
+      "character": "studio-one",
+      "text": "I've gone completely blank.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-123",
+      "character": "studio-director",
+      "text": "Start with the last word you remember.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-124",
+      "character": "studio-one",
+      "text": "Sorry, it's the way she said it!",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-125",
+      "character": "studio-director",
+      "text": "Deep breaths. Straight face.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-126",
+      "character": "studio-one",
+      "text": "I can't look at her without laughing.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-127",
+      "character": "studio-director",
+      "text": "Look at the lamp instead.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-128",
+      "character": "studio-one",
+      "text": "Why is the lens blinking?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-129",
+      "character": "studio-director",
+      "text": "Battery swap. We're back.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-130",
+      "character": "studio-one",
+      "text": "Am I supposed to be upside down?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-131",
+      "character": "studio-director",
+      "text": "Fixed the stabilizer. Carry on.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-132",
+      "character": "studio-one",
+      "text": "Is that your ringtone?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-133",
+      "character": "studio-director",
+      "text": "Admin can wait. Silent mode.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-134",
+      "character": "studio-one",
+      "text": "Your wrist says urgent.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-135",
+      "character": "studio-director",
+      "text": "It's a lunch poll. Resume.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-136",
+      "character": "studio-one",
+      "text": "Do I get overtime?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-137",
+      "character": "studio-director",
+      "text": "You get the rest of this sentence.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-138",
+      "character": "studio-one",
+      "text": "My agent wants a raise.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-139",
+      "character": "studio-director",
+      "text": "Tell him to stand on a box.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-140",
+      "character": "studio-one",
+      "text": "Why am I playing a submarine?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-141",
+      "character": "studio-director",
+      "text": "Wrong file. Here comes page two.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-142",
+      "character": "studio-one",
+      "text": "It says exterior, moon.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-143",
+      "character": "studio-director",
+      "text": "Old draft. Refresh your tablet.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-144",
+      "character": "studio-one",
+      "text": "Did we just lose the sun?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-145",
+      "character": "studio-director",
+      "text": "Dimmer slipped. Light's back.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-146",
+      "character": "studio-one",
+      "text": "Everything's pink!",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-147",
+      "character": "studio-director",
+      "text": "That's the party preset. Resetting.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-148",
+      "character": "studio-one",
+      "text": "Release the kraken!",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-149",
+      "character": "studio-director",
+      "text": "Save it for the pirate sequel.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-150",
+      "character": "studio-one",
+      "text": "Objection, your honor!",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-151",
+      "character": "studio-director",
+      "text": "Wrong courtroom. Back in character.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-152",
+      "character": "studio-one",
+      "text": "Wait, were we rolling?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-153",
+      "character": "studio-director",
+      "text": "That was rehearsal. Now we roll.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-154",
+      "character": "studio-one",
+      "text": "Did you catch my good side?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-155",
+      "character": "studio-director",
+      "text": "The lens cap was on. Again, please.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-156",
+      "character": "studio-one",
+      "text": "Could a robot do this?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-157",
+      "character": "studio-director",
+      "text": "One more ad lib and we find out.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-158",
+      "character": "studio-one",
+      "text": "You wouldn't actually replace me?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-159",
+      "character": "studio-director",
+      "text": "The android's on standby. Impress me.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-160",
+      "character": "studio-director",
+      "text": "Places, everyone.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-161",
+      "character": "studio-director",
+      "text": "Action!",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-162",
+      "character": "studio-director",
+      "text": "Cut!",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-163",
+      "character": "studio-director",
+      "text": "Reset positions.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-164",
+      "character": "studio-director",
+      "text": "Switch roles.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-165",
+      "character": "studio-director",
+      "text": "Change camera angle.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-166",
+      "character": "studio-director",
+      "text": "Close-up, please.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-167",
+      "character": "studio-director",
+      "text": "Give me a wider shot.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-168",
+      "character": "studio-director",
+      "text": "More dramatic!",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-169",
+      "character": "studio-director",
+      "text": "A little more romance.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-170",
+      "character": "studio-director",
+      "text": "Make it ridiculous.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-171",
+      "character": "studio-director",
+      "text": "Surprise me. Improvise.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-172",
+      "character": "studio-director",
+      "text": "Take it from the beginning.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-173",
+      "character": "studio-director",
+      "text": "That's a wrap.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-174",
+      "character": "studio-director",
+      "text": "Welcome to the studio. Talent is optional. Following directions isn't.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-175",
+      "character": "studio-director",
+      "text": "Do you want a starring role, or are you just here to admire the talent?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-176",
+      "character": "studio-director",
+      "text": "Alright, beautiful people. Places, please.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-177",
+      "character": "studio-director",
+      "text": "Save the flirting until I'm recording.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-178",
+      "character": "studio-director",
+      "text": "Sweetheart, the camera is over here.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-179",
+      "character": "studio-director",
+      "text": "Whatever happens, nobody mention this to Admin.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-180",
+      "character": "studio-director",
+      "text": "Pick a script. I'll make you look expensive.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-181",
+      "character": "studio-director",
+      "text": "We have a special effects budget of absolutely nothing.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-182",
+      "character": "studio-director",
+      "text": "More chemistry, less buffering.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-183",
+      "character": "studio-director",
+      "text": "Congratulations. That might actually be usable.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-184",
+      "character": "studio-director",
+      "text": "Print it before somebody improves it.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-185",
+      "character": "studio-director",
+      "text": "That look just sold the trailer.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-186",
+      "character": "studio-director",
+      "text": "Beautiful timing. Keep that one.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-187",
+      "character": "studio-director",
+      "text": "Now that was worth the overtime.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-188",
+      "character": "studio-director",
+      "text": "I forgot I was holding my breath.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-189",
+      "character": "studio-director",
+      "text": "We have our ending.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-190",
+      "character": "studio-director",
+      "text": "That's how you land a joke.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-191",
+      "character": "studio-director",
+      "text": "Somebody save that before the power goes.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-192",
+      "character": "studio-director",
+      "text": "I see a sequel in your future.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-193",
+      "character": "studio-director",
+      "text": "Even the sound guy smiled.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-194",
+      "character": "studio-director",
+      "text": "Perfect. Nobody move a pixel.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-195",
+      "character": "studio-director",
+      "text": "That's the poster right there.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-196",
+      "character": "studio-director",
+      "text": "You made the cheap seats blush.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-197",
+      "character": "studio-director",
+      "text": "Take a bow. You earned it.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-198",
+      "character": "studio-director",
+      "text": "Who approved that dialogue?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-199",
+      "character": "studio-director",
+      "text": "Again, with fewer questionable decisions.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-200",
+      "character": "studio-director",
+      "text": "My lens just filed a complaint.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-201",
+      "character": "studio-director",
+      "text": "That pause lasted an entire fiscal year.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-202",
+      "character": "studio-director",
+      "text": "Try it once with the words in order.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-203",
+      "character": "studio-director",
+      "text": "Did we lose the plot in traffic?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-204",
+      "character": "studio-director",
+      "text": "I'm going to pretend that was rehearsal.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-205",
+      "character": "studio-director",
+      "text": "Even the subtitles gave up.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-206",
+      "character": "studio-director",
+      "text": "Please tell me we have another angle.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-207",
+      "character": "studio-director",
+      "text": "I think the boom mic stole that scene.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-208",
+      "character": "studio-director",
+      "text": "Let's leave that one in the vault.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-209",
+      "character": "studio-director",
+      "text": "The floor has more emotional range.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-210",
+      "character": "studio-director",
+      "text": "I asked for tension. You gave me a headache.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-211",
+      "character": "studio-director",
+      "text": "Can somebody reboot the chemistry?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-212",
+      "character": "studio-director",
+      "text": "Well, there's our blooper reel.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-213",
+      "character": "studio-director",
+      "text": "You're the lead. Own the ending.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-214",
+      "character": "studio-director",
+      "text": "Back them up. Feed them a line.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-215",
+      "character": "studio-director",
+      "text": "Guest star, make an entrance.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-216",
+      "character": "studio-director",
+      "text": "Detective, get a confession.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-217",
+      "character": "studio-director",
+      "text": "Boss, tell us what this costs.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-218",
+      "character": "studio-director",
+      "text": "Technician, diagnose the problem.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-219",
+      "character": "studio-director",
+      "text": "You're in the background. Keep it subtle.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-220",
+      "character": "studio-director",
+      "text": "You're my second. Call the shot.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-221",
+      "character": "studio-director",
+      "text": "Enjoy the show. Stay clear of the lens.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-director"
+    },
+    {
+      "id": "studio-222",
+      "character": "studio-one",
+      "text": "Officer, I seem to have stolen your heart.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-223",
+      "character": "studio-two",
+      "text": "My badge too. Step away from the terminal.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-224",
+      "character": "studio-one",
+      "text": "Can I keep your number?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-225",
+      "character": "studio-two",
+      "text": "It's on the arrest report.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-226",
+      "character": "studio-one",
+      "text": "My implant keeps buzzing after midnight.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-227",
+      "character": "studio-two",
+      "text": "Let me check your connections.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-228",
+      "character": "studio-one",
+      "text": "Is it serious, technician?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-229",
+      "character": "studio-two",
+      "text": "You've paired with the neighbor's fridge.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-230",
+      "character": "studio-one",
+      "text": "As your assistant, I've cleared your calendar.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-231",
+      "character": "studio-two",
+      "text": "I had a merger at nine.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-232",
+      "character": "studio-one",
+      "text": "Now you have dinner with me.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-233",
+      "character": "studio-two",
+      "text": "That's an aggressive takeover.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-234",
+      "character": "studio-one",
+      "text": "Detective, we were on stage all night.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-235",
+      "character": "studio-two",
+      "text": "Together. Ask the bartender.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-236",
+      "character": "studio-one",
+      "text": "We even took a bow.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-237",
+      "character": "studio-two",
+      "text": "Unfortunately, so did our alibi.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-238",
+      "character": "studio-one",
+      "text": "Human courtship detected. Initiating handshake.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-239",
+      "character": "studio-two",
+      "text": "Error. Both palms are overheating.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-240",
+      "character": "studio-one",
+      "text": "Should we merge our calendars?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-241",
+      "character": "studio-two",
+      "text": "Only if you promise to back me up.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-242",
+      "character": "studio-one",
+      "text": "I'm auditioning for the lead.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-243",
+      "character": "studio-two",
+      "text": "Wonderful. Play a couch with a secret.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-244",
+      "character": "studio-one",
+      "text": "I've supported some very powerful people.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-245",
+      "character": "studio-two",
+      "text": "You're hired. Can you start as a chair?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-246",
+      "character": "studio-one",
+      "text": "That's my cue!",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-247",
+      "character": "studio-two",
+      "text": "Right on the beat.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-248",
+      "character": "studio-one",
+      "text": "Word for word. Impressive.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-249",
+      "character": "studio-two",
+      "text": "Somebody did the reading.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-250",
+      "character": "studio-one",
+      "text": "You make it sound easy.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-251",
+      "character": "studio-two",
+      "text": "Now I get the plot.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-252",
+      "character": "studio-one",
+      "text": "Is that in my copy?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-253",
+      "character": "studio-two",
+      "text": "It is now.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-254",
+      "character": "studio-one",
+      "text": "I can work with that.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-255",
+      "character": "studio-two",
+      "text": "I can't believe that fits.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-256",
+      "character": "studio-one",
+      "text": "You just rewrote the ending.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-257",
+      "character": "studio-two",
+      "text": "Keep it. Lose the original.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-258",
+      "character": "studio-one",
+      "text": "That line usually costs me a drink.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-259",
+      "character": "studio-two",
+      "text": "Make it two.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-260",
+      "character": "studio-one",
+      "text": "Are you always this smooth?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-261",
+      "character": "studio-two",
+      "text": "Only on slippery floors.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-262",
+      "character": "studio-one",
+      "text": "I felt that in my circuits.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-263",
+      "character": "studio-two",
+      "text": "Somebody ground her.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-264",
+      "character": "studio-one",
+      "text": "That's a poster pose.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-265",
+      "character": "studio-two",
+      "text": "For a wanted notice.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-266",
+      "character": "studio-one",
+      "text": "Freeze right there!",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-267",
+      "character": "studio-two",
+      "text": "I'm sketching this for evidence.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-268",
+      "character": "studio-one",
+      "text": "What a silhouette.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-269",
+      "character": "studio-two",
+      "text": "Move over, you're in my light.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-270",
+      "character": "studio-one",
+      "text": "Breathe with me.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-271",
+      "character": "studio-two",
+      "text": "Slowly. We've got time.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-272",
+      "character": "studio-one",
+      "text": "First time under the lights?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-273",
+      "character": "studio-two",
+      "text": "Imagine we're all offline.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-274",
+      "character": "studio-one",
+      "text": "I've got your next line.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-275",
+      "character": "studio-two",
+      "text": "We'll cover for you.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-276",
+      "character": "studio-one",
+      "text": "Finally, competition!",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-277",
+      "character": "studio-two",
+      "text": "Two egos. One doorway.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-278",
+      "character": "studio-one",
+      "text": "That's my spotlight.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-279",
+      "character": "studio-two",
+      "text": "Split it down the middle.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-280",
+      "character": "studio-one",
+      "text": "My agent should meet you.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-281",
+      "character": "studio-two",
+      "text": "His mirror would get jealous.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-282",
+      "character": "studio-one",
+      "text": "Is that a date?",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-283",
+      "character": "studio-two",
+      "text": "Check with scheduling.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-284",
+      "character": "studio-one",
+      "text": "Careful, I might say yes.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-285",
+      "character": "studio-two",
+      "text": "Get that in writing.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
+    },
+    {
+      "id": "studio-286",
+      "character": "studio-one",
+      "text": "You're making me blush.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-one"
+    },
+    {
+      "id": "studio-287",
+      "character": "studio-two",
+      "text": "That's the neon, darling.",
+      "source": "void-runner/vr-studio-script.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "studio-two"
     },
     {
       "id": "kai:dialogue.greet.0",
@@ -101354,7 +103682,7 @@
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 312,
+      "line": 313,
       "text": "sendChat(text){if(ws?.readyState===1&&status==='in'&&features.chat&&typeof text==='string'){ws.send(JSON.stringify({t:'chat',text:text.slice(0,800)}));return true;}return false;},",
       "kind": "source-reference"
     },
@@ -102608,13 +104936,13 @@
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 200,
+      "line": 206,
       "text": "renderLine=function(){if(speech)speech.rate=null;voicedRender();const line=speech?.lines[speech.index];if(line&&line.who!=='pilot')screen.querySelector('.speech-controls')?.insertAdjacentHTML('afterbegin','<button data-action=\"speech-replay\" class=\"quiet\" title=\"Replay line\">REPLAY ↺</button>');};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 201,
+      "line": 207,
       "text": "screen.addEventListener('click',e=>{if(e.target.closest('button')?.dataset.action!=='speech-replay'||!speech)return;speakLine();});",
       "kind": "source-reference"
     },
@@ -102812,80 +105140,86 @@
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 170,
+      "line": 264,
+      "text": "say(['Gate','Camp standard','Left wall','Right wall'][i]+(value?' · '+value+'/3':i===1?' captured!':' breached!'));",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 308,
+      "text": "say('Hit! Back at your starting point.');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 370,
+      "text": "if(t===5){climb=null;w.rampart=true;say('On the wall walk. Take the stairs down to the courtyard.');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-castle-field.js",
+      "line": 389,
       "text": "const say=t=>announce(t);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 191,
-      "text": "say(returning?'Equipment returned.':shield?'Shield equipped. Right-click to guard.':tool==='sword'?'Sword equipped. Left-click to swing.':tool==='ram'?'Ram lifted. Use Fire at the gate.':'Bow equipped. Use Fire to loose an arrow.');",
+      "line": 409,
+      "text": "say(returning?'Equipment returned.':next==='sword'?'Sword and shield equipped. Left-click to swing. Right-click to guard.':tool==='ram'?'Ram lifted. Use Fire at the gate.':'Bow and 8 arrows equipped. Hold left mouse to draw, release to shoot.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 195,
+      "line": 415,
       "text": "guard=2.5;say('Shield raised.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 198,
-      "text": "if(attack){if(!gateHP)return;gateHP=Math.max(0,gateHP-power);if(!gateHP){gate.setEnabled(false);keepFlag.setEnabled(false);const h=walkingLocation.solids.find(s=>s.id==='castle-gate');if(h)h.open=true;}say(gateHP?'Gate integrity '+gateHP+'/3.':'Gate breached. The courtyard is open.');}",
+      "line": 437,
+      "text": "if(reload>0){say('Reloading catapult.');return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 199,
-      "text": "else{if(!campHP)return;campHP=Math.max(0,campHP-power);if(!campHP)campFlag.setEnabled(false);say(campHP?'Camp standard '+campHP+'/3.':'The defenders captured the field standard.');}",
+      "line": 445,
+      "text": "if(!arrows){say('Refill your quiver at the rack.');return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 210,
-      "text": "const bow=equipped==='bow';if(bow&&!arrows){say('Quiver empty. Refill at your equipment rack.');return;}if(bow)arrows--;",
+      "line": 475,
+      "text": "if(tool==='arrows'){if(equipped!=='bow')equip('bow');arrows=8;say('Quiver refilled · 8 arrows.');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 223,
-      "text": "if(tool==='arrows'){arrows=8;say('Quiver refilled · 8 arrows.');}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 224,
+      "line": 476,
       "text": "else if(tool==='ram'&&equipped==='ram'){ramStand.position.set(walker.x,.65,walker.z);ramStand.setEnabled(true);hand.dispose();hand=null;equipped='';say('Ram set down.');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 226,
-      "text": "else if(tool==='catapult'&&!flights.some(f=>f.arm)){const [x,z]=battery[side];flight([x,1.65,z],target(),5,1.25,false,()=>damage(1));flights.at(-1).arm=arms[side];say('Catapult launched.');}",
+      "line": 483,
+      "text": "aiming=true;aim(walker);say('Look to aim. Fire to launch. Guard to cancel.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 227,
-      "text": "else if(tool.startsWith('tower-')){const i=Number(tool.slice(-1)),e=engines[i];if(e.position.z>=-6.651){walker.x=e.position.x;walker.z=-3.95;say('You cross the tower bridge into the courtyard.');}",
+      "line": 491,
+      "text": "say('Pushing the tower toward the wall.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 228,
-      "text": "else{travel[i]=Math.min(-6.65-e.position.z,2.8);say('Pushing the tower toward the wall.');}}",
+      "line": 538,
+      "text": "if(enemy&&!climb&&!aiming&&(equipped||offhand)&&gateHP&&campHP&&((Math.abs(w.x)<6&&w.z<-7&&w.z>-16)||(!attack&&Math.abs(w.x)<2&&w.z>-3&&w.z<2))){volley+=dt;if(volley>=5&&!warning){warning=true;say('Incoming volley · raise a shield or leave the approach.');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 253,
-      "text": "if((equipped||offhand)&&gateHP&&campHP&&((Math.abs(w.x)<6&&w.z<-7&&w.z>-16)||(!attack&&Math.abs(w.x)<2&&w.z>-3&&w.z<2))){volley+=dt;if(volley>=5&&!warning){warning=true;say('Incoming volley · raise a shield or leave the approach.');}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 254,
-      "text": "if(volley>=7){if(guard)say('Volley blocked.');else{w.x=attack?spawn[0]:0;w.z=attack?spawn[2]:1.7;say('Volley hit · back at your starting point.');}volley=0;warning=false;}}",
+      "line": 539,
+      "text": "if(volley>=7){const {x,z}=w;flight([enemy.x,1.5,enemy.z],[w.x,w.y,w.z],3,.55,true,()=>{if(guard)say('Volley blocked.');else if(!climb&&Math.hypot(w.x-x,w.z-z)<1.3)respawn();});volley=0;warning=false;}}",
       "kind": "source-reference"
     },
     {
@@ -103334,7 +105668,7 @@
     },
     {
       "source": "void-runner/vr-core.js",
-      "line": 267,
+      "line": 319,
       "text": "if(policy.name==='conversation'&&policy.camera&&walkKey){stand();return;}",
       "kind": "source-reference"
     },
@@ -103363,6 +105697,60 @@
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 52,
+      "text": "I've been rehearsing my acceptance speech.|For the parking ticket?|Keep it under thirty seconds.",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 63,
+      "text": "Your wrist says urgent.|It's a lunch poll. Resume.",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 67,
+      "text": "It says exterior, moon.|Old draft. Refresh your tablet.",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 120,
+      "text": "Who approved that dialogue?",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 184,
+      "text": "Careful, I might say yes.|Get that in writing.",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio.js",
+      "line": 58,
+      "text": "const places=[cmd[0],cmd[16]],greetings=[cmd[14],cmd[15],cmd[20]],notes=[cmd[17],cmd[18],cmd[19],cmd[21],cmd[22]];",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio.js",
+      "line": 67,
+      "text": "else q.push({text:[part[role]+' '+movies[movie].line,'Plot twist. I own this building.','Are you neon? You light up my district.','*Strikes a dramatic pose*','Is this thing live?','You can thank me at the premiere.','Dinner after the credits?'][i],move:'player'});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio.js",
+      "line": 84,
+      "text": "clear();auto=false;phase='casting';q.push(cue(pick(greetings),'welcome'),films);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio.js",
+      "line": 97,
+      "text": "const l=next.text?{w:3,text:next.text}:D.lines[next.id];",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/vr-suite.js",
       "line": 61,
       "text": "function say(comp,text,done,label='CONTINUE'){if(!text){done?.();return;}talk('',[{who:comp.who.name,actor:comp.actor,text,unvoiced:!!comp.who.voice?.pending&&!globalThis.VoidVRCompanionStudio?.findVoice(comp.who.name,text)}],done||resumeWalking,label);comp.talking();comp.brain.note('talked');}",
@@ -103371,144 +105759,162 @@
     {
       "source": "void-runner/vr-suite.js",
       "line": 68,
-      "text": "if(text)say(comp,text,()=>{},'');else talk('',[{who:'',text:'With '+comp.who.name+'. What would you like to do?'}],()=>{},'');",
+      "text": "if(text)say(comp,text,()=>{},'');else talk('',[{who:'',ambient:!!comp.prompt,unvoiced:!!comp.prompt,text:comp.prompt||'With '+comp.who.name+'. What would you like to do?'}],()=>{},'');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
       "line": 69,
+      "text": "if(comp.prompt){speech.auto=false;VoidAudio.cancel();}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-suite.js",
+      "line": 70,
       "text": "speech.shown=speech.lines[0].text.length;$('speech-next').style.display='none';screen.querySelector('.dialogue-window')?.classList.add('choice-menu','vr-companion-menu');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 72,
-      "text": "screen.querySelector('.speech-controls')?.insertAdjacentHTML('beforeend','<div class=\"vr-choices\" role=\"menu\">'+html+'</div>');focusChoice(0);}",
+      "line": 73,
+      "text": "screen.querySelector('.speech-controls')?.insertAdjacentHTML('beforeend','<div class=\"vr-choices\" role=\"menu\">'+html+'</div>');if(comp.prompt){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 90,
+      "line": 74,
+      "text": "screen.querySelector('.conversation-minimize')?.remove();",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-suite.js",
+      "line": 95,
       "text": "function onChoice(e){const a=e.target.closest('button')?.dataset.action;if(!a?.startsWith('vr-choice:')||!choices)return;const f=choices[+a.slice(10)][1];choices=null;speech=null;f();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 105,
+      "line": 110,
       "text": "const L=who.dialogue||{},cfg=C.settings(who),look=who.model,mem={},home=S.home,talks=C.speaks(who),tag=slot?'-'+(slot+1):'',self={who,slot,cfg};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 307,
+      "line": 312,
       "text": "if(i.do==='say'){remark(i.pool);if(i.gesture)gesture(i.gesture);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 325,
+      "line": 330,
       "text": "function reseat(){if(c.youSeat)api.sit({...c.youSeat,text:'You settle back in.'});c.youSeat=null;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 340,
+      "line": 345,
       "text": "if(n.reply)say(self,n.reply,run);else run();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 354,
+      "line": 359,
       "text": "['Hold hands',hands,'Together'],...(talks?[['Kiss',kiss,'Together'],['Relax together',relax,'Together']]:[]),...localMoves,...commands,...(talks?[['Say goodnight',goodbye,'Leave']]:[]),never];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 358,
+      "line": 363,
       "text": "function chat(){say(self,C.pick(L.chat,mem,'chat'),after);gesture(Math.random()<.4?'laugh':'idleAlt');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 359,
+      "line": 364,
       "text": "function compliment(){c.affection++;say(self,C.pick(L.compliment,mem,'compliment'),after);gesture(Math.random()<.5?'shy':'laugh');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 360,
+      "line": 365,
       "text": "function flirt(){c.affection++;say(self,C.pick(L.flirt,mem,'flirt'),after);gesture('flirt');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 361,
+      "line": 366,
       "text": "function sitTogether(){c.dancing=false;resumeWalking();c.withYou=true;walkTo(...S.sofa.from,sitOnSofa,true);api.sit({...(party2?pairSeat:seats.sofa),text:C.pick(L.sit,mem,'sit')||'You sit down together.'});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 369,
+      "line": 374,
       "text": "if(!asked)say(self,C.pick(L.dance,mem,'dance'),()=>{resumeWalking();anim.play(c.danceClip);});else resumeWalking();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 371,
+      "line": 376,
       "text": "function recline(){resumeWalking();walkTo(1.95,2.9,()=>{c.reclining=true;c.state='idle';c.faceTo=null;glide({x:.95,y:.5,z:3.35,yaw:-Math.PI/2},.8);c.looping=false;anim.play('recline');remark('recline');},true);api.sit({x:-.35,z:3.1,yaw:Math.PI/2+.25,eye:1.05,text:alternate?'You stretch out on the bed.':'You stretch out on the bed. The ceiling glows violet.'});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 372,
+      "line": 377,
       "text": "function hands(){c.affection++;const near=Math.hypot(walker.x-node.position.x,walker.z-node.position.z);if(!c.sitting&&near>1.3)approach(()=>gesture('interact'));else gesture('interact');say(self,C.pick(L.hands,mem,'hands'),after);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 374,
+      "line": 379,
       "text": "function kiss(){if(!c.sitting&&!c.dancing&&!c.reclining)return say(self,C.pick(L.notNow,mem,'notNow'));if(c.affection<3)return say(self,C.pick(L.notYet,mem,'notYet'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 375,
+      "line": 380,
       "text": "say(self,L.kiss?.[0],()=>{resumeWalking();c.kissing=true;k.kiss=1.6;api.sfx(520,1.2,'sine',.02);k.after(()=>{c.kissing=false;if(api.session){gesture('shy');say(self,C.pick(L.kissAfter,mem,'kissAfter'),after);}},1700);});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 376,
+      "line": 381,
       "text": "function relax(){c.affection++;if(!c.sitting)return sitTogether();say(self,C.pick(L.relax,mem,'relax'),after);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 377,
+      "line": 382,
       "text": "function goodbye(){say(self,C.pick(L.bye,mem,'bye'),()=>{api.exit();},'EXIT VR →');gesture('flirt');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 400,
+      "line": 405,
       "text": "greet(){c.greeted=true;gesture('greet');if(talks)say(self,C.pick(L.greet,mem,'greet'));},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 438,
-      "text": "return {useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},",
+      "line": 443,
+      "text": "(prompt,opts)=>ask2({prompt,c:{},who:{name:'Director'}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 447,
+      "line": 451,
+      "text": "return {studio,field:room.field,useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-suite.js",
+      "line": 460,
       "text": "else if(id.startsWith('sit-')||id==='balcony'){const s=seats[id.replace('sit-','')]||seats.balcony;api.sit({...s,text:id==='balcony'?'You lean on the rail. The city hums far below, all neon and rain-haze.':'You sit down. The room is quiet and soft.'});}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 470,
+      "line": 483,
       "text": "{title:'CHOOSE A COMPANION',prompt:'Pick who you would like to meet: one companion alone, or two together where a card says so. You can change your mind by leaving the simulation and choosing again.',",
       "kind": "source-reference"
     },
@@ -103984,7 +106390,7 @@
     "void-runner/equipment-studio.js": "d8e835d4b4bf141a327f649f0d5818d655b3983c2f25d9a4a26bf7191fb8438b",
     "void-runner/escort.js": "0d8213a1b25b4748f954d1e1e86fecd14c22429682ec1f5f36a8b46b81bd8ec2",
     "void-runner/expansion.js": "edb1612b5e4827242edb349e40c600fbd37c8cee15bb23f8f7c259812cce9cf8",
-    "void-runner/exploration-controller.js": "4328976ff4edcda9af623a5f29c3c74d0f8889847e92592a68107c6f63226801",
+    "void-runner/exploration-controller.js": "edda0c71350c59c3ba01064bc0795968d8f66a0ec3cae0f843a0b173601e472a",
     "void-runner/exploration-data.js": "1a7f311dd37ddf545a0d83423848a7959f66976456f8dfbdcb7c1e6c56e6c638",
     "void-runner/face-patches.js": "c4bdb67130fb2a8c8503614cf17c29e8a2c72d41d77c2f99cc7551f18443908a",
     "void-runner/faction-battle.js": "3566336f27e8a33636ec164fd2a31c2d3c2d1473bbdac3ca02df176432d3887a",
@@ -104167,7 +106573,7 @@
     "void-runner/relay-radio.js": "99b016e1f7e382db82c9678523bd156468fee3e8934bf9f328571039902b3a1e",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",
     "void-runner/relay.js": "9d6ddf78aba19d66545431c4eb87d23e974991792851191548039b80f2097b3f",
-    "void-runner/remote-players.js": "5576cad88bb2c65acff368b9fe944bae6e31bdb95b3c403596c047be0a6a0d0b",
+    "void-runner/remote-players.js": "43b372691c4b9b042df2723bd58972dc9543be481d95a6a95f905346ec493e6f",
     "void-runner/road-taxi-rules.js": "98532d396bd554ee823666087a394473eb62b5f60aebc793336de1db6b6cd6fd",
     "void-runner/road-taxi-van.js": "0d484de1dd381dc188627395b2292ff33b87b1effd47336759d31064799eb1c3",
     "void-runner/road-taxi.js": "5e7b80fbf781337cb26e82ed5251f7315ac2dfd99a8b486451a555f871a34f12",
@@ -104226,20 +106632,22 @@
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "9c915611e873d0fbf886acbd35d5853f1402191448b851601cecb8e5d27fc768",
     "void-runner/vesper.js": "bea434dd77ba6c3e39ff0af1e1ff564e021df76799e9ea2fa3d0b7dc6fef1232",
-    "void-runner/voice-clips.js": "0f005c0084d2b06a5fd23c0a9ce70768cf7eb90a821b6687c891ea7e05648a7d",
+    "void-runner/voice-clips.js": "ed927492e56f509964f9c26e66e248660cae888d2607cf164140221501989312",
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
-    "void-runner/vr-castle-field.js": "118bc9de108d7370bad142102d19eefe9dfbdb9239b6f1c0dd18d000cd850483",
+    "void-runner/vr-castle-field.js": "ba31828b39cddc5f49766ffded17b4c0b1e0474194df1e564e5677643e09ab08",
     "void-runner/vr-classroom-campus.js": "5ab2b7e927ce4396d0cb295f6e2bb1bf5b439ed20d7cc614304b4b03841a398b",
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",
-    "void-runner/vr-companion-studio.js": "bac94c7ba342660516aa9792a89ef70eacf1e8e957d4dba04fab2cb83c0660d3",
+    "void-runner/vr-companion-studio.js": "aa5111101e83573801fd867fac4cbfe24e05e9d07c035b9b73420cb7f1eb708b",
     "void-runner/vr-companions.js": "3dab8a7458516b470cd82369f6d05ebbbe0e99e1c8d4fbb40779e5ad6a1460c1",
-    "void-runner/vr-core.js": "c2da55cd1abe7f88c72974a754f766eb9ef72bebcbba85eee6946d07cf79f825",
+    "void-runner/vr-core.js": "ce48b9d290c0004a339e57c716f2e56c554d132db521f775ddbe33bf84ee6405",
     "void-runner/vr-forest.js": "01b2b3bd52543e4d00e9ff3e87f1dd7422b586342adfeb5d5721f155afd2f9c8",
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
-    "void-runner/vr-suite-environments.js": "ce034c013a6e20231cc6f2f7593e8571eb8488d79a958380afa0e955cfc0128a",
+    "void-runner/vr-studio-script.js": "3f333bcca60fc1ea56f314dc7bb492de01f294d156d59d8b7b59a182e4383ee6",
+    "void-runner/vr-studio.js": "291a57a163453430e5e7f68c5a9d32a91cf8e2d8a45ac652175e2c3189fe179c",
+    "void-runner/vr-suite-environments.js": "aefca4e517ed17e22163bc2666a198e6229faa3f3ee7871925ff504a77763dc1",
     "void-runner/vr-suite-room.js": "5dbd0afc03b79d0390aacb50e4a343c30bd962b6935c699032e5df5962a59508",
-    "void-runner/vr-suite.js": "54c0926465fa8affef052246c8837d4e42e13a491a8cc55d2045e1fc42f8fb0d",
-    "void-runner/vr-tropical.js": "093635e6848f8b2dea73bc2fb9031e4158ac613363d2e337f1b7a8610175055b",
+    "void-runner/vr-suite.js": "65f0b97b77f4c0d72241077e6cea5c98964631e43d70d53f97235826257ced7b",
+    "void-runner/vr-tropical.js": "3b143450b358cf0c0f918c3afff0498ca13459c603459ef9bdfd68d868d68cdf",
     "void-runner/wardrobe-layers.js": "1e08d0519ef832995cea6f1fff78bae255c4ad1f9ebae3401cb4042dbd3bb15f",
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
     "void-runner/warflying-scan.js": "8596be1118995ad2d20e46302cbeb005cecc416a0e0015ed37eb6030a34063d2",
@@ -104257,7 +106665,7 @@
     "void-runner/zone-integration.js": "f029277af77605bde05cff82b8a454581e48008132e21d48724e83f2a7887280",
     "void-runner/zones.js": "65eab07198881b8faebd71078ef46bf61e85206130bfc24608a3d4a50a3b1663",
     "void-runner/zoom-detail.js": "6510598c4633a95bb673d68d16707784fe394fdff50a5842561ffb5e4675b0b3",
-    "tools/admin-inventory.cjs": "6ac2791d1520daa80c0932c7be6bad00687d76e38ef8b8015a95ed0d0a219a9e",
+    "tools/admin-inventory.cjs": "beecbb4d7b549fca23ffffae5d4ea29172bdbfba599c253b7298f990f0d199f0",
     "tools/audio/npc-voice-registry.json": "744d41508bddea4a9c5e1ef38cf16b6a148ad00653b6787fb50f985153694363",
     "void-runner/assets/audio/voice/manifest.json": "e1c8ffb4ce30e26115ba034152d54a22cf37ef389363afa8157e17876b3b4c32",
     "void-runner/save-manifest.json": "1d077a3e637da4d135331c43e31b87e7fd39197878df9a421eecad16a144f387"

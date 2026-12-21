@@ -12,6 +12,10 @@ function build(){
  for(const [id,v]of Object.entries(voices))register(id,{name:v.displayName,voice:{voice:v.voice,status:v.status,profile:v.profile},sources:['tools/audio/npc-voice-registry.json']});
  for(const [id,c]of Object.entries(story.characters))register(id,{name:c.name,role:c.role,voiceProfile:c.voiceProfile,sources:['void-runner/story-content.js']});
  for(const [id,l]of Object.entries(manifest.lines||{})){register(l.speaker);lines.push({id,character:l.speaker,text:l.text,source:'void-runner/'+l.source,kind:'recorded-literal',provenance:'Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.',voiceProfile:l.speaker});}
+ for(const [i,{speaker,text,w}] of JSON.parse(read('tools/audio/studio-takes.json')).entries()){
+  register(speaker,{name:['Director','Actor 1','Actor 2'][w],role:'VR movie studio',sources:['void-runner/vr-studio-script.js']});
+  lines.push({id:'studio-'+i,character:speaker,text,source:'void-runner/vr-studio-script.js',kind:'recorded-literal',voiceProfile:speaker});
+ }
  for(const c of companions){register(c.id,{name:c.name,role:'VR companion',voice:{status:'unvoiced'},sources:['void-runner/vr-companions.js']});const walk=(value,key)=>{if(typeof value==='string')lines.push({id:c.id+':'+key,character:c.id,text:value,source:'void-runner/vr-companions.js',kind:'companion-literal',context:key});else if(value&&typeof value==='object')for(const[k,v]of Object.entries(value))walk(v,key+'.'+k);};walk(c.dialogue,'dialogue');}
  for(const [id,d]of Object.entries(story.dialogue)){const nodes=Object.entries(d.nodes).map(([key,n])=>({id:key,...n}));dialogues.push({id,start:d.start,heading:d.heading,nodes,source:'void-runner/story-content.js',coverage:'structured'});for(const n of nodes)if(n.text)lines.push({id:id+':'+n.id,character:n.character,text:n.text,source:'void-runner/story-content.js',kind:'structured',scene:id,node:n.id});}
  // Inline helpers cannot safely be reconstructed into a conversation graph; expose searchable source references instead.

@@ -28,9 +28,9 @@
   if(sets.known(opts?.environment)){
    const id=opts.environment,{solids,bounds}=sets.plan(id);
    const field=sets.isCastle(id)?castle.layout(id,spot):{solids:[],interactions:[]};
-   return {id:'vr-suite',name:sets.choices.find(c=>c.id===id).label,bounds,solids:solids.concat(field.solids),spawn:id==='siege-attacker'?castle.spawn.slice():id==='siege'?[0,1.7,1.7]:[-3,1.7,-3.9],yaw:id==='siege-attacker'?2.55:id==='siege'?Math.PI:.5,music:null,signs:[],
-    interactions:[...field.interactions,...(id==='college'?[spot('chalkboard','DRAW ON THE CHALKBOARD',0,4.45,2)]:[]),...(standaloneVisit(opts)?[]:[spot('companion','TALK',0,0,6)]),...(C.party(opts).length>1?[spot('companion-2','TALK',0,0,6)]:[]),
-     spot('sit-sofa','TAKE A SEAT',-3.8,-1.2,1.8),...(sets.hasBed(id)?[spot('sit-bed','SIT ON THE BED',1.9,3.2,1.8)]:[])]};
+   return {id:'vr-suite',name:sets.choices.find(c=>c.id===id).label,bounds,...field.floors,solids:solids.concat(field.solids),spawn:sets.isCastle(id)?castle.start(id,globalThis.VoidRemotePlayers?.vrSession?.siege?.slots.indexOf(globalThis.VoidRemotePlayers.me)):[-3,1.7,-3.9],yaw:id==='siege-attacker'?2.55:id==='siege'?Math.PI:.5,music:null,signs:[],
+    interactions:[...field.interactions,...(id==='office'?[spot('office-exit','EXIT VR',4.95,-4.48,1.8)]:[]),...(id==='studio'&&standaloneVisit(opts)?[{...spot('studio-director','TALK TO DIRECTOR',3.37,-2.84,2.6),targetSolid:'studio-director'}]:[]),...(id==='college'?[spot('chalkboard','DRAW ON THE CHALKBOARD',0,4.45,2)]:[]),...(standaloneVisit(opts)?[]:[spot('companion','TALK',0,0,6)]),...(C.party(opts).length>1?[spot('companion-2','TALK',0,0,6)]:[]),
+     ...(sets.isCastle(id)?[]:[spot('sit-sofa','TAKE A SEAT',-3.8,-1.2,1.8)]),...(sets.hasBed(id)?[spot('sit-bed','SIT ON THE BED',1.9,3.2,1.8)]:[])]};
   }
   return {id:'vr-suite',name:'VR · PLAY IN A BEDROOM',bounds:[11,7],spawn:[-3,1.7,-3.9],yaw:.5,music:null,signs:[],
    solids:[wall('p-cart',3.25,-4.5,.9,.6),wall('p-vanity',-5.55,2.55,.6,1.3),wall('p-sculpture',-5.2,4.2,.7,.7),wall('p-seat',7.75,-1.35,.9,1.6),wall('w-n',0,5.1,12.4,.3),wall('w-s',0,-5.1,12.4,.3),wall('w-w',-6.1,0,.3,10),wall('w-e1',6.1,-3.1,.3,3.8),wall('w-e2',6.1,3.1,.3,3.8),
@@ -65,11 +65,16 @@
   // closes (the last option: "Never mind" / "Not now"). Without a line to open with, the panel shows a plain
   // prompt (not the companion speaking).
   function ask2(comp,text,opts){comp.c.youSeat=mode==='vr-seated'?{...api.session.seat}:null;
-   if(text)say(comp,text,()=>{},'');else talk('',[{who:'',text:'With '+comp.who.name+'. What would you like to do?'}],()=>{},'');
+   if(text)say(comp,text,()=>{},'');else talk('',[{who:'',ambient:!!comp.prompt,unvoiced:!!comp.prompt,text:comp.prompt||'With '+comp.who.name+'. What would you like to do?'}],()=>{},'');
+   if(comp.prompt){speech.auto=false;VoidAudio.cancel();}
    speech.shown=speech.lines[0].text.length;$('speech-next').style.display='none';screen.querySelector('.dialogue-window')?.classList.add('choice-menu','vr-companion-menu');
    choices=opts;let html='',group=null;opts.forEach(([l,,g],i)=>{if(g&&g!==group){html+=(group?'</div>':'')+'<div class="vr-choice-group" role="group" aria-label="'+g+'"><div class="vr-choice-head">'+g.toUpperCase()+'</div>';group=g;}
     html+='<button data-action="vr-choice:'+i+'" role="menuitem" class="vr-choice'+(i===opts.length-1?' quiet':'')+'">'+l.toUpperCase()+'</button>';});if(group)html+='</div>';
-   screen.querySelector('.speech-controls')?.insertAdjacentHTML('beforeend','<div class="vr-choices" role="menu">'+html+'</div>');focusChoice(0);}
+   screen.querySelector('.speech-controls')?.insertAdjacentHTML('beforeend','<div class="vr-choices" role="menu">'+html+'</div>');if(comp.prompt){
+    screen.querySelector('.conversation-minimize')?.remove();
+    choiceButtons().at(-1)?.setAttribute('data-input-dismiss','');
+   }
+   focusChoice(0);}
   const choiceButtons=()=>[...screen.querySelectorAll('.vr-companion-menu button.vr-choice')];
   function focusChoice(i){const all=choiceButtons();if(!all.length)return;const b=all[(i+all.length)%all.length];b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});}
   // Moves the highlight to the nearest option in a direction (the options sit in a grid on wide screens).
@@ -434,12 +439,20 @@
    document.body.append(dialog);dialog.showModal();
   }
 
-  const dispose=()=>{boardDialog?.remove();boardDialog=null;screen.removeEventListener('click',onChoice);window.removeEventListener('keydown',onMenuKey,true);line.remove();for(const x of comps)x.dispose();for(const c2 of k._containers||[])c2.dispose();k.dispose();};
-  return {useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},
+  const studio=environment==='studio'&&!comps.length?VoidMovieStudio.mount(k,
+   (prompt,opts)=>ask2({prompt,c:{},who:{name:'Director'}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),
+   (name,text)=>showLine(name+(studio.state.auto||studio.state.phase==='idle'?'':' · F / SET'),text),()=>{lineTime=0;line.classList.remove('show');}):null;
+  const studioKey=e=>{
+   if(mode!=='walking'||e.code!=='KeyF'||e.repeat||studio.state.phase==='idle'||studio.state.auto)return;
+   e.preventDefault();e.stopImmediatePropagation();studio.open();
+  };
+  if(studio)window.addEventListener('keydown',studioKey,true);
+  const dispose=()=>{window.removeEventListener('keydown',studioKey,true);studio?.dispose();boardDialog?.remove();boardDialog=null;screen.removeEventListener('click',onChoice);window.removeEventListener('keydown',onMenuKey,true);line.remove();for(const x of comps)x.dispose();for(const c2 of k._containers||[])c2.dispose();k.dispose();};
+  return {studio,field:room.field,useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},
    // The first companion greets you; a second one waves a moment later.
    onEnter(){if(!comps.length)return;k.after(()=>{if(api.session&&mode==='walking')first.greet();},1200);if(comps[1])k.after(()=>{if(api.session&&mode==='walking')comps[1].gesture('greet');},2600);},
    onStand(){for(const x of comps)x.onStand();},
-   interact(item){const id=item.id.slice(3);if(id==='chalkboard'){openBoard();return;}if(room.field?.interact(id))return;
+   interact(item){const id=item.id.slice(3);if(id==='office-exit'){api.exit();return;}if(id==='studio-director'){studio?.open();return;}if(id==='chalkboard'){openBoard();return;}if(room.field?.interact(id))return;
     if(id.startsWith('companion')){comps[id==='companion'?0:+id.slice(10)-1]?.open();}
     else if(id==='lamp'){const order=Object.keys(moods),next=order[(order.indexOf(k.mood)+1)%order.length];mood(next);api.session.settings.mood=next;announce('Lighting: '+moods[next].label+'.');}
     else if(id==='music'){const order=['off','lounge','velvet','midnight'],next=order[(order.indexOf(api.session.settings.music||'off')+1)%order.length];api.setPad(next);room.music(next);api.session.settings.music=next;announce('Music: '+(next==='off'?'off':next)+'.');}
@@ -455,7 +468,7 @@
   description:'Choose a companion and an environment, from the original NeoChinatown apartment to a Roman arena. Talk, sit together, dance, or simply enjoy the room. Romance is optional and never explicit.',
   picker:{
    destinations:sets.choices.map(d=>({...d,launchOptions:roomOpts(d.id),
-    group:sets.isCastle(d.id)?{id:'castle',label:'Castle Siege',description:'Choose a side. Breach the gate or defend the keep.',preview:d.preview}:null})),
+    group:sets.isCastle(d.id)?{id:'castle',label:'Castle Siege',description:'2 vs 2 · Join either side. NPCs cover unfilled places.',preview:d.preview}:null})),
    // Model files are checked when the picker opens; a missing one is shown but can't be chosen. Only companions
    // offered here are checked (Una's file isn't published, so asking for it would only log a 404).
    installed:{},
@@ -483,11 +496,11 @@
   shareOpts:opts=>standaloneVisit(opts)?roomOpts(opts.environment):({party:C.party(opts).map(e=>e.id).join(':').slice(0,40),...roomOpts(opts?.environment)}),
   fromShare:o=>{if(sets.known(o?.environment)&&o.party==null)return roomOpts(o.environment);const ids=String(o?.party||'').split(':').filter(id=>/^[a-z0-9-]{1,24}$/.test(id)).slice(0,2);return {...(ids.length>1?{companions:ids}:{companion:ids[0]||''}),...roomOpts(o?.environment)};},
   validate:opts=>{if(standaloneVisit(opts))return true;const all=C.list({has:m=>(globalThis.VoidCrowd?.clips[m]||[]),installed:suitePicker().installed}),party=C.party(opts);return party.length>0&&party.every(e=>C.offered(e)&&all.find(x=>x.id===e.id)?.usable);},
-  visitDefaults:opts=>sets.isCastle(opts?.environment)?{music:'medieval'}:{},
+  visitDefaults:opts=>sets.isCastle(opts?.environment)?{music:'bard'}:{},
   defaults:{mood:'rose',music:'velvet'},   // The owner, 16 Nov 2026: the companion rooms' music is sensual and electronic (the Velvet recording) unless the player picks another
   // The VR menu's settings: mood and music, then each companion's looks (outfit, hairstyle, glasses, colours) that
   // have a choice, named for the companion when two are in the room.
-  settings(opts){const party=C.party(opts);return [{key:'mood',label:'Mood lighting',values:[['warm','Warm'],['rose','Rose'],['night','Night'],['candle','Candlelight']]},{key:'music',label:'Music',values:[['off','Off'],...(sets.isCastle(opts?.environment)?[['medieval','Medieval']]:[]),['velvet','Velvet (sensual)'],['lounge','Lounge'],['midnight','Midnight']]},
+  settings(opts){const party=C.party(opts);return [{key:'mood',label:'Mood lighting',values:[['warm','Warm'],['rose','Rose'],['night','Night'],['candle','Candlelight']]},{key:'music',label:'Music',values:[['off','Off'],...(sets.isCastle(opts?.environment)?[['medieval','Medieval'],['bard','Bard playlist']]:[['velvet','Velvet (sensual)'],['lounge','Lounge'],['midnight','Midnight']])]},
    ...party.flatMap(e=>C.looks(e).filter(g=>g.options.length>1).map(g=>({key:'look-'+e.id+'-'+g.key,label:(party.length>1?e.name+': ':'')+g.label,values:g.options.map(o=>[o.id,o.label])})))];},
   ambience:opts=>sets.isCastle(opts?.environment)?{}:{waves:.018},layout,build};   // the music comes from the Music setting (setOption -> api.setPad), applied as the simulation starts
  VoidVR.register(registered);
