@@ -35,7 +35,7 @@
   }
   const cue=(id,move)=>({id,move});
   function clear(){q.length=0;remaining=0;busy=false;ui.stop();}
-  function idle(){ui.duo?.stop();clear();phase='idle';auto=false;ui.reset();remaining=6+random()*6;}
+  function idle(){setup=slot=null;rolling=held=false;ui.duo?.stop();clear();phase='idle';auto=false;ui.reset();remaining=6+random()*6;}
   function wrap(){clear();phase='wrap';q.push(cue(cmd[13],'wrap'),idle);}
   const decline=['Leave set',idle,'Exit'];
   function menu(prompt,options){
@@ -45,13 +45,24 @@
   function films(){
    ui.duo?.stop();clear();phase='casting';
    const options=movies.map((m,i)=>[m.title,()=>{movie=i;take=0;roles();},'Scripts']);
-   if(ui.duo)options.push(['Paired takes',library,'Stage']);
+   if(ui.duo)options.unshift(['Paired takes',openLibrary,'Stage']);
+   if(ui.duo?.install||ui.duo?.list.some(t=>t.label))options.unshift(['Directed takes',()=>openLibrary(true),'Stage']);
    menu('Choose a production',options);
   }
-  function library(message){
+  async function openLibrary(directed=false){
+   const duo=ui.duo;
+   const show=()=>directed?directMenu():library();
+   if(duo.list.length||!duo.install)return show();
+   phase='importing';
+   ui.pairCaption?.('Paired takes','Loading…');
+   try{await duo.install();if(!disposed)show();}
+   catch(err){console.warn('[Studio library]',err);if(!disposed)library('Studio library unavailable · retry or import a ZIP',true);}
+  }
+  function library(message,retry=false){
    const duo=ui.duo;
    phase='casting';
-   menu(message||'Paired takes · choose a scene',[
+   menu(message||(duo.list.length?'Paired takes · choose a scene':'No takes installed · import an M/F animation ZIP'),[
+    ...(retry?[['Retry',openLibrary,'Stage']]:[]),
     ...duo.list.map(t=>[t.title,()=>choose(t),'Scenes']),
     ['Import M/F ZIP',()=>{
      phase='importing';const input=document.createElement('input');
@@ -76,6 +87,119 @@
    if(duo.current)options.push(['Change scene',()=>library(),'Stage']);
    else options.push(['Back to takes',()=>library(),'Stage']);
    menu(t.title+' · F opens the set controls',options);
+  }
+  // One queue owns speech, stage motion and casting for this visit.
+  let setup=null,slot=null,run=0,rolling=false,held=false,approached=false;
+  const previousEvent={},recent=[];
+  const book=D.direction;
+  const cameras=['wide','close','angle'];
+  function event(name,move,kind){
+   let pool=book.events[name].filter(row=>!kind||(kind==='single'?row.length===1:row.length>1));
+   if(name==='introduce'){
+    const intro={Bodyguard:0,De:3,Read:2,Slide:1}[setup.title];
+    const scene=book.events.introduce[intro];
+    pool=scene&&!recent.includes(scene)?[scene]:pool.filter(row=>row.length===1);
+   }
+   if(name==='direct')pool=pool.filter(row=>book.lines[row[0]].text!=='And... action!');
+   const choices=pool.filter(row=>row!==previousEvent[name]&&!recent.includes(row));
+   const row=previousEvent[name]=choices.length?pickRow(choices):pool.find(r=>r!==previousEvent[name])||pool[0];
+   recent.push(row);if(recent.length>10)recent.shift();
+   for(const id of row){
+    const line=book.lines[id];
+    const direction=name==='angle'&&/close-up/i.test(line.text)?'close':move;
+    q.push({direction:id,move:line.w===0?direction:line.tag==='[laughs]'?'laugh':undefined});
+   }
+  }
+  function pickRow(pool){return pool[Math.floor(random()*pool.length)];}
+  const sceneName=t=>t.label||t.title;
+  function leaveStage(){
+   clear();ui.duo.stop();ui.reset();rolling=held=false;slot=null;
+  }
+  function finishStage(){
+   leaveStage();setup=null;phase='returning';event('leave','wave');q.push(idle);
+  }
+  function stageMenu(prompt,options){
+   paused=true;
+   ui.menu(prompt,[...options,['Normal studio activities',idle,'Studio'],['Leave session',()=>{idle();ui.exit?.();},'Exit']].map(([label,fn,group])=>[label,()=>{if(!paused||disposed)return;paused=false;fn();},group]));
+  }
+  function selectScene(t,repeat=false){
+   leaveStage();phase='offering';setup=t;if(!repeat)run=0;
+   event(repeat?'retake':'introduce','point');
+   event('offer','welcome',random()<.7?'single':'exchange');
+   q.push(cast);
+  }
+  function cast(){
+   phase='casting-take';
+   stageMenu(sceneName(setup)+' · '+setup.pitch+' · Take '+(run+1),[
+    ['Watch both actors',()=>shoot('watch'),'Casting'],
+    ['Take the M role',()=>shoot('M'),'Casting'],
+    ['Choose another scene',changeScene,'Stage'],
+    ['Request another take',()=>selectScene(setup,true),'Stage']
+   ]);
+  }
+  function changeScene(){
+   leaveStage();phase='selecting';event('selection','point');
+   q.push(()=>directMenu());
+  }
+  function directMenu(){
+   phase='selecting';
+   const list=ui.duo.list.filter(t=>t.label);
+   if(!list.length){library('No compatible directed scenes installed');return;}
+   const fresh=list.filter(t=>t!==setup);
+   stageMenu('Director’s call · choose a scene',[
+    ['Surprise me',()=>selectScene(pickRow(fresh.length?fresh:list)),'Director'],
+    ...list.map(t=>[sceneName(t),()=>selectScene(t),'Scenes'])
+   ]);
+  }
+  function shoot(view){
+   clear();slot=view;run++;phase='rehearsal';
+   if(view==='M')event('change','point');
+   event(view==='M'?'join':'watch','welcome');
+   event('position','places');event('rehearse','nod');
+   if(random()<.5)event('angle',pick(cameras),'exchange');
+   event('film','point');
+   const mistake=random()<.24;
+   q.push(()=>{
+    phase='filming';rolling=true;ui.duo.start(setup,view);ui.stage?.(true);
+    ui.pairCaption?.(sceneName(setup),slot);
+   });
+   q.push({direction:book.events.direct.at(-1)[0],move:'action'},()=>{remaining=Math.max(1,setup.duration*.3);});
+   event('direct','point','single');
+   event('angle',pick(cameras),'single');
+   q.push(()=>{remaining=Math.max(2,setup.duration*.7);});
+   q.push(()=>{
+    rolling=false;ui.stage?.(false);ui.duo.stop();slot=null;phase='review-take';
+    event('cut','cut');
+    if(mistake){
+     event(random()<.5?'character':'mistake','facepalm');
+     event('failed','shake','exchange');
+    }else event('success','celebrate','exchange');
+    event('after','nod');
+    q.push(()=>stageMenu(sceneName(setup)+' · '+(mistake?'Outtake':'Print it')+' · '+run,[
+     ['Request another take',()=>selectScene(setup,true),'Stage'],
+     ['Change cast',()=>{event('change','point');q.push(cast);},'Casting'],
+     ['Choose another scene',changeScene,'Stage'],
+     ['Wrap for today',finishStage,'Studio']
+    ]));
+   });
+  }
+  function setControls(){
+   stageMenu(sceneName(setup)+' · Take '+run,[
+    ['Resume',()=>{},'Set'],
+    ...(rolling?[['Change angle',()=>{const rest=q.splice(0);event('angle',pick(cameras),'single');q.push(...rest);},'Camera']]:[]),
+    ['Take a break',()=>{
+     held=true;ui.stage?.(false);ui.duo.suspend?.(true);
+     const rest=q.splice(0);
+     event('break','review');
+     q.push(()=>stageMenu('On break',[
+      ['Resume take',()=>{event('recover','point');q.push(()=>{held=false;if(rolling){ui.duo.suspend?.(false);ui.stage?.(true);}},...rest);},'Set'],
+      ['Choose another scene',changeScene,'Stage']
+     ]));
+    },'Set'],
+    ['Request another take',()=>selectScene(setup,true),'Stage'],
+    ['Choose another scene',changeScene,'Stage'],
+    ['Change cast',()=>{leaveStage();phase='offering';event('change','point');q.push(cast);},'Casting']
+   ]);
   }
   function roles(){clear();phase='casting';menu(movies[movie].title+'  /  '+movies[movie].pitch,[...D.roles.map((s,i)=>[s,()=>{role=i;start();},'Casting']),['Change movie',films,'Production']]);}
   function start(){
@@ -113,29 +237,31 @@
    });
   }
   function open(){
-   if(disposed||paused)return;
+   if(disposed||paused||phase==='importing')return;
+   if(setup){if(held)return;if(phase==='filming'||phase==='rehearsal')setControls();else{clear();cast();}return;}
    if(ui.duo?.current){choose(ui.duo.current);return;}
    if(phase!=='idle'&&!auto){menu('On set · '+movies[movie].title,[['Resume',()=>{},'Take'],...production()]);return;}
    clear();auto=false;phase='casting';q.push(cue(pick(greetings),'welcome'),films);
   }
   function tick(dt){
    if(disposed||paused)return;
-   if(ui.duo?.current||phase==='importing')return;
+   if((ui.duo?.current&&!setup)||phase==='importing')return;
    remaining-=dt;
    if(remaining>0||busy&&ui.playing()&&remaining>-12)return;
    if(!q.length){
-    if(random()<.44){auto=true;role=8;movie=pick(indices);take=0;start();}
+    if(ui.duo&&random()<.22){auto=true;event('ambient','nod');q.push(idle);}
+    else if(random()<.44){auto=true;role=8;movie=pick(indices);take=0;start();}
     else q.push(...pick(D.banter),...(random()<.35?[pick(notes)]:[]),idle);
    }
    let next=q.shift();
    if(typeof next==='function'){next();return;}
    if(typeof next==='number')next=cue(next);
-   const l=next.text?{w:3,text:next.text}:D.lines[next.id];
+   const l=next.direction!=null?book.lines[next.direction]:next.text?{w:3,text:next.text}:D.lines[next.id];
    remaining=Math.max(1.7,l.text.length*.058+.65);busy=l.w!==3;
-   ui.line(l,next.move,next.id);
+   ui.line(l,next.move,next.direction!=null?D.lines.length+next.direction:next.id);
   }
   const indices=movies.map((_,i)=>i);
-  return {tick,open,dispose(){disposed=true;ui.duo?.stop();clear();ui.reset();},get state(){return {phase,auto,movie,role,take,paused};}};
+  return {tick,open,approach(){if(!disposed&&!approached&&phase==='idle'&&!auto&&!q.length&&!paused){approached=true;auto=true;remaining=0;event('approach','welcome');q.push(idle);}},dispose(){disposed=true;ui.duo?.stop();clear();ui.reset();},get state(){return {phase,auto,movie,role,take,paused,held,run,slot,scene:setup?.title};}};
  }
 
  // Native glTF bind space. Bone translations are retained so neither reach nor
@@ -303,7 +429,14 @@
   return tracks;
  }
  // Local motion archives contain joint transforms only. Never load external GLB resources.
- async function pairedTakes(B,file){
+ // Only reviewed, non-contact blocking goes into the director's rotation.
+ const rolesByClip=new Map([
+  ['Bodyguard',['Double agents','Two lookouts hear the same alarm.']],
+  ['De',['The last train','Two strangers share a quiet moment.']],
+  ['Read',['The alibi','Compare notes without looking suspicious.']],
+  ['Slide',['The argument','Two rivals pretend to ignore each other.']]
+ ]);
+ async function pairedTakes(B,file,reviewedOnly=false){
   if(file.size>16e6)throw Error('Archive exceeds 16 MB');
   const bytes=new Uint8Array(await file.arrayBuffer()),zip=new DataView(bytes.buffer);
   const u16=i=>zip.getUint16(i,true),u32=i=>zip.getUint32(i,true),decode=b=>new TextDecoder().decode(b);
@@ -318,7 +451,7 @@
    const match=/^([\w -]+)([MF])\.glb$/.exec(name);
    const local=u32(pos+42),method=u16(pos+10),size=u32(pos+24),packed=u32(pos+20);
    pos+=46+u16(pos+28)+u16(pos+30)+u16(pos+32);
-   if(!match)continue;
+   if(!match||reviewedOnly&&!rolesByClip.has(match[1]))continue;
    if((total+=size)>32e6||![0,8].includes(method)||u32(local)!==0x04034b50)throw Error('Unsupported ZIP entry');
    const offset=local+30+u16(local+26)+u16(local+28),src=bytes.subarray(offset,offset+packed);
    let data=src;
@@ -362,7 +495,24 @@
     v.set(turn?z:x,.87+(v.y-lo[1])*scale,3.26+(turn?-x:z));
     if(!Number.isFinite(v.length())||Math.abs(v.x)>1.49||Math.abs(v.z-3.26)>1.24||v.y>3.25)throw Error(title+' exceeds the bed area');
    }
-   library.push({title,duration,samples});
+   const [label,pitch]=rolesByClip.get(title)||[];
+   if(label){
+    // Keep the two blocking lanes separate and anchor the lowest support to the mattress.
+    for(const start of [0,18]){
+     let floor=Infinity,left=Infinity,right=-Infinity,front=Infinity,back=-Infinity;
+     const side=start?1:-1;
+     for(const frame of samples)for(let j=start;j<start+18;j++){
+      const v=frame[j];floor=Math.min(floor,v.y);left=Math.min(left,v.x);right=Math.max(right,v.x);front=Math.min(front,v.z);back=Math.max(back,v.z);
+     }
+     const rotate=right-left>back-front;
+     const fit=Math.min(1,1.24/(rotate?back-front:right-left),1.56/(rotate?right-left:back-front));
+     for(const frame of samples)for(let j=start;j<start+18;j++){
+      const v=frame[j],x=v.x-(right+left)/2,z=v.z-(front+back)/2;
+      v.set(side*.7+fit*(rotate?z:x),.89+fit*(v.y-floor),3.10+fit*(rotate?-x:z));
+     }
+    }
+   }
+   library.push({title,label,pitch,duration,samples});
   }
   return library.sort((a,b)=>a.title.localeCompare(b.title));
  }
@@ -627,7 +777,17 @@
   };
  }
 
+ const installed=/* studio takes */false;
  let localTakes=[];
+ async function installTakes(B){
+  const {assetUrl}=await import('./asset-url.js');
+  const url=await assetUrl('void-runner/assets/models/studio/paired-takes.vrpak');
+  const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
+  if(!response.ok)throw Error('Studio archive HTTP '+response.status);
+  const archive=await root.VoidAssets.open(await response.arrayBuffer());
+  const takes=await pairedTakes(B,new Blob([archive]),true);
+  if(!localTakes.length)localTakes=takes;
+ }
  function stagePlayer(k,nodes){
   const {B,scene}=k,V=B.Vector3;
   let stage,actors,active,role,time,previous,pose,blend,saved,hidden,priorLook;
@@ -698,13 +858,14 @@
     if(reset){walker.yaw=Math.atan2(forward.x,forward.z);walker.pitch=-Math.asin(Math.min(.9,Math.max(-.9,forward.y)));}
    }
   }
-  return {start,stop,tick,get list(){return localTakes;},get current(){return active;},get role(){return role;},
+  return {start,stop,tick,suspend(on){if(active){stage.setEnabled(!on);hidden.forEach(([n,visible])=>n.setEnabled(on&&visible));}},get meshes(){return stage.getChildMeshes();},get list(){return localTakes;},get current(){return active;},get role(){return role;},
+   install:installed?()=>installTakes(B):null,
    async load(file){localTakes=await pairedTakes(B,file);}
   };
  }
 
  function mount(k,ask,caption,hide){
-  root.VoidVoiceClips?.registerStudio?.(D.lines);
+  root.VoidVoiceClips?.registerStudio?.(D.lines.concat(D.direction.lines));
   const B=k.B,find=name=>k.scene.getTransformNodeByName(name);
   const nodes=['studio-camera-operator','studio-cast-1','studio-cast-2'].map(find);
   const bodies=nodes.map((n,i)=>skeleton(B,n,i));
@@ -726,7 +887,7 @@
   screen.disableLighting=true;screen.emissiveTexture=feed;monitor.material=screen;
   const lamp=k.own(new B.PointLight('studio-fill',new B.Vector3(0,2.8,.6),k.scene));
   lamp.parent=k.parent;lamp.range=5;lamp.intensity=0;
-  let fov=.76,low=false,recording=false;
+  let fov=.76,low=false,recording=false,stageAdded=false;
   function roll(on){
    recording=on;tally.setEnabled(on&&!!camera);
    if(on&&!k.scene.customRenderTargets.includes(feed))k.scene.customRenderTargets.push(feed);
@@ -781,11 +942,16 @@
   let movies=D.movies;
   try{movies=productions(localStorage.getItem(key));}catch{}
   const duo=stagePlayer(k,nodes);
+  let xrMenu=null;
+  function offer(prompt,options){
+   if(!root.VoidHeadset?.immersive)return ask(prompt,options);
+   xrMenu={prompt,options,index:0};
+  }
   const game=create({
-   duo,pairCaption:(title,slot)=>caption(title,slot==='M'?'Play M':'Watch'),
-   menu:ask,stop,reset,playing:()=>owned&&root.VoidAudio?.voiceStatus?.active,
+   duo,stage:roll,exit:()=>root.VoidVR.exit(),pairCaption:(title,slot)=>caption(title,slot==='M'?'Play M':slot==='watch'?'Watch':slot),
+   menu:offer,stop,reset,playing:()=>owned&&root.VoidAudio?.voiceStatus?.active,
    line(l,action){
-    patrol=game.state.phase==='idle'&&l.w!==0;
+    patrol=(game.state.phase==='idle'&&l.w!==0)||action==='angle'||action==='wide';
     if(action==='celebrate'&&bodies.slice(1).every(Boolean))pairTime=2.75;
     seat=game.state.phase==='idle'&&l.w!==0;
     who=l.w;age=0;move=action||(['nod','shrug','point','laugh'][Math.floor(Math.random()*4)]);
@@ -809,8 +975,12 @@
    }
   },Math.random,movies);
   k.every(dt=>{
+   if(mode==='walking'&&nodes[0]&&Math.hypot(walker.x-nodes[0].position.x,walker.z-nodes[0].position.z)<3.5)game.approach();
    if(mode==='walking'||mode==='vr-seated')game.tick(dt);
-   if(duo.current){duo.tick(mode==='walking'&&!game.state.paused?dt:0);return;}
+   if(duo.current){
+    duo.tick(mode==='walking'&&!game.state.paused&&!game.state.held?dt:0);
+    if(!stageAdded){feed.renderList.push(...duo.meshes);stageAdded=true;}
+   }
    elapsed+=dt;age+=dt;
    const ease=1-Math.exp(-dt*7),beat=Math.sin(age*7),pulse=.5+.5*beat;
    if(camera)camera.rotation.y+=(yaw-camera.rotation.y)*ease;
@@ -820,11 +990,11 @@
     lens.rotation.x+=((low?-.16:fov<.4?0:.1)-lens.rotation.x)*ease;
     lens.fov+=(fov-lens.fov)*ease;
    }
-   const heading=block(dt),crossing=blocking(dt);
+   const heading=block(dt),crossing=duo.current?0:blocking(dt);
    gait+=((crossing ? .85 : 0)-gait)*ease;
    crouch+=((low&&recording?1:0)-crouch)*ease;
    nodes.forEach((n,i)=>{
-    if(!n)return;
+    if(!n||i&&duo.current)return;
     let target=base[i];
     if(focus&&Math.hypot(walker.x-n.position.x,walker.z-n.position.z)>.6)target=Math.atan2(walker.x-n.position.x,walker.z-n.position.z);
     else if(i&&who>=0&&who<3&&nodes[who]&&who!==i)target=Math.atan2(nodes[who].position.x-n.position.x,nodes[who].position.z-n.position.z);
@@ -847,6 +1017,7 @@
       if(move==='recover')pose='point';
       if(move==='reset')pose='cross';
       if(!recording&&who!==0&&!patrol&&pace<.02)pose='proud';
+      if(move==='review')pose='review';
      }
      if(i&&pose==='drama')pose='point';
      if(i&&pose==='romance')pose='wave';
@@ -872,6 +1043,20 @@
     }
    });
   });
+  game.headset={
+   get choice(){return xrMenu&&[xrMenu.prompt,xrMenu.options[xrMenu.index][0],xrMenu.index+1,xrMenu.options.length];},
+   close(){if(xrMenu){const m=xrMenu;xrMenu=null;ask(m.prompt,m.options);}},
+   handle(a){
+    const m=xrMenu;
+    if(!m){
+     if(a.draw&&game.state.phase!=='idle'&&!game.state.auto){game.open();return true;}
+     return false;
+    }
+    if(a.interact){xrMenu=null;m.options[m.index][1]();}
+    else if(a.jump||a.reload)m.index=(m.index+(a.jump?-1:1)+m.options.length)%m.options.length;
+    return true;
+   }
+  };
   return game;
  }
  const api={pairedTakes,create,mount,editor,productions};

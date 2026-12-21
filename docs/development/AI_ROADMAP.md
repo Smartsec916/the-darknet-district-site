@@ -1,5 +1,10 @@
 # The Darknet District — Active AI Roadmap
 
+## 2026-12-21 · Video Production Studio
+
+- Local work adds four reviewed directed scenes to the existing studio, randomized casting offers, spectator and M viewpoints, camera controls, retakes, breaks, recovery and 336 recordings. The six original films retain all nine role options.
+- [Motion audit and verification](STUDIO_ANIMATION_AUDIT.md) covers all 20 filename pairs. Remaining checks include a physical headset and simultaneous signed-in sessions. Keep the archive in the private licensed checkout and the original cast and voice assignments intact.
+
 ## 2026-12-20 · University classroom (local)
 
 - Implemented the four seated personalities, hand selection, response branches, peer and ambient dialogue, lip and gaze motion, local settings, hub relay and 490 recorded lines. See AI_HANDOFF.md.

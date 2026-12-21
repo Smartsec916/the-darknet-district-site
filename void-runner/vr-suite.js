@@ -504,7 +504,7 @@
   // have a choice, named for the companion when two are in the room.
   settings(opts){const party=C.party(opts);return [{key:'mood',label:'Mood lighting',values:[['warm','Warm'],['rose','Rose'],['night','Night'],['candle','Candlelight']]},{key:'music',label:'Music',values:[['off','Off'],...(sets.isCastle(opts?.environment)?[['medieval','Medieval'],['bard','Bard playlist']]:[...(opts?.environment==='studio'?[['wink','Wink on Two']]:[]),['velvet','Velvet (sensual)'],['lounge','Lounge'],['midnight','Midnight']])]},
    ...party.flatMap(e=>C.looks(e).filter(g=>g.options.length>1).map(g=>({key:'look-'+e.id+'-'+g.key,label:(party.length>1?e.name+': ':'')+g.label,values:g.options.map(o=>[o.id,o.label])})))];},
-  ambience:opts=>sets.isCastle(opts?.environment)?{}:opts?.environment==='studio'?{waves:.018,studio:true}:{waves:.018},layout,build};   // the music comes from the Music setting (setOption -> api.setPad), applied as the simulation starts
+  ambience:opts=>sets.isCastle(opts?.environment)?{}:opts?.environment==='studio'?{waves:.018,studio:true}:opts?.environment==='college'?{waves:.018,classroom:true}:{waves:.018},layout,build};   // the music comes from the Music setting (setOption -> api.setPad), applied as the simulation starts
  VoidVR.register(registered);
  function suitePicker(){return VoidVR.registry?.get?.('suite')?.picker||registered.picker;}
  // Who you last chose at the terminal, kept per browser like other preferences.
