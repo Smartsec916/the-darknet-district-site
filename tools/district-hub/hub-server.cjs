@@ -72,6 +72,7 @@ function start({voice=null,ledger=null,identify,access={allowed:null,denied:new 
         else if(profileRefusal(who)){hub.send(ws,{t:'error',reason:profileRefusal(who)[1]});ws.close(...profileRefusal(who));}
         else hub.refresh(ws,who);return;}
       if(m.t==='voice-token'){hub.voiceToken(ws);return;}
+      if(m.t==='lesson'){hub.lesson(ws,m);return;}
       if(m.t==='siege'){hub.siege(ws,m);return;}
       if(m.t==='vr-list'){hub.vrList(ws);return;}
       if(m.t==='vr-create'){const r=hub.vrCreate(ws,m);if(r.ok)log('vr-create',m.private?'private':'public',m.exp);return;}
