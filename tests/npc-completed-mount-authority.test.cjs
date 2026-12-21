@@ -124,3 +124,59 @@ test('failed teardown and observed scheduler substitution revoke the mount-local
  assert.ok(a.life.authorizeMountedPair(q,{}));q.made={...made};
  assert.equal(other(),null);q.made=made;assert.equal(other(),null);q.dispose();
 });
+
+test('completed mount registries are scoped to exact account and campaign across street replacements',()=>{
+ const a={},b={},created=[];
+ const life=O.createStreetOwnershipLifecycle({
+  createDestinationRegistry(scope){
+   const registry={retainSettled(){},observe(){},dispose(){},retainedOwner(){}};
+   created.push({scope,registry});return registry;
+  },
+  authorizeCompletedMount:scope=>scope.destinationRegistry===created.find(v=>v.scope.account===scope.account&&v.scope.session===scope.session)?.registry
+ });
+ function open(account,session){
+  let disposed=false,options;
+  const pair=life.mountPair(account,session,o=>{
+   options=o;return {made:{isGateSourceDisposed:()=>disposed,disposedGateSourcesPending:()=>false,reconcileDisposedGateSources(){}},dispose(){disposed=true;}};
+  },{});
+  const grant=life.authorizeMountedPair(pair,{});
+  assert.ok(grant);assert.equal(options.readCompletedMountGeneration(),grant.generation);
+  return {pair,grant,options};
+ }
+ const first=open('pilot',a),reg=first.options.destinationRegistry;
+ first.pair.dispose();assert.equal(first.options.readCompletedMountGeneration(),null);
+ const otherAccount=open('other',a);
+ assert.notEqual(otherAccount.options.destinationRegistry,reg);
+ otherAccount.pair.dispose();
+ const otherCampaign=open('pilot',b);
+ assert.notEqual(otherCampaign.options.destinationRegistry,reg);
+ assert.notEqual(otherCampaign.options.destinationRegistry,otherAccount.options.destinationRegistry);
+ otherCampaign.pair.dispose();
+ const rebound=open('pilot',a);
+ assert.equal(rebound.options.destinationRegistry,reg);assert.equal(created.length,3);
+ assert.equal(first.grant.current(),false);assert.equal(first.options.readCompletedMountGeneration(),null);
+ assert.equal(rebound.grant.current(),true);rebound.pair.dispose();
+});
+test('independent client lifecycles cannot substitute pairs even when their local generations coincide',()=>{
+ const a=fixture(),b=fixture(),pa=a.mount(),pb=b.mount();
+ const ga=a.life.authorizeMountedPair(pa,{}),gb=b.life.authorizeMountedPair(pb,{});
+ assert.ok(ga);assert.ok(gb);assert.equal(ga.generation,gb.generation);
+ assert.equal(a.life.authorizeMountedPair(pb,{}),null);
+ assert.equal(b.life.authorizeMountedPair(pa,{}),null);
+ assert.notEqual(a.early().destinationRegistry,b.early().destinationRegistry);
+ assert.notEqual(a.early().sourceLedger,b.early().sourceLedger);
+ ga.revoke();assert.equal(a.early().readCompletedMountGeneration(),null);
+ assert.equal(b.early().readCompletedMountGeneration(),gb.generation);
+ pa.dispose();assert.equal(gb.current(),true);
+ pb.dispose();assert.equal(gb.current(),false);
+});
+test('completed-mount policy must attest the live account and campaign after each callback',()=>{
+ const f=fixture(),p=f.mount(),scopeAccount='pilot';let activeAccount=scopeAccount,activeSession=f.session;
+ f.hook(()=>{const s=f.scope();if(s.account!==activeAccount||s.session!==activeSession)throw Error('scope lost');});
+ const g=f.life.authorizeMountedPair(p,{});
+ assert.ok(g);assert.equal(g.current(),true);
+ activeSession={};assert.equal(g.current(),false);
+ activeSession=f.session;activeAccount='other';assert.equal(g.current(),false);
+ activeAccount=scopeAccount;assert.equal(g.current(),false);
+ assert.equal(f.early().readCompletedMountGeneration(),null);p.dispose();
+});
