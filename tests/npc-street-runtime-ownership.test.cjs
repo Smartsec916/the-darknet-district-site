@@ -46,7 +46,7 @@ function rendererFixture(){
  let auditFails=false,foreignScene=false,auditHook=()=>{};
  const root={VoidAccount:{user:f.user},VoidNpcOwnership:O,VoidStreetPair:{start:f.start},
   VoidNpcDestination:{createRendererSceneDisposalEvidence(o){audits.push(o);auditHook();if(auditFails)throw Error('audit unavailable');return evidence;}}};
- let fail=false,stale=false,raw=0,pair=null,beforePair=()=>{},afterPair=()=>{},handleDisposals=0,handleFail=false;
+ let fail=false,stale=false,raw=0,pair=null,beforePair=()=>{},afterPair=()=>{},handleDisposals=0,handleFail=false,handleDisposeHook=()=>{};
  const district={build(options){
   if(!options.startStreetPair){raw++;return {raw:true};}
   if(stale)root.VoidAccount.user={uid:'other'};beforePair();
@@ -54,10 +54,10 @@ function rendererFixture(){
   if(fail)throw Error('scene failed');
   const mounted=pair;
   afterPair();
-  return {pair:mounted,dispose(){handleDisposals++;if(handleFail)throw Error('district cleanup failed');mounted.dispose();}};
+  return {pair:mounted,dispose(){handleDisposals++;handleDisposeHook();if(handleFail)throw Error('district cleanup failed');mounted.dispose();}};
  }};
  const impl=new Function('root','state','VoidNeoChinatown','performance','engine','scene',source.slice(a,b)+'return {buildDistrictWithStreetOwnership,sweepStreetOwnership};')(root,f.session,district,{now:()=>2000},engine,scene);
- return {...f,...impl,root,engine,scene,evidence,audits,onAudit:f=>{auditHook=f;},beforePair:f=>{beforePair=f;},afterPair:f=>{afterPair=f;},handleDisposals:()=>handleDisposals,setHandleFail:v=>{handleFail=v;},setAuditFails:v=>{auditFails=v;},setForeignScene:v=>{foreignScene=v;},options:{state:f.session},def:{area:'street',quarter:'avenue'},setFail:v=>{fail=v;},setStale:v=>{stale=v;},raw:()=>raw,pair:()=>pair};
+ return {...f,...impl,root,engine,scene,evidence,audits,onAudit:f=>{auditHook=f;},beforePair:f=>{beforePair=f;},afterPair:f=>{afterPair=f;},handleDisposals:()=>handleDisposals,onHandleDispose:f=>{handleDisposeHook=f;},setHandleFail:v=>{handleFail=v;},setAuditFails:v=>{auditFails=v;},setForeignScene:v=>{foreignScene=v;},options:{state:f.session},def:{area:'street',quarter:'avenue'},setFail:v=>{fail=v;},setStale:v=>{stale=v;},raw:()=>raw,pair:()=>pair};
 }
 test('gameplay renderer shares the ledger over real builder calls and cleans a partially built district',()=>{
  const f=rendererFixture(),a=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;
@@ -249,4 +249,33 @@ test('renderer retires the exact stale pair even if returned district disposal f
  f.root.VoidAccount.user=f.user;f.setHandleFail(false);f.afterPair(()=>{});
  const pair=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;
  assert.equal(f.starts.length,2);assert.equal(stale.disposedCalls(),1);pair.clear();pair.dispose();
+});
+
+// Inject an opt-in test policy into the actual renderer adapter. Production
+// continues to construct its lifecycle without an authorization policy.
+function rendererWithLateGrant(){
+ const f=rendererFixture();let life;
+ f.root.VoidNpcOwnership={...O,createStreetOwnershipLifecycle:o=>(life=O.createStreetOwnershipLifecycle({...o,authorizeCompletedMount:()=>true}))};
+ f.root.VoidNpcDestination.createSessionDestinationRegistry=()=>({retainSettled(){},observe(){},dispose(){},retainedOwner(){}});
+ function open(){
+  const handle=f.buildDistrictWithStreetOwnership(f.def,f.options),pair=handle.pair;
+  const read=f.starts.at(-1).options.readCompletedMountGeneration,grant=life.authorizeMountedPair(pair,{});
+  assert.ok(grant);assert.equal(read(),grant.generation);
+  return {handle,pair,read,grant};
+ }
+ return {...f,open};
+}
+test('renderer revokes completed NPC mount before district geometry disposal including failed teardown',()=>{
+ const f=rendererWithLateGrant(),a=f.open();
+ f.onHandleDispose(()=>{assert.equal(a.read(),null);assert.equal(a.pair.disposedCalls(),0);});
+ f.setHandleFail(true);assert.throws(()=>a.handle.dispose(),/district cleanup failed/);
+ assert.equal(a.grant.current(),false);assert.equal(a.pair.disposedCalls(),0);
+ assert.throws(()=>f.buildDistrictWithStreetOwnership(f.def,f.options),/already active/);
+ f.setHandleFail(false);a.pair.clear();a.handle.dispose();assert.equal(a.pair.disposedCalls(),1);
+ f.onHandleDispose(()=>{});const next=f.open();next.pair.clear();next.handle.dispose();
+});
+test('retired district teardown cannot revoke a replacement completed NPC mount',()=>{
+ const f=rendererWithLateGrant(),a=f.open();a.pair.clear();a.handle.dispose();
+ const b=f.open();a.handle.dispose();assert.equal(b.read(),b.grant.generation);
+ assert.equal(a.read(),null);b.pair.clear();b.handle.dispose();assert.equal(b.read(),null);
 });

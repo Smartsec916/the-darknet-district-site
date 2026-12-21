@@ -1594,6 +1594,12 @@
         if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
         return pair;
       }});
+      // Revoke exact NPC admission before district disposal touches gate geometry.
+      // Keep the original disposal and mandatory settlement order unchanged.
+      if(pair&&typeof handle?.dispose==='function'){
+        const owner=streetOwnership,mounted=pair,dispose=handle.dispose;
+        handle.dispose=function(){owner.revokeMountedPair(mounted);return dispose.apply(this,arguments);};
+      }
       // The builder may run more callbacks after attaching the street pair.
       // Do not publish the returned district handle if its owner has changed.
       if(pair&&(root.VoidAccount?.user!==user||user.uid!==account||state!==session))throw Error('NPC street mount scope changed');
@@ -1601,6 +1607,7 @@
     }catch(error){
       // Retire the returned district first if it exists; its disposal normally
       // retires the pair. Fall back to the exact pair if the builder or cleanup fails.
+      if(pair)streetOwnership.revokeMountedPair(pair);
       try{handle?.dispose?.();}catch{}
       try{pair?.dispose?.();}catch{}
       throw error;

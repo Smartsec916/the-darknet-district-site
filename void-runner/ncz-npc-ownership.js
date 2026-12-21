@@ -685,6 +685,15 @@
   // trusted policy is injected by its owner, never by the calling pair.
   // This grant is deliberately separate from the legacy start generation:
   // the scheduler must explicitly consume current() before enabling travel.
+  // Geometry teardown must revoke the exact mount before any dependent cleanup.
+  // This closes admission without disposing the scheduler or settling its leases.
+  function revokeMountedPair(pair){
+   const record=slot;
+   if(!record||!object(pair)||record.pair!==pair)return false;
+   record.closing=true;
+   if(record.late)record.late.revoked=true;
+   return true;
+  }
   function authorizeMountedPair(pair,evidence){
    const record=slot;
    if(busy||!record||!object(pair)||record.pair!==pair||!record.mount||pair.made!==record.mount||record.closing||record.late||
@@ -715,7 +724,7 @@
    late.grant=grant;
    return grant;
   }
-  return Object.freeze({begin,attach,abort,retire,sweep,mountPair,authorizeMountedPair,retainedCount:()=>retained.size});
+  return Object.freeze({begin,attach,abort,retire,sweep,mountPair,authorizeMountedPair,revokeMountedPair,retainedCount:()=>retained.size});
  }
  const api={createOwnershipLedger,createSourceLeaseCoordinator,createMountedSourceOwnership,createStreetOwnershipLifecycle};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcOwnership=api;
