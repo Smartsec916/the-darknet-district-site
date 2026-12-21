@@ -13,6 +13,7 @@ test('directed dialogue uses only new takes with the original voice assignments'
  for(const w of [0,1,2])assert.ok(a.filter(l=>l.w===w).length>=(w?80:100));
  for(const [i,x] of a.entries()){
   assert.equal(x.voice_id,old.find(l=>l.w===x.w).voice_id);
+  assert.ok(require('../tools/assets/game-asset-policy.cjs').stageVoice('void-runner/assets/audio/voice/'+x.file));
   assert.equal(x.file,'extra/studio/'+(old.length+i)+'.mp3');
   assert.deepEqual({text:x.text,w:x.w,tag:x.tag},bank.lines[i]);
   assert(!old.some(l=>l.w===x.w&&l.text===x.text));

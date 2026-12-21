@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "d061916f8d273b50",
+  "revision": "b9e9d4e97202254d",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -113524,7 +113524,7 @@
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "9c915611e873d0fbf886acbd35d5853f1402191448b851601cecb8e5d27fc768",
     "void-runner/vesper.js": "bea434dd77ba6c3e39ff0af1e1ff564e021df76799e9ea2fa3d0b7dc6fef1232",
-    "void-runner/voice-clips.js": "0fa645a24c4fd4d9ebda6f4ef530aae92251bb064271861818ff08abb8f26a04",
+    "void-runner/voice-clips.js": "4e76ac6aa8cc6402249c3a710037f7afa57de0613326729a0a8089fdf479fcf3",
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
     "void-runner/vr-castle-field.js": "a7b349192d629a5e84dad5cd7afa16a3915ddc49d0ab3282d28b0dbe4ad76dc9",
     "void-runner/vr-classroom-campus.js": "5ab2b7e927ce4396d0cb295f6e2bb1bf5b439ed20d7cc614304b4b03841a398b",

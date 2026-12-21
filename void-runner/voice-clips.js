@@ -197,7 +197,7 @@
  function registerStudio(entries){
   for(const [i,{text,w}] of entries.entries()){
    const speaker=['studio-director','studio-one','studio-two'][w];
-   lookup.set(speaker+'|'+text,{id:'studio-'+i,speaker,text,file:'extra/studio/'+i+'.mp3'});
+   lookup.set(speaker+'|'+text,{id:'studio-'+i,speaker,text,r2:i>=288,file:'extra/studio/'+i+'.mp3'});
   }
  }
  function registerClassroom(entries){

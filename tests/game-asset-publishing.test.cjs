@@ -84,3 +84,9 @@ test('the tree check rejects oversized game blobs and verifies only changed mapp
   const seen=[];await check(adoption,git(threshold-1),async(f,e)=>seen.push([f,e]));
   assert.deepEqual(seen,[[file,entry]]);
 });
+
+test('directed studio voices use R2 while legacy studio URLs stay on Pages',()=>{
+  const {stageVoice}=require('../tools/assets/game-asset-policy.cjs');
+  const file='void-runner/assets/audio/voice/extra/studio/';
+  for(const [name,expected] of [['287.mp3',false],['288.mp3',true],['623.mp3',true],['288.zip',false],['../288.mp3',false]]) require('node:assert/strict').equal(stageVoice(file+name),expected);
+});

@@ -6,7 +6,9 @@ const game = /^(?:void-runner|blackout-protocol|corporate-zombies|hotel-headshot
 const media = /\.(?:glb|gltf|bin|vrpak|vrtex|ktx2|png|jpe?g|webp|gif|avif|svg|mp3|ogg|wav|m4a|flac|mp4|webm|woff2?|ttf|wasm)$/i;
 const cherryVoice = /^void-runner\/assets\/audio\/voice\/extra\/cherry\/cherry-[a-z0-9-]+\.mp3$/;
 const sableSocialVoice = /^void-runner\/assets\/audio\/voice\/extra\/sable-social-[a-z]+-\d+\.ogg$/;
-const stageVoice = file => cherryVoice.test(file) || sableSocialVoice.test(file);
+// Preserve the original 288 URLs for clients running the previous release.
+const studioVoice = /^void-runner\/assets\/audio\/voice\/extra\/studio\/(\d+)\.mp3$/;
+const stageVoice = file => Number(studioVoice.exec(file)?.[1]) >= 288 || cherryVoice.test(file) || sableSocialVoice.test(file);
 function isGameAsset(file) {
   return game.test(file) && media.test(file);
 }
