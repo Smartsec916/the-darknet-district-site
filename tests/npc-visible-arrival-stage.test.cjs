@@ -313,3 +313,50 @@ test('Babylon scene quarantine hides only the rejected clone and retains its exa
   assert.equal(unrelated.isDisposed(),false);assert.equal(unrelated.isEnabled(),true);
  }finally{if(f){f.failDisable(false);f.failDispose(false);}engine.dispose();}
 });
+
+
+// Contract coverage only: the actual completed-mount reader is bound to
+// the existing explicit visible-arrival renderer attestation. This does
+// not activate ordinary street travel or replace the renderer's geometry proof.
+function completedArrivalAuthority(session){
+ const O=require('../void-runner/ncz-npc-ownership.js');
+ const registry={retainSettled(){},observe(){},dispose(){},retainedOwner(){}};
+ const life=O.createStreetOwnershipLifecycle({createDestinationRegistry:()=>registry,authorizeCompletedMount:()=>true});
+ function mount(){
+  let disposed=false,options;
+  const made={isGateSourceDisposed:()=>disposed,disposedGateSourcesPending:()=>false,reconcileDisposedGateSources(){}};
+  const pair=life.mountPair('pilot',session,o=>{options=o;return {made,dispose(){disposed=true;}};});
+  const grant=life.authorizeMountedPair(pair,{});assert.ok(grant);
+  const current=()=>options.readCompletedMountGeneration()===grant.generation;
+  return {pair,grant,current};
+ }
+ return {mount};
+}
+test('completed arrival grant revoked before staging cannot clone a retained actor',()=>{
+ const f=fixture(),m=completedArrivalAuthority(f.owner.session).mount();
+ try{
+  assert.equal(m.current(),true);m.grant.revoke();assert.equal(m.current(),false);
+  assert.equal(f.stageVisibleArrival(f.owner,m.current),null);
+  assert.equal(f.clones(),0);assert.equal(f.adoptions(),0);assert.equal(f.row(),f.owner);
+ }finally{m.pair.dispose();}
+});
+test('completed arrival grant revoked at enable never publishes its adopted actor',()=>{
+ const f=fixture(),m=completedArrivalAuthority(f.owner.session).mount();
+ try{
+  const s=f.stageVisibleArrival(f.owner,m.current);assert.ok(s);assert.ok(s.adopt());
+  f.onEnable(()=>m.grant.revoke());
+  assert.equal(s.publish(),null);assert.equal(m.current(),false);assert.equal(f.people.size,0);
+  assert.equal(s.candidate.identity.isDisposed(),true);assert.equal(f.row(),null);assert.equal(f.released(),1);
+ }finally{m.pair.dispose();}
+});
+test('replacement completed mount cannot adopt a clone staged under the old grant',()=>{
+ const f=fixture(),l=completedArrivalAuthority(f.owner.session),m=l.mount();
+ let next;
+ try{
+  const s=f.stageVisibleArrival(f.owner,m.current);assert.ok(s);
+  m.pair.dispose();next=l.mount();assert.ok(next.grant.generation>m.grant.generation);
+  assert.equal(next.current(),true);assert.equal(m.current(),false);
+  assert.equal(s.adopt(),null);assert.equal(f.adoptions(),0);assert.equal(f.row(),f.owner);
+  assert.equal(s.discard(),true);assert.equal(s.candidate.identity.isDisposed(),true);assert.equal(f.people.size,0);
+ }finally{(next||m).pair.dispose();}
+});
