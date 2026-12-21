@@ -115,6 +115,28 @@ test('classroom windows have open sight lines while the wall still blocks walkin
  }
 });
 
+test('studio cast leave the foot of the bed and its seat accessible',()=>{
+ const L=registered.find(e=>e.id==='suite').layout({environment:'studio'});
+ const cells=reachable(L,.2);
+ for(const x of [-1.76,1.76])assert.ok(E.blocked(x,1.37,L));
+ assert.ok(cells.some(([x,z])=>Math.abs(x)<.2&&z>1.5));
+ const seat=L.interactions.find(i=>i.id==='vr-sit-bed');
+ assert.ok(cells.some(([x,z])=>x>2.25&&Math.hypot(x-seat.position[0],z-seat.position[2])<seat.range));
+});
+
+test('studio operator stands behind the tripod and leaves both aisles open',()=>{
+ const sets=require('../void-runner/vr-suite-environments.js');
+ const camera=sets.plan('studio').props.find(p=>p.name==='camera-tripod');
+ const L=registered.find(e=>e.id==='suite').layout({environment:'studio'});
+ const x=camera.x-.85*Math.sin(camera.yaw),z=camera.z-.85*Math.cos(camera.yaw);
+ assert.ok(E.blocked(x,z,L));
+ const cells=reachable(L,.2);
+ for(const side of [-1,1]){
+  const px=x+side*1.35*Math.cos(camera.yaw),pz=z-side*1.35*Math.sin(camera.yaw);
+  assert.ok(cells.some(([a,b])=>Math.hypot(a-px,b-pz)<.25));
+ }
+});
+
 test('office aisles connect each cubicle, break room, restroom and director’s desk',()=>{
  const L=registered.find(e=>e.id==='suite').layout({environment:'office'});
  const cells=reachable(L,.2);

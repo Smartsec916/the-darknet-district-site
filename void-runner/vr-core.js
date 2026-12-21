@@ -232,6 +232,11 @@
   if(e.code==='Escape'&&document.querySelector('#vr-chalkboard[open]')){e.preventDefault();e.stopImmediatePropagation();document.querySelector('#vr-chalkboard button').click();return;}
   if(menu&&e.code==='Escape'){e.preventDefault();e.stopPropagation();return menuPage.view==='list'?closeMenu():(menuPage={view:'list'},renderMenu());}
   if(!session)return;
+  if(e.code==='Escape'&&session.world?.studio?.state.paused){
+   e.preventDefault();e.stopImmediatePropagation();lastToggle=performance.now();
+   const buttons=document.querySelectorAll('.vr-companion-menu .vr-choice');
+   buttons[buttons.length-1]?.click();return;
+  }
   if(e.code==='Backspace'&&!busy){e.preventDefault();e.stopPropagation();return exit();}
   // One press, one toggle (a key press can reach here twice: directly and through the game menu's Esc handling).
   if(e.code==='Escape'&&mode!=='vr-chalkboard'){e.preventDefault();e.stopPropagation();if(performance.now()-lastToggle<150)return;lastToggle=performance.now();return pauseMenu?closePause():openPause();}
