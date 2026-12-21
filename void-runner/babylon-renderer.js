@@ -1559,6 +1559,7 @@
   // One renderer-owned ledger spans gameplay street replacements. Preview,
   // guest, interior and unpartitioned builds keep their original behavior.
   let streetOwnership=null,lastStreetSweep=0;
+  const districtAdmissionRevokers=new WeakMap();
   function sweepStreetOwnership(force=false){
     if(!streetOwnership?.retainedCount())return;
     const now=performance.now();
@@ -1598,7 +1599,9 @@
       // Keep the original disposal and mandatory settlement order unchanged.
       if(pair&&typeof handle?.dispose==='function'){
         const owner=streetOwnership,mounted=pair,dispose=handle.dispose;
-        handle.dispose=function(){owner.revokeMountedPair(mounted);return dispose.apply(this,arguments);};
+        const revoke=()=>owner.revokeMountedPair(mounted);
+        districtAdmissionRevokers.set(handle,revoke);
+        handle.dispose=function(){revoke();return dispose.apply(this,arguments);};
       }
       // The builder may run more callbacks after attaching the street pair.
       // Do not publish the returned district handle if its owner has changed.
@@ -1852,6 +1855,8 @@
     handGun.setEnabled(drawn);handGun.position.set(aim?0:.21,reloading?-.40:aim?-.07:-.23,aim?.5:.55);handGun.rotation.set(reloading?.65:0,0,reloading?.4:0);
   }
   function clearRoom() {
+    // Close admission before any shared room cleanup, which may throw or reenter.
+    districtAdmissionRevokers.get(districtHandle)?.();
     root.VoidRelayScreens?.release();
     handGun?.dispose();handGun=null;
     roomRoot?.metadata?.art?.dispose?.();

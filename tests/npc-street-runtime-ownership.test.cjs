@@ -56,7 +56,16 @@ function rendererFixture(){
   afterPair();
   return {pair:mounted,dispose(){handleDisposals++;handleDisposeHook();if(handleFail)throw Error('district cleanup failed');mounted.dispose();}};
  }};
- const impl=new Function('root','state','VoidNeoChinatown','performance','engine','scene',source.slice(a,b)+'return {buildDistrictWithStreetOwnership,sweepStreetOwnership};')(root,f.session,district,{now:()=>2000},engine,scene);
+ const c=source.indexOf('  function clearRoom() {'),d=source.indexOf('  /* Crowd animation throttle',c);
+ assert.ok(c>=0&&d>c);
+ const clearFixture=`function clearRoomForTest(districtHandle){
+   let handGun=null,roomRoot=null,openingHandle=null,derelictHandle=null,zoneHandle=null,planetHandle=null,vrHandle=null,signs=[],room=null,actors=[],waitingCrowd=[],stationActivity=null,lastActivityTime=null;
+   const disposeNode=()=>{};
+   ${source.slice(c,d)}
+   clearRoom();
+   return districtHandle;
+ }`;
+ const impl=new Function('root','state','VoidNeoChinatown','performance','engine','scene',source.slice(a,b)+clearFixture+'return {buildDistrictWithStreetOwnership,sweepStreetOwnership,clearRoomForTest};')(root,f.session,district,{now:()=>2000},engine,scene);
  return {...f,...impl,root,engine,scene,evidence,audits,onAudit:f=>{auditHook=f;},beforePair:f=>{beforePair=f;},afterPair:f=>{afterPair=f;},handleDisposals:()=>handleDisposals,onHandleDispose:f=>{handleDisposeHook=f;},setHandleFail:v=>{handleFail=v;},setAuditFails:v=>{auditFails=v;},setForeignScene:v=>{foreignScene=v;},options:{state:f.session},def:{area:'street',quarter:'avenue'},setFail:v=>{fail=v;},setStale:v=>{stale=v;},raw:()=>raw,pair:()=>pair};
 }
 test('gameplay renderer shares the ledger over real builder calls and cleans a partially built district',()=>{
@@ -278,4 +287,26 @@ test('retired district teardown cannot revoke a replacement completed NPC mount'
  const f=rendererWithLateGrant(),a=f.open();a.pair.clear();a.handle.dispose();
  const b=f.open();a.handle.dispose();assert.equal(b.read(),b.grant.generation);
  assert.equal(a.read(),null);b.pair.clear();b.handle.dispose();assert.equal(b.read(),null);
+});
+test('renderer revokes exact street admission before shared room cleanup throws',()=>{
+ const f=rendererWithLateGrant(),a=f.open();
+ f.root.VoidRelayScreens={release(){
+  assert.equal(a.read(),null);
+  assert.equal(a.pair.disposedCalls(),0);
+  throw Error('early room cleanup failed');
+ }};
+ assert.throws(()=>f.clearRoomForTest(a.handle),/early room cleanup failed/);
+ assert.equal(a.grant.current(),false);
+ assert.equal(a.pair.disposedCalls(),0);
+ delete f.root.VoidRelayScreens;
+ a.pair.clear();assert.equal(f.clearRoomForTest(a.handle),null);
+ assert.equal(a.pair.disposedCalls(),1);
+});
+test('renderer room cleanup closes admission before shared callbacks without early settlement',()=>{
+ const f=rendererWithLateGrant(),a=f.open(),order=[];
+ f.root.VoidRelayScreens={release(){order.push('screens');assert.equal(a.read(),null);assert.equal(a.pair.disposedCalls(),0);}};
+ f.root.VoidCrowd={release(){order.push('crowd');assert.equal(a.read(),null);assert.equal(a.pair.disposedCalls(),0);}};
+ f.onHandleDispose(()=>{order.push('district');assert.equal(a.read(),null);assert.equal(a.pair.disposedCalls(),0);});
+ a.pair.clear();assert.equal(f.clearRoomForTest(a.handle),null);
+ assert.equal(order.join(','),'screens,crowd,district');assert.equal(a.pair.disposedCalls(),1);
 });
