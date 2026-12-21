@@ -199,7 +199,13 @@
    lookup.set(speaker+'|'+text,{id:'studio-'+i,speaker,text,file:'extra/studio/'+i+'.mp3'});
   }
  }
- root.VoidVoiceClips={registerStudio,prepareLines,translationFile(src){return [...extraById.values()].some(l=>l.with&&('assets/audio/voice/'+extraById.get(l.with.id)?.file)===src);},districtExchanges,tactaExchanges,patchLines,marketLines,monkLines,cherryLines,has,speak,cancel,broadcast,PRESETS,duration,foreign,linesFor(who){const id=key(who,'').slice(0,-1);return [...new Set([...lookup.values()].filter(l=>l.speaker===id&&(!l.shown)&&!(id==='milked-fish'&&!l.with)).map(l=>l.text))];},get now(){return now;},get count(){return lookup.size;},get played(){return played.slice();},pairOf:(who,text)=>{const l=lookup.get(key(who,text));return l&&l.with?{...(translations[l.speaker]||{}),...l.with}:null;},get translations(){return JSON.parse(JSON.stringify(translations));}};
+ function registerClassroom(entries){
+  entries.forEach(([w,text],i)=>{
+   const speaker='classroom-'+w;
+   lookup.set(speaker+'|'+text,{id:'classroom-'+i,speaker,text,file:'extra/classroom/'+i+'.mp3'});
+  });
+ }
+ root.VoidVoiceClips={registerClassroom,registerStudio,prepareLines,translationFile(src){return [...extraById.values()].some(l=>l.with&&('assets/audio/voice/'+extraById.get(l.with.id)?.file)===src);},districtExchanges,tactaExchanges,patchLines,marketLines,monkLines,cherryLines,has,speak,cancel,broadcast,PRESETS,duration,foreign,linesFor(who){const id=key(who,'').slice(0,-1);return [...new Set([...lookup.values()].filter(l=>l.speaker===id&&(!l.shown)&&!(id==='milked-fish'&&!l.with)).map(l=>l.text))];},get now(){return now;},get count(){return lookup.size;},get played(){return played.slice();},pairOf:(who,text)=>{const l=lookup.get(key(who,text));return l&&l.with?{...(translations[l.speaker]||{}),...l.with}:null;},get translations(){return JSON.parse(JSON.stringify(translations));}};
  root.VoidAudio?.setVoiceProvider?.(root.VoidVoiceClips);
  // Replay the current line on demand.
  const voicedRender=renderLine;

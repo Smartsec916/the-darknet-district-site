@@ -101,3 +101,37 @@ test('licensed studio packages have normalized skin weights and every motion joi
   }
  }
 });
+
+test('paired takes support both viewpoints, switching scenes and leaving without ambient dialogue',()=>{
+ const list=[{title:'One'},{title:'Two'}],history=[];
+ const duo={list,start(t,r){this.current=t;history.push([t.title,r]);},stop(){this.current=null;}};
+ let options=[],lines=0;
+ const g=S.create({duo,menu:(p,o)=>options=o,line(){lines++;},playing:()=>false,stop(){},reset(){}});
+ const pick=name=>{const item=options.find(([label])=>label===name);assert.ok(item,name);options=[];item[1]();};
+ g.open();g.tick(1);g.tick(15);
+ pick('Paired takes');pick('One');pick('Watch');
+ const before=lines;
+ for(let i=0;i<12;i++)g.tick(10);
+ assert.equal(lines,before);assert.equal(g.state.phase,'paired');
+ g.open();pick('Play M');g.open();pick('Change scene');pick('Two');pick('Play M');
+ g.open();pick('Watch');g.open();pick('Leave set');
+ assert.deepEqual(history,[['One','watch'],['One','M'],['Two','M'],['Two','watch']]);
+ assert.equal(duo.current,null);assert.equal(g.state.phase,'idle');
+ g.dispose();
+});
+test('paired motion importer rejects invalid local data',async()=>{
+ await assert.rejects(S.pairedTakes({},new Blob(['invalid zip'])),/Invalid ZIP/);
+ await assert.rejects(S.pairedTakes({},{size:17000000}),/16 MB/);
+});
+
+test('studio shading smooths duplicated corners without rounding sharp edges or changing the source',()=>{
+ const {studioNormals}=require('../void-runner/vr-suite-environments.js');
+ const positions=[0,0,0,1,0,0,0,1,0, 0,0,0,0,1,0,-.8,0,.6, 0,0,0,0,1,0,1,0,0];
+ const n=[0,0,1,0,0,1,0,0,1, .6,0,.8,.6,0,.8,.6,0,.8, 0,0,-1,0,0,-1,0,0,-1];
+ const out=studioNormals(positions,n,[0,1,2,3,4,5,6,7,8]);
+ assert.deepEqual(out.slice(0,3),out.slice(9,12));
+ assert.ok(out[0]>0&&out[0]<.6);
+ assert.ok(Math.abs(Math.hypot(...out.slice(0,3))-1)<1e-6);
+ assert.deepEqual([...out.slice(18)],n.slice(18));
+ assert.equal(n[0],0);
+});

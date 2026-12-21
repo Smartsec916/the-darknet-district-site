@@ -23,6 +23,47 @@
   const {x,z,yaw}=cameraStation,right=.11,back=.85;
   return [x+right*Math.cos(yaw)-back*Math.sin(yaw),0,z-right*Math.sin(yaw)-back*Math.cos(yaw)];
  }
+ // The imported cast stores separate face normals even where corners coincide.
+ // Angle weighting keeps narrow triangles from biasing the surface across UV seams.
+ function studioNormals(positions,normals,indices){
+  const corners=new Map(),weights=new Float32Array(positions.length/3);
+  for(let i=0;i<positions.length;i+=3){
+   const key=positions[i]+','+positions[i+1]+','+positions[i+2];
+   if(!corners.has(key))corners.set(key,[]);
+   corners.get(key).push(i);
+  }
+  for(let face=0;face<indices.length;face+=3)for(let j=0;j<3;j++){
+   const a=3*indices[face+j],b=3*indices[face+(j+1)%3],c=3*indices[face+(j+2)%3];
+   const x=positions[b]-positions[a],y=positions[b+1]-positions[a+1],z=positions[b+2]-positions[a+2];
+   const u=positions[c]-positions[a],v=positions[c+1]-positions[a+1],w=positions[c+2]-positions[a+2];
+   weights[a/3]+=Math.atan2(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u),x*u+y*v+z*w);
+  }
+  const out=new Float32Array(normals);
+  for(const group of corners.values()){
+   if(group.length<2)continue;
+   for(const i of group){
+    let x=0,y=0,z=0;
+    for(const j of group){
+     if(normals[i]*normals[j]+normals[i+1]*normals[j+1]+normals[i+2]*normals[j+2]<.42)continue;
+     const w=weights[j/3];
+     x+=normals[j]*w;y+=normals[j+1]*w;z+=normals[j+2]*w;
+    }
+    const length=Math.hypot(x,y,z);
+    if(length>1e-7){out[i]=x/length;out[i+1]=y/length;out[i+2]=z/length;}
+   }
+  }
+  return out;
+ }
+ function shadeCast(node){
+  for(const mesh of node.getChildMeshes()){
+   if(!/_(body|face|head_eyeballs|eyes)_/i.test(mesh.material?.name))continue;
+   const p=mesh.getVerticesData('position'),n=mesh.getVerticesData('normal'),tri=mesh.getIndices();
+   if(!p||!n||!tri?.length)continue;
+   mesh.makeGeometryUnique();
+   mesh.setVerticesData('normal',studioNormals(p,n,tri));
+  }
+ }
+
  const historical=id=>['arena','siege','chamber'].includes(id);
  function plan(id,r={}){
   if(isCastle(id))id='siege';
@@ -224,10 +265,9 @@
    b('paving',0,.015,0,12,.03,10.4);
    wall('stone',0,5.25,12.5,.55,2.65);
    for(const sign of [-1,1]){
-    if(sign<0)wall('stone',sign*6.15,0,.52,10.5,2.65);
-    else {wall('stone',6.15,-2.62,.52,5.26,2.65);wall('stone',6.15,3.54,.52,3.42,2.65);b('wood',6.15,2.47,.92,.55,.36,1.84);}
+    wall('stone',sign*6.15,0,.52,10.5,2.65);
     solids.push({id:'castle-wall-'+(sign<0?0:1),position:[sign*4.41,1.325,-5.25],size:[3.54,2.65,.55]});
-    for(let i=0;i<9;i++)if(sign<0||i!==5)b('stone',sign*6.15,2.9,-4.7+i*1.16,.56,.5,.61,.025);
+    for(let i=0;i<9;i++)b('stone',sign*6.15,2.9,-4.7+i*1.16,.56,.5,.61,.025);
     const x=sign*2.08;
     wall('stone',x,-5.45,1.12,1.35,3.65);
     b('stone',x,3.67,-5.45,1.29,.16,1.52,.035);
@@ -392,7 +432,7 @@
      b('wine',sign*x,y+.1,z-.061,.17,.17,.022,0,[0,0,.785]);
      b('wood',sign*x,y+.86,z,.92,.067,.08);
     }
-    for(const z of [-3,-1,1,3])if(sign<0||z!==1){
+    for(const z of [-3,-1,1,3]){
      b('stone',sign*5.86,1.22,z,.37,2.42,.48);
      b('stone',sign*5.86,.29,z,.57,.57,.68);
     }
@@ -1056,6 +1096,7 @@
      const actor=k.own(await VoidAssets.loadContainer({src},k.scene,ctx.task,'suite-set:'+name));
      // Both original exports have a centered origin and feet at local Y = -1.25.
      const node=k.place(actor,[x,1.25*scale,z],yaw,scale);
+     shadeCast(node);
      node.name=name;
      // Align alternate export origins with the same floor mark.
      node.position.y-=node.getHierarchyBoundingVectors(true).min.y;
@@ -1082,15 +1123,17 @@
     }
    }catch(error){console.warn('VR studio camera operator unavailable',error);}
   }
+  const students=[];
   // Seated exports share the chair origin. Their collision is already covered by the desk row.
   if(id==='college'){
-   const seats=[[-2.48,1.62],[.78,1.62],[-.85,-.36],[2.41,-.36]];
+   const seats=globalThis.VoidClassroom.seats;
    await Promise.all(seats.map(async([x,z],i)=>{
     const name='student-'+(i+1);
     let container;
     try{container=k.own(await VoidAssets.loadContainer({src:'assets/models/classroom/'+name+'.vrpak'},k.scene,ctx.task,'suite-set:'+name));}
     catch(error){console.warn('VR classroom model unavailable',name,error);return;}
     const student=k.place(container,[x,0,z-.53],0);
+    const actor=students[i]={node:student};
     const nodes=student.getDescendants();
     const head=nodes.find(n=>n.name.endsWith('Gaze'));
     if(head){
@@ -1108,7 +1151,8 @@
       const elevation=Math.atan2(walker.y-head.position.y-.05,range);
       yaw+=(-limit(bearing*(eyes.length ? .73 : 1),.84)*focus-yaw)*blend;
       pitch+=(-limit((elevation+down)*(eyes.length ? .88 : 1),.46)*focus-pitch)*blend;
-      head.rotationQuaternion=B.Quaternion.RotationYawPitchRoll(yaw,pitch,0).multiply(rest);
+      const o=actor.offset;
+      head.rotationQuaternion=B.Quaternion.RotationYawPitchRoll(yaw+(o?.yaw||0),pitch+(o?.pitch||0),o?.roll||0).multiply(rest);
       if(!eyes.length)return;
       // The glTF root mirrors world X. Resolve each pupil's own sightline in head space.
       const target=new B.Vector3(-dx,walker.y,dz).subtractInPlace(head.position);
@@ -1130,9 +1174,9 @@
    }));
   }
   const field=isCastle(role)?await globalThis.VoidVRCastle.build(k,role,material('stone')):null;
-  return {field,lessonTexture,tick(dt){field?.tick(dt);},music(){},follow(node){if(shadows)for(const m of node.getChildMeshes())shadows.addShadowCaster(m,false);},mood(name){fill.diffuse=B.Color3.FromHexString(({rose:'#e0ccda',warm:'#ffdbaf',night:'#96b5e8',candle:'#ffd199'})[name]||'#e0ccda');}};
+  return {field,students,lessonTexture,tick(dt){field?.tick(dt);},music(){},follow(node){if(shadows)for(const m of node.getChildMeshes())shadows.addShadowCaster(m,false);},mood(name){fill.diffuse=B.Color3.FromHexString(({rose:'#e0ccda',warm:'#ffdbaf',night:'#96b5e8',candle:'#ffd199'})[name]||'#e0ccda');}};
  }
 
- const api={choices,known,isCastle,hasBed,plan,build};
+ const api={choices,known,isCastle,hasBed,plan,build,studioNormals};
  globalThis.VoidVRSuiteEnvironments=api;if(typeof module==='object')module.exports=api;
 })();

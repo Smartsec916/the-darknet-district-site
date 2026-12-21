@@ -35,14 +35,48 @@
   }
   const cue=(id,move)=>({id,move});
   function clear(){q.length=0;remaining=0;busy=false;ui.stop();}
-  function idle(){clear();phase='idle';auto=false;ui.reset();remaining=6+random()*6;}
+  function idle(){ui.duo?.stop();clear();phase='idle';auto=false;ui.reset();remaining=6+random()*6;}
   function wrap(){clear();phase='wrap';q.push(cue(cmd[13],'wrap'),idle);}
   const decline=['Leave set',idle,'Exit'];
   function menu(prompt,options){
    paused=true;
    ui.menu(prompt,[...options,decline].map(([s,f,g])=>[s,()=>{if(disposed)return;paused=false;f();},g]));
   }
-  function films(){clear();phase='casting';menu('Choose a production',movies.map((m,i)=>[m.title,()=>{movie=i;take=0;roles();},'Scripts']));}
+  function films(){
+   ui.duo?.stop();clear();phase='casting';
+   const options=movies.map((m,i)=>[m.title,()=>{movie=i;take=0;roles();},'Scripts']);
+   if(ui.duo)options.push(['Paired takes',library,'Stage']);
+   menu('Choose a production',options);
+  }
+  function library(message){
+   const duo=ui.duo;
+   phase='casting';
+   menu(message||'Paired takes · choose a scene',[
+    ...duo.list.map(t=>[t.title,()=>choose(t),'Scenes']),
+    ['Import M/F ZIP',()=>{
+     phase='importing';const input=document.createElement('input');
+     input.type='file';input.accept='.zip';
+     input.oncancel=()=>{if(!disposed)library();};
+     input.onchange=async()=>{
+      try{await duo.load(input.files[0]);if(!disposed)library();}
+      catch(err){if(!disposed)library('Import failed · '+String(err.message).replace(/[<>&]/g,'').slice(0,100));}
+     };
+     input.click();
+    },'Local library'],['Back to scripts',films,'Production']
+   ]);
+  }
+  function choose(t){
+   const duo=ui.duo;
+   function begin(slot){
+    clear();phase='paired';auto=false;
+    duo.start(t,slot);
+    ui.pairCaption?.(t.title,slot);
+   }
+   const options=[['Watch',()=>begin('watch'),'View'],['Play M',()=>begin('M'),'View']];
+   if(duo.current)options.push(['Change scene',()=>library(),'Stage']);
+   else options.push(['Back to takes',()=>library(),'Stage']);
+   menu(t.title+' · F opens the set controls',options);
+  }
   function roles(){clear();phase='casting';menu(movies[movie].title+'  /  '+movies[movie].pitch,[...D.roles.map((s,i)=>[s,()=>{role=i;start();},'Casting']),['Change movie',films,'Production']]);}
   function start(){
    clear();phase='rolling';take++;scene=D.scenes[movies[movie].scene??movie];
@@ -80,11 +114,13 @@
   }
   function open(){
    if(disposed||paused)return;
+   if(ui.duo?.current){choose(ui.duo.current);return;}
    if(phase!=='idle'&&!auto){menu('On set · '+movies[movie].title,[['Resume',()=>{},'Take'],...production()]);return;}
    clear();auto=false;phase='casting';q.push(cue(pick(greetings),'welcome'),films);
   }
   function tick(dt){
    if(disposed||paused)return;
+   if(ui.duo?.current||phase==='importing')return;
    remaining-=dt;
    if(remaining>0||busy&&ui.playing()&&remaining>-12)return;
    if(!q.length){
@@ -99,7 +135,7 @@
    ui.line(l,next.move,next.id);
   }
   const indices=movies.map((_,i)=>i);
-  return {tick,open,dispose(){disposed=true;clear();ui.reset();},get state(){return {phase,auto,movie,role,take,paused};}};
+  return {tick,open,dispose(){disposed=true;ui.duo?.stop();clear();ui.reset();},get state(){return {phase,auto,movie,role,take,paused};}};
  }
 
  // Native glTF bind space. Bone translations are retained so neither reach nor
@@ -266,6 +302,407 @@
   }
   return tracks;
  }
+ // Local motion archives contain joint transforms only. Never load external GLB resources.
+ async function pairedTakes(B,file){
+  if(file.size>16e6)throw Error('Archive exceeds 16 MB');
+  const bytes=new Uint8Array(await file.arrayBuffer()),zip=new DataView(bytes.buffer);
+  const u16=i=>zip.getUint16(i,true),u32=i=>zip.getUint32(i,true),decode=b=>new TextDecoder().decode(b);
+  let end=bytes.length-22;
+  while(end>=0&&u32(end)!==0x06054b50)end--;
+  if(end<0||u16(end+10)>128)throw Error('Invalid ZIP directory');
+  const pairs=new Map();
+  let total=0,frames=0;
+  for(let i=0,pos=u32(end+16);i<u16(end+10);i++){
+   if(u32(pos)!==0x02014b50)throw Error('Incomplete ZIP');
+   const name=decode(bytes.subarray(pos+46,pos+46+u16(pos+28))).split('/').pop();
+   const match=/^([\w -]+)([MF])\.glb$/.exec(name);
+   const local=u32(pos+42),method=u16(pos+10),size=u32(pos+24),packed=u32(pos+20);
+   pos+=46+u16(pos+28)+u16(pos+30)+u16(pos+32);
+   if(!match)continue;
+   if((total+=size)>32e6||![0,8].includes(method)||u32(local)!==0x04034b50)throw Error('Unsupported ZIP entry');
+   const offset=local+30+u16(local+26)+u16(local+28),src=bytes.subarray(offset,offset+packed);
+   let data=src;
+   if(method===8){
+    const reader=new Blob([src]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    data=new Uint8Array(size);
+    let n=0;
+    for(;;){
+     const {value,done}=await reader.read();
+     if(done)break;
+     if(n+value.length>size){await reader.cancel();throw Error('Bad entry size');}
+     data.set(value,n);n+=value.length;
+    }
+    if(n!==size)throw Error('Short ZIP entry');
+   }
+   const [,title,slot]=match,pair=pairs.get(title)||{title};
+   if(pair[slot])throw Error('Duplicate '+name);
+   pair[slot]=motionTrack(B,data.slice().buffer);
+   pairs.set(title,pair);
+  }
+  if(!pairs.size)throw Error('No M/F tracks found');
+  const library=[];
+  for(const {title,M,F} of pairs.values()){
+   if(!M||!F)throw Error('Missing partner for '+title);
+   const duration=Math.max(M.duration,F.duration),count=Math.ceil(duration*30);
+   if(!Number.isFinite(count)||count<1||(frames+=count)>18000)throw Error('Invalid take length');
+   const samples=[];
+   let length=0;
+   const lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
+   for(let i=0;i<=count;i++){
+    const p=[...M.at(i/count),...F.at(i/count)];
+    length+=B.Vector3.Distance(p[4],p[5]);
+    for(const v of p)v.asArray().forEach((n,j)=>{lo[j]=Math.min(lo[j],n);hi[j]=Math.max(hi[j],n);});
+    samples.push(p);
+   }
+   // One transform for both skeletons preserves their shared contact points.
+   const turn=hi[2]-lo[2]>hi[0]-lo[0],scale=.31*(count+1)/length;
+   if(!Number.isFinite(scale)||!(scale>0))throw Error('Invalid arm span');
+   for(const p of samples)for(const v of p){
+    const x=(v.x-(lo[0]+hi[0])/2)*scale,z=(v.z-(lo[2]+hi[2])/2)*scale;
+    v.set(turn?z:x,.87+(v.y-lo[1])*scale,3.26+(turn?-x:z));
+    if(!Number.isFinite(v.length())||Math.abs(v.x)>1.49||Math.abs(v.z-3.26)>1.24||v.y>3.25)throw Error(title+' exceeds the bed area');
+   }
+   library.push({title,duration,samples});
+  }
+  return library.sort((a,b)=>a.title.localeCompare(b.title));
+ }
+
+ function motionTrack(B,buffer){
+  const header=new DataView(buffer),len=header.getUint32(12,true);
+  if(header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw Error('Expected GLB 2');
+  const g=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,len)));
+  if(g.nodes.length>256||g.animations.length!==1||g.buffers.length!==1||g.buffers[0].uri)throw Error('Expected one embedded animation');
+  const nodes=g.nodes.map((n,i)=>({i,name:n.name,p:B.Vector3.FromArray(n.translation||[0,0,0]),q:B.Quaternion.FromArray(n.rotation||[0,0,0,1]),s:B.Vector3.FromArray(n.scale||[1,1,1]),fixed:n.matrix&&B.Matrix.FromArray(n.matrix)}));
+  g.nodes.forEach((n,i)=>n.children?.forEach(j=>nodes[j].parent=nodes[i]));
+  const joints=['root.x','spine_02.x','neck.x','head.x'];
+  for(const side of ['l','r'])for(const key of ['arm_stretch','forearm_stretch','hand','thigh_stretch','leg_stretch','foot','toes_01'])joints.push(key+'.'+side);
+  const needed=new Set(),order=[];
+  function visit(n){
+   if(needed.has(n))return;
+   if(n.visiting)throw Error('Cyclic skeleton');
+   n.visiting=true;
+   if(n.parent)visit(n.parent);
+   needed.add(n);order.push(n);
+  }
+  const points=joints.map(name=>{
+   const n=nodes.find(x=>x.name===name)||nodes.find(x=>x.name===name.replace('leg_stretch','shin_stretch').replace('toes_01','toes'));
+   if(!n&&name.startsWith('toes_01')){const foot=nodes.find(x=>x.name==='foot.'+name.at(-1));if(foot){visit(foot);return foot;}}
+   if(!n)throw Error('Missing bone '+name);
+   visit(n);return n;
+  });
+  function read(index,width){
+   const a=g.accessors[index],v=g.bufferViews[a.bufferView];
+   if(a.componentType!==5126||a.count>20000||!a.count||a.sparse||v.byteStride&&v.byteStride!==width*4)throw Error('Expected packed float tracks');
+   return new Float32Array(buffer,28+len+(v.byteOffset||0)+(a.byteOffset||0),a.count*width);
+  }
+  const anim=g.animations[0],tracks=[];
+  let duration=0;
+  for(const {sampler,target} of anim.channels){
+   const n=nodes[target.node],s=anim.samplers[sampler];
+   if(!needed.has(n))continue;
+   const key={translation:'p',rotation:'q',scale:'s'}[target.path],width=key==='q'?4:3;
+   if(!['p','q','s'].includes(key)||!['LINEAR','STEP'].includes(s.interpolation||'LINEAR'))throw Error('Unsupported GLB channel');
+   const times=read(s.input,1),values=read(s.output,width);
+   if(times.length*width!==values.length)throw Error('Incomplete keyframes');
+   duration=Math.max(duration,times.at(-1));
+   const data=Array.from(times,(_,i)=>key==='q'?B.Quaternion.FromArray(values,i*4):B.Vector3.FromArray(values,i*3));
+   let j=0;
+   tracks.push(t=>{
+    while(j+1<times.length&&times[j+1]<=t)j++;
+    const f=j+1===times.length||s.interpolation==='STEP'?0:Math.max(0,(t-times[j])/(times[j+1]-times[j]));
+    n[key]=!f?data[j]:key==='q'?B.Quaternion.Slerp(data[j],data[j+1],f):B.Vector3.Lerp(data[j],data[j+1],f);
+   });
+  }
+  return {duration,at(phase){
+   for(const set of tracks)set(phase*duration);
+   for(const n of order){
+    const local=n.fixed||B.Matrix.Compose(n.s,n.q,n.p);
+    n.world=n.parent?local.multiply(n.parent.world):local;
+   }
+   return points.map(n=>n.world.getTranslation());
+  }};
+ }
+
+ // Stylized adult stage doubles. Each link follows its two sampled joints.
+ function stageDouble(k,stage,slot){
+  const {B,scene}=k,V=B.Vector3,Q=B.Quaternion;
+  const part=name=>slot+'-'+name;
+  const group=new B.TransformNode(part('performer'),scene);group.parent=stage;
+  function paint(hex){
+   const m=k.own(new B.PBRMaterial(part(hex),scene));
+   m.albedoColor=B.Color3.FromHexString('#'+hex).toLinearSpace();m.metallic=0;m.roughness=.8;m.directIntensity=.77;
+   return m;
+  }
+  const second=slot==='F',skin=paint(second?'ae7054':'d59778'),hair=paint(second?'50302c':'a7a1a5'),
+   fabric=paint(second?'176366':'782f55'),ink=paint('261b26'),lip=paint('8f3042'),gold=paint('e4bc70'),ivory=paint('f2e5d9');
+  function oval(parent,mat,x,y,z,w,h,d){
+   const m=B.MeshBuilder.CreateSphere(part('detail'),{segments:16,diameter:1},scene);
+   m.parent=parent;m.position.set(x,y,z);m.scaling.set(w,h,d);m.material=mat;m.isPickable=false;
+   return m;
+  }
+  function pivot(name){
+   const n=new B.TransformNode(part(name),scene);n.parent=group;return n;
+  }
+  // Closed cross-sections share vertices all the way around, including the seam.
+  // Each profile is sampled once. Only the moving rings and normals change per pose.
+  function surface(parent,name,material,profile,frame,segments=24){
+   const mesh=new B.Mesh(part(name),scene),indices=[],rings=[];
+   mesh.parent=parent;mesh.material=material;mesh.isPickable=false;
+   for(let i=0;i<profile.length-1;i++){
+    const a=profile[Math.max(0,i-1)],b=profile[i],c=profile[i+1],d=profile[Math.min(profile.length-1,i+2)];
+    for(const t of [0,.333333,.666667]){
+     rings.push(b.map((v,j)=>v+.5*t*(c[j]-a[j]+t*(2*a[j]-5*v+4*c[j]-d[j]+t*(3*(v-c[j])+d[j]-a[j])))));
+    }
+   }
+   rings.push(profile.at(-1));
+   const circle=Array.from({length:segments},(_,i)=>[Math.cos(i*2*Math.PI/segments),Math.sin(i*2*Math.PI/segments)]);
+   const positions=new Float32Array(3*rings.length*segments),normals=new Float32Array(positions.length);
+   for(let row=0;row<rings.length-1;row++)for(let i=0;i<segments;i++){
+    const a=row*segments+i,b=row*segments+(i+1)%segments;
+    indices.push(a,b,a+segments,b,b+segments,a+segments);
+   }
+   let built=false;
+   return pose=>{
+    let index=0;
+    for(const [t,width,depth=width,offset=0] of rings){
+     const [center,right,front]=frame(t,pose);
+     for(const [cos,sin] of circle){
+      const x=cos*width;
+      const fold=name==='blouse'?Math.exp(-(((t-.715)/.105)**2))*Math.max(0,sin)*(.029*Math.sin(cos*3.1)**2-.009):0;
+      const z=sin*depth+offset+fold;
+      positions[index++]=center.x+right.x*x+front.x*z;
+      positions[index++]=center.y+right.y*x+front.y*z;
+      positions[index++]=center.z+right.z*x+front.z*z;
+     }
+    }
+    B.VertexData.ComputeNormals(positions,indices,normals);
+    if(!built){
+     const data=new B.VertexData();
+     Object.assign(data,{positions,indices,normals});data.applyToMesh(mesh,true);built=true;
+    }else{
+     mesh.updateVerticesData('position',positions,true);
+     mesh.updateVerticesData('normal',normals);
+    }
+   };
+  }
+  const head=pivot('head'),hips=pivot('hips');
+  const horizontal=y=>[new V(0,y,0),V.Right(),V.Forward()];
+  surface(head,'face',skin,[
+   [-.082,.002,.002,.049],[-.078,.026,.033,.043],[-.06,.049,.056,.031],
+   [-.029,.067,.078,.018],[.007,.078,.087,.009],[.03,.079,.082,.006],
+   [.063,.081,.086,0],[.095,.074,.08,-.005],[.128,.045,.054,-.011],[.14,.002,.002,-.012]
+  ],horizontal,36)();
+  oval(head,skin,0,.013,.094,.021,.048,.025);
+  oval(head,skin,0,-.004,.102,.028,.017,.02);
+  oval(head,lip,0,-.028,.096,.048,.009,.008);
+  oval(head,lip,0,-.034,.095,.037,.008,.009);
+  oval(head,hair,0,.084,-.026,.188,.15,.184);
+  oval(head,hair,0,.04,-.071,.182,.207,.112);
+  oval(head,hair,0,second?.048:.134,-.116,.126,.122,.128);
+  for(const s of [-1,1]){
+   oval(head,hair,s*.079,.051,-.014,.034,.155,.111).rotation.x=.19;
+   oval(head,skin,s*.079,.007,0,.025,.05,.031);
+   oval(head,gold,s*.085,-.025,.005,.018,.034,.017);
+   oval(head,ivory,s*.033,.028,.083,.034,.013,.011).rotation.y=s*.33;
+   oval(head,ink,s*.032,.028,.088,.012,.013,.006);
+   oval(head,ink,s*.034,.048,.081,.041,.006,.008).rotation.z=-s*.15;
+   oval(head,ink,s*.033,.034,.085,.036,.003,.009).rotation.z=s*.08;
+   for(let i=0;i<4;i++){
+    const lock=oval(head,hair,s*(.038+.01*i),.12-.012*i,.052-.009*i,.116-.012*i,.053,.065);
+    lock.rotation.z=-s*(.42+.15*i);
+   }
+  }
+  surface(hips,'waistband',ink,[
+   [-.114,.04,.06,0],[-.085,.158,.111,-.008],[-.015,.191,.135,-.007],
+   [.055,.176,.124,0],[.094,.154,.112,0],[.1,.13,.09,0]
+  ],horizontal)();
+  surface(hips,'trim',gold,[[.069,.163,.115],[.073,.17,.122],[.084,.164,.119],[.088,.156,.109]],horizontal)();
+  const links=[];
+  // Use a common frame through each bend to avoid twisting a limb at the joint.
+  function bend(a,b,c,name,mat,profile){
+   const draw=surface(group,name,mat,profile,(t,{p,right,u,v})=>{
+    const f=Math.min(1,Math.max(0,(t-.77)/.46));
+    const axis=V.Lerp(u,v,f*f*(3-2*f)).normalize();
+    const center=t<1?V.Lerp(p[a],p[b],t):V.Lerp(p[b],p[c],t-1);
+    return [center,right,V.Cross(right,axis).normalize()];
+   },20);
+   links.push(p=>{
+    const u=p[b].subtract(p[a]).normalize(),v=p[c].subtract(p[b]).normalize();
+    let right=V.Cross(u,v);
+    if(right.lengthSquared()<1e-6)right=V.Cross(u,Math.abs(u.x)<.9?V.Right():V.Up());
+    draw({p,right:right.normalize(),u,v});
+   });
+  }
+  const coat=surface(group,'blouse',fabric,[
+   [.11,.135,.093,0],[.14,.162,.119,0],[.24,.149,.11,0],[.37,.134,.104,0],
+   [.5,.142,.112,.006],[.62,.166,.129,.014],[.72,.181,.14,.017],
+   [.81,.188,.13,.012],[.9,.202,.105,0],[.951,.207,.085,0],
+   [.992,.161,.073,0],[1.04,.087,.059,0],[1.06,.047,.048,0]
+  ],(t,{p,low,high,up})=>{
+   const center=t<.43?V.Lerp(p[0],p[1],t/.43):V.Lerp(p[1],p[2],(t-.43)/.57);
+   const front=V.Cross(V.Lerp(low,high,t),up).normalize();
+   return [center,V.Cross(up,front).normalize(),front];
+  },36);
+  links.push(p=>coat({p,low:p[7].subtract(p[14]).normalize(),high:p[4].subtract(p[11]).normalize(),up:p[2].subtract(p[0]).normalize()}));
+  function link(a,b,width,mat,extra){
+   const m=oval(group,mat,0,0,0,width,1,width);
+   links.push(p=>{
+    const axis=p[b].subtract(p[a]);
+    m.position.copyFrom(p[a]).addInPlace(p[b]).scaleInPlace(.5);
+    m.scaling.y=axis.length()+extra;
+    if(axis.lengthSquared()>1e-9)m.rotationQuaternion=Q.FromUnitVectorsToRef(V.Up(),axis.normalize(),m.rotationQuaternion||Q.Identity());
+   });
+  }
+  link(2,3,.105,skin,.098);
+  const collar=pivot('collar');
+  surface(collar,'neckline',gold,[[-.009,.085,.062],[-.005,.084,.062],[.001,.079,.058]],horizontal,36)();
+  links.push(p=>orient(collar,V.Lerp(p[1],p[2],1.08),p[4].subtract(p[11]),p[2].subtract(p[1])));
+  for(const i of [4,11]){
+   bend(i,i+1,i+2,'sleeve',fabric,[
+    [-.155,.004],[-.115,.04],[-.035,.059],[.09,.061],[.31,.057],[.61,.053],
+    [.86,.045],[1,.044],[1.21,.046],[1.44,.042],[1.72,.033],[1.87,.031],[1.9,.026]
+   ]);
+   link(i+1,i+2,.057,skin,.067);
+   bend(i+3,i+4,i+5,'trousers',ink,[
+    [-.17,.011],[-.095,.08],[.025,.105],[.21,.103],[.45,.092],[.72,.073],
+    [.91,.062],[1,.06],[1.09,.057],[1.31,.067],[1.48,.062],[1.77,.045],
+    [1.96,.039],[2.04,.034],[2.08,.008]
+   ]);
+   const shoe=pivot('shoe');
+   // Heel, instep, toe box and outsole follow the foot instead of a single ellipsoid.
+   surface(shoe,'flat',ink,[
+    [-.064,.026,.012,0],[-.055,.042,.039,.012],[-.032,.046,.056,.012],[.01,.043,.058,.018],
+    [.068,.043,.047,.009],[.125,.05,.033,0],[.159,.047,.028,0],[.181,.03,.021,0],[.19,.003,.003,0]
+   ],z=>[new V(0,0,z),V.Right(),new V(0,-1,0)])();
+   oval(shoe,ink,0,-.028,.065,.101,.023,.266);
+   oval(shoe,gold,0,.032,.13,.062,.009,.014);
+   links.push(p=>{
+    const forward=p[i+6].subtract(p[i+5]),shin=p[i+4].subtract(p[i+5]).normalize();
+    if(forward.lengthSquared()<1e-8)forward.copyFrom(p[4].subtract(p[11]).cross(shin));
+    const right=V.Cross(shin,forward).normalize(),up=V.Cross(forward,right).normalize();
+    shoe.position.copyFrom(p[i+5]).subtractInPlace(up.scale(.046));
+    shoe.rotationQuaternion=Q.RotationQuaternionFromAxis(right,up,forward.normalize());
+   });
+   const cuff=pivot('cuff');
+   surface(cuff,'binding',gold,[[-.005,.031],[0,.032],[.005,.031]],horizontal)();
+   links.push(p=>{
+    cuff.position.copyFrom(V.Lerp(p[i+1],p[i+2],.865));
+    cuff.rotationQuaternion=Q.FromUnitVectorsToRef(V.Up(),p[i+2].subtract(p[i+1]).normalize(),cuff.rotationQuaternion||Q.Identity());
+   });
+
+
+
+   const palm=pivot('hand');
+   oval(palm,skin,0,.031,0,.076,.112,.045);
+   for(let j=0;j<4;j++){
+    const x=(j-1.5)*.017,len=[.074,.083,.078,.064][j];
+    oval(palm,skin,x,.069,0,.021,.048,.024);
+    oval(palm,skin,x*1.04,.072+len*.38,.006,.017,len,.018).rotation.x=.19;
+   }
+   oval(palm,skin,i===4?-.039:.039,.046,.018,.028,.071,.03).rotation.z=i===4?.45:-.45;
+   links.push(p=>{
+    palm.position.copyFrom(p[i+2]);
+    const axis=p[i+2].subtract(p[i+1]).normalize();
+    palm.rotationQuaternion=Q.FromUnitVectorsToRef(V.Up(),axis,palm.rotationQuaternion||Q.Identity());
+   });
+  }
+  function orient(n,origin,across,up){
+   const z=V.Cross(across,up).normalize(),x=V.Cross(up,z).normalize();
+   n.position.copyFrom(origin);
+   n.rotationQuaternion=Q.RotationQuaternionFromAxis(x,up.normalize(),z);
+   return z;
+  }
+  return (p,first)=>{
+   // Shoulder joints sit under the sleeve caps, inset from the sampled arm pivots.
+   for(const i of [4,11]){
+    p[i]=V.Lerp(p[i],p[2],.115).add(p[1].subtract(p[2]).scale(.071));
+    p[i+3]=V.Lerp(p[i+3],p[0],.1);
+   }
+   for(const draw of links)draw(p);
+   const shoulders=p[4].subtract(p[11]);
+   orient(hips,p[0],p[7].subtract(p[14]),p[1].subtract(p[0]));
+   const forward=orient(head,p[3],shoulders,p[3].subtract(p[2]));
+   head.setEnabled(!first);
+   return {eye:p[3].add(forward.scale(.107)),forward};
+  };
+ }
+
+ let localTakes=[];
+ function stagePlayer(k,nodes){
+  const {B,scene}=k,V=B.Vector3;
+  let stage,actors,active,role,time,previous,pose,blend,saved,hidden,priorLook;
+  const blendPos=(a,b,f)=>a.map((v,i)=>V.Lerp(v,b[i],f));
+  function stop(){
+   if(!active)return;
+   active=null;stage.setEnabled(false);
+   hidden.forEach(([n,on])=>n.setEnabled(on));
+   if(saved)Object.assign(walker,saved);
+   Object.assign(walker,priorLook);
+   saved=null;pose=previous=null;
+  }
+  function start(take,slot){
+   if(!stage){
+    stage=new B.TransformNode('paired-stage',scene);stage.parent=k.parent;
+    actors=['M','F'].map(s=>stageDouble(k,stage,s));
+   }
+   if(!active){
+    priorLook={yaw:walker.yaw,pitch:walker.pitch};
+    walker.yaw=Math.atan2(-walker.x,3.26-walker.z);
+    walker.pitch=Math.atan2(walker.y-1.45,Math.hypot(walker.x,3.26-walker.z));
+    hidden=nodes.slice(1).filter(Boolean).map(n=>[n,n.isEnabled()]);
+    hidden.forEach(([n])=>n.setEnabled(false));stage.setEnabled(true);
+   }
+   const switchView=role!==slot||!active;
+   if(active!==take){
+    previous=pose;time=blend=0;
+    // Enter on the closest shared pose, keeping both performers on one phase.
+    if(previous){
+     let best=Infinity;
+     take.samples.forEach((sample,i)=>{
+      const cost=sample.reduce((sum,v,j)=>sum+V.DistanceSquared(v,previous[j]),0);
+      if(cost<best){best=cost;time=take.duration*i/(take.samples.length-1);}
+     });
+    }
+   }
+   active=take;role=slot;
+   if(slot==='M'&&!saved)saved={x:walker.x,y:walker.y,z:walker.z,yaw:walker.yaw,pitch:walker.pitch};
+   if(slot!=='M'&&saved){Object.assign(walker,saved);saved=null;}
+   tick(0,switchView);
+  }
+  function tick(dt,reset=false){
+   if(!active)return;
+   const {duration,samples}=active,last=samples.length-1;
+   time=(time+dt)%duration;
+   const frame=time/duration*last,i=Math.min(last-1,Math.floor(frame));
+   pose=blendPos(samples[i],samples[i+1],frame-i);
+   // Ease through the wrap on non-cyclic exports without separating the partners.
+   const tail=Math.min(.16,duration*.17),u=Math.max(0,1-(duration-time)/tail);
+   if(u)pose=blendPos(pose,samples[0],u*u*(3-2*u));
+   if(previous){
+    blend=Math.min(1,blend+dt/1.1);
+    const f=blend*blend*(3-2*blend),target=pose;
+    pose=blendPos(previous,target,f);
+    // Keep links from shrinking when two poses bend in opposite directions.
+    for(const offset of [0,18])for(const [parent,child] of [[0,1],[1,2],[2,3],[2,4],[4,5],[5,6],[0,7],[7,8],[8,9],[9,10],[2,11],[11,12],[12,13],[0,14],[14,15],[15,16],[16,17]]){
+     const a=offset+parent,b=offset+child;
+     const length=(1-f)*V.Distance(previous[a],previous[b])+f*V.Distance(target[a],target[b]);
+     const dir=pose[b].subtract(pose[a]);
+     if(dir.lengthSquared()>.000001)pose[b]=pose[a].add(dir.normalize().scale(length));
+    }
+    if(blend===1)previous=null;
+   }
+   const {eye,forward}=actors[0](pose.slice(0,18),role==='M');
+   actors[1](pose.slice(18),false);
+   if(role==='M'){
+    walker.x=eye.x;walker.y=eye.y;walker.z=eye.z;
+    if(reset){walker.yaw=Math.atan2(forward.x,forward.z);walker.pitch=-Math.asin(Math.min(.9,Math.max(-.9,forward.y)));}
+   }
+  }
+  return {start,stop,tick,get list(){return localTakes;},get current(){return active;},get role(){return role;},
+   async load(file){localTakes=await pairedTakes(B,file);}
+  };
+ }
+
  function mount(k,ask,caption,hide){
   root.VoidVoiceClips?.registerStudio?.(D.lines);
   const B=k.B,find=name=>k.scene.getTransformNodeByName(name);
@@ -343,7 +780,9 @@
   reset();
   let movies=D.movies;
   try{movies=productions(localStorage.getItem(key));}catch{}
+  const duo=stagePlayer(k,nodes);
   const game=create({
+   duo,pairCaption:(title,slot)=>caption(title,slot==='M'?'Play M':'Watch'),
    menu:ask,stop,reset,playing:()=>owned&&root.VoidAudio?.voiceStatus?.active,
    line(l,action){
     patrol=game.state.phase==='idle'&&l.w!==0;
@@ -371,6 +810,7 @@
   },Math.random,movies);
   k.every(dt=>{
    if(mode==='walking'||mode==='vr-seated')game.tick(dt);
+   if(duo.current){duo.tick(mode==='walking'&&!game.state.paused?dt:0);return;}
    elapsed+=dt;age+=dt;
    const ease=1-Math.exp(-dt*7),beat=Math.sin(age*7),pulse=.5+.5*beat;
    if(camera)camera.rotation.y+=(yaw-camera.rotation.y)*ease;
@@ -434,6 +874,6 @@
   });
   return game;
  }
- const api={create,mount,editor,productions};
+ const api={pairedTakes,create,mount,editor,productions};
  if(typeof module==='object')module.exports=api;else root.VoidMovieStudio=api;
 })(globalThis);

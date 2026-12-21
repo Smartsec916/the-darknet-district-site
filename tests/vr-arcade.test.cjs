@@ -214,3 +214,35 @@ test('siege stairs connect the whole wall walk above a separate gate passage',()
  assert.equal(L.walkFloor(0,-4.23),0);
  assert.ok(!L.interactions.some(i=>i.id==='vr-sit-sofa'));
 });
+
+test('studio uses its quieter music mix and leaves other suite presets alone',()=>{
+ const suite=registered.find(e=>e.id==='suite'),studio={environment:'studio'},office={environment:'office'};
+ assert.equal(suite.visitDefaults(studio).music,'wink');
+ assert.equal(suite.ambience(studio).studio,true);
+ assert.ok(!suite.ambience(office).studio);
+ for(const opts of [studio,office]){
+  const list=suite.settings(opts).find(s=>s.key==='music').values.map(v=>v[0]);
+  assert.equal(list.includes('wink'),opts===studio);
+  assert.ok(list.includes('off'));
+ }
+});
+
+test('castle side wall is sealed and the four patrols stay on passable ground',()=>{
+ const field=require('../void-runner/vr-castle-field.js'),hub=require('../tools/district-hub/siege.cjs');
+ const suite=registered.find(e=>e.id==='suite');
+ for(let i=0;i<4;i++){
+  const L=suite.layout({environment:i<2?'siege-attacker':'siege'});
+  assert.ok(E.blocked(6.15,.92,L));
+  const b=field.patrol(i),server=hub.patrol(i);
+  if(i<2)assert.ok(b.z<-24&&b.x<-8);
+  for(let t=0;t<240;t++){
+   const gate=t<110;
+   if(!gate)L.solids.find(v=>v.id==='castle-gate').open=true;
+   field.advanceGuard(b,i,.2,gate);
+   hub.advanceGuard(server,i,.2,gate);
+   assert.deepEqual(b,server);
+   assert.ok(!E.blocked(b.x,b.z,L),'slot '+i+' blocked at '+[b.x,b.z]);
+  }
+  if(i<2)assert.ok(b.z>-4&&b.swing>0);
+ }
+});
