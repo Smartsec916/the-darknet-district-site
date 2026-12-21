@@ -56,3 +56,57 @@ test('the creator leaving passes the session on; it ends when the last member le
  r.hub.vrList('a');assert.deepEqual(r.last('a','vr-sessions').list,[]);
  r.adv(VR.createEveryMs);assert(r.hub.vrCreate('a',create(false)).ok);assert.equal(r.hub.vrCreate('a',create(false)).ok,false,'sessions cannot be opened in a burst');
 });
+
+test('Castle Siege admits two per side, restores NPCs and persists breaches for replacements',()=>{
+ const r=rig(),h=r.hub;
+ for(const c of 'abcde')r.join(c,'user-'+c);
+ const {id}=h.vrCreate('a',{...create(false,'suite'),opts:'{"environment":"siege-attacker"}'});
+ const join=(c,side)=>h.vrJoin(c,parse(JSON.stringify({t:'vr-join',id,side}))).ok;
+ const session=()=>r.last('a','vr-update').session;
+ assert.ok(join('b','defend'));
+ assert.ok(join('c','attack'));
+ assert.equal(join('d','attack'),false);
+ assert.ok(join('d','defend'));
+ assert.equal(join('e','defend'),false);
+ assert.deepEqual(session().teams,[2,2]);
+ assert.equal(session().cap,4);
+ assert.deepEqual(session().siege.slots,[...'acbd'].map(c=>h.byConn.get(c).id));
+ h.vrList('e');
+ const listing=r.last('e','vr-sessions').list[0];
+ assert.equal(listing.siege,undefined);
+ assert.deepEqual(listing.teams,[2,2]);
+ const act=(c,action,x,y=0)=>h.siege(c,parse(JSON.stringify({t:'siege',action,x,y})));
+ h.state('a',{t:'state',x:5,z:-23,yaw:0});
+ h.state('b',{t:'state',x:3,z:1,yaw:3});
+ h.state('c',{t:'state',x:-4,z:-15.5,yaw:0});
+ act('c','push',0);assert.equal(session().siege.towers[0],-11.2);
+ act('b','launch',5.4,1.7);
+ for(let i=0;i<3;i++){
+  act('a','launch',-4,1.6);
+  assert.equal(session().siege.hp[2],3-i);
+  r.adv(2250);h.siegeTick();
+  for(const c of 'abcd')assert.equal(r.last(c,'vr-update').session.siege.hp[2],2-i);
+ }
+ assert.deepEqual(session().siege.hp,[3,2,0,3]);
+ h.vrLeave('b');
+ assert.equal(session().siege.slots[2],null);
+ act('a','hit',2,1);assert.equal(session().siege.down[2],true);
+ assert.ok(join('e','defend'));
+ const replacement=r.last('e','vr-room').session;
+ assert.equal(replacement.siege.down[2],false);
+ assert.equal(replacement.siege.hp[2],0);
+ assert.equal(replacement.siege.slots[2],h.byConn.get('e').id);
+ h.drop('a',1000,'bye');
+ assert.equal(r.last('e','vr-update').session.siege.slots[0],null);
+});
+
+test('private castle codes allow either side and reject malformed moves',()=>{
+ const r=rig();r.join('a','user-a');r.join('b','user-b');
+ r.hub.vrCreate('a',{...create(true,'suite'),opts:'{"environment":"siege"}'});
+ const {code}=r.last('a','vr-room').session;
+ assert.ok(r.hub.vrJoin('b',parse(JSON.stringify({t:'vr-join',code,side:'attack'}))).ok);
+ assert.deepEqual(r.last('b','vr-room').session.teams,[1,1]);
+ assert.equal(parse(JSON.stringify({t:'vr-join',code,side:'third'})),null);
+ assert.equal(parse('{"t":"siege","action":"launch","x":99,"y":1}'),null);
+ assert.equal(parse('{"t":"siege","action":"hit","x":1,"y":1,"side":"attack"}'),null);
+});

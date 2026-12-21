@@ -363,5 +363,40 @@
     "key": "sha256/08d26ef0ab048f511205c1f3009543440e5822e8d78aacbb04850464060fcd55/npc-robot-guard.glb",
     "size": 3214920,
     "sha256": "08d26ef0ab048f511205c1f3009543440e5822e8d78aacbb04850464060fcd55"
+  },
+  "void-runner/assets/audio/vr/vr-kings-bard.ogg": {
+    "key": "sha256/3869ec249099f15a6c5bf110df71b4c1531f96e9fb39617c12812acf623d2ad7/vr-kings-bard.ogg",
+    "size": 2791841,
+    "sha256": "3869ec249099f15a6c5bf110df71b4c1531f96e9fb39617c12812acf623d2ad7"
+  },
+  "void-runner/assets/audio/vr/vr-ladder.ogg": {
+    "key": "sha256/83d80bb372d8760f2f7723232f72a0631de0ae9c30dbd22090e590199a892114/vr-ladder.ogg",
+    "size": 1880575,
+    "sha256": "83d80bb372d8760f2f7723232f72a0631de0ae9c30dbd22090e590199a892114"
+  },
+  "void-runner/assets/audio/vr/vr-prayer.ogg": {
+    "key": "sha256/df0562d83953b0bb38422e2b4f263331227bef554cd33d781f5c16fd40611397/vr-prayer.ogg",
+    "size": 1988690,
+    "sha256": "df0562d83953b0bb38422e2b4f263331227bef554cd33d781f5c16fd40611397"
+  },
+  "void-runner/assets/audio/vr/vr-siege.ogg": {
+    "key": "sha256/bbcb2c86af1f8f623b9b356f57c090502840dd65acab539e99a0c2e49a4a2e9d/vr-siege.ogg",
+    "size": 1745747,
+    "sha256": "bbcb2c86af1f8f623b9b356f57c090502840dd65acab539e99a0c2e49a4a2e9d"
+  },
+  "void-runner/assets/audio/vr/vr-armor.ogg": {
+    "key": "sha256/ae697ca2d96e6bc50c6a52855d3ca330855c94f83881eac308cbe42c8516a2ea/vr-armor.ogg",
+    "size": 1910548,
+    "sha256": "ae697ca2d96e6bc50c6a52855d3ca330855c94f83881eac308cbe42c8516a2ea"
+  },
+  "void-runner/assets/audio/vr/vr-well.ogg": {
+    "key": "sha256/f47975ee475177ebcb6ec649429e23fa27efb171bbd04bc7d2c65fbfae9ee2cd/vr-well.ogg",
+    "size": 1946969,
+    "sha256": "f47975ee475177ebcb6ec649429e23fa27efb171bbd04bc7d2c65fbfae9ee2cd"
+  },
+  "void-runner/assets/audio/vr/vr-truce.ogg": {
+    "key": "sha256/b874cf090aeedf6be6ffda5c387becc454fadbaf5511ef37f828e850275f13c5/vr-truce.ogg",
+    "size": 1914280,
+    "sha256": "b874cf090aeedf6be6ffda5c387becc454fadbaf5511ef37f828e850275f13c5"
   }
 }

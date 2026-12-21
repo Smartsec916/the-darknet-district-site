@@ -48,14 +48,44 @@
  function pad(preset){const c=audio.ctx,g=audioNode(c,'createGain'),f=audioNode(c,'createBiquadFilter');f.type='lowpass';f.frequency.value=900;g.gain.value=.05;f.connect(g);g.connect(audio.master);const osc=(padChords[preset]||padChords.lounge).flatMap(fr=>[0,4].map(d=>{const o=audioNode(c,'createOscillator');o.type='triangle';o.frequency.value=fr;o.detune.value=d;o.connect(f);o.start();return o;}));audio.layers.push({stop:()=>{osc.forEach(o=>o.stop());for(const n of [g,f]){n.disconnect();audio.nodes.delete(n);}},pad:true});return {gain:g,osc};}
  /* Recorded music for a simulation (the owner, 16 Nov 2026): one looped recording under the generated ambience, void-runner/assets/audio/vr/<id>.ogg (LICENSES.md there).
     Fetched when the simulation starts, faded in, faded over when it changes, gone with the rest of the simulation's sound. */
- const MUSIC_DIR='void-runner/assets/audio/vr/',PAD_MUSIC={lounge:'vr-lounge',velvet:'vr-sensual',medieval:'vr-siege'},musicBuffers=new Map();let musicNow=null;
+ const MUSIC_DIR='void-runner/assets/audio/vr/',PAD_MUSIC={lounge:'vr-lounge',velvet:'vr-sensual',medieval:'vr-siege',bard:'vr-kings-bard'},musicBuffers=new Map();let musicNow=null;
+ const siegeSongs=['vr-kings-bard','vr-well','vr-ladder','vr-armor','vr-truce','vr-prayer'];
+ async function fetchRoomMusic(id){
+  const file=MUSIC_DIR+id+'.ogg';
+  if(id!==PAD_MUSIC.medieval&&!siegeSongs.includes(id))return fetch(file);
+  const {assetUrl}=await import(new URL('void-runner/asset-url.js',document.baseURI).href);
+  return fetch(await assetUrl(file));
+ }
  function setMusic(id,level=.34){
-  if(!audio.ctx||!audio.master)return;if(musicNow&&musicNow.id===id)return;const c=audio.ctx;
+  if(!audio.ctx||!audio.master)return;if(musicNow&&(musicNow.playlist||musicNow.id)===id)return;const c=audio.ctx;
   if(musicNow){const old=musicNow;musicNow=null;try{old.gain.gain.cancelScheduledValues(c.currentTime);old.gain.gain.setTargetAtTime(0,c.currentTime,.5);}catch{}later(()=>{try{old.src?.stop();}catch{}},2500);}
   if(!id)return;const g=audioNode(c,'createGain'),cur={id,gain:g,src:null},generation=audio.generation;g.gain.value=0;g.connect(audio.master);musicNow=cur;
+  if(id===siegeSongs[0]){
+   // Keep one decoded song at a time. A missing track must not break the cycle.
+   const live=()=>generation===audio.generation&&musicNow===cur;
+   const play=async(index,failed=0)=>{
+    if(!live()||failed===siegeSongs.length)return;
+    const track=siegeSongs[index],next=(index+1)%siegeSongs.length;
+    try{
+     const response=await fetchRoomMusic(track);
+     if(!response.ok)throw Error(String(response.status));
+     const data=await response.arrayBuffer();
+     if(!live())return;
+     const buffer=await c.decodeAudioData(data);
+     if(!live())return;
+     const src=audioNode(c,'createBufferSource');
+     cur.src=src;cur.id=track;src.buffer=buffer;src.connect(g);
+     src.onended=()=>{if(live()){cur.src=null;play(next);}};
+     src.start();g.gain.setTargetAtTime(level,c.currentTime,.25);
+    }catch(error){console.warn('[VOID VR music]',track,error.message);play(next,failed+1);}
+   };
+   cur.playlist=id;
+   audio.layers.push({stop:()=>cur.src?.stop(),music:true});
+   play(0);return;
+  }
   const start=b=>{if(generation!==audio.generation||musicNow!==cur||!b)return;const s=audioNode(c,'createBufferSource');s.buffer=b;s.loop=true;s.connect(g);s.start();cur.src=s;g.gain.setTargetAtTime(level,c.currentTime,1.2);audio.layers.push({stop:()=>{try{s.stop();}catch{}},music:true});};
   const key=id,have=musicBuffers.get(key);if(have&&have.ctx===c){start(have.buffer);return;}
-  fetch(MUSIC_DIR+id+'.ogg').then(r=>r.ok?r.arrayBuffer():Promise.reject(Error(String(r.status)))).then(b=>c.decodeAudioData(b)).then(buffer=>{musicBuffers.set(key,{ctx:c,buffer});start(buffer);}).catch(e=>console.warn('[VOID VR music]',id,e.message));}
+  fetchRoomMusic(id).then(r=>r.ok?r.arrayBuffer():Promise.reject(Error(String(r.status)))).then(b=>c.decodeAudioData(b)).then(buffer=>{musicBuffers.set(key,{ctx:c,buffer});start(buffer);}).catch(e=>console.warn('[VOID VR music]',id,e.message));}
  // The suite's music setting: Lounge and Velvet are recordings; Midnight is the generated chord pad it always was; Off is silence.
  function setPad(preset){if(!audio.ctx)return;for(const l of audio.layers.filter(l=>l.pad)){l.stop();l.dead=true;}audio.layers=audio.layers.filter(l=>!l.dead);const rec=PAD_MUSIC[preset];setMusic(rec||null,.4);if(preset&&preset!=='off'&&!rec)audio.named.pad=pad(preset);}
  function audioLevel(name,v,ramp=.4){const g=audio.named?.[name],node=g?.gain instanceof AudioParam?g:g?.gain;if(node&&audio.ctx)node.gain.linearRampToValueAtTime(v,audio.ctx.currentTime+ramp);}
@@ -92,16 +122,17 @@
  const RP=()=>globalThis.VoidRemotePlayers,online=()=>!!RP()?.vrAvailable;
  const codeText=c=>c?String(c).replace(/^(.{4})(.{4})$/,'$1-$2'):'';
  function sessionRows(){const rows=publicList.filter(s=>registry.get(s.exp)?.shared&&registry.get(s.exp).status==='ready');
-  return rows.length?rows.map(s=>'<li><span><b>'+esc(registry.get(s.exp).title)+'</b> · host '+esc(s.host||'a player')+' · '+(+s.count||0)+'/'+(+s.cap||0)+' players</span>'+(s.count<s.cap?'<button type="button" data-vr="join:'+esc(s.id)+'">JOIN</button>':'<em>FULL</em>')+'</li>').join(''):'<li><span>No public session is open right now. Open one below and others can join you.</span></li>';}
+  return rows.length?rows.map(s=>s.teams?'<li><span><b>Castle Siege</b> · '+esc(s.host)+'</span>'+['attack','defend'].map((side,i)=>'<button type="button" data-vr="join:'+esc(s.id)+':'+side+'" '+(s.teams[i]>=2?'disabled':'')+'>'+side.toUpperCase()+' '+s.teams[i]+'/2</button>').join('')+'</li>':'<li><span><b>'+esc(registry.get(s.exp).title)+'</b> · host '+esc(s.host||'a player')+' · '+(+s.count||0)+'/'+(+s.cap||0)+' players</span>'+(s.count<s.cap?'<button type="button" data-vr="join:'+esc(s.id)+'">JOIN</button>':'<em>FULL</em>')+'</li>').join(''):'<li><span>No public session is open right now. Open one below and others can join you.</span></li>';}
  function shareBar(){
   if(!online())return '<div class="vr-share"><b>SHARED SESSIONS</b><p>You are playing solo, so every simulation starts on your own. Sign in with a District handle and a saved character to play with others.</p></div>';
   const pick=(id,label)=>'<button type="button" data-vr="share:'+id+'" aria-pressed="'+(shareType===id)+'">'+label+'</button>';
-  return '<div class="vr-share"><b>SHARED SESSIONS</b><ul id="vr-sessions">'+sessionRows()+'</ul><div class="vr-share-row"><button type="button" data-vr="quick">QUICK JOIN</button><label for="vr-code">Private code</label><input id="vr-code" maxlength="9" autocomplete="off" spellcheck="false" placeholder="ABCD-EFGH"><button type="button" data-vr="code">JOIN WITH CODE</button></div>'
+  return '<div class="vr-share"><b>SHARED SESSIONS</b><ul id="vr-sessions">'+sessionRows()+'</ul><div class="vr-share-row"><button type="button" data-vr="quick">QUICK JOIN</button><label for="vr-code">Private code</label><input id="vr-code" maxlength="9" autocomplete="off" spellcheck="false" placeholder="ABCD-EFGH"><select id="vr-side" aria-label="Castle Siege team"><option value="">Any side</option><option value="attack">Attack</option><option value="defend">Defend</option></select><button type="button" data-vr="code">JOIN WITH CODE</button></div>'
    +'<div class="vr-share-row"><span>When you launch:</span>'+pick('solo','ON MY OWN')+pick('public','PUBLIC SESSION')+pick('private','PRIVATE SESSION')+'</div><p>'+(shareType==='public'?'Public: listed here, anyone in the District may join.':shareType==='private'?'Private: never listed. Only players you give the code to can enter.':'On your own: nobody can join.')+(shareNote?' <strong>'+esc(shareNote)+'</strong>':'')+'</p></div>';}
  async function refreshList(){if(!menu||menuPage.view!=='list'||!online())return;const list=await RP().vrList();if(!list||!menu||menuPage.view!=='list')return;publicList=list;const el=menu.querySelector('#vr-sessions'),html=sessionRows();if(el&&el.dataset.sig!==html){el.dataset.sig=html;el.innerHTML=html;}}   // redrawn only when something changed, so a button is never replaced under the cursor
  async function joinShared(target){if(busy||session)return false;const rp=RP();if(!online()){shareNote='You are not online.';renderMenu();return false;}
   let s;try{s=await rp.vrJoin(target);}catch(e){shareNote=e.message;renderMenu();return false;}
   const exp=s&&registry.get(s.exp);let opts={};try{opts=JSON.parse(s.opts||'{}');}catch{}if(exp?.fromShare)opts=exp.fromShare(opts);
+  if(s?.siege)opts.environment=s.siege.slots.indexOf(rp.me)<2?'siege-attacker':'siege';
   if(!exp||!exp.shared||exp.status!=='ready'||(exp.validate&&!exp.validate(opts))){rp.vrLeave();shareNote='That session cannot be opened in this version of the game.';renderMenu();return false;}
   shareNote='';return launch(exp.id,opts,{joined:s});}
  // Experiences marked listed:false (the Combat Simulator, for now) keep their code but are not offered.
@@ -155,8 +186,8 @@
  document.addEventListener('click',e=>{const b=e.target.closest('[data-vr]');if(!b)return;const a=b.dataset.vr;e.stopPropagation();
   if(a==='close')return closeMenu();
   if(a.startsWith('share:')){shareType=['public','private'].includes(a.slice(6))?a.slice(6):'solo';shareNote='';return renderMenu();}
-  if(a.startsWith('join:'))return joinShared({id:a.slice(5)});
-  if(a==='code'){const v=(menu?.querySelector('#vr-code')?.value||'').trim();if(v)joinShared({code:v});return;}
+  if(a.startsWith('join:'))return joinShared({id:a.split(':')[1],side:a.split(':')[2]});
+  if(a==='code'){const v=(menu?.querySelector('#vr-code')?.value||'').trim();if(v)joinShared({code:v,side:menu.querySelector('#vr-side')?.value});return;}
   if(a==='quick'){RP()?.vrList().then(list=>{const s=(list||[]).find(x=>x.count<x.cap&&registry.get(x.exp)?.shared&&registry.get(x.exp).status==='ready');if(s)joinShared({id:s.id});else{shareNote='No public session is open. Choose PUBLIC SESSION and launch one: others can then join you.';renderMenu();}});return;}
   if(a==='back'){if(menuPage.view==='pick'&&menuPage.step>0){menuPage.step--;menuPage.picks.pop();menuPage.selected=null;}else menuPage={view:'list'};return renderMenu();}
   if(a.startsWith('pick:')){const [,expId,roomId]=a.split(':');const exp=registry.get(expId);if(!exp||exp.listed===false)return;
@@ -259,6 +290,22 @@
   if(session.world?.useFieldTool){if(action==='fire'&&!busy&&mode==='walking')session.world.useFieldTool();return;}
   const before=session.ammo.ammo;realPistol(action,session.ammo,{ammunitionChanged(){},mark(){}});
   if(action==='fire'&&session.ammo.ammo<before){const dir={x:Math.sin(walker.yaw)*Math.cos(walker.pitch),y:-Math.sin(walker.pitch),z:Math.cos(walker.yaw)*Math.cos(walker.pitch)};session.world?.onFire?.({x:walker.x,y:walker.y,z:walker.z},dir);sfx(880,.12,'square',.05);}};
+ // A bow fires on release, including if the pointer left the canvas.
+ const releaseBow=e=>{
+  if(e.button===0)session?.world?.field?.release?.(!busy&&mode==='walking');
+ };
+ addEventListener('mouseup',releaseBow,true);
+ // Pointer lock can consume the initial mousedown. Start a bow draw on
+ // pointerdown too. Repeated fire notifications never reset the draw.
+ addEventListener('pointerdown',e=>{
+  if(e.button===0&&e.target===canvas&&!busy&&mode==='walking'&&VoidInputState.current.movement)
+   session?.world?.field?.drawBow?.();
+ },true);
+ addEventListener('pointerup',releaseBow,true);
+ const cancelBow=()=>session?.world?.field?.release?.(false);
+ addEventListener('blur',cancelBow);
+ addEventListener('pointercancel',cancelBow);
+ document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)cancelBow();});
  const realReload=finishPistolReload;finishPistolReload=function(){if(!session)return realReload.apply(this,arguments);return realReload(session.ammo,{ammunitionChanged(){},mark(){}});};
  VoidInteractions.register('district-vr',()=>openMenu());
  VoidInteractions.register('vr-act',({item})=>{session?.world?.interact?.(item);});

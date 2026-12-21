@@ -2,7 +2,7 @@
 
 | Item | Source | Licence | Commercial use |
 |---|---|---|---|
-| `vr-siege.ogg` | The Gate at Dawn, original Castle Siege instrumental. Synthesized from notes and oscillators without samples, 40 seconds, D Dorian, 6/8. | Original project music | No third-party samples |
+| Castle Siege, seven recordings listed below | Generated with ElevenLabs Music (`eleven_music_v2`), one take per track, converted to Ogg Vorbis. | ElevenLabs account terms | Commercial rights not verified here |
 | Original five VR loops (listed below) | Generated once with ElevenLabs Music (model `eleven_music_v2`, prompts asked for instrumental, 60 seconds each, one take each) on the owner's ElevenLabs account, Starter plan, 16 Nov 2026 (900 credits each, 4,500 in all). Each was levelled, trimmed and folded into a loop (the last 3 seconds blended into the first 3). | ElevenLabs terms for paid plans | Same open question as the area soundtrack: the owner to confirm the Starter plan's commercial terms |
 
 | File | Where it plays | Prompt in brief |
@@ -13,4 +13,18 @@
 | `vr-lounge.ogg` | The companion suite's Lounge setting | smooth deep house, Rhodes chords, 112 BPM |
 | `vr-combat.ogg` | Combat Simulator | driving dark synthwave, 128 BPM |
 
-Nobody has listened to these yet (the machine that made them has no speakers). The prompts asked for no vocals; if a track has a voice in it, replace the file.
+The original five loops have not been reviewed (the machine that made them has no speakers). The prompts asked for no vocals; if a track has a voice in it, replace the file.
+
+## Castle Siege
+
+Both sides default to the repeating bard playlist. These six songs intentionally include vocals. The Medieval option plays the instrumental separately.
+
+| Order | File | Title |
+|---|---|---|
+| 1 | vr-kings-bard.ogg | The King I Never Met |
+| 2 | vr-well.ogg | The Well Has Frogs |
+| 3 | vr-ladder.ogg | One Ladder Between Us |
+| 4 | vr-armor.ogg | The Borrowed Knight |
+| 5 | vr-truce.ogg | What Are We Fighting For? |
+| 6 | vr-prayer.ogg | If Anybody’s Up There |
+| Instrumental | vr-siege.ogg | Siege March |
