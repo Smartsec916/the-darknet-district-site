@@ -57,6 +57,8 @@
  function shadeCast(node,k,name){
   const B=k.B;
   for(const mesh of node.getChildMeshes()){
+   // Keep the separate underlayer behind the opaque rehearsal trousers.
+   if(mesh.material?.name==='_1_+pubes_pubes_1_0_0'){mesh.isVisible=false;continue;}
    if(!/_(body|face|head_eyeballs|eyes)_/i.test(mesh.material?.name))continue;
    const p=mesh.getVerticesData('position'),n=mesh.getVerticesData('normal'),tri=mesh.getIndices();
    if(!p||!n||!tri?.length)continue;
@@ -69,22 +71,14 @@
     const trousers=B.Color3.FromHexString('#252738');
     const colors=new Float32Array(p.length/3*4);
     for(let j=0;j<p.length;j+=3){
-     const x=Math.abs(p[j]),y=p[j+1],z=p[j+2];
+     const x=Math.abs(p[j]),y=p[j+1];
      const cuff=Math.min(1,Math.max(0,(.83-x)*8));
      const color=B.Color3.Lerp(trousers,top,Math.min(1,Math.max(0,(y+.18)*7),cuff));
      color.scaleInPlace(.77+.19*n[j+1]+.12*n[j+2]+.035*Math.cos(85*y));
      colors.set([color.r,color.g,color.b,1],j/3*4);
-     // Smooth the front of the loose tunic across the chest and waistband.
-     if(x<.265&&y>-.2&&y<.73&&z>0){
-      const amount=Math.min(1,(.265-x)*18,(y+.2)*10,(.73-y)*10,z*12);
-      const shell=.218-.97*x*x+.026*Math.cos((y-.55)*5);
-      p[j+2]+=Math.max(0,shell-z)*amount;
-     }
     }
-    mesh.setVerticesData('position',p);
     mesh.setVerticesData('color',colors);
     mesh.material=cloth;
-    B.VertexData.ComputeNormals(p,tri,n,{useRightHandedSystem:true});
    }
    mesh.setVerticesData('normal',studioNormals(p,n,tri));
   }
