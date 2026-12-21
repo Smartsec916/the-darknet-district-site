@@ -25,6 +25,8 @@
   box.querySelectorAll('button')[1].onclick=()=>{localStorage.removeItem(key);reset();out.textContent='Restored.';};
   panel.prepend(box);
  }
+ // Avoid repeating the same introduction on consecutive visits in one session.
+ let lastIntro, lastScript;
  function create(ui,random=Math.random,movies=D.movies){
   const bags=new Map(),q=[],cmd=D.commands;
   let movie=0,role=0,take=0,remaining=3,phase='idle',busy=false,auto=false,disposed=false,scene,paused=false;
@@ -45,9 +47,13 @@
   function films(){
    ui.duo?.stop();clear();phase='casting';
    const options=movies.map((m,i)=>[m.title,()=>{movie=i;take=0;roles();},'Scripts']);
+   if(ui.duo&&movies.length){
+    const next=lastScript=pickRow(indices.filter(i=>movies.length===1||i!==lastScript));
+    options.unshift(['Roll '+movies[next].title,()=>{movie=next;take=0;roles();},'Today’s shoot']);
+   }
    if(ui.duo)options.unshift(['Paired takes',openLibrary,'Stage']);
    if(ui.duo?.install||ui.duo?.list.some(t=>t.label))options.unshift(['Directed takes',()=>openLibrary(true),'Stage']);
-   menu('Choose a production',options);
+   menu('Choose a production · Directed takes to watch or join, Scripts to act',options);
   }
   async function openLibrary(directed=false){
    const duo=ui.duo;
@@ -95,6 +101,7 @@
   const cameras=['wide','close','angle'];
   function event(name,move,kind){
    let pool=book.events[name].filter(row=>!kind||(kind==='single'?row.length===1:row.length>1));
+   if(name==='approach'&&pool.length>1)pool=pool.filter(row=>row!==lastIntro);
    if(name==='introduce'){
     const intro={Bodyguard:0,De:3,Read:2,Slide:1}[setup.title];
     const scene=book.events.introduce[intro];
@@ -103,6 +110,7 @@
    if(name==='direct')pool=pool.filter(row=>book.lines[row[0]].text!=='And... action!');
    const choices=pool.filter(row=>row!==previousEvent[name]&&!recent.includes(row));
    const row=previousEvent[name]=choices.length?pickRow(choices):pool.find(r=>r!==previousEvent[name])||pool[0];
+   if(name==='approach')lastIntro=row;
    recent.push(row);if(recent.length>10)recent.shift();
    for(const id of row){
     const line=book.lines[id];
@@ -301,14 +309,51 @@
    return {arm,leg,side,s:i?-1:1,hand:arm.rest.clone(),dir:joints[side+'Index'].position.clone(),orientation:Q.Identity()};
   });
   let seated=0,grip=0,thumb=0,point=0,look=0;
-  function tick({dt,move,t,walk,step,low,gaze,sit,partner}){
+
+  // Express both performers' targets in their own glTF bind space. This also
+  // accounts for Babylon’s handedness conversion above the linked skeleton.
+  function perform(p,room){
+   node.position.copyFrom(p[0]);
+   node.computeWorldMatrix(true);
+   const inv=joints.Root.parent.computeWorldMatrix(true).clone().invert();
+   const toLocal=room.computeWorldMatrix(true).multiply(inv);
+   const local=p.map(pt=>V.TransformCoordinates(pt,toLocal));
+   const up=local[2].subtract(local[0]).normalize();
+   const across=local[4].subtract(local[11]).normalize();
+   const front=V.Cross(across,up).normalize();
+   const body=Q.RotationQuaternionFromAxis(V.Cross(up,front).normalize(),up,front);
+   rotate(joints.Root,body);
+   joints.Root.position.copyFrom(local[0]);
+   const undo=B.Matrix.Compose(v(1,1,1),body.conjugate(),v(0,0,0));
+   const pt=local.map(a=>V.TransformNormal(a.subtract(local[0]),undo));
+   rotate(joints.Head,Q.Slerp(Q.Identity(),between(v(0,1,0),pt[3].subtract(pt[2])),Math.abs(up.y)>.85?.2:.55));
+   limbs.forEach(({side,arm,leg,dir},i)=>{
+    const j=i?11:4;
+    const forearm=pt[j+2].subtract(pt[j+1]);
+    arm.solve(pt[j+2],pt[j+1].subtract(pt[j]),between(dir,forearm));
+    leg.solve(pt[j+5],pt[j+4].subtract(pt[j+3]),between(v(0,0,1),pt[j+6].subtract(pt[j+5])));
+    for(const name of ['Grip','Index','Thumb'])rotate(joints[side+name],Q.Identity());
+   });
+   const forward=V.Cross(p[3].subtract(p[2]),p[4].subtract(p[11])).normalize();
+   return {eye:p[3].add(forward.scale(.107)),forward};
+  }
+  const phase=Math.random()*6.28,rate=.86+Math.random()*.26;
+  let sway=0,breath=0;
+  function tick({dt,move,t,walk,step,low,gaze,sit,partner,bed=false}){
    const ease=1-Math.exp(-dt*9),beat=Math.sin(7*t);
    seated+=((sit?1:0)-seated)*(1-Math.exp(-dt*4));
-   const drop=director?low*.22+walk*.035:seated*(1.265-.595/scale)+walk*.065;
-   const shift=v(0,-drop,director?-low*.068:-seated*.35/scale);
+   const quiet=director||partner?0:1-walk;
+   const cycle=t*rate+phase;
+   sway+=((.065*Math.sin(cycle*.87)+.032*Math.sin(cycle*1.54))*quiet-sway)*ease;
+   breath+=(.014*Math.sin(cycle*1.91)*quiet-breath)*ease;
+   const drop=director?low*.22+walk*.035:seated*(1.265-(bed?.81:.595)/scale)+walk*.065;
+   const shift=v(sway,-drop+breath-quiet*.038,director?-low*.068:-seated*.35/scale);
    joints.Root.position.copyFrom(shift);
+   const torso=Q.RotationYawPitchRoll(.085*Math.sin(cycle*.72)*quiet,-.035*quiet,-sway*.69);
+   rotate(joints.Root,torso);
+   const unturn=B.Matrix.Compose(v(1,1,1),torso.conjugate(),v(0,0,0));
    look+=(Math.min(.66,Math.max(-.66,gaze))-look)*ease;
-   const turn=look;
+   const turn=look+.095*quiet*Math.sin(cycle*1.3);
    rotate(joints.Head,Q.RotationYawPitchRoll(-turn+(move==='shake'?.21*beat:0),.03*Math.sin(2*t)+(move==='nod'?.14*beat:move==='review'?.2:0),move==='laugh'?.07*beat:0));
    const clap=move==='clap',salute=move==='approve',finger=move==='point'||move==='places';
    grip+=((finger||salute||move==='proud'?1:0)-grip)*ease;
@@ -316,17 +361,30 @@
    for(const limb of limbs){
     const {side,s,arm,leg,dir}=limb;
     const foot=leg.rest.subtract(shift);
+    if(!director){
+     foot.x-=s*.204;foot.z+=s*(index===1?.105:-.105)*(1-seated);
+     // Let the lower legs hang past the edge, with knees forward of the hips.
+     if(bed){
+      foot.y+=seated*(.29+.025*s*Math.sin(cycle*1.8))/scale;
+      foot.z+=seated*(.095+.04*s*Math.cos(cycle*1.8))/scale;
+     }
+    }
     const stride=step+(s<0?Math.PI:0);
     foot.z+=walk*Math.sin(stride)*.15/scale;
     foot.y+=walk*Math.max(0,Math.cos(stride))*.085/scale;
-    foot.x-=s*seated*.18;
-    leg.solve(foot,v(.09*s,0,1),Q.Identity());
+    foot.x-=s*seated*.105;
+    leg.solve(V.TransformNormal(foot,unturn),v(.09*s,0,1),torso.conjugate());
     // Targets are wrist centres. Forward is the positive Z axis in the asset.
     const sign=s>0,meeting=partner&&sign===(index===1);
     let p=director?arm.rest.clone():v(.34*s,.15,.09),aim=director?dir:v(.02*s,-1,.16);
     if(!director){
-     p.y+=seated*.16;p.z+=seated*.24;
-     if(seated>.4)aim=v(-.3*s,-.18,1);
+     p.y+=seated*.16+breath+.024*Math.sin(cycle*1.4+s);p.z+=seated*.24+.035*Math.cos(cycle+s);
+     if(move==='rest'&&sign){p=v(.31,.32,.11);aim=v(-.2,-1,.2);}
+     if(move==='listen'&&!sign){p=v(-.18,.76,.25);aim=v(.55,1,-.25);}
+     if(seated>.4){
+      p=v(.198*s,.129+.024*Math.sin(cycle+s),.361+.02*s);
+      aim=v(-.45*s,-.3,1);
+     }
     }
     if(walk>.05){
      p=V.Lerp(p,v(.27*s,director?.98:.19,-.16*Math.sin(stride)),walk);aim=v(0,-1,0);
@@ -358,14 +416,14 @@
     // Align the palm plane as well as the fingers at the shared contact mark.
     const wrist=meeting?Q.RotationYawPitchRoll(.94*s,0,0).multiply(between(v(.105*s,-.083,-.009),aim)):between(dir,aim);
     Q.SlerpToRef(limb.orientation,wrist,ease,limb.orientation);
-    arm.solve(limb.hand,v(.65*s,-1,-.52),limb.orientation);
+    arm.solve(limb.hand,v(.32*s,-1,-.59),limb.orientation);
     const curl=(amount)=>Q.RotationAxis(v(.65,s*.7,0).normalize(),s*amount);
     rotate(joints[side+'Grip'],curl(grip*1.03));
     rotate(joints[side+'Index'],curl((grip-point)*.9+(move==='welcome'?.28*(1+beat):0)));
     rotate(joints[side+'Thumb'],Q.RotationYawPitchRoll(0,-.74*thumb,0));
    }
   }
-  return {tick,origin,get seated(){return seated;}};
+  return {tick,perform,origin,get seated(){return seated;}};
  }
 
 
@@ -496,23 +554,17 @@
     if(!Number.isFinite(v.length())||Math.abs(v.x)>1.49||Math.abs(v.z-3.26)>1.24||v.y>3.25)throw Error(title+' exceeds the bed area');
    }
    const [label,pitch]=rolesByClip.get(title)||[];
-   if(label){
-    // Keep the two blocking lanes separate and anchor the lowest support to the mattress.
-    for(const start of [0,18]){
-     let floor=Infinity,left=Infinity,right=-Infinity,front=Infinity,back=-Infinity;
-     const side=start?1:-1;
-     for(const frame of samples)for(let j=start;j<start+18;j++){
-      const v=frame[j];floor=Math.min(floor,v.y);left=Math.min(left,v.x);right=Math.max(right,v.x);front=Math.min(front,v.z);back=Math.max(back,v.z);
-     }
-     const rotate=right-left>back-front;
-     const fit=Math.min(1,1.24/(rotate?back-front:right-left),1.56/(rotate?right-left:back-front));
-     for(const frame of samples)for(let j=start;j<start+18;j++){
-      const v=frame[j],x=v.x-(right+left)/2,z=v.z-(front+back)/2;
-      v.set(side*.7+fit*(rotate?z:x),.89+fit*(v.y-floor),3.10+fit*(rotate?-x:z));
-     }
+   if(reviewedOnly){
+    // The capture skeleton is taller than the cast. Register the pair as one
+    // unit using a fixed pelvis height so limb motion cannot lift the set.
+    const standing=title==='Bodyguard',fit=.81;
+    const support=Math.min(...samples.map(p=>Math.min(p[0].y,p[18].y)));
+    const height=standing?.79:.93;
+    for(const frame of samples)for(const v of frame){
+     v.set(v.x*fit,height+(v.y-support)*fit,(standing?1.24:3.10)-(v.z-3.26)*fit);
     }
    }
-   library.push({title,label,pitch,duration,samples});
+   library.push({title,label,pitch,duration,samples,installedCast:reviewedOnly&&!!label});
   }
   return library.sort((a,b)=>a.title.localeCompare(b.title));
  }
@@ -788,20 +840,29 @@
   const takes=await pairedTakes(B,new Blob([archive]),true);
   if(!localTakes.length)localTakes=takes;
  }
- function stagePlayer(k,nodes){
+ function stagePlayer(k,nodes,bodies){
   const {B,scene}=k,V=B.Vector3;
-  let stage,actors,active,role,time,previous,pose,blend,saved,hidden,priorLook;
+  let stage,actors,active,native,suspended,role,time,previous,pose,blend,saved,hidden,priorLook;
   const blendPos=(a,b,f)=>a.map((v,i)=>V.Lerp(v,b[i],f));
+  function showCast(paused){
+   stage?.setEnabled(!paused&&!native);
+   hidden.forEach(({n,on,position,wall,x,z},i)=>{
+    n.setEnabled(on&&(paused||native&&(i!==0||role!=='M')));
+    n.position.copyFrom(position);
+    if(wall){wall.position[0]=paused?x:0;wall.position[2]=paused?z:3.26;}
+   });
+  }
   function stop(){
    if(!active)return;
-   active=null;stage.setEnabled(false);
-   hidden.forEach(([n,on])=>n.setEnabled(on));
+   active=null;showCast(true);
    if(saved)Object.assign(walker,saved);
    Object.assign(walker,priorLook);
    saved=null;pose=previous=null;
   }
   function start(take,slot){
-   if(!stage){
+   native=take.installedCast===true&&bodies.slice(1).every(Boolean);
+   suspended=false;
+   if(!stage&&!native){
     stage=new B.TransformNode('paired-stage',scene);stage.parent=k.parent;
     actors=['M','F'].map(s=>stageDouble(k,stage,s));
    }
@@ -809,8 +870,10 @@
     priorLook={yaw:walker.yaw,pitch:walker.pitch};
     walker.yaw=Math.atan2(-walker.x,3.26-walker.z);
     walker.pitch=Math.atan2(walker.y-1.45,Math.hypot(walker.x,3.26-walker.z));
-    hidden=nodes.slice(1).filter(Boolean).map(n=>[n,n.isEnabled()]);
-    hidden.forEach(([n])=>n.setEnabled(false));stage.setEnabled(true);
+    hidden=nodes.slice(1).filter(Boolean).map(n=>{
+     const wall=walkingLocation.solids.find(w=>w.id===n.name);
+     return {n,on:n.isEnabled(),position:n.position.clone(),wall,x:wall?.position[0],z:wall?.position[2]};
+    });
    }
    const switchView=role!==slot||!active;
    if(active!==take){
@@ -824,13 +887,13 @@
      });
     }
    }
-   active=take;role=slot;
+   active=take;role=slot;showCast(false);
    if(slot==='M'&&!saved)saved={x:walker.x,y:walker.y,z:walker.z,yaw:walker.yaw,pitch:walker.pitch};
    if(slot!=='M'&&saved){Object.assign(walker,saved);saved=null;}
    tick(0,switchView);
   }
   function tick(dt,reset=false){
-   if(!active)return;
+   if(!active||suspended)return;
    const {duration,samples}=active,last=samples.length-1;
    time=(time+dt)%duration;
    const frame=time/duration*last,i=Math.min(last-1,Math.floor(frame));
@@ -851,14 +914,16 @@
     }
     if(blend===1)previous=null;
    }
-   const {eye,forward}=actors[0](pose.slice(0,18),role==='M');
-   actors[1](pose.slice(18),false);
+   const drive=i=>native?bodies[i+1].perform(pose.slice(i*18,i*18+18),k.parent):
+    actors[i](pose.slice(i*18,i*18+18),!i&&role==='M');
+   const {eye,forward}=drive(0);
+   drive(1);
    if(role==='M'){
     walker.x=eye.x;walker.y=eye.y;walker.z=eye.z;
     if(reset){walker.yaw=Math.atan2(forward.x,forward.z);walker.pitch=-Math.asin(Math.min(.9,Math.max(-.9,forward.y)));}
    }
   }
-  return {start,stop,tick,suspend(on){if(active){stage.setEnabled(!on);hidden.forEach(([n,visible])=>n.setEnabled(on&&visible));}},get meshes(){return stage.getChildMeshes();},get list(){return localTakes;},get current(){return active;},get role(){return role;},
+  return {start,stop,tick,suspend(on){if(active){suspended=on;showCast(on);if(!on)tick(0);}},get meshes(){return stage?.getChildMeshes()||[];},get suspended(){return suspended;},get list(){return localTakes;},get current(){return active;},get role(){return role;},
    install:installed?()=>installTakes(B):null,
    async load(file){localTakes=await pairedTakes(B,file);}
   };
@@ -893,10 +958,38 @@
    if(on&&!k.scene.customRenderTargets.includes(feed))k.scene.customRenderTargets.push(feed);
    if(!on){const i=k.scene.customRenderTargets.indexOf(feed);if(i>=0)k.scene.customRenderTargets.splice(i,1);}
   }
-  let pair=0,pairTime=0,seat=false,crouch=0,gait=0;
+  let pair=0,pairTime=0,seat=0,crouch=0,gait=0;
+  // One performer sits on the mattress edge while the other drifts over.
+  // Each visit rolls the lead, start delay, pace and incidental reactions separately.
+  const seatedActor=Math.random()<.5?1:2,delay=.4+Math.random()*2.3;
+  const waitingMark=.2+Math.random()*.63,bedMark=.54+Math.random()*.38;
+  const cast=nodes.map((n,i)=>({offset:Math.random()*7,until:1+Math.random()*3,
+   pose:'idle',speed:.65+.3*Math.random(),travel:0,walk:0,heading:base[i],distance:0}));
+  let opening=true,arrival=true,invited=false;
+  const contact=()=>Math.hypot(walker.x-nodes[0].position.x,walker.z-nodes[0].position.z);
+  function warmup(i,dt){
+   const actor=cast[i],n=nodes[i],home=bodies[i].origin,side=Math.sign(home.x);
+   const rest=i===seatedActor;
+   if(!opening&&actor.travel===0)return false;
+   const target=(opening&&(rest||elapsed>delay))||(rest&&bodies[i].seated>.1)?1:0;
+   const next=rest&&opening&&actor.travel===0?1:actor.travel+Math.sign(target-actor.travel)*Math.min(Math.abs(target-actor.travel),dt*actor.speed);
+   const x=home.x+next*(side*(rest?bedMark:waitingMark)-home.x),z=home.z+next*(rest?.63:-.18);
+   const d=Math.hypot(x-n.position.x,z-n.position.z);
+   const moving=d>.00001&&Math.hypot(x-walker.x,z-walker.z)>.76;
+   if(moving){
+    actor.travel=next;actor.distance+=d;
+    actor.heading=Math.atan2(x-n.position.x,z-n.position.z);
+    n.position.x=x;n.position.z=z;
+    const wall=walkingLocation.solids.find(o=>o.id===n.name);
+    if(wall){wall.position[0]=x;wall.position[2]=z;}
+   }
+   actor.walk+=((moving&&(!rest||!opening)?1:0)-actor.walk)*(1-Math.exp(-dt*10));
+   return true;
+  }
   function blocking(dt){
    const actors=bodies.slice(1);
-   if(!actors.every(Boolean))return;
+   if(!actors.every(Boolean))return 0;
+   if(opening||cast[1].travel||cast[2].travel){for(const i of [1,2])warmup(i,dt);return 0;}
    const free=Math.abs(walker.z-1.37)>.9||Math.abs(walker.x)>2.52;
    const goal=pairTime>0&&free?1:0;
    const previous=pair;
@@ -921,8 +1014,9 @@
   let distance=0,step=0,pace=0,patrol=false;
   function block(dt){
    const op=nodes[0];if(!op)return;
-   const dest=patrol?2.5:0;
-   const next=distance+Math.sign(dest-distance)*Math.min(Math.abs(dest-distance),dt*.77);
+   // Walk behind the tripod, then along the clear aisle toward the entrance.
+   const dest=arrival?Math.min(5.7,Math.max(1.3,mark.x-walker.x-.62)):patrol?2.5:0;
+   const next=distance+Math.sign(dest-distance)*Math.min(Math.abs(dest-distance),dt*(arrival?1.26:1.04));
    const x=mark.x-Math.max(0,next-.65),z=mark.z-Math.min(.65,next);
    const moving=Math.abs(next-distance)>1e-5&&Math.hypot(x-walker.x,z-walker.z)>.85;
    pace+=((moving?1:0)-pace)*(1-Math.exp(-12*dt));
@@ -937,11 +1031,11 @@
   }
   let yaw=home,who=-1,move='',age=0,elapsed=0,focus=false,owned=false;
   const stop=()=>{if(owned&&voices.includes(root.VoidAudio?.voiceStatus?.id))root.VoidAudio.cancel();owned=false;hide();};
-  function reset(){pairTime=0;seat=false;patrol=false;yaw=home;move='';who=-1;focus=false;roll(false);low=false;fov=.76;lamp.intensity=0;}
+  function reset(){pairTime=0;seat=0;patrol=false;yaw=home;move='';who=-1;focus=false;roll(false);low=false;fov=.76;lamp.intensity=0;}
   reset();
   let movies=D.movies;
   try{movies=productions(localStorage.getItem(key));}catch{}
-  const duo=stagePlayer(k,nodes);
+  const duo=stagePlayer(k,nodes,bodies);
   let xrMenu=null;
   function offer(prompt,options){
    if(!root.VoidHeadset?.immersive)return ask(prompt,options);
@@ -953,7 +1047,7 @@
    line(l,action){
     patrol=(game.state.phase==='idle'&&l.w!==0)||action==='angle'||action==='wide';
     if(action==='celebrate'&&bodies.slice(1).every(Boolean))pairTime=2.75;
-    seat=game.state.phase==='idle'&&l.w!==0;
+    seat=game.state.phase==='idle'&&l.w!==0?seatedActor:0;
     who=l.w;age=0;move=action||(['nod','shrug','point','laugh'][Math.floor(Math.random()*4)]);
     if(['places','wide','reset','wrap','recover'].includes(move))yaw=home;
     if(move==='action')roll(true);
@@ -969,17 +1063,28 @@
     if(move==='recover')roll(true);
     if(move==='close'||move==='angle')yaw=move==='close'?-.27:-.895;
     focus=move==='welcome'||move==='point'||who===3;
-    caption(names[who],l.text);
+    caption(names[who]+(arrival&&!root.VoidHeadset?.immersive?' · [F] Choose a production':''),l.text);
     owned=who<3&&!!root.VoidVoiceClips?.has(voices[who],l.text);
     if(owned)root.VoidAudio?.speakNearby(voices[who],l.text,nodes[who]);
    }
   },Math.random,movies);
+  const open=game.open;
+  game.open=()=>{arrival=opening=false;open();};
   k.every(dt=>{
-   if(mode==='walking'&&nodes[0]&&Math.hypot(walker.x-nodes[0].position.x,walker.z-nodes[0].position.z)<3.5)game.approach();
-   if(mode==='walking'||mode==='vr-seated')game.tick(dt);
+   if(arrival&&mode==='walking'&&nodes[0]){
+    if(!invited&&(contact()<1.95||elapsed>6)){
+     invited=true;game.approach();
+    }
+    if(!owned||!root.VoidAudio?.voiceStatus?.active){
+     if(root.VoidHeadset?.immersive)caption('Director','Use the set controls to watch or join a take');
+     else caption('Director',invited?'[F] Choose a production · Watch or join a take':'Coming over · [F] Choose a production');
+    }
+    if(elapsed>14){arrival=false;opening=false;}
+   }else if(!nodes[0]||mode==='vr-seated'){arrival=opening=false;}
+   if((mode==='walking'||mode==='vr-seated')&&(!arrival||invited))game.tick(dt);
    if(duo.current){
     duo.tick(mode==='walking'&&!game.state.paused&&!game.state.held?dt:0);
-    if(!stageAdded){feed.renderList.push(...duo.meshes);stageAdded=true;}
+    if(!stageAdded&&duo.meshes.length){feed.renderList.push(...duo.meshes);stageAdded=true;}
    }
    elapsed+=dt;age+=dt;
    const ease=1-Math.exp(-dt*7),beat=Math.sin(age*7),pulse=.5+.5*beat;
@@ -994,36 +1099,45 @@
    gait+=((crossing ? .85 : 0)-gait)*ease;
    crouch+=((low&&recording?1:0)-crouch)*ease;
    nodes.forEach((n,i)=>{
-    if(!n||i&&duo.current)return;
+    if(!n||i&&duo.current&&!duo.suspended)return;
     let target=base[i];
     if(focus&&Math.hypot(walker.x-n.position.x,walker.z-n.position.z)>.6)target=Math.atan2(walker.x-n.position.x,walker.z-n.position.z);
     else if(i&&who>=0&&who<3&&nodes[who]&&who!==i)target=Math.atan2(nodes[who].position.x-n.position.x,nodes[who].position.z-n.position.z);
-    const gaze=target;
+    if(!i&&arrival&&heading===undefined)target=Math.atan2(walker.x-n.position.x,walker.z-n.position.z);
+    const gaze=target,actor=cast[i],bed=i===seatedActor&&actor.travel>.98;
+    if(i&&elapsed>actor.until){
+     const choices=['idle','rest','listen','nod','idle'].filter(p=>p==='idle'||p!==cast[3-i].pose);
+     actor.pose=choices[Math.floor(Math.random()*choices.length)];
+     actor.until=elapsed+2+Math.random()*4;
+    }
     if(bodies[i]&&i){
-     target=seat||bodies[i].seated>.06?Math.PI:base[i];
+     target=bed||seat===i||bodies[i].seated>.06?Math.PI:base[i];
+     if(actor.walk>.1)target=actor.heading;
+     else if(opening&&!bed&&actor.travel>.95)target=base[i]+Math.sign(n.position.x)*.53;
      if(pair>0)target=(i===1?1:-1)*Math.PI/2;
     }
     if(!i&&heading!==undefined)target=heading;
     if(!i&&recording&&heading===undefined)target=base[i];
     const angle=target-n.rotation.y;
     n.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*ease*.5;
-    const active=age<2.3&&(i===who||i&&['celebrate','drama','romance','dance','improv','places'].includes(move));
+    const reaction=age-.35-actor.offset*.13;
+    const active=i===who?age<2.3:i&&reaction>0&&reaction<1.4&&['celebrate','drama','romance','dance','improv','places'].includes(move);
     if(bodies[i]){
-     let pose=active?move:'idle';
+     let pose=active?(i&&i!==who?(i===1?'nod':'rest'):move):actor.pose;
      if(!i){
       if(move==='celebrate')pose=age<1.25?'clap':'approve';
       if(move==='shake')pose=age<1.2?'facepalm':'shake';
       if(move==='cut')pose='review';
       if(move==='recover')pose='point';
       if(move==='reset')pose='cross';
-      if(!recording&&who!==0&&!patrol&&pace<.02)pose='proud';
+      if(!recording&&who!==0&&!patrol&&pace<.02)pose=arrival&&elapsed<5?'welcome':'proud';
       if(move==='review')pose='review';
      }
      if(i&&pose==='drama')pose='point';
      if(i&&pose==='romance')pose='wave';
      const look=gaze-n.rotation.y;
-     bodies[i].tick({dt,move:pose,t:elapsed,walk:i?gait:pace,step:i?pair*13:step,low:i?0:crouch,
-      gaze:Math.atan2(Math.sin(look),Math.cos(look)),sit:!!i&&seat&&!pair,partner:!!i&&pair>.91});
+     bodies[i].tick({dt,move:pose,t:elapsed+actor.offset,walk:i?Math.max(gait,actor.walk):pace,step:i?pair*13+actor.distance*Math.PI/.32:step,low:i?0:crouch,
+      gaze:Math.atan2(Math.sin(look),Math.cos(look)),bed,sit:bed&&opening||seat===i&&!pair&&!opening&&actor.travel===0,partner:!!i&&pair>.91});
     }
     for(const t of tracks[i]){
      let weight=0;
@@ -1049,7 +1163,7 @@
    handle(a){
     const m=xrMenu;
     if(!m){
-     if(a.draw&&game.state.phase!=='idle'&&!game.state.auto){game.open();return true;}
+     if(a.draw&&!game.state.paused){game.open();return true;}
      return false;
     }
     if(a.interact){xrMenu=null;m.options[m.index][1]();}

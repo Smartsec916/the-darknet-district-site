@@ -211,5 +211,7 @@
  // Replay the current line on demand.
  const voicedRender=renderLine;
  renderLine=function(){if(speech)speech.rate=null;voicedRender();const line=speech?.lines[speech.index];if(line&&line.who!=='pilot')screen.querySelector('.speech-controls')?.insertAdjacentHTML('afterbegin','<button data-action="speech-replay" class="quiet" title="Replay line">REPLAY ↺</button>');};
- screen.addEventListener('click',e=>{if(e.target.closest('button')?.dataset.action!=='speech-replay'||!speech)return;speakLine();});
+ screen.addEventListener('click',e=>{if(e.target.closest('button')?.dataset.action!=='speech-replay'||!speech)return;
+  const line=speech.lines[speech.index];
+  if(typeof line?.replay==='function')line.replay();else speakLine();});
 })(globalThis);

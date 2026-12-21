@@ -30,7 +30,7 @@
    if(spec.studio||spec.classroom){
     // Keep the score below the cast. Route only music through this gain, including the synth pad.
     const bus=audio.musicBus=audioNode(c,'createGain');bus.connect(audio.master);
-    const bed=spec.classroom ? .30 : .35,underVoice=spec.classroom ? .08 : .12;
+    const bed=spec.classroom ? .12 : .115,underVoice=spec.classroom ? .025 : .032;
     bus.gain.value=bed;
     let ducked=false;
     const followVoice=()=>{
@@ -294,7 +294,8 @@
   if(!ok){await recover('That simulation could not load. You are back at the terminal.');return false;}
   walker={x:def.spawn[0],y:def.spawn[1],z:def.spawn[2],yaw:def.yaw||0,pitch:0};walkingLocation=def;resumeWalking();document.body.classList.add('vr-session');
   audioStart(exp.ambience?.(opts)||{});for(const [key,val] of Object.entries(session.settings))session.world?.setOption?.(key,val);session.world?.onEnter?.();showChip();
-  await transition('in',title.toUpperCase());busy=false;announce(title+' · Esc for the VR menu · Backspace to exit');return true;
+  await transition('in',title.toUpperCase());busy=false;
+  announce(session?.world?.field?.openingMessage || title+' · Esc for the VR menu · Backspace to exit');return true;
   }catch(error){console.error('[VOID VR session]',error);await recover('That simulation could not load. You are back at the terminal.');return false;}
  }
  // ---- Exit: back to the terminal, everything as it was ----

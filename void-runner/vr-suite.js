@@ -66,7 +66,7 @@
   // prompt (not the companion speaking).
   function ask2(comp,text,opts){comp.c.youSeat=mode==='vr-seated'?{...api.session.seat}:null;
    if(text)say(comp,text,()=>{},'');else talk('',[{who:'',ambient:!!comp.prompt,unvoiced:!!comp.prompt,text:comp.prompt||'With '+comp.who.name+'. What would you like to do?'}],()=>{},'');
-   if(comp.prompt){speech.auto=false;VoidAudio.cancel();}
+   if(comp.prompt){speech.auto=false;if(comp.replay)speech.lines[0].replay=comp.replay;VoidAudio.cancel();}
    speech.shown=speech.lines[0].text.length;$('speech-next').style.display='none';screen.querySelector('.dialogue-window')?.classList.add('choice-menu','vr-companion-menu');
    choices=opts;let html='',group=null;opts.forEach(([l,,g],i)=>{if(g&&g!==group){html+=(group?'</div>':'')+'<div class="vr-choice-group" role="group" aria-label="'+g+'"><div class="vr-choice-head">'+g.toUpperCase()+'</div>';group=g;}
     html+='<button data-action="vr-choice:'+i+'" role="menuitem" class="vr-choice'+(i===opts.length-1?' quiet':'')+'">'+l.toUpperCase()+'</button>';});if(group)html+='</div>';
@@ -440,12 +440,12 @@
   }
 
   const lesson=environment==='college'&&room.students?.length?VoidClassroom.mount(k,room.students,showLine,
-   (prompt,opts,answer)=>ask2({prompt,c:{},who:{name:'Sensei'}},'',opts.map((label,i)=>[label,()=>{resumeWalking();answer(i);},'Respond']))):null;
+   (prompt,opts,answer,replay)=>ask2({prompt,replay,c:{},who:{name:'Sensei'}},'',opts.map((label,i)=>[label,()=>{resumeWalking();answer(i);},'Respond']))):null;
   const studio=environment==='studio'&&!comps.length?VoidMovieStudio.mount(k,
    (prompt,opts)=>ask2({prompt,c:{},who:{name:'Director'}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),
    (name,text)=>showLine(name+(studio.state.auto||studio.state.phase==='idle'?'':' · F / SET'),text),()=>{lineTime=0;line.classList.remove('show');}):null;
   const studioKey=e=>{
-   if(mode!=='walking'||e.code!=='KeyF'||e.repeat||studio.state.phase==='idle'||studio.state.auto)return;
+   if(mode!=='walking'||e.code!=='KeyF'||e.repeat||!studio||studio.state.paused)return;
    e.preventDefault();e.stopImmediatePropagation();studio.open();
   };
   if(studio)window.addEventListener('keydown',studioKey,true);
@@ -470,7 +470,7 @@
   description:'Choose a companion and an environment, from the original NeoChinatown apartment to a Roman arena. Talk, sit together, dance, or simply enjoy the room. Romance is optional and never explicit.',
   picker:{
    destinations:sets.choices.map(d=>({...d,launchOptions:roomOpts(d.id),
-    group:sets.isCastle(d.id)?{id:'castle',label:'Castle Siege',description:'2 vs 2 · Join either side. NPCs cover unfilled places.',preview:d.preview}:null})),
+    group:sets.isCastle(d.id)?{id:'castle',label:'Castle Siege',description:'2 vs 2 · Three lives each. Open the rear chest or defend it. NPCs fill open slots.',preview:d.preview}:null})),
    // Model files are checked when the picker opens; a missing one is shown but can't be chosen. Only companions
    // offered here are checked (Una's file isn't published, so asking for it would only log a 404).
    installed:{},

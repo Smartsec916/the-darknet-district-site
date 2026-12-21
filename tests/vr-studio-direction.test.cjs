@@ -42,3 +42,25 @@ for(const n of [.1,.9])test('directed take '+n+' supports recasting, interruptio
  assert.deepEqual(history,['watch','M','watch']);assert.equal(other.g.state.phase,'idle');assert.equal(other.history.length,0);
  g.open();select('Directed takes');select('Leave session');assert.ok(ended());g.dispose();other.g.dispose();
 });
+
+test('installed takes preserve the captured separation across both rigs and every frame',
+ {skip:!process.env.VR_STUDIO_ARCHIVE&&'requires the private paired motion archive'},async()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ const zip=new Blob([fs.readFileSync(process.env.VR_STUDIO_ARCHIVE)]);
+ const library=await S.pairedTakes(B,zip);
+ const directed=await S.pairedTakes(B,zip,true);
+ assert.equal(directed.length,4);
+ for(const take of directed){
+  assert.ok(take.installedCast);
+  const raw=library.find(t=>t.title===take.title);
+  assert.equal(take.duration,raw.duration);
+  assert.equal(take.samples.length,raw.samples.length);
+  for(const [i,frame] of take.samples.entries()){
+   const source=raw.samples[i];
+   for(const [a,b] of [[0,18],[3,21],[6,31],[13,24],[9,27]]){
+    const gap=B.Vector3.Distance(frame[a],frame[b]);
+    assert.ok(Math.abs(gap-.81*B.Vector3.Distance(source[a],source[b]))<1e-5,take.title);
+   }
+  }
+ }
+});
