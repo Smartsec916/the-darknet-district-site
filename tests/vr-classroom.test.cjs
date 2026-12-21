@@ -22,6 +22,15 @@ test('classroom recording order, unique licensed voice assignments and complete 
  }
  assert.deepEqual(totals,{humor:60,playful:60,crush:40,health:40,tech:30,hesitant:40});
 });
+test('all four students hold their hands up for at least 20 seconds by default',()=>{
+ for(let i=0;i<4;i++){
+  const l=C.create({available:j=>i===j,busy:()=>false},{min:1,max:1,ambient:999},()=>0);
+  l.tick(1);
+  assert.equal(l.seats[i].wait,20);
+  l.tick(19);
+  assert.equal(l.seats[i].wait,1);
+ }
+});
 test('hands time out independently, cap at three and reset on a new visit',()=>{
  const {lesson:l}=setup();l.tick(1);l.tick(1);l.tick(1);l.tick(1);
  const up=l.seats.filter(s=>s.wait).sort((a,b)=>a.wait-b.wait);

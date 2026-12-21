@@ -1,5 +1,13 @@
 # The Darknet District — current AI handoff
 
+## 21 Dec 2026 · Directed studio takes · local
+
+At the studio camera operator choose Directed takes, pick a reviewed scene or Surprise me, then choose Watch both actors or Take the M role. F opens set controls. In immersive mode A opens controls, X and B browse and the left trigger selects. Each retake offers both roles again. The separate Paired takes menu still offers direct playback and local ZIP import. See [the compatibility report](STUDIO_ANIMATION_AUDIT.md) for the four automatic selections and the other sixteen pairs.
+
+The 288 legacy lines stay at their existing indices. VoidStudioScript.direction supplies 336 additional lines at indices 288 through 623. Keep tools/audio/studio-direction.json in the same order, including the original three voice IDs. The approved ElevenLabs v3 pass used 6,533 of 20,000 included credits. No continuing spend authorization. The existing Rhubarb process regenerated cues for the three speakers. Unit tests cover file hashes, facial timing, original movies and roles, casting, interrupt, replay and instance isolation. Run tests/vr-studio-direction.test.cjs and tests/vr-studio.test.cjs with VR_STUDIO_MODELS set to the private models/studio directory. Include the private library when building or the installed menu stays hidden.
+
+Chrome tested the actual ZIP through local overrides and a separate private packaging check. Simulated WebXR verified stereo, movement and exit. Recheck on a physical headset and with signed-in players before claiming live verification. No deployment yet.
+
 ## 20 Dec 2026 · University classroom Q&A · local
 
 Enter Japanese Classroom alone. Look at a raised hand and press E or use the existing VR interact action. The instructor chooses from the usual dialogue panel. The classroom controls in Dev Tools under Companion Studio adjust hand delays, patience, cap, whisper interval, peer frequency, topics and gestures on the next visit. Preview individual recordings there. Only one utterance owns the voice channel at a time.
@@ -11,6 +19,8 @@ The lesson contains 270 questions including 40 educational prompts, 60 matching 
 The four seated exports only have seat, gaze and eye joints. Existing HumanIK sitting and ritual clips lack matching arm and leg bindings. Runtime morph targets add arm motion, posture, writing and a jaw channel driven by the existing acoustic lip system. All original packages remain private and unchanged. In shared rooms the session owner runs the lesson, accepts guest nominations and selects responses. Ship the matching hub before the client. Late joiners receive the next hand update and hear the next line. A host change restarts the lesson.
 
 Chrome guest checks used the private rigs served locally, actual audio and accelerated timer tests. Confirmed gaze interaction, jaw movement, answering, three simultaneous hands, independent expiry, exit and fresh re-entry. Browser decoding of all 490 files found no silence or duration errors. Run node --test tests/vr-classroom.test.cjs tests/district-hub-vr-sessions.test.cjs. Hardware headset, multi-client and individual performance review are pending.
+
+**Studio motion library.** The optional AnimationsMF.zip belongs at the root of the private licensed asset repository. Pages packs and seals it as void-runner/assets/models/studio/paired-takes.vrpak. Choose Paired takes at the camera operator to load the installed scenes automatically and select Watch or Play M. The manual ZIP importer overrides that list until page reload. Keep the original ZIP out of the public repository.
 
 **20 Dec 2026 / VR movie studio · local work.** Enter Video Production Studio alone, walk to the camera operator and press E. Choose a production and a role. F during a take opens controls, Escape leaves the choice menu, Backspace exits VR. The director and two actors use one client-local cue queue. Idle filming and banter stop for casting. The desk monitor shows the virtual lens and holds the last frame at cut. Multiplayer visitors can have different takes. There is no shared playback clock or exported footage.
 

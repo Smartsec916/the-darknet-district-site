@@ -16,7 +16,9 @@
   button.type = 'button';
   button.textContent = 'Enter VR';
   button.hidden = true;
-  $('walking-interact').after(button);
+  // The interaction overlay can hide while the user is still free to enter XR.
+  button.style.zIndex='9';
+  document.body.append(button);
 
   function canWalk() {
     return mode === 'walking' && walker && VoidBabylon.roomReady &&
@@ -59,7 +61,9 @@
           $('walking-interact').textContent.replace(/^\[[^\]]+\]\s*/, '');
         const ammo = $('fps-ammo-hud').hidden ? '' :
           $('ammo-magazine').textContent + ' / ' + $('ammo-reserve').textContent;
-        const signature = JSON.stringify([prompt, ammo]);
+        const studio=root.VoidVR?.session?.world?.studio;
+        const choice=studio?.headset?.choice,caption=studio&&document.querySelector('#vr-companion-line.show')?.innerText;
+        const signature = JSON.stringify([prompt, ammo,choice,caption,!!studio]);
         if (signature === previous) return;
         previous = signature;
         const ctx = texture.getContext();
@@ -71,9 +75,16 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = '#d0ece7';
         ctx.font = 'bold 29px monospace';
-        ctx.fillText(prompt ? 'L TRIGGER · ' + prompt : ammo ? 'WARD  ' + ammo : 'L STICK · MOVE   R STICK · TURN', 384, 142, 700);
+        if(choice){
+          ctx.fillText(choice[0],384,130,700);
+          ctx.font='23px monospace';
+          ctx.fillText(choice[2]+'/'+choice[3]+' · '+choice[1],384,163,710);
+          ctx.fillText('X / B · Browse   L Trigger · Choose',384,194,710);
+        }else{
+        ctx.fillText(caption || (prompt ? 'L TRIGGER · ' + prompt : ammo ? 'WARD  ' + ammo : 'L STICK · MOVE   R STICK · TURN'), 384, 142, 700);
         ctx.font = '22px monospace';
-        ctx.fillText('A Draw   B Reload   X Jump   R Trigger Fire   Y Exit VR', 384, 182, 710);
+        ctx.fillText(studio?'L Trigger · Interact   A · Set controls   Y · Exit VR':'A Draw   B Reload   X Jump   R Trigger Fire   Y Exit VR', 384, 182, 710);
+        }
         texture.update();
       },
       dispose() {
@@ -87,6 +98,7 @@
   function cleanup() {
     const engine = helper.camera.getScene().getEngine();
     immersive = closing = false;
+    root.VoidVR?.session?.world?.studio?.headset?.close();
     session = null;
     engine.stopRenderLoop(frame);
     engine.renderEvenInBackground = previousRenderInBackground;
@@ -185,6 +197,7 @@
       Math.sign(value) * (Math.abs(value) - threshold) / (1 - threshold);
     movement.x = deadZone(left?.axes[2] || 0, VoidInput.controller.leftDeadZone) * .55;
     movement.z = -deadZone(left?.axes[3] || 0, VoidInput.controller.leftDeadZone) * .55;
+    if(root.VoidVR?.session?.world?.studio?.headset?.choice){movement.x=movement.z=0;return actions;}
     const turn = right?.axes[2] || 0;
     if (Math.abs(turn) < .25) turnReady = true;
     if (turnReady && Math.abs(turn) > .65) {
@@ -246,6 +259,7 @@
       trackHead();
       runGameFrame(helper.sessionManager.currentTimestamp, () => {
         if (!canWalk()) return false;
+        if(root.VoidVR?.session?.world?.studio?.headset?.handle(actions)){display.draw();return canWalk();}
         if (actions.draw) groundAction('draw');
         if (actions.reload) groundAction('reload');
         if (actions.jump) groundAction('jump');

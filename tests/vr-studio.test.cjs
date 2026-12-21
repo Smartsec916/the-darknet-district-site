@@ -119,6 +119,16 @@ test('paired takes support both viewpoints, switching scenes and leaving without
  assert.equal(duo.current,null);assert.equal(g.state.phase,'idle');
  g.dispose();
 });
+test('installed paired library loads on demand, retries and remains available without a file picker',async()=>{
+ let options=[],calls=0;
+ const duo={list:[],async install(){if(++calls===1)throw Error('offline');this.list=[{title:'Wave'}];},stop(){}};
+ const g=S.create({duo,menu:(p,o)=>options=o,line(){},playing:()=>false,stop(){},reset(){}});
+ const pick=async name=>{const item=options.find(([label])=>label===name);assert.ok(item,name);options=[];item[1]();await new Promise(resolve=>setImmediate(resolve));};
+ g.open();g.tick(1);g.tick(15);
+ await pick('Paired takes');await pick('Retry');await pick('Back to scripts');await pick('Paired takes');
+ assert.equal(calls,2);await pick('Wave');assert.ok(options.some(([s])=>s==='Watch'));
+ g.dispose();
+});
 test('paired motion importer rejects invalid local data',async()=>{
  await assert.rejects(S.pairedTakes({},new Blob(['invalid zip'])),/Invalid ZIP/);
  await assert.rejects(S.pairedTakes({},{size:17000000}),/16 MB/);

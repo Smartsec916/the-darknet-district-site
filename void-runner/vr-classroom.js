@@ -494,7 +494,7 @@
   [3,"I'll show you after class."]
  ];
  const seats=[[-2.48,1.62],[.78,1.62],[-.85,-.36],[2.41,-.36]];
- const defaults={min:5,max:20,wait:10,cap:3,ambient:28,peer:.45};
+ const defaults={min:5,max:20,wait:20,cap:3,ambient:28,peer:.45};
  const ranges=[60,120,160,200,230,270],types=['humor','playful','crush','health','tech','hesitant'];
  const topic=id=>types[ranges.findIndex(end=>id<end)];
  function create(ui,options={},random=Math.random){
@@ -574,7 +574,7 @@
    }
    for(const s of seats){
     if(s.wait>0){
-     s.wait=s.i===1&&s.wait<cfg.wait*.45&&random()<dt*.06?0:Math.max(0,s.wait-dt);
+     s.wait=Math.max(0,s.wait-dt);
      if(!s.wait){
       s.until=elapsed+4;s.question=-1;mood(s.i,random()<.5?'shrug':'away',1.6);
       if(!queue.length&&random()<.32)queue.push(choose(pool(330+s.i*10,10)));
@@ -619,7 +619,7 @@
    if(!weight)return;
    const t=angle/1.56,a=angle*wrist,dy=y-level,dz=z-elbow;
    d[j]-=weight*t*(.09+.095*smooth(dz/.26));
-   d[j+1]+=weight*(.155*t+Math.sin(a)*dz+(Math.cos(a)-1)*dy);
+   d[j+1]+=weight*(t*(.155+.18*t)+Math.sin(a)*dz+(Math.cos(a)-1)*dy);
    d[j+2]+=weight*(.057*t+(Math.cos(a)-1)*dz-Math.sin(a)*dy);
   }));
   const motion=target('classNotes',(d,j,x,y,z)=>{
@@ -636,7 +636,7 @@
   return (s,dt)=>{
    clock+=dt;
    const waving=s.style===4||s.style===1,up=s.wait>0;
-   const goal=up?(s.style===2?.92:1)-(waving?.075*(1+Math.sin(clock*10)):0):s.mood==='think'?.43:s.mood==='shy'?.52:s.mood==='shrug'?.19:0;
+   const goal=up?(s.style===2?.97:1)-(waving?.055*(1+Math.sin(clock*10)):0):s.mood==='think'?.43:s.mood==='shy'?.52:s.mood==='shrug'?.19:0;
    lift+=Math.sign(goal-lift)*Math.min(Math.abs(goal-lift),dt*(up?[1.4,2.1,.86,.67,1.6][s.style]:1.85));
    const h=3*smooth(lift);
    for(let j=0;j<3;j++)hands[j].influence=Math.max(0,1-Math.abs(h-j-1));

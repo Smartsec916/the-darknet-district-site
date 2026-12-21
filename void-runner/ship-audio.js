@@ -526,10 +526,10 @@
     if(value.getAbsolutePosition){const p=value.getAbsolutePosition();return {x:p.x,y:p.y+1.5,z:p.z};}
     return Number.isFinite(value.x)&&Number.isFinite(value.z)?value:null;
   }
-  function worldOutput(bus,source){
+  function worldOutput(bus,source,refDistance=2){
     const ctx=bus?.context,scene=root.VoidBabylon?.scene,place=currentPlace();
     if(!ctx?.createPanner||!scene?.onBeforeRenderObservable||!source)return null;
-    const node=ctx.createPanner();node.panningModel='HRTF';node.distanceModel='inverse';node.refDistance=2;node.maxDistance=40;
+    const node=ctx.createPanner();node.panningModel='HRTF';node.distanceModel='inverse';node.refDistance=refDistance;node.maxDistance=40;
     const apartmentVoice=place?.apartment&&bus===buses.voice;
     const acoustics=root.VoidRoomAcoustics?.attach(node,bus,apartmentVoice?{reflectionGain:.035}:undefined);
     let closed=false,observer,ending;
@@ -560,7 +560,7 @@
         mix();
         const current = token;
         let voiceBus=buses?.voice;
-        const output=placement&&worldOutput(voiceBus,placement);
+        const output=placement&&worldOutput(voiceBus,placement,/^classroom-[0-3]$/.test(id)?5:2);
         if(output)voiceBus=output.node;
         Promise.resolve(voiceProvider.speak({
           characterId: id,
