@@ -27,16 +27,17 @@
  function audioStart(spec){audioStop();if(globalThis.VoidAudio?.settings?.enabled===false)return;
   try{const A=globalThis.AudioContext||globalThis.webkitAudioContext;audio.ctx=audio.ctx||new A();const c=audio.ctx;c.resume?.();
    audio.master=audioNode(c,'createGain');audio.master.gain.value=0;audio.master.connect(c.destination);audio.master.gain.linearRampToValueAtTime(.55*(globalThis.VoidAudio?.settings?.volume??1),c.currentTime+2.5);
-   if(spec.studio){
+   if(spec.studio||spec.classroom){
     // Keep the score below the cast. Route only music through this gain, including the synth pad.
     const bus=audio.musicBus=audioNode(c,'createGain');bus.connect(audio.master);
-    bus.gain.value=.35;
+    const bed=spec.classroom ? .12 : .115,underVoice=spec.classroom ? .025 : .032;
+    bus.gain.value=bed;
     let ducked=false;
     const followVoice=()=>{
      const speaking=!!globalThis.VoidAudio?.voiceStatus?.active;
      if(speaking!==ducked){
       ducked=speaking;
-      bus.gain.setTargetAtTime(speaking ? .12:.35,c.currentTime,speaking ? .04:.45);
+      bus.gain.setTargetAtTime(speaking ? underVoice:bed,c.currentTime,speaking ? .04:.45);
      }
      later(followVoice,80);
     };
@@ -65,6 +66,7 @@
     Fetched when the simulation starts, faded in, faded over when it changes, gone with the rest of the simulation's sound. */
  const MUSIC_DIR='void-runner/assets/audio/vr/',PAD_MUSIC={wink:'vr-wink',lounge:'vr-lounge',velvet:'vr-sensual',medieval:'vr-siege',bard:'vr-kings-bard'},musicBuffers=new Map();let musicNow=null;
  const siegeSongs=['vr-kings-bard','vr-well','vr-ladder','vr-armor','vr-truce','vr-prayer'];
+ let lastBardSong=null;
  async function fetchRoomMusic(id){
   const file=MUSIC_DIR+id+'.ogg';
   if(id!==PAD_MUSIC.medieval&&!siegeSongs.includes(id))return fetch(file);
@@ -78,9 +80,14 @@
   if(id===siegeSongs[0]){
    // Keep one decoded song at a time. A missing track must not break the cycle.
    const live=()=>generation===audio.generation&&musicNow===cur;
-   const play=async(index,failed=0)=>{
-    if(!live()||failed===siegeSongs.length)return;
-    const track=siegeSongs[index],next=(index+1)%siegeSongs.length;
+   const remaining=[],failed=new Set();
+   const play=async()=>{
+    if(!live()||failed.size===siegeSongs.length)return;
+    if(!remaining.length)remaining.push(...siegeSongs.filter(song=>!failed.has(song)));
+    // Draw without replacement. Keep the previous song out of the first draw of a new round.
+    const choices=remaining.length>1?remaining.filter(song=>song!==lastBardSong):remaining;
+    const track=choices[Math.floor(Math.random()*choices.length)];
+    remaining.splice(remaining.indexOf(track),1);
     try{
      const response=await fetchRoomMusic(track);
      if(!response.ok)throw Error(String(response.status));
@@ -90,13 +97,13 @@
      if(!live())return;
      const src=audioNode(c,'createBufferSource');
      cur.src=src;cur.id=track;src.buffer=buffer;src.connect(g);
-     src.onended=()=>{if(live()){cur.src=null;play(next);}};
-     src.start();g.gain.setTargetAtTime(level,c.currentTime,.25);
-    }catch(error){console.warn('[VOID VR music]',track,error.message);play(next,failed+1);}
+     src.onended=()=>{if(live()){cur.src=null;play();}};
+     src.start();lastBardSong=track;failed.clear();g.gain.setTargetAtTime(level,c.currentTime,.25);
+    }catch(error){console.warn('[VOID VR music]',track,error.message);failed.add(track);play();}
    };
    cur.playlist=id;
    audio.layers.push({stop:()=>cur.src?.stop(),music:true});
-   play(0);return;
+   play();return;
   }
   const start=b=>{if(generation!==audio.generation||musicNow!==cur||!b)return;const s=audioNode(c,'createBufferSource');s.buffer=b;s.loop=true;s.connect(g);s.start();cur.src=s;g.gain.setTargetAtTime(level,c.currentTime,1.2);audio.layers.push({stop:()=>{try{s.stop();}catch{}},music:true});};
   const key=id,have=musicBuffers.get(key);if(have&&have.ctx===c){start(have.buffer);return;}
@@ -287,7 +294,8 @@
   if(!ok){await recover('That simulation could not load. You are back at the terminal.');return false;}
   walker={x:def.spawn[0],y:def.spawn[1],z:def.spawn[2],yaw:def.yaw||0,pitch:0};walkingLocation=def;resumeWalking();document.body.classList.add('vr-session');
   audioStart(exp.ambience?.(opts)||{});for(const [key,val] of Object.entries(session.settings))session.world?.setOption?.(key,val);session.world?.onEnter?.();showChip();
-  await transition('in',title.toUpperCase());busy=false;announce(title+' · Esc for the VR menu · Backspace to exit');return true;
+  await transition('in',title.toUpperCase());busy=false;
+  announce(session?.world?.field?.openingMessage || title+' · Esc for the VR menu · Backspace to exit');return true;
   }catch(error){console.error('[VOID VR session]',error);await recover('That simulation could not load. You are back at the terminal.');return false;}
  }
  // ---- Exit: back to the terminal, everything as it was ----

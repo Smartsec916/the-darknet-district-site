@@ -165,6 +165,7 @@
   let pair=null;const w=line.with&&extraById.get(line.with.id),tset={...(translations[line.speaker]||{}),...(line.with||{})};if(w){try{const dubImport=fishPair?(baseLine.shown&&im?im:imported(characterId,w.text,ordinary)):null;const dub=dubImport?importLine(dubImport,characterId):w;pair={line:dub,data:await clip(ctx,dub)};}catch{pair=null;}if(mine!==seq)return;}
   const playing=ctx.createBufferSource();playing.buffer=data;source=playing;
   const input=ctx.createGain(),out=ctx.createGain();out.connect(bus);playing.connect(input);if(pair)input.gain.value=Number.isFinite(tset.gain)?tset.gain:.7;
+  if(/^classroom-[0-3]$/.test(characterId))input.gain.value*=10**(3/20);
   if(characterId==='sugar'||characterId==='spice')input.gain.value*=10**((characterId==='sugar'?3:(typeof walkingLocation!=='undefined'&&walkingLocation?.apartment?9:5))/20); // Dialogue trim before distance and room attenuation.
   const extra=effectOf(ctx,cast.effect,input,out);
   let second=null,extra2=[];if(pair){second=ctx.createBufferSource();second.buffer=pair.data;source2=second;const in2=ctx.createGain();second.connect(in2);extra2=effectOf(ctx,effect2(pair),in2,out);}
@@ -196,7 +197,7 @@
  function registerStudio(entries){
   for(const [i,{text,w}] of entries.entries()){
    const speaker=['studio-director','studio-one','studio-two'][w];
-   lookup.set(speaker+'|'+text,{id:'studio-'+i,speaker,text,file:'extra/studio/'+i+'.mp3'});
+   lookup.set(speaker+'|'+text,{id:'studio-'+i,speaker,text,r2:i>=288,file:'extra/studio/'+i+'.mp3'});
   }
  }
  function registerClassroom(entries){
@@ -210,5 +211,7 @@
  // Replay the current line on demand.
  const voicedRender=renderLine;
  renderLine=function(){if(speech)speech.rate=null;voicedRender();const line=speech?.lines[speech.index];if(line&&line.who!=='pilot')screen.querySelector('.speech-controls')?.insertAdjacentHTML('afterbegin','<button data-action="speech-replay" class="quiet" title="Replay line">REPLAY ↺</button>');};
- screen.addEventListener('click',e=>{if(e.target.closest('button')?.dataset.action!=='speech-replay'||!speech)return;speakLine();});
+ screen.addEventListener('click',e=>{if(e.target.closest('button')?.dataset.action!=='speech-replay'||!speech)return;
+  const line=speech.lines[speech.index];
+  if(typeof line?.replay==='function')line.replay();else speakLine();});
 })(globalThis);

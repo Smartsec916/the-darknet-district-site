@@ -91,11 +91,13 @@ test('companion environments share their picker selection and keep furniture and
   const opts=suite.picker.options(['female','ava+eva',room.id]),L=suite.layout(opts);
   assert.deepEqual(suite.fromShare(suite.shareOpts(opts)),opts);
   assert.ok(require('node:fs').existsSync(room.preview));
+  // The treasure is reached from inside the keep after a climb or breach.
   const cells=reachable(L);
+  const court=room.id==='siege-attacker'?reachable({...L,spawn:[0,1.7,1.7]},.2):cells;
   for(const [x,z] of [[-3,-3.9],[3.6,.3],[3.6,-1.5],[-3.7,.55],[-3.7,-1.95]]){
    assert.ok(!E.blocked(x,z,L),room.id+' open at '+[x,z]);
   }
-  for(const i of L.interactions)assert.ok(cells.some(([x,z])=>Math.hypot(x-i.position[0],z-i.position[2])<=i.range),room.id+' '+i.label);
+  for(const i of L.interactions)assert.ok((i.id==='vr-castle-treasure'?court:cells).some(([x,z])=>Math.hypot(x-i.position[0],z-i.position[2])<=i.range),room.id+' '+i.label);
   if(['college','future'].includes(room.id))assert.ok(cells.some(([x,z])=>x>7&&z>1),room.id+' adjoining room');
   assert.equal(L.interactions.some(i=>i.id==='vr-sit-bed'),['future','chamber','studio'].includes(room.id));
  }
@@ -175,7 +177,17 @@ test('one Castle Siege card launches either role with medieval music and reachab
 test('expanded castle grounds hide the attacking party and give each side its field equipment',()=>{
  const suite=registered.find(e=>e.id==='suite');
  const A=suite.layout({environment:'siege-attacker'}),D=suite.layout({environment:'siege'});
- assert.deepEqual(A.bounds,[35,38]);
+ assert.deepEqual(A.bounds,[48,55]);
+ assert.deepEqual(D.bounds,A.bounds);
+ const field=require('../void-runner/vr-castle-field.js');
+ for(const slot of [0,1]){
+  const [x,,z]=field.start('siege-attacker',slot);
+  assert.equal(z,-43);
+  assert.ok(!E.blocked(x,z,A));
+  assert.ok(A.interactions.some(p=>p.id==='vr-castle-sword'&&Math.hypot(x-p.position[0],z-p.position[2])<4));
+  assert.ok(field.patrol(slot).z<-40);
+ }
+ assert.equal(A.interactions.find(p=>p.id==='vr-castle-ram').position[2],-43);
  for(const L of [A,D]){
   assert.equal(E.blocked(L.spawn[0],L.spawn[2],L),false);
   assert.ok(E.blocked(0,-5.45,L),'gate starts shut');
@@ -235,14 +247,121 @@ test('castle side wall is sealed and the four patrols stay on passable ground',(
   assert.ok(E.blocked(6.15,.92,L));
   const b=field.patrol(i),server=hub.patrol(i);
   if(i<2)assert.ok(b.z<-24&&b.x<-8);
-  for(let t=0;t<240;t++){
-   const gate=t<110;
-   if(!gate)L.solids.find(v=>v.id==='castle-gate').open=true;
-   field.advanceGuard(b,i,.2,gate);
-   hub.advanceGuard(server,i,.2,gate);
+  const make=()=>({slots:[null,null,i===3?'defender':null,null],bows:[false,false,false,false],down:[false,false,false,false],guards:[0,1,2,3].map(field.patrol),towers:[-14,-17]});
+  const a=make(),other=make();
+  for(let t=0;t<300&&!a.winner;t++){
+   field.advanceGuard(b,i,.2,a,()=>{});
+   hub.advanceGuard(server,i,.2,other,()=>{});
    assert.deepEqual(b,server);
-   assert.ok(!E.blocked(b.x,b.z,L),'slot '+i+' blocked at '+[b.x,b.z]);
+   assert.deepEqual(a.towers,other.towers);
+   a.towers.forEach((z,j)=>L.solids.find(v=>v.id==='castle-tower-'+j).position[2]=z);
+   if(!b.y)assert.ok(!E.blocked(b.x,b.z,L),'slot '+i+' blocked at '+[b.x,b.z]);
   }
-  if(i<2)assert.ok(b.z>-4&&b.swing>0);
+  if(i<2){assert.equal(a.winner,'attack');assert.equal(a.towers[i],-6.65);}
+  else {assert.equal(b.bow,true);assert.equal(b.y,2.45);}
+ }
+});
+
+test('defenders converge by stairs on a push and split across two active bridges',()=>{
+ for(const sim of [require('../void-runner/vr-castle-field.js'),require('../tools/district-hub/siege.cjs')]){
+  for(const lead of [0,1]){
+   const a={slots:['a','b',null,null],bows:[],down:[],guards:[0,1,2,3].map(sim.patrol),towers:[-14,-17],lead};
+   const run=n=>{for(let k=0;k<n;k++)for(const i of [2,3]){
+    const b=a.guards[i];sim.advanceGuard(b,i,.25,a,()=>{});
+    if(b.y>0&&b.y<2.45)assert.equal(Math.abs(b.x),3.65);
+   }};
+   run(32);
+   const [, ,archer,sword]=a.guards,x=lead?4:-4;
+   assert.equal(sword.y,0);assert.ok(archer.bow);
+   a.towers[lead]+=2.8;run(25);
+   const covers=(b,target)=>b.y===2.45&&Math.hypot(b.x-target,b.z+4.2)<1.5;
+   assert.ok(covers(sword,x)&&covers(archer,x));
+   a.towers[1-lead]+=2.8;run(14);
+   assert.ok(covers(sword,x)&&covers(archer,-x));
+  }
+ }
+});
+
+test('castle arrows hit exposed NPCs at both heights and respect cover',()=>{
+ const {traceArrow}=require('../void-runner/vr-castle-field.js');
+ const tower={id:'castle-tower-1',position:[0,2,6],size:[1.6,4,2]};
+ const gate={id:'castle-gate',position:[0,1.325,6],size:[2.9,2.65,.23]};
+ const archer={x:0,y:1.68,z:0,pitch:0,yaw:0},enemy={x:0,z:12,footY:0};
+ const shoot=(solids=[],blocks=()=>false)=>traceArrow(archer,0,0,[null,null,enemy],solids,blocks,false);
+ assert.equal(shoot().victim,2);
+ assert.equal(shoot([tower]).victim,2);
+ assert.equal(shoot([tower],i=>i===1).cover,'tower');
+ assert.ok(shoot([gate]).hit);gate.open=true;
+ assert.equal(shoot([gate]).victim,2);
+ enemy.footY=2.45;assert.equal(shoot().victim,-1);
+ archer.pitch=-.25;assert.equal(shoot().victim,2);
+ archer.y=4.13;archer.pitch=.23;enemy.footY=0;
+ assert.equal(traceArrow(archer,1,1,[enemy],[],null,false).victim,0);
+ assert.equal(traceArrow(archer,1,1,[null,null,enemy],[],null,false).victim,-1);
+});
+
+test('tower cover follows the moving platform, braces and lowered bridge',()=>{
+ const {towerSegment}=require('../void-runner/vr-castle-field.js');
+ const parts=[{p:[0,2.05,0],size:[1.65,.14,1.94],rot:[0,0,0]},
+  {p:[.7,1.35,0],size:[.1,2.1,.16],rot:[.73,0,0]},
+  {p:[0,0,.95],size:[1.45,.11,1.95],bridge:true,rot:[0,0,0]}];
+ const check=(x,y,z,angle=-Math.PI/2)=>towerSegment(parts,[x,y,-15],[x,y,-19],4,z,angle);
+ assert.equal(check(4,1.53,-17),false);
+ assert.equal(check(4,2.05,-17),true);
+ assert.equal(check(4,2.05,-10),false);
+ assert.equal(check(4.7,1.35,-17),true);
+ assert.equal(check(4,4.3,-17),true);
+ assert.equal(check(4,4.3,-17,0),false);
+ assert.equal(check(4,3.59,-17,0),true);
+});
+
+test('outer rock cover stops arrows and preserves siege routes',()=>{
+ const field=require('../void-runner/vr-castle-field.js'),hub=require('../tools/district-hub/siege.cjs');
+ const suite=registered.find(e=>e.id==='suite');
+ const L=suite.layout({environment:'siege-attacker'});
+ const rocks=L.solids.filter(s=>s.id.startsWith('castle-rock-'));
+ assert.deepEqual(field.rocks,hub.rocks);
+ assert.equal(rocks.length,field.rocks.length);
+ for(const r of rocks.slice(3))assert.ok(r.position[2]+r.size[2]/2 < -16,'keep the castle approach open');
+ for(const x of [-4,0,4]){
+  for(let z=x===0?-40:x<0?-16:-19;z< -6;z+=.1){
+   assert.ok(!E.blocked(x,z,{...L,solids:rocks}),[x,z].join(','));
+  }
+ }
+ for(const [x,z] of [[5,-22],[-5,-43],[-12,-44.65]])assert.ok(!E.blocked(x,z,{...L,solids:rocks}));
+ for(const [x,z] of [[-2.85,-21.55],[7.24,-17.56]]){
+  const b={x,y:2.45,z:-4.23},p={x,y:0,z:z-1.8};
+  assert.ok(E.blocked(x,z,L));
+  for(const sim of [field,hub]){
+   assert.ok(sim.rockCover(b,p));
+   assert.ok(!sim.rockCover({...b,x:0},{...p,x:0}));
+  }
+  const w={...b,y:4.13,yaw:Math.PI,pitch:Math.atan2(2.85,b.z-p.z)};
+  assert.equal(field.traceArrow(w,1,1,[p],rocks,null,false).cover,'cover');
+ }
+});
+
+test('the second attacker catapult is west of the rocks and only usable by attackers',()=>{
+ const suite=registered.find(e=>e.id==='suite');
+ for(const environment of ['siege-attacker','siege']){
+  const L=suite.layout({environment});
+  const west=L.solids.find(s=>s.id==='castle-catapult-west');
+  assert.deepEqual(west.position,[-22,.75,-15.4]);
+  assert.ok(!E.blocked(-24,-16.3,L));
+  const machines=L.interactions.filter(i=>i.id.startsWith('vr-castle-catapult'));
+  assert.equal(machines.length,environment==='siege'?1:2);
+  assert.ok(machines.every(m=>m.label.includes('3/3')));
+ }
+});
+
+test('castle tower flags and both sets of hanging banners use defender blue from either side',()=>{
+ const sets=require('../void-runner/vr-suite-environments.js');
+ const {teamColors}=require('../void-runner/vr-castle-field.js');
+ assert.deepEqual(teamColors,['#b0412b','#285e9a']);
+ for(const role of ['siege','siege-attacker']){
+  const cloth=[];
+  sets.plan(role,{box:(mat,p)=>{if(mat==='defender')cloth.push(p);}});
+  for(const z of [-6.16,4.86,-5.45])assert.equal(cloth.filter(p=>p[2]===z).length,2);
+  assert.ok(cloth.some(p=>p[2]===6.1));
  }
 });

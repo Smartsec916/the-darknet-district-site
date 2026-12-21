@@ -1,5 +1,42 @@
 # The Darknet District — Active AI Roadmap
 
+## 21 Dec 2026 · Castle Siege expanded grounds · local
+
+The battlefield spans 96 by 110 meters. Attacker spawn and respawn moved from z=-27 to -43 along with the rack, ram and NPC starts. A new ridge shelters the camp. Towers and catapults keep their existing positions. The hub and field share the longer NPC approach. Verified spawn, sword pickup, movement and respawn in Chrome with local scripts.
+
+## 21 Dec 2026 · Castle Siege catapult ammunition · local
+
+Three stones per machine per round. Slots 0 and 1 remain the original attacker and defender catapults. Slot 2 is the west attacker catapult at (-22, -15.4). The hub infers the launcher from team and position, shares ammo and tracks separate reloads. Deploy the hub before the client. Chrome guest tests exercised all three launchers and their empty prompts. Shared tests cover concurrent launches, misses, range and empty machines.
+
+## 21 Dec 2026 · Castle Siege exterior cover · local
+
+The thirteen additional boulders now cluster at the original outcrop and across the attacker camp, leaving the gate approach open. Keep the rock arrays and NPC archery cover checks in the field and hub identical. Chrome guest tests confirmed arrows from the rampart stop at both camp groups. Route checks cover the tower tracks, central lane and equipment.
+
+## 21 Dec 2026 · Castle Siege archery · local
+
+Arrows deal 25 HP. The roster shows health separately from lives. Quick shots start at 26 m/s and full draws still reach 50 m/s. Tower collision uses local part dimensions, including the hinged bridge, since rendered child transforms may be stale. Guest Chrome checks with local field code verified four hits remove a life on both sides and arrows pass through gaps while planks block them.
+
+## 21 Dec 2026 · Castle Siege tower defense · local
+
+Solo and hub defenders treat the first tower displacement as a sighting. They take the stairs and cover the bridge, splitting when both towers advance. A lone defender prioritizes the most recent player push. Guest Chrome checks with the local field script verified a swordsman at both landings before arrival and a 35 HP hit on an unguarded player. Shared behavior was tested locally through the hub tests.
+
+## 21 Dec 2026 · Castle Siege treasure objective · local
+
+Castle Siege lives, NPC tower routes, defender archery and chest objective implemented locally. Solo Chrome and local hub tests cover objective completion, bow handoff and elimination. Requires both the game client and the multiplayer hub on release.
+
+## 21 Dec 2026 · Studio cast and entrance · local
+
+Studio entrance, independent idle motion, shared staging and dialogue mix tested locally in desktop Chrome. Review physical headset controls and close-up hand placement on different rig proportions before making claims about exact contact.
+
+## 21 Dec 2026 · Classroom dialogue clarity · local
+
+Classroom audio revision tested locally against Alpha 1.853. Keep classroom dialogue independent of furniture occlusion and retain the original student recording on Replay. Pending release.
+
+## 2026-12-21 · Video Production Studio
+
+- Local work adds four reviewed directed scenes to the existing studio, randomized casting offers, spectator and M viewpoints, camera controls, retakes, breaks, recovery and 336 recordings. The six original films retain all nine role options.
+- [Motion audit and verification](STUDIO_ANIMATION_AUDIT.md) covers all 20 filename pairs. Remaining checks include a physical headset and simultaneous signed-in sessions. Keep the archive in the private licensed checkout and the original cast and voice assignments intact.
+
 ## 2026-12-20 · University classroom (local)
 
 - Implemented the four seated personalities, hand selection, response branches, peer and ambient dialogue, lip and gaze motion, local settings, hub relay and 490 recorded lines. See AI_HANDOFF.md.

@@ -1,5 +1,45 @@
 # The Darknet District — current AI handoff
 
+## 21 Dec 2026 · Castle Siege expanded grounds · local
+
+The battlefield spans 96 by 110 meters. Attacker spawn and respawn moved from z=-27 to -43 along with the rack, ram and NPC starts. A new ridge shelters the camp. Towers and catapults keep their existing positions. The hub and field share the longer NPC approach. Verified spawn, sword pickup, movement and respawn in Chrome with local scripts.
+
+## 21 Dec 2026 · Castle Siege catapult ammunition · local
+
+After loading, Castle Siege uses the four-second opening notice to explain the treasure objective for each side. Three stones per machine per round. Slots 0 and 1 remain the original attacker and defender catapults. Slot 2 is the west attacker catapult at (-22, -15.4). The hub infers the launcher from team and position, shares ammo and tracks separate reloads. Deploy the hub before the client. Chrome guest tests exercised all three launchers and their empty prompts. Shared tests cover concurrent launches, misses, range and empty machines.
+
+## 21 Dec 2026 · Castle Siege exterior cover · local
+
+The thirteen additional boulders now cluster at the original outcrop and across the attacker camp, leaving the gate approach open. Keep the rock arrays and NPC archery cover checks in the field and hub identical. Chrome guest tests confirmed arrows from the rampart stop at both camp groups. Route checks cover the tower tracks, central lane and equipment.
+
+## 21 Dec 2026 · Castle Siege archery · local
+
+Arrows deal 25 HP. The roster shows health separately from lives. Quick shots start at 26 m/s and full draws still reach 50 m/s. Tower collision uses local part dimensions, including the hinged bridge, since rendered child transforms may be stale. Guest Chrome checks with local field code verified four hits remove a life on both sides and arrows pass through gaps while planks block them.
+
+## 21 Dec 2026 · Castle Siege tower defense · local
+
+Solo and hub defenders treat the first tower displacement as a sighting. They take the stairs and cover the bridge, splitting when both towers advance. A lone defender prioritizes the most recent player push. Guest Chrome checks with the local field script verified a swordsman at both landings before arrival and a 35 HP hit on an unguarded player. Shared behavior was tested locally through the hub tests.
+
+## 21 Dec 2026 · Castle Siege treasure objective · local
+
+Castle Siege now has three lives per slot, including substitutions. A team wins by eliminating its opponents. Attackers can also open the chest inside the keep at (0, 4.19). NPC attackers use the towers and stairs. The first vacant defender takes the bow unless a human defender has one. The old gate and camp damage meters are secondary targets. Keep the patrol simulation in vr-castle-field.js and tools/district-hub/siege.cjs identical. Deploy the updated hub before the web client so shared sessions recognize bow and chest actions.
+
+## 21 Dec 2026 · Studio cast and entrance · local
+
+The director walks up the clear aisle on arrival. F opens production selection while walking. One actor starts seated and the other walks over. A different script is suggested on successive visits. The four installed takes share one transform and drive the original cast in opaque stage outfits. User-imported archives still use doubles. Studio music gain is 0.115 idle and 0.032 under speech. Set VR_STUDIO_ARCHIVE to the private ZIP to run the alignment test.
+
+## 21 Dec 2026 · Classroom dialogue clarity · local
+
+Classroom questions now use the dialogue bus with compression, bypassing desk occlusion and distance loss while preserving the speaker for lip sync. Classroom music gain is 0.12 idle and 0.025 during speech. Replay uses the original question ID even after a peer response. In Chrome with the local scripts, question 198 rose from about −26 to −20 dBFS RMS at default master and dialogue levels. Verified replay, response, exit and reentry.
+
+## 21 Dec 2026 · Directed studio takes · local
+
+At the studio camera operator choose Directed takes, pick a reviewed scene or Surprise me, then choose Watch both actors or Take the M role. F opens set controls. In immersive mode A opens controls, X and B browse and the left trigger selects. Each retake offers both roles again. The separate Paired takes menu still offers direct playback and local ZIP import. See [the compatibility report](STUDIO_ANIMATION_AUDIT.md) for the four automatic selections and the other sixteen pairs.
+
+The 288 legacy lines stay at their existing indices. VoidStudioScript.direction supplies 336 additional lines at indices 288 through 623. Keep tools/audio/studio-direction.json in the same order, including the original three voice IDs. The approved ElevenLabs v3 pass used 6,533 of 20,000 included credits. No continuing spend authorization. The existing Rhubarb process regenerated cues for the three speakers. Unit tests cover file hashes, facial timing, original movies and roles, casting, interrupt, replay and instance isolation. Run tests/vr-studio-direction.test.cjs and tests/vr-studio.test.cjs with VR_STUDIO_MODELS set to the private models/studio directory. Include the private library when building or the installed menu stays hidden.
+
+Chrome tested the actual ZIP through local overrides and a separate private packaging check. Simulated WebXR verified stereo, movement and exit. Recheck on a physical headset and with signed-in players before claiming live verification. No deployment yet.
+
 ## 20 Dec 2026 · University classroom Q&A · local
 
 Enter Japanese Classroom alone. Look at a raised hand and press E or use the existing VR interact action. The instructor chooses from the usual dialogue panel. The classroom controls in Dev Tools under Companion Studio adjust hand delays, patience, cap, whisper interval, peer frequency, topics and gestures on the next visit. Preview individual recordings there. Only one utterance owns the voice channel at a time.
@@ -11,6 +51,8 @@ The lesson contains 270 questions including 40 educational prompts, 60 matching 
 The four seated exports only have seat, gaze and eye joints. Existing HumanIK sitting and ritual clips lack matching arm and leg bindings. Runtime morph targets add arm motion, posture, writing and a jaw channel driven by the existing acoustic lip system. All original packages remain private and unchanged. In shared rooms the session owner runs the lesson, accepts guest nominations and selects responses. Ship the matching hub before the client. Late joiners receive the next hand update and hear the next line. A host change restarts the lesson.
 
 Chrome guest checks used the private rigs served locally, actual audio and accelerated timer tests. Confirmed gaze interaction, jaw movement, answering, three simultaneous hands, independent expiry, exit and fresh re-entry. Browser decoding of all 490 files found no silence or duration errors. Run node --test tests/vr-classroom.test.cjs tests/district-hub-vr-sessions.test.cjs. Hardware headset, multi-client and individual performance review are pending.
+
+**Studio motion library.** The optional AnimationsMF.zip belongs at the root of the private licensed asset repository. Pages packs and seals it as void-runner/assets/models/studio/paired-takes.vrpak. Choose Paired takes at the camera operator to load the installed scenes automatically and select Watch or Play M. The manual ZIP importer overrides that list until page reload. Keep the original ZIP out of the public repository.
 
 **20 Dec 2026 / VR movie studio · local work.** Enter Video Production Studio alone, walk to the camera operator and press E. Choose a production and a role. F during a take opens controls, Escape leaves the choice menu, Backspace exits VR. The director and two actors use one client-local cue queue. Idle filming and banter stop for casting. The desk monitor shows the virtual lens and holds the last frame at cut. Multiplayer visitors can have different takes. There is no shared playback clock or exported footage.
 

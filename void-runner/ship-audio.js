@@ -560,7 +560,20 @@
         mix();
         const current = token;
         let voiceBus=buses?.voice;
-        const output=placement&&worldOutput(voiceBus,placement);
+        // Lesson questions and replays need the same clarity from every desk.
+        // Keep the actor for lip sync and cancellation, bypass furniture and distance loss.
+        const classroom=/^classroom-[0-3]$/.test(id);
+        let output=placement&&!classroom ? worldOutput(voiceBus,placement) : null;
+        if(classroom&&voiceBus?.context?.createDynamicsCompressor){
+          const speechLevel=voiceBus.context.createDynamicsCompressor();
+          speechLevel.threshold.value=-12;
+          speechLevel.knee.value=8;
+          speechLevel.ratio.value=6;
+          speechLevel.attack.value=.002;
+          speechLevel.release.value=.14;
+          speechLevel.connect(voiceBus);
+          output={node:speechLevel,dispose:()=>speechLevel.disconnect()};
+        }
         if(output)voiceBus=output.node;
         Promise.resolve(voiceProvider.speak({
           characterId: id,

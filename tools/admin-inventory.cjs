@@ -15,7 +15,7 @@ function build(){
  const lecture=JSON.parse(read('tools/audio/classroom-takes.json'));
  for(const v of lecture.voices)register(v.speaker,{name:v.character,role:'VR university student',sources:['void-runner/vr-classroom.js']});
  for(const {id,speaker,text} of lecture.clips)lines.push({id:'classroom-'+id,character:speaker,text,source:'void-runner/vr-classroom.js',kind:'recorded-literal',voiceProfile:speaker});
- for(const [i,{speaker,text,w}] of JSON.parse(read('tools/audio/studio-takes.json')).entries()){
+ for(const [i,{speaker,text,w}] of JSON.parse(read('tools/audio/studio-takes.json')).concat(JSON.parse(read('tools/audio/studio-direction.json'))).entries()){
   register(speaker,{name:['Director','Actor 1','Actor 2'][w],role:'VR movie studio',sources:['void-runner/vr-studio-script.js']});
   lines.push({id:'studio-'+i,character:speaker,text,source:'void-runner/vr-studio-script.js',kind:'recorded-literal',voiceProfile:speaker});
  }

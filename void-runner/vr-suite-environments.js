@@ -54,12 +54,38 @@
   }
   return out;
  }
- function shadeCast(node){
+ function shadeCast(node,k,name){
+  const B=k.B;
   for(const mesh of node.getChildMeshes()){
    if(!/_(body|face|head_eyeballs|eyes)_/i.test(mesh.material?.name))continue;
    const p=mesh.getVerticesData('position'),n=mesh.getVerticesData('normal'),tri=mesh.getIndices();
    if(!p||!n||!tri?.length)continue;
    mesh.makeGeometryUnique();
+   if(/_body_/i.test(mesh.material.name)){
+    // Opaque rehearsal wardrobe on the original skin weights, including all poses.
+    const cloth=k.own(new B.PBRMaterial(name+'-wardrobe',k.scene));
+    cloth.metallic=0;cloth.roughness=.85;cloth.environmentIntensity=.56;
+    const top=B.Color3.FromHexString(name.endsWith('1')?'#893951':'#206467');
+    const trousers=B.Color3.FromHexString('#252738');
+    const colors=new Float32Array(p.length/3*4);
+    for(let j=0;j<p.length;j+=3){
+     const x=Math.abs(p[j]),y=p[j+1],z=p[j+2];
+     const cuff=Math.min(1,Math.max(0,(.83-x)*8));
+     const color=B.Color3.Lerp(trousers,top,Math.min(1,Math.max(0,(y+.18)*7),cuff));
+     color.scaleInPlace(.77+.19*n[j+1]+.12*n[j+2]+.035*Math.cos(85*y));
+     colors.set([color.r,color.g,color.b,1],j/3*4);
+     // Smooth the front of the loose tunic across the chest and waistband.
+     if(x<.265&&y>-.2&&y<.73&&z>0){
+      const amount=Math.min(1,(.265-x)*18,(y+.2)*10,(.73-y)*10,z*12);
+      const shell=.218-.97*x*x+.026*Math.cos((y-.55)*5);
+      p[j+2]+=Math.max(0,shell-z)*amount;
+     }
+    }
+    mesh.setVerticesData('position',p);
+    mesh.setVerticesData('color',colors);
+    mesh.material=cloth;
+    B.VertexData.ComputeNormals(p,tri,n,{useRightHandedSystem:true});
+   }
    mesh.setVerticesData('normal',studioNormals(p,n,tri));
   }
  }
@@ -108,7 +134,7 @@
   };
   // Stop the floor slab at the classroom facade so it cannot project into the yard.
   if(id==='college')b(floor,1.55,-.16,0,15.7,.32,11);
-  else b(floor,0,-.16,0,id==='siege'?96:open?46:id==='office'?23.4:19,.32,id==='siege'?96:open?43:11);
+  else b(floor,0,-.16,0,id==='siege'?116:open?46:id==='office'?23.4:19,.32,id==='siege'?130:open?43:11);
   if(!open){
    const west=id==='office'?-11.6:-6.2,east=side?9.4:id==='office'?11.6:6.2,mid=(east+west)/2,w=east-west;
    wall(roomWall,mid,-5.2,w,.22,3.9);
@@ -283,7 +309,7 @@
    b('wood',0,1.07,4.91,1.05,2.14,.08,.04);
    for(const x of [-1.21,1.21])b('dark',x,1.64,4.92,.13,.68,.035);
    b('brass',0,5.18,6.1,.05,1.82,.05);
-   b('velvet',.49,5.74,6.1,.96,.47,.034,.012);
+   b('defender',.49,5.74,6.1,.96,.47,.034,.012);
    // Oak wall walk on corbels. The gate and both breaches remain open below.
    for(const side of [-1,1]){
     for(let j=0;j<54;j++)b('wood',-5.83+(j+.5)*11.66/54,2.37,side*4.23,.212,.16,1.54);
@@ -426,10 +452,10 @@
   if(id==='siege'){
    for(const sign of [-1,1]){
     for(const [x,z,y] of [[2.08,-6.16,2.55],[1.25,4.86,1.35]]){
-     b('wine',sign*x,y,z,.72,1.68,.045);
+     b('defender',sign*x,y,z,.72,1.68,.045);
      for(const dx of [-.31,.31])b('ochre',sign*x+dx,y,z-.028,.025,1.66,.024);
      b('ochre',sign*x,y+.1,z-.038,.32,.32,.03,0,[0,0,.785]);
-     b('wine',sign*x,y+.1,z-.061,.17,.17,.022,0,[0,0,.785]);
+     b('defender',sign*x,y+.1,z-.061,.17,.17,.022,0,[0,0,.785]);
      b('wood',sign*x,y+.86,z,.92,.067,.08);
     }
     for(const z of [-3,-1,1,3]){
@@ -440,7 +466,7 @@
     b('wood',sign*2.08,2.99,-4.74,.98,.16,.17);
     for(const y of [.36,1.65])b('metal',sign*.25,y,4.86,.48,.088,.05);
     cylinder('wood',sign*2.08,4.57,-5.45,.063,1.7);
-    b('wine',sign*2.08+.45,5.05,-5.45,.91,.51,.04);
+    b('defender',sign*2.08+.45,5.05,-5.45,.91,.51,.04);
    }
   }
 
@@ -703,7 +729,7 @@
    b('screen',0,2.18,-4.9,3.65,2.15,.05);
   }
 
-  return {solids,props,bounds:id==='siege'?[35,38]:id==='arena'?[10,8]:id==='office'?[11.8,5.5]:[side?9.5:6.55,5.5]};
+  return {solids,props,bounds:id==='siege'?[48,55]:id==='arena'?[10,8]:id==='office'?[11.8,5.5]:[side?9.5:6.55,5.5]};
  }
  function officeSkyline(k,room,batch){
   const B=k.B;
@@ -830,6 +856,7 @@
    porcelain:['#f2efe3'],terrazzo:['#819597'],silver:['#acc9cd',null,.28],
    mirror:['#c6dedf','kit_steel',.85],glass:['#bfdede'],lamp:['#ffdfa6'],screen:['#54868a'],fire:['#ffaf49']
   };
+  if(isCastle(role))surfaces.defender=[globalThis.VoidVRCastle.teamColors[1],'fabric'];
   function material(name){
    if(materials.has(name))return materials.get(name);
    const [hex,map,metallic=0]=surfaces[name],m=k.own(new B.PBRMaterial('suite-'+name,k.scene));
@@ -1046,7 +1073,7 @@
   if(id==='arena')k.sky('beach-day');
   if(id==='siege'){
    const hills=k.material('distant-heather',{color:'grass-color',normal:'grass-normal',scale:96,hex:'#879384',spec:0});
-   k.terrain('rolling-moor',400,106,(x,z)=>{const edge=Math.min(1,Math.max(0,(Math.max(Math.abs(x)/39,Math.abs(z)/42)-1)*.9));return -.3+edge*(6+4*Math.sin(x*.055+z*.025)+3*Math.cos(z*.063-x*.032)+1.3*Math.cos(z*.14+x*.17));},hills);
+   k.terrain('rolling-moor',400,106,(x,z)=>{const edge=Math.min(1,Math.max(0,(Math.max(Math.abs(x)/53,Math.abs(z)/60)-1)*.9));return -.3+edge*(6+4*Math.sin(x*.055+z*.025)+3*Math.cos(z*.063-x*.032)+1.3*Math.cos(z*.14+x*.17));},hills);
    const sky=k.own(new B.StandardMaterial('moor-horizon',k.scene)),t=texture('scenery/moor.jpg');
    t.wrapU=B.Texture.MIRROR_ADDRESSMODE;t.uScale=4;sky.emissiveTexture=t;sky.disableLighting=true;sky.fogEnabled=false;
    const dome=B.MeshBuilder.CreateSphere('moor-sky',{diameter:640,segments:72,sideOrientation:B.Mesh.BACKSIDE},k.scene);
@@ -1096,7 +1123,7 @@
      const actor=k.own(await VoidAssets.loadContainer({src},k.scene,ctx.task,'suite-set:'+name));
      // Both original exports have a centered origin and feet at local Y = -1.25.
      const node=k.place(actor,[x,1.25*scale,z],yaw,scale);
-     shadeCast(node);
+     shadeCast(node,k,name);
      node.name=name;
      // Align alternate export origins with the same floor mark.
      node.position.y-=node.getHierarchyBoundingVectors(true).min.y;
@@ -1173,7 +1200,7 @@
     if(shadows)for(const mesh of student.getChildMeshes()){mesh.receiveShadows=true;shadows.addShadowCaster(mesh);}
    }));
   }
-  const field=isCastle(role)?await globalThis.VoidVRCastle.build(k,role,material('stone')):null;
+  const field=isCastle(role)?await globalThis.VoidVRCastle.build(k,role,material('stone'),material('defender')):null;
   return {field,students,lessonTexture,tick(dt){field?.tick(dt);},music(){},follow(node){if(shadows)for(const m of node.getChildMeshes())shadows.addShadowCaster(m,false);},mood(name){fill.diffuse=B.Color3.FromHexString(({rose:'#e0ccda',warm:'#ffdbaf',night:'#96b5e8',candle:'#ffd199'})[name]||'#e0ccda');}};
  }
 

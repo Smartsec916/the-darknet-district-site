@@ -125,6 +125,24 @@ function build(licensed,out,key){
  let added=0;const root=path.join(licensed,'void-runner');
  if(fs.existsSync(root))for(const f of walk(root)){const rel=path.relative(licensed,f).split(path.sep).join('/');if(!publishable(rel))continue;
   const to=path.join(out,rel);if(fs.existsSync(to)||remoteAssets[rel])throw Error('Licensed file would replace a tracked file: '+rel);copy(f,to);added++;}
+ // Enable the studio library only when its private motion archive ships with this build.
+ const takes='void-runner/assets/models/studio/paired-takes.vrpak';
+ // The source ZIP stays outside the published void-runner tree.
+ const archive=path.join(licensed,'AnimationsMF.zip'),target=path.join(out,takes);
+ if(fs.existsSync(archive)){
+  if(manifest[takes]||fs.existsSync(target))throw Error('Duplicate studio library');
+  const zip=fs.readFileSync(archive);
+  if(zip.length>16e6||zip.length<22||zip.readUInt32LE(0)!==0x04034b50)throw Error('Invalid studio animation ZIP');
+  const packed=require('./pack-model.cjs').pack(zip,zip.length);
+  fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,packed);
+  bytes+=packed.length;files++;added++;
+ }
+ if(manifest[takes]||fs.existsSync(target)){
+  const script=path.join(out,'void-runner/vr-studio.js'),src=fs.readFileSync(script,'utf8');
+  const marker='/* studio takes */false';
+  if(src.split(marker).length!==2)throw Error('Missing studio takes marker');
+  fs.writeFileSync(script,src.replace(marker,'true'));
+ }
  // Decide before packs are sealed or moved to content-addressed storage.
  // NULL is fully playable without this optional licensed model.
  const club='void-runner/assets/models/ncz/nightclub.vrpak';
