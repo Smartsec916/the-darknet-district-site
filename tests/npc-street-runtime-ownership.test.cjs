@@ -120,11 +120,11 @@ test('staged transfer uses mounted renderer evidence, not caller-supplied eviden
  const source=read('void-runner/npc-made.js');
  const a=source.indexOf('  let stagingGateDestination=false,'),b=source.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
- const stage=new Function('root','ownedDriver','sourceLedger','destinationRegistry','rendererSceneEvidence','gateSourcePolicy','scene','NPL','sessionNow','userNow','mountedSession','mountedUser','mountedAccount','B','quality','A','self','disposed',source.slice(a,b)+'return stageGateDestinationTransfer;');
+ const stage=new Function('root','ownedDriver','sourceLedger','destinationRegistry','rendererSceneEvidence','gateSourcePolicy','scene','NPL','sessionNow','userNow','mountedSession','mountedUser','mountedAccount','B','quality','A','self','disposed','sourceGeneration','readCompletedMountGeneration',source.slice(a,b)+'return stageGateDestinationTransfer;');
  const user={uid:'pilot'},session={},driver={},ledger={},registry={},engine={},scene={getEngine:()=>engine},self={},evidence={register:()=>true,confirm:()=>true},replacement={register:()=>true,confirm:()=>true};
  const calls=[],controller={},transfer={status:()=> 'waiting',requestStop(){}};
  const root={VoidNpcDestination:{createReservedDestinationController(o){calls.push(o);return controller;},createReservedDestinationTransfer(o){assert.equal(o.controller,controller);assert.equal(o.registry,registry);assert.equal(o.sourceActors,self);return transfer;}}};
- const mount=e=>stage(root,driver,ledger,registry,e,()=>driver,scene,()=>({}),()=>session,()=>user,session,user,'pilot',{},'medium',{},self,false);
+ const mount=e=>stage(root,driver,ledger,registry,e,()=>driver,scene,()=>({}),()=>session,()=>user,session,user,'pilot',{},'medium',{},self,false,null,()=>null);
  for(const missing of [null,{}, {register:()=>true}])assert.equal(mount(missing)({rendererSceneEvidence:replacement}),null);
  assert.equal(calls.length,0);
  const run=mount(evidence);const external=()=>false;
@@ -138,7 +138,7 @@ test('staged transfer uses mounted renderer evidence, not caller-supplied eviden
 function stagedAuthorityFixture(){
  const source=read('void-runner/npc-made.js'),a=source.indexOf('  let stagingGateDestination=false,'),b=source.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
- const stage=new Function('root','ownedDriver','sourceLedger','destinationRegistry','rendererSceneEvidence','gateSourcePolicy','scene','NPL','sessionNow','userNow','mountedSession','mountedUser','mountedAccount','B','quality','A','self','disposed',source.slice(a,b)+'return stageGateDestinationTransfer;');
+ const stage=new Function('root','ownedDriver','sourceLedger','destinationRegistry','rendererSceneEvidence','gateSourcePolicy','scene','NPL','sessionNow','userNow','mountedSession','mountedUser','mountedAccount','B','quality','A','self','disposed','sourceGeneration','readCompletedMountGeneration',source.slice(a,b)+'return stageGateDestinationTransfer;');
  const user={uid:'pilot'},session={},driver={},registry={},self={},engine={},controller={},evidence={register:()=>true,confirm:()=>true};
  const owner={account:'pilot',actor:'monk',session,identity:{},controller:{}};
  let active=true,liveUser=user,liveSession=session,record=owner,readHook=()=>{},controllerHook=()=>{},transferHook=()=>{},stopped=0,created=0,transfers=0,options;
@@ -148,7 +148,7 @@ function stagedAuthorityFixture(){
   createReservedDestinationController(o){created++;options=o;controllerHook();return controller;},
   createReservedDestinationTransfer(o){transfers++;assert.equal(o.controller,controller);assert.equal(o.sourceDriver,driver);assert.equal(o.registry,registry);assert.equal(o.sourceActors,self);transferHook();return transfer;}
  }};
- const run=stage(root,driver,ledger,registry,evidence,()=>active&&liveUser===user&&liveSession===session?driver:null,{getEngine:()=>engine},()=>({}),()=>liveSession,()=>liveUser,session,user,'pilot',{},'medium',{},self,false);
+ const run=stage(root,driver,ledger,registry,evidence,()=>active&&liveUser===user&&liveSession===session?driver:null,{getEngine:()=>engine},()=>({}),()=>liveSession,()=>liveUser,session,user,'pilot',{},'medium',{},self,false,null,()=>null);
  return {run,root,owner,user,session,transfer,options:()=>options,created:()=>created,transfers:()=>transfers,stopped:()=>stopped,
   revoke:()=>{active=false;},setUser:v=>{liveUser=v;},setSession:v=>{liveSession=v;},setRecord:v=>{record=v;},
   onRead:f=>{readHook=f;},onController:f=>{controllerHook=f;},onTransfer:f=>{transferHook=f;}};
