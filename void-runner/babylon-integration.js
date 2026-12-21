@@ -236,8 +236,10 @@ async function enterWalking(id, options = {}) {
       finally{signal?.removeEventListener('abort',cancel);}
     });
     if (token !== preparationGeneration) return;
+    if (options.signal?.aborted) throw options.signal.reason;
     if (options.beforeReveal) await options.beforeReveal(def);
     if (token !== preparationGeneration) return;
+    if (options.signal?.aborted) throw options.signal.reason;
     walker = {
       x: options.spawn ? options.spawn[0] : def.spawn[0],
       y: options.spawn ? options.spawn[1] : def.spawn[1],

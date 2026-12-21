@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "45dc7ed3a9c3bb2c",
+  "revision": "1d3f706c4c563b8c",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -99024,19 +99024,19 @@
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 273,
+      "line": 275,
       "text": "speech = null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 314,
+      "line": 316,
       "text": "screen.querySelector('.speech-controls,.cinematic-space')?.insertAdjacentHTML('beforeend', button('RETURN TO EXPLORATION', 'walk-resume', true));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 366,
+      "line": 368,
       "text": "if(walkKey&&policy.name==='conversation'&&policy.camera&&globalThis.VoidTeaDuo?.standPlayer?.()){",
       "kind": "source-reference"
     },
@@ -110504,7 +110504,7 @@
     "void-runner/asset-pipeline.js": "8dc25c2bfd7f201e81c9491381a951a831278c5197fbe32f101676fa3da1f837",
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
-    "void-runner/babylon-integration.js": "808b52c25dca3b63e7b9ea6e7c591d3aaeb785a534c0229337fb24d864afea10",
+    "void-runner/babylon-integration.js": "4c2fd18e46ae300936ab795ee1a041d07632f49d0a42ee4a7f8e4471d8230b9c",
     "void-runner/babylon-renderer.js": "0cb1d0a67cbefb4a51a84ff029ecbf06d749c25386a48a21abd6ef4acc4c5e70",
     "void-runner/balance-data.js": "5ed58ffd5b55659268fbff3235df196a2483a899014764b64a9752270b8363b2",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
