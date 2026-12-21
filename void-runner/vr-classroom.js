@@ -570,7 +570,7 @@
    if(question!==-1){
     menu=true;
     const [i,text,explain,joke]=lines[question];
-    ui.ask(names[i]+' · '+text,[explain,joke,'Let’s move on to the next question.'],answer);return;
+    ui.ask(names[i]+' · '+text,[explain,joke,'Let’s move on to the next question.'],answer,question);return;
    }
    for(const s of seats){
     if(s.wait>0){
@@ -671,7 +671,7 @@
   }
   const ui={available:ready,play(id){speak(id);send(id);},
    busy(id){const a=root.VoidAudio?.voiceStatus;return a?.active&&a.id===voice(lines[id][0]);},
-   ask,explain:text=>show('Sensei',text),
+   ask:(prompt,options,answer,id)=>ask(prompt,options,answer,()=>speak(id)),explain:text=>show('Sensei',text),
    stop(){if(owns&&root.VoidAudio?.voiceStatus?.id?.startsWith('classroom-'))root.VoidAudio.cancel();owns=false;}
   };
   let options={};

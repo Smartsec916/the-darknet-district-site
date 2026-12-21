@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const C=require('../void-runner/vr-classroom.js'),recordings=require('../tools/audio/classroom-takes.json');
 function setup(cfg={},random=()=>.5){
  const spoken=[],questions=[];let playing=false;
- const lesson=C.create({available:()=>true,busy:()=>playing,play:i=>spoken.push(i),ask:(prompt,choices,reply)=>questions.push({prompt,choices,reply}),stop(){}},{min:1,max:1,wait:10,ambient:999,peer:0,...cfg},random);
+ const lesson=C.create({available:()=>true,busy:()=>playing,play:i=>spoken.push(i),ask:(prompt,choices,reply,replayId)=>questions.push({prompt,choices,reply,replayId}),stop(){}},{min:1,max:1,wait:10,ambient:999,peer:0,...cfg},random);
  return {lesson,questions,spoken,play:v=>playing=v};
 }
 test('classroom recording order, unique licensed voice assignments and complete local library',()=>{
@@ -47,6 +47,7 @@ test('teacher must select a raised hand, playback blocks new questions and choic
   const wait=b.wait;play(true);l.tick(10);assert.equal(b.wait,wait);assert.equal(spoken.length,1);
   play(false);l.tick(1);assert.equal(spoken[1],270+spoken[0]);l.tick(10);
   assert.equal(questions.length,1);assert.equal(questions[0].choices.length,3);
+  assert.equal(questions[0].replayId,spoken[0]); // Replay the question, even after a peer responds.
   questions[0].reply(branch);l.tick(.1);assert.equal(Math.floor((spoken[2]-370-a.i*15)/5),branch);
   l.tick(8);assert.ok(l.call(b.i));assert.notEqual(spoken[0],spoken.at(-1));
  }

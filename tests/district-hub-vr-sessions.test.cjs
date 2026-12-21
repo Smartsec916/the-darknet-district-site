@@ -137,7 +137,7 @@ test('siege health, shield recovery, defeat and respawn are symmetric',()=>{
  }
 });
 
-test('a defender sees the shared assault leave cover, strike the gate and engage the patrol',()=>{
+test('a defender sees the shared assault leave cover, use the towers and fight without damaging the gate',()=>{
  const r=rig(),h=r.hub;
  r.join('a','user-a');
  h.vrCreate('a',{...create(true,'suite'),opts:'{"environment":"siege"}'});
@@ -146,12 +146,13 @@ test('a defender sees the shared assault leave cover, strike the gate and engage
  let fell=-1;
  for(let k=0;k<180;k++){
   r.adv(250);h.siegeTick();
-  if(k===32)assert.ok(a.guards[0].z>-20&&a.guards[0].z<-6);
+  if(k===32)assert.ok(a.guards[0].z>-40&&a.guards[0].z<-30);
+  if(k===61)assert.ok(a.guards[0].z>-20&&a.guards[0].z<-6);
   if(k===48)assert.equal(a.hp[0],3);
   fell=a.down.indexOf(true);
   if(fell>=0)break;
  }
- assert.equal(a.hp[0],0);
+ assert.equal(a.hp[0],3);assert.ok(a.towers.some(z=>z===-6.65));
  assert.notEqual(fell,-1);
  const spot={...a.guards[fell]};
  for(let k=0;k<31;k++){r.adv(250);h.siegeTick();}
@@ -175,4 +176,95 @@ test('classroom host controls the performance, guests can nominate students, hos
  r.hub.lesson('a',msg);assert.equal(r.last('b','lesson').line,190);assert.equal(r.last('c','lesson'),undefined);
  r.hub.lesson('b',parse('{"t":"lesson","pick":2}'));assert.equal(r.last('a','lesson').pick,2);
  r.hub.vrLeave('a');assert.notEqual(r.last('b','vr-update').session.teacher,session.teacher);
+});
+
+function treasureMatch(){
+ const r=rig(),h=r.hub;
+ for(const c of 'ab')r.join(c,'user-'+c);
+ h.vrCreate('a',{...create(true,'suite'),opts:'{"environment":"siege-attacker"}'});
+ const {code}=r.last('a','vr-room').session;
+ h.vrJoin('b',{t:'vr-join',code,side:'defend'});
+ const place=(c,x,z,y=0)=>h.state(c,{t:'state',x,y,z,yaw:0});
+ place('a',0,-9);place('b',0,-10);
+ const act=(c,action,x=0,y=0)=>h.siege(c,parse(JSON.stringify({t:'siege',action,x,y})));
+ return {...r,h,code,act,place,a:[...h.sessions.values()][0].siege};
+}
+test('only a standing attacker in reach can open the chest and the round then freezes',()=>{
+ const {h,a,act,place,adv,last}=treasureMatch();
+ act('a','chest');assert.equal(a.winner,null);
+ adv(500);place('b',1.2,4);act('b','chest');assert.equal(a.winner,null);
+ place('a',1.2,4,2.45);act('a','chest');assert.equal(a.winner,null);
+ adv(500);place('a',1.2,4);act('a','chest');
+ assert.equal(a.winner,'attack');assert.equal(last('b','vr-update').session.siege.chest,true);
+ adv(500);act('b','hit',0);h.siegeTick();assert.equal(a.health[0],100);
+});
+test('lives persist across replacement, third death eliminates a slot and team wipe ends play',()=>{
+ const {h,a,act,adv}=treasureMatch();
+ for(const slot of [0,1]){
+  for(let n=2;n>=0;n--){
+   for(let k=0;k<4;k++){adv(600);act('b','hit',slot,1);}
+   assert.equal(a.lives[slot],n);assert.equal(a.down[slot],true);
+   adv(8100);h.siegeTick();assert.equal(a.down[slot],n===0);
+  }
+  if(!slot){h.vrLeave('a');assert.equal(a.slots[0],null);assert.equal(a.lives[0],0);assert.ok(a.down[0]);}
+ }
+ assert.equal(a.winner,'defend');
+});
+test('shared defender can take bow duty and hand it back to the NPC',()=>{
+ const {h,a,adv,act,place}=treasureMatch();
+ adv(500);place('b',-.7,1.5);act('b','bow',1);
+ const march=()=>{for(let k=0;k<35;k++){adv(250);h.siegeTick();}};
+ march();assert.ok(!a.guards[3].bow);act('b','bow',0);
+ march();assert.equal(a.guards[3].y,2.45);assert.ok(a.guards[3].bow);
+ act('b','bow',1);march();assert.ok(!a.guards[3].bow);
+ assert.ok(a.towers[1]>-17);assert.equal(a.guards[3].y,2.45);assert.ok(a.guards[3].x>3);
+});
+test('unopposed NPCs win from the towers while the gate stays intact',()=>{
+ const r=rig(),h=r.hub;r.join('a','user-a');
+ h.vrCreate('a',{...create(true,'suite'),opts:'{"environment":"siege"}'});
+ const a=[...h.sessions.values()][0].siege;
+ for(let k=0;k<400&&!a.winner;k++){r.adv(250);h.siegeTick();}
+ assert.equal(a.winner,'attack');assert.equal(a.chest,true);assert.equal(a.hp[0],3);
+});
+
+test('a player push draws the remaining defender to that bridge before the climb ends',()=>{
+ for(const i of [0,1]){
+  const {h,a,adv,act,place}=treasureMatch(),x=i?4:-4;
+  adv(500);place('a',x,a.towers[i]-1.25);act('a','push',i);
+  assert.equal(a.lead,i);
+  for(let k=0;k<32;k++){adv(250);h.siegeTick();}
+  const b=a.guards[3];
+  assert.equal(b.y,2.45);assert.ok(Math.hypot(b.x-x,b.z+4.2)<1.5);
+ }
+});
+
+test('four player arrows take a shared NPC life and the next life starts at full HP',()=>{
+ const {h,a,adv,act,place}=treasureMatch();
+ place('b',0,-4.2,2.45);
+ for(const hp of [75,50,25,0]){
+  adv(1300);act('b','hit',1,1);
+  assert.equal(a.health[1],hp);assert.equal(a.events[1].arrow,true);
+ }
+ assert.equal(a.lives[1],2);assert.equal(a.down[1],true);
+ adv(8100);h.siegeTick();assert.equal(a.health[1],100);assert.equal(a.down[1],false);
+});
+
+test('each catapult holds three stones per round and validates side, range and reload',()=>{
+ const {h,a,adv,act,place,last}=treasureMatch();
+ adv(500);place('b',-22,-16);act('b','launch',0,1);
+ act('a','launch',0,1);assert.deepEqual(a.ammo,[3,3,3]);
+ for(let n=2;n>=0;n--){
+  adv(4500);h.siegeTick();
+  place('a',-22,-16);act('a','launch',-4,1.6);
+  assert.deepEqual(a.ammo,[n+1,n+1,n]);assert.ok(a.shots[2]);
+  adv(310);act('a','launch',-4,1.6);assert.equal(a.ammo[2],n);
+  adv(310);place('a',5,-23);act('a','launch',4,1.6);
+  place('b',3,1);act('b','launch',14,1.6);
+  assert.deepEqual(last('a','vr-update').session.siege.ammo,[n,n,n]);
+  assert.ok(a.shots.every(Boolean));
+ }
+ adv(4500);h.siegeTick();assert.deepEqual(a.hp,[3,3,0,0]);
+ act('a','launch',0,1);act('b','launch',5.4,1);
+ adv(500);place('a',-22,-16);act('a','launch',0,1);
+ assert.deepEqual(a.shots,[null,null,null]);assert.deepEqual(a.ammo,[0,0,0]);
 });

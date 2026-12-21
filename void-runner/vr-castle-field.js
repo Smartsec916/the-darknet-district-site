@@ -2,49 +2,229 @@
 (function(){
 // Castle patrols run locally for solo visits and on the hub for shared visits.
 // Keep this pure simulation in sync across the two independently deployed roots.
-function patrol(i){
- const [x,z]=[[-10.5,-25.75],[-13.55,-27.2],[-2.15,-1.05],[2.25,.4]][i];
- return {x,z,next:0,swing:0,windup:0};
+const treasure=[0,4.19];
+// Tower meshes can be batched after construction. Keep their local timber
+// dimensions and test each short arc segment in the moving tower's frame.
+function towerSegment(parts,from,to,cx,cz,bridgeAngle){
+ return parts.some(({p,size,rot,bridge})=>{
+  const angle=bridge?bridgeAngle:rot[0]||rot[2],c=Math.cos(angle),s=Math.sin(angle);
+  function local([x,y,z]){
+   x-=cx;y-=bridge?3.59:0;z-=cz+(bridge ? .86:0);
+   if(!bridge){x-=p[0];y-=p[1];z-=p[2];}
+   if(!bridge&&rot[2])return [c*x+s*y,c*y-s*x,z];
+   return [x,c*y+s*z,c*z-s*y-(bridge?p[2]:0)];
+  }
+  const a=local(from),b=local(to);
+  let lo=0,hi=1;
+  for(let j=0;j<3;j++){
+   const half=size[j]/2,d=b[j]-a[j];
+   if(Math.abs(d)<1e-8){if(Math.abs(a[j])>half)return false;continue;}
+   const u=(-half-a[j])/d,v=(half-a[j])/d;
+   lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v));
+   if(hi<lo)return false;
+  }
+  return true;
+ });
 }
-function rival(b,i,guards,slots,down){
+// Sample the same parabola used by flight. Tower movement hulls include air,
+// so only a segment crossing an actual piece of the tower stops an arrow.
+function traceArrow(w,strength,team,targets,solids,towerHit,campStanding){
+ const speed=26+24*strength,dx=Math.sin(w.yaw)*Math.cos(w.pitch),dy=-Math.sin(w.pitch),dz=Math.cos(w.yaw)*Math.cos(w.pitch);
+ let from=[w.x,w.y,w.z];
+ for(let n=1;n<=432;n++){
+  const d=n/8,seconds=d/speed,x=w.x+dx*d,y=w.y+dy*d-4.905*seconds*seconds,z=w.z+dz*d;
+  const end=[x,y,z],shot={end,seconds,victim:-1};
+  if(y<0)return shot;
+  for(const s of solids){
+   if(s.open)continue;
+   const [cx,cy,cz]=s.position;
+   if(s.id?.startsWith('castle-tower-')){
+    if(Math.abs(x-cx)<1.2&&Math.abs(z-cz)<3&&towerHit(Number(s.id.slice(-1)),from,end))
+     return {...shot,cover:'tower'};
+   }else if(Math.abs(x-cx)<s.size[0]/2&&Math.abs(y-cy)<s.size[1]/2&&Math.abs(z-cz)<s.size[2]/2){
+    return s.id==='castle-gate'&&!team?{...shot,hit:true}:{...shot,cover:'cover'};
+   }
+  }
+  const victim=targets.findIndex((p,i)=>p&&(i>>1)!==team&&Math.hypot(x-p.x,z-p.z)<.46&&y>=(p.footY||0)&&y<(p.footY||0)+2);
+  if(victim>=0)return {...shot,victim};
+  if(team&&campStanding&&Math.abs(z+18.5)<.08&&x>=4.96&&x<=5.9&&y>=1.22&&y<=2.28)return {...shot,hit:true};
+  if(n===432)return shot;
+  from=end;
+ }
+}
+function loseLife(a,i){
+ if(a.down[i]||a.winner)return;
+ a.down[i]=true;
+ a.lives[i]--;
+ if(!a.lives[i]&&!a.lives[i^1])a.winner=i<2?'defend':'attack';
+}
+function patrol(i){
+ const [x,z]=[[-10.5,-41.75],[-13.55,-43.2],[-2.15,-1.05],[2.25,.4]][i];
+ return {x,z,y:0,next:0,swing:0,enemy:-1};
+}
+function duel(b,i,dt,guards,slots,down,hurt){
  let enemy=-1,best=1.63;
  for(let j=0;j<4;j++){
   if((j>>1)===(i>>1)||slots[j]||down[j])continue;
-  const d=Math.hypot(b.x-guards[j].x,b.z-guards[j].z);
+  const p=guards[j],d=Math.hypot(b.x-p.x,b.z-p.z,b.y-p.y);
   if(d<best){enemy=j;best=d;}
  }
- return enemy;
-}
-function duel(b,i,dt,guards,slots,down,hurt){
- const enemy=rival(b,i,guards,slots,down);
  b.enemy=enemy;
  if(enemy<0){b.strike=0;return false;}
  b.strike=(b.strike||0)+dt;
- if(b.strike>=1.65){b.strike-=1.65;b.swing++;hurt(enemy);}
+ if(b.strike>=1.65){b.strike-=1.65;b.swing++;hurt(enemy,false);}
  return true;
 }
-function advanceGuard(b,i,dt,gate){
- const side=i%2?1:-1;
- const approach=i<2?[[.32+side*.77,i?-25.7:-24.45],[.46+side*.8,-21.7],[1.35+side*.8,-18],[.34+side*.92,-12],[side*.57,-7.85],[side*.52,-6.56]]:[];
- const route=i<2?[[side*.4,-4],[side*.4,-.97],[side*1.86,.33],[side*1.88,-1.05],[side*.4,-1.06],[side*.4,-2.88]]:
-  [[side*2.1,-1.03],[side*.39,-1.02],[side*.39,-3.71],[side*.39,-.42],[side*1.97,.52]];
- const outside=b.next<approach.length;
- if(!outside&&i<2&&gate){
-  b.windup+=dt;
-  if(b.windup>=4){b.windup-=4;b.swing++;return true;}
-  return false;
+function moveGuard(b,x,z,y,speed,dt){
+ const dx=x-b.x,dz=z-b.z,dy=y-b.y,d=Math.hypot(dx,dz,dy);
+ const f=d?Math.min(1,dt*speed/d):1;
+ b.x+=dx*f;b.y+=dy*f;b.z+=dz*f;
+ return f===1;
+}
+// [x,z,width,depth,height]. Leave the ram lane and both tower tracks open.
+const rocks=[
+ [-10,-20,12,8,5.8],[-15,-17,6,7,4.2],[-4,-19,4,4,3.3],
+ // Keep the new cover at the camp outcrop, clear of the exposed approach.
+ [-2.85,-21.55,1.94,2.32,2.46],[7.24,-17.56,1.93,2.21,2.31],
+ [-2.52,-22.63,1.54,1.36,1.13],[7.83,-16.92,1.5,1.45,.98],
+ // Extend the western ridge behind the left catapult's line of fire.
+ [-16.7,-20.52,3.54,2.85,3.22],[-18.17,-19.86,1.92,1.83,1.38],
+ [-17.17,-23.17,3.46,3.85,2.69],
+ // The eastern cluster leaves a corridor to the original catapult.
+ [8.65,-19.4,3.95,3.05,3.65],[10.63,-20.37,2.46,2.15,1.62],
+ [7.98,-23.54,2.98,2.34,2.85],[12.58,-18.48,4.28,3.13,3.14],
+ [11.21,-17.11,2.45,2.65,1.64],[9.42,-22.25,2.26,1.96,2.1],
+ // Screen the rear camp while leaving a clear path around either end.
+ [-10,-35.5,10.4,6.1,4.9],[-15.2,-36.3,4.9,4.4,3.5],[-5.7,-34.7,3.8,4.2,3.25]
+];
+function rockCover(b,p){
+ // Sample the NPC bow arc against the same inset hulls as player arrows.
+ const steps=Math.ceil(Math.hypot(p.x-b.x,p.z-b.z)*8);
+ for(let i=1;i<steps;i++){
+  const t=i/steps,x=b.x+(p.x-b.x)*t,z=b.z+(p.z-b.z)*t;
+  const y=(1.4+b.y)*(1-t)+(1+p.y)*t+1.04*t*(1-t);
+  if(rocks.some(([cx,cz,w,d,h])=>y<h&&Math.abs(x-cx)<w*.42&&Math.abs(z-cz)<d*.4))return true;
  }
- const [x,z]=outside?approach[b.next]:route[(b.next-approach.length)%route.length];
- const dx=x-b.x,dz=z-b.z,d=Math.hypot(dx,dz),step=dt*(outside?2.24:i<2?1.56:1.17);
- if(d<=step){b.x=x;b.z=z;b.next++;}
- else{b.x+=dx*step/d;b.z+=dz*step/d;}
  return false;
 }
+// A moving tower is visible from the front of the keep. Cover both bridges
+// when both are active, keeping the swordsman on the player-led assault.
+function wallPost(a,i,archer){
+ const left=a.towers[0]>-14,right=a.towers[1]>-17;
+ if(!left&&!right)return 0;
+ if(!left||!right)return left?-1:1;
+ const alone=a.slots[i^1]||a.down[i^1];
+ if(!alone&&a.lead==null)return i===2?-1:1;
+ const lead=a.lead??(a.towers[0]>=a.towers[1]?0:1);
+ return (lead?1:-1)*(alone||!archer?1:-1);
+}
+// Commit to a staircase until clear of the rails. Reassignments on the
+// rampart use the wall walk rather than cutting across open space.
+function wallRoute(b,post,dt,side){
+ const speed=post?3.6:2.15;
+ if(!b.stair)b.stair=post||side;
+ const x=b.stair*3.65;
+ if(!b.leg)b.leg=1;
+ if(b.leg===1){
+  if(moveGuard(b,Math.max(-2.38,Math.min(2.38,b.x)),1.06,0,speed,dt))b.leg=2;
+ }else if(b.leg===2){
+  if(moveGuard(b,x,1.06,0,speed,dt))b.leg=3;
+ }else if(b.leg===3){
+  if(moveGuard(b,x,.52,0,speed,dt))b.leg=4;
+ }else if(b.leg===4){
+  if(moveGuard(b,x,-3.54,2.45,speed,dt))b.leg=5;
+ }else{
+  const mark=post?post*(b.bow?2.64:5.16):x;
+  if(b.z> -4.23){moveGuard(b,x,-4.23,2.45,speed,dt);return;}
+  moveGuard(b,mark,-4.23,2.45,speed,dt);
+  return true;
+ }
+}
+function advanceGuard(b,i,dt,a,hurt){
+ const side=i%2?1:-1;
+ if(i>=2){
+  const assigned=!a.bows.some((on,j)=>on&&j>=2&&!a.down[j])&&i===a.slots.findIndex((id,j)=>j>=2&&!id&&!a.down[j]);
+  const post=wallPost(a,i,assigned);
+  // A relief guard already covering a bridge keeps it covered. A human bow
+  // pickup frees the NPC to defend the same landing with sword and shield.
+  if(!assigned)b.bow=false;
+  if(assigned&&!b.bow&&!b.leg){
+   if(moveGuard(b,-.7,1.74,0,2.25,dt))b.bow=true;
+   return;
+  }
+  if(post||b.bow){
+   const ready=wallRoute(b,post,dt,side);
+   if(!ready||!b.bow)return;
+   b.reload=Math.max(0,(b.reload||0)-dt);
+   for(let j=0;j<2;j++){
+    const p=a.guards[j];
+    if(a.slots[j]||a.down[j]||p.z< -19||p.z> -5.4||rockCover(b,p))continue;
+    b.enemy=j;
+    if(!b.reload){b.reload=5;b.swing++;hurt(j,true);}
+    break;
+   }
+   return;
+  }
+  if(b.leg){
+   const x=b.stair*3.65;
+   if(b.leg===5&&moveGuard(b,x,-3.54,2.45,2.5,dt))b.leg=4;
+   else if(b.leg===4&&moveGuard(b,x,.52,0,2.5,dt))b.leg=3;
+   else if(b.leg===3&&moveGuard(b,x,1.06,0,2.5,dt))b.leg=2;
+   else if(b.leg<=2&&moveGuard(b,side*2,1.06,0,2.5,dt)){b.stair=b.leg=b.next=0;}
+   return;
+  }
+  const intruder=a.guards.find((p,j)=>j<2&&!a.slots[j]&&!a.down[j]&&p.next>=8&&p.z<1.8);
+  if(intruder){
+   moveGuard(b,Math.min(2.44,Math.max(-2.44,intruder.x)),1,0,1.9,dt);
+   return;
+  }
+  const route=[[side*2.1,-1.03],[side*.39,-1.02],[side*.39,-3.71],[side*.39,-.42],[side*1.97,.52]];
+  const [x,z]=route[b.next%route.length];
+  if(moveGuard(b,x,z,0,1.25,dt))b.next++;
+  return;
+ }
+ const x=side*4,stair=side*3.65;
+ const approach=[[.32+side*.77,i?-41.7:-40.45],[.46+side*.8,-21.7],[1.35+side*.8,i?-18.6:-15.6]];
+ if(b.next<3){
+  if(moveGuard(b,...approach[b.next],0,2.24,dt))b.next++;
+  return;
+ }
+ if(b.next===3){
+  // Give a human time to finish a push sequence before resuming NPC duty.
+  if(b.yieldPush>0)return;
+  // Catch up to a player-pushed tower. Only push while physically behind it.
+  const z=a.towers[i];
+  if(moveGuard(b,x,z-1.48,0,2.24,dt)){
+   if(z>=-6.65)b.next++;
+   else{
+    a.towers[i]=Math.min(-6.65,z+dt*.94);
+    b.z=a.towers[i]-1.48;
+   }
+  }
+  return;
+ }
+ const route=[[x,-8.13,3.7],[x,-5.75,3.7],[stair,-4.23,2.45],[stair,-3.54,2.45],
+  [stair,.52,0],[stair,1.02,0],[2.28,1.14,0],[2.28,3.72,0],[1.17,4.05,0]];
+ const target=route[b.next-4];
+ if(target){
+  if(moveGuard(b,...target,b.next===4?1.48:1.9,dt))b.next++;
+ }else{
+  b.opening=(b.opening||0)+dt;
+  if(b.opening>=1){a.chest=true;a.winner='attack';}
+ }
+}
+function march(a,i,dt,hurt){
+ const b=a.guards[i];
+ if(a.winner||a.slots[i]||a.down[i])return;
+ if(b.yieldPush>0)b.yieldPush-=dt;
+ if(!duel(b,i,dt,a.guards,a.slots,a.down,hurt))advanceGuard(b,i,dt,a,hurt);
+}
+ const teamColors=['#b0412b','#285e9a'];
  const attacker='siege-attacker';
- const spawn=[-12,1.7,-27];
- const rocks=[[-10,-20,12,8,5.8],[-15,-17,6,7,4.2],[-4,-19,4,4,3.3]];
+ const spawn=[-12,1.7,-43];
  const towers=[[-4,-14],[4,-17]];
- const battery={attack:[5,-22],defend:[3.9,2.6]};
+ const battery={attack:[5,-22],defend:[3.9,2.6],west:[-22,-15.4]};
+ const guns=['attack','defend','west'];
  function impact(team,x,y){
   if(team)return Math.abs(x-5.4)<1.25&&y<=2.65?1:-1;
   const a=Math.abs(x);
@@ -57,7 +237,7 @@ function advanceGuard(b,i,dt,gate){
   return p;
  }
  function stores(role){
-  const attack=role===attacker,x=attack?-12:-4.4,z=attack?-30:2.55;
+  const attack=role===attacker,x=attack?-12:-4.4,z=attack?spawn[2]-3:2.55;
   return ['sword','shield','bow','arrows'].map((tool,i)=>({tool,x:x+i*1.85,z}));
  }
  const hull=(id,x,z,w,d,h)=>({id:'castle-'+id,position:[x,h/2,z],size:[w,h,d]});
@@ -73,9 +253,11 @@ function advanceGuard(b,i,dt,gate){
   for(const {tool,x,z} of stores(role))add(tool,tool==='arrows'?'REFILL QUIVER':tool==='bow'?'TAKE BOW + ARROWS':'TAKE SWORD + SHIELD',x,z).targetSolid='castle-'+role+'-'+tool;
   towers.forEach(([x,z],i)=>{solids.push(hull('tower-'+i,x,z,1.6,2,4));if(attack)add('tower-'+i,'PUSH SIEGE TOWER',x,z-1.25).targetSolid='castle-tower-'+i;});
   for(const [side,[x,z]] of Object.entries(battery)){
-   solids.push(hull('catapult-'+side,x,z,1.5,2.1,1.5));if(side===(attack?'attack':'defend'))add('catapult','AIM CATAPULT',x,z,3).targetSolid='castle-catapult-'+side;
+   solids.push(hull('catapult-'+side,x,z,1.5,2.1,1.5));if((side!=='defend')===attack)add(side==='west'?'catapult-west':'catapult','AIM CATAPULT · 3/3',x,z,3).targetSolid='castle-catapult-'+side;
   }
-  if(attack)add('ram','PICK UP RAM',-5,-27);
+  solids.push(hull('treasure',...treasure,1.32,.72,.93));
+  if(attack)add('treasure','OPEN TREASURE CHEST',...treasure,1.95).targetSolid='castle-treasure';
+  if(attack)add('ram','PICK UP RAM',-5,spawn[2]);
   // The same X/Z may be the gate passage or its roof. Only a stair or
   // the siege bridge can switch a player between those collision layers.
   const onStair=(x,z)=>Math.abs(Math.abs(x)-3.65)<.74&&z<=.52&&z>=-3.54;
@@ -97,12 +279,14 @@ function advanceGuard(b,i,dt,gate){
    return player.rampart?upper:this;
   }}};
  }
- async function build(k,role,stone){
+ async function build(k,role,stone,defenderCloth){
   const B=k.B,attack=role===attacker,root=new B.TransformNode('castle-field',k.scene);root.parent=k.parent;
   const wood=k.material('siege-oak',{color:'wood-floor-color',hex:'#946648'}),iron=k.material('siege-iron',{hex:'#616768',spec:.42}),
-   brass=k.material('siege-brass',{hex:'#d49c52',spec:.35}),cloth=k.material('siege-standard',{color:'fabric-color',hex:'#a94637'});
+   brass=k.material('siege-brass',{hex:'#d49c52',spec:.35}),cloth=k.material('siege-standard',{color:'fabric-color',hex:teamColors[0]});
   const node=(name,x,y,z,parent=root)=>{const n=new B.TransformNode('siege-'+name,k.scene);n.parent=parent;n.position.set(x,y,z);return n;};
+  const towerParts=[];
   function part(parent,shape,size,p,m,rot=[0,0,0]){
+   if(parent.towerCover)towerParts.push({p,size:shape==='box'?size:[size[0],size[1],size[0]],rot,bridge:parent.towerCover==='bridge'});
    const mesh=shape==='box'?B.MeshBuilder.CreateBox('siege-detail',{width:size[0],height:size[1],depth:size[2]},k.scene):
     B.MeshBuilder.CreateCylinder('siege-detail',{diameterBottom:size[0],height:size[1],diameterTop:size[2],tessellation:size[0]>.7?40:16},k.scene);
    mesh.parent=parent;mesh.position.set(...p);mesh.rotation.set(...rot);mesh.material=m;mesh.isPickable=false;return mesh;
@@ -114,8 +298,9 @@ function advanceGuard(b,i,dt,gate){
    const rock=k.place(boulder,[0,0,0],i*.31);
    const {min,max}=rock.getHierarchyBoundingVectors(true),size=max.subtract(min),center=min.add(max).scale(.5);
    // Apply world-axis fit on a separate parent so rotating the scan preserves the cover footprint.
-   const fit=node('rock-cover',x,0,z);rock.parent=fit;
-   rock.position.set(-center.x,-min.y,-center.z);fit.scaling.set(w*1.14/size.x,h/size.y,d*1.14/size.z);
+   const sink=i<3?0:h*.16;
+   const fit=node('rock-cover',x,-sink,z);rock.parent=fit;
+   rock.position.set(-center.x,-min.y,-center.z);fit.scaling.set(w*1.14/size.x,(h+sink)/size.y,d*1.14/size.z);
   }
   // A dark bedrock ridge fills seams between the overlapping scans at eye height.
   const core=node('rock-cover',-10,0,-20);
@@ -124,28 +309,28 @@ function advanceGuard(b,i,dt,gate){
   ridge.material=k.material('granite',{color:'bark-color',normal:'bark-normal',scale:3,hex:'#716f65',spec:0});
   let seed=851;const random=()=>((seed=seed*16807%2147483647)-1)/2147483646;
   const border=[],plants=[],tufts=[];
-  for(let i=0;i<210;i++){const a=random()*Math.PI*2,r=1+random()*.21,x=Math.sin(a)*40*r,z=Math.cos(a)*42*r;
+  for(let i=0;i<210;i++){const a=random()*Math.PI*2,r=1+random()*.21,x=Math.sin(a)*53*r,z=Math.cos(a)*60*r;
    if(i<38&&Math.sin(a*3+.4)>.2)border.push({p:[x,-.36,z],s:1.3+random()*3.4,r:a});}
-  for(let i=0;i<2400;i++){const x=(random()-.5)*84,z=(random()-.5)*90;
-   if(Math.abs(x)<8&&z>-31&&z<7||x>-16&&x<-6&&z<-23&&z>-32)continue;
+  for(let i=0;i<3450;i++){const x=(random()-.5)*110,z=(random()-.5)*122;
+   if(Math.abs(x)<8&&z>-43&&z<7||x>-17&&x<-4&&z<-38&&z>-48)continue;
    const item={p:[x,0,z],r:random()*6.28,s:.4+random()*.7};(i%8===0?plants:tufts).push(item);}
   // Broken verges leave the centre of the approach clear for the ram.
-  for(let i=0;i<760;i++){
-   const z=-24+random()*17,x=2*Math.sin(Math.PI*(-z-7)/16)+(random()<.5?-1:1)*(1.19+random()**2*6);
+  for(let i=0;i<1220;i++){
+   const z=-39+random()*32,x=(z<-23?0:2*Math.sin(Math.PI*(-z-7)/16))+(random()<.5?-1:1)*(1.19+random()**2*6);
    if(Math.abs(x)>3&&Math.abs(x)<5&&z<-12)continue;
    (i%13?tufts:plants).push({p:[x,0,z],s:.55+random()*1.14,r:random()*6.28});
   }
   k.scatter(boulder,border);k.scatter(fern,plants);k.scatter(grass,tufts);
   const path=k.material('siege-track',{color:'forest-floor-color',normal:'forest-floor-normal',hex:'#9f9076'});
-  const points=[[-13,-28],[-9,-27],[-5,-25],[0,-22],[2,-18],[2,-13],[.2,-9],[0,-5.6]];
+  const points=[[-13,-44],[-9,-43],[-5,-41],[-1,-39],[0,-35],[.55,-31],[.12,-26],[0,-22],[2,-18],[2,-13],[.2,-9],[0,-5.6]];
   const banks=[-1,1].map(sign=>points.map(([x,z],i)=>{const [ax,az]=points[Math.max(0,i-1)],[bx,bz]=points[Math.min(points.length-1,i+1)],len=Math.hypot(bx-ax,bz-az);
    return new B.Vector3(x+sign*(1.6+random()*.52)*(bz-az)/len,.035,z-sign*(1.6+random()*.52)*(bx-ax)/len);}));
   const track=B.MeshBuilder.CreateRibbon('castle-approach',{pathArray:banks,sideOrientation:B.Mesh.DOUBLESIDE},k.scene);
   const uv=[];for(let face=0;face<2;face++)for(let side=0;side<2;side++)for(let i=0;i<points.length;i++)uv.push(side,i);
   track.setVerticesData(B.VertexBuffer.UVKind,uv);k.mesh(track,path);
   path.specularColor=B.Color3.Black();path.opacityTexture=k.paint('trail-edges',128,16,(g,w,h)=>{const fade=g.createLinearGradient(0,0,w,0);fade.addColorStop(0,'black');fade.addColorStop(.28,'white');fade.addColorStop(.72,'white');fade.addColorStop(1,'black');g.fillStyle=fade;g.fillRect(0,0,w,h);});path.opacityTexture.getAlphaFromRGB=true;
-  // Distinct blue and ochre camp awnings help the player find the racks from the field.
-  const camp=node('camp-awning',-9,0,-30.4);
+  // The attacker camp and siege towers carry the attacking team's red.
+  const camp=node('camp-awning',-9,0,spawn[2]-3.4);
   for(const x of [-3.8,3.8])for(const z of [-1.3,1.3])box(camp,[.1,2.45,.1],[x,1.22,z]);
   for(const sign of [-1,1])box(camp,[8.2,.12,1.65],[0,2.64,sign*.73],cloth,[sign*.38,0,0]);
   const steel=k.material('siege-edge',{hex:'#aeb9c0',spec:.62});
@@ -208,13 +393,28 @@ function advanceGuard(b,i,dt,gate){
    const rack=node('rack',x,0,z);box(rack,[1.28,.13,.46],[0,.69,0]);for(const dx of [-.46,.46])box(rack,[.095,.66,.36],[dx,.33,0]);
    const item=model(tool,rack);if(camp===role)rackItems.set(tool,item);item.position.y=tool==='bow'?1.44:.99;if(tool==='shield'&&camp===attacker)item.rotation.y=Math.PI;
   }
+  const chest=node('treasure',treasure[0],.03,treasure[1]);
+  const lid=node('lid',0,.59,.34,chest);
+  box(chest,[1.28,.56,.68],[0,.29,0]);
+  box(lid,[1.32,.17,.72],[0,.085,-.34]);
+  box(lid,[1.32,.11,.57],[0,.22,-.34]);
+  box(lid,[1.32,.06,.36],[0,.3,-.34]);
+  for(const side of [-1,1]){
+   box(chest,[.092,.59,.7],[side*.46,.3,0],iron);
+   box(lid,[.096,.2,.74],[side*.46,.085,-.34],iron);
+   for(const h of [.12,.45])round(chest,[.05,.03,.05],[side*.46,h,-.356],brass,[Math.PI/2,0,0]);
+  }
+  for(const h of [.05,.555])box(chest,[1.31,.06,.71],[0,h,0],brass);
+  box(lid,[.18,.28,.05],[0,-.023,-.72],brass);
+  box(lid,[.045,.09,.014],[0,-.068,-.751],iron);
+  for(let j=-4;j<=4;j++)round(chest,[.14,.06+(j*j%5)*.025,.14],[j*.12,.61,Math.sin(j)*.18],brass);
   const gate=node('gate',0,0,-5.45);for(let i=-4;i<=4;i++)box(gate,[.3,2.53,.17],[i*.315,1.265,0]);for(const y of [.4,1.85])box(gate,[2.82,.12,.24],[0,y,0],iron);
   for(const x of [-1.28,-.94,-.61,-.26,.26,.61,.94,1.28])for(const y of [.4,1.85])
    round(gate,[.064,.294,.064],[x,y,0],brass,[Math.PI/2,0,0]);
   for(const side of [-1,1])for(const z of [-.1,.1])box(gate,[.12,1.81,.066],[side*.7,1.125,z],wood,[0,0,-side*.73]);
-  const ramStand=node('field-ram',-5,.65,-27);model('ram',ramStand);
+  const ramStand=node('field-ram',-5,.65,spawn[2]);model('ram',ramStand);
   const keepFlag=node('keep-standard',-2.25,0,-6.36),campFlag=node('camp-standard',5,0,-18.5);
-  for(const flag of [keepFlag,campFlag]){round(flag,[.08,2.4,.08],[0,1.2,0],wood);box(flag,[.89,1.05,.045],[.45,1.75,0],cloth);}
+  for(const flag of [keepFlag,campFlag]){round(flag,[.08,2.4,.08],[0,1.2,0],wood);box(flag,[.89,1.05,.045],[.45,1.75,0],flag===keepFlag?defenderCloth:cloth);}
   function wheels(n){for(const x of [-.82,.82])for(const z of [-.68,.68]){
    const side=Math.sign(x),axis=[0,0,Math.PI/2];
    round(n,[.7,.17,.7],[x,.35,z],iron,axis);
@@ -223,7 +423,7 @@ function advanceGuard(b,i,dt,gate){
    round(n,[.18,.32,.18],[x,.35,z],brass,axis);
   }}
   const bridges=[];
-  const engines=towers.map(([x,z])=>{const n=node('tower',x,0,z);wheels(n);
+  const engines=towers.map(([x,z],index)=>{const n=node('tower',x,0,z);n.towerCover=index===0;wheels(n);
    for(const dx of [-.66,.66])for(const dz of [-.8,.8])box(n,[.15,3.75,.15],[dx,2.08,dz]);
    for(const y of [.6,2.05,3.62])box(n,[1.65,.14,1.94],[0,y,0]);
    for(const dx of [-.7,.7])box(n,[.1,2.1,.16],[dx,1.35,0],wood,[.73,0,0]);
@@ -237,11 +437,15 @@ function advanceGuard(b,i,dt,gate){
     box(n,[.08,1.37,.69],[sign*.86,3.51,0],cloth);
     box(n,[.024,.32,.32],[sign*.91,3.55,0],brass,[.785,0,0]);
    }
-   const bridge=node('drawbridge',0,3.59,.86,n);box(bridge,[1.45,.11,1.95],[0,0,.95]);bridge.rotation.x=-Math.PI/2;bridges.push(bridge);
+   const bridge=node('drawbridge',0,3.59,.86,n);bridge.towerCover=index===0?'bridge':null;box(bridge,[1.45,.11,1.95],[0,0,.95]);bridge.rotation.x=-Math.PI/2;bridges.push(bridge);
 
    return n;});
+  function towerHit(i,from,to){
+   const {x,z}=engines[i].position;
+   return towerSegment(towerParts,from,to,x,z,bridges[i].rotation.x);
+  }
   const arms={};
-  for(const [side,[x,z]] of Object.entries(battery)){const n=node('catapult',x,0,z);if(side==='defend')n.rotation.y=Math.PI;wheels(n);
+  for(const [side,[x,z]] of Object.entries(battery)){const n=node('catapult',x,0,z);n.rotation.y=Math.atan2(-x,(side==='defend'?-18.5:-5.56)-z);wheels(n);
    box(n,[1.49,.25,2.1],[0,.52,0]);for(const dx of [-.49,.49])box(n,[.2,1,.25],[dx,1,0]);
    const arm=node('throw',0,1.32,0,n);box(arm,[.18,.18,1.72],[0,0,-.25]);round(arm,[.35,.22,.56],[0,.14,-1.05],iron);arm.rotation.x=-.42;arms[side]=arm;for(const dx of [-.5,.5]){box(n,[.12,1.1,.12],[dx,.97,-.34],wood,[-.66,0,0]);box(n,[.12,1.1,.12],[dx,.97,.34],wood,[.66,0,0]);}round(n,[.2,1.22,.2],[0,1.32,0],brass,[0,0,Math.PI/2]);
   }
@@ -255,15 +459,15 @@ function advanceGuard(b,i,dt,gate){
    }
   }
   const held=node('held',0,0,0);let hand=null,offhand=null,equipped='',arrows=8,cooldown=0,guard=0,volley=0,warning=false,gateHP=3,campHP=3,bonus=0;
-  const flights=[],travel=[0,0],side=attack?'attack':'defend';
+  const flights=[],travel=[0,0],reload=[0,0,0];
   const rp=globalThis.VoidRemotePlayers;
   const shared=!!rp?.vrSession?.siege;
   const team=attack?0:1;
-  const solo={health:[100,100,100,100],slots:[null,null,null,null],hp:[3,3,3,3],hits:[0,0,0,0],down:[false,false,false,false],towers:[-14,-17],shots:[null,null]};
+  const solo={lives:[3,3,3,3],bows:[false,false,false,false],winner:null,chest:false,health:[100,100,100,100],slots:[null,null,null,null],hp:[3,3,3,3],hits:[0,0,0,0],down:[false,false,false,false],towers:[-14,-17],ammo:[3,3,3],shots:[null,null,null]};
   solo.slots[team*2]='you';
   const match=()=>shared?rp.vrSession?.siege:solo;
-  let aiming=false,climb=null,reload=0,lastEnemy=-1,lastMelee=false,scan=0,aimPoint=null;
-  const hp=[3,3,3,3],lastShot=[0,0],falling=[];
+  let aiming=false,climb=null,gun=team,lastEnemy=-1,lastMelee=false,scan=0,aimPoint=null;
+  const hp=[3,3,3,3],lastShot=[0,0,0],falling=[];
   // Stagger masonry joints, keeping each block independently movable on impact.
   const walls=[-1,1].map(sign=>{
    const bricks=[];
@@ -315,7 +519,7 @@ function advanceGuard(b,i,dt,gate){
     }
    }
   }
-  const colors=['#b0412b','#285e9a'].map((hex,i)=>k.material('tabard-'+i,{hex}));
+  const colors=teamColors.map((hex,i)=>k.material('tabard-'+i,{hex}));
   const guards=await k.model('siege-guard');
   const plate=k.own(new B.StandardMaterial('tempered-steel',k.scene));
   plate.diffuseColor=new B.Color3(.94,.94,.94);plate.specularColor=new B.Color3(.28,.29,.32);
@@ -353,7 +557,9 @@ function advanceGuard(b,i,dt,gate){
     drop.scaling.set(size,1,size*(.6+random()*.56));
    }
    stain.setEnabled(false);
-   return {n,route,joints,stain,shadow,x:route.x,z:route.z,phase:i,wait:0,fall:0,swing:0,lastSwing:0,hit:0};
+   const bow=i>=2?model('bow',n):null;
+   if(bow){bow.setEnabled(false);bow.position.set(-.23,1.29,.49);bow.rotation.y=Math.PI/2;}
+   return {n,route,bow,joints,stain,shadow,x:route.x,z:route.z,phase:i,wait:0,fall:0,swing:0,lastSwing:0,hit:0};
   });
   function animateGuard(b,i,state,dt){
    const {n,joints:j,stain}=b;
@@ -364,10 +570,21 @@ function advanceGuard(b,i,dt,gate){
    n.setEnabled(true);
    if(fresh){b.fall=0;b.lastSwing=0;b.swing=0;b.route=patrol(i);stain.setEnabled(false);}
    const guardsNow=state.guards||sentries.map(g=>g.route);
-   const fighting=!shared&&!died&&duel(b.route,i,dt,guardsNow,state.slots,state.down,j=>hurtBot(j,35));
-   if(!shared&&!died&&!fighting&&advanceGuard(b.route,i,dt,solo.hp[0]))solo.hp[0]=Math.max(0,solo.hp[0]-1);
-   const path=state.guards?.[i]||b.route;
-   if(path.swing!==b.lastSwing){b.lastSwing=path.swing;b.swing=.61;sound('strike');}
+   if(!shared){
+    solo.guards=guardsNow;
+    march(solo,i,dt,(j,arrow)=>hurtBot(j,arrow?25:35));
+   }
+   const path=guardsNow[i];
+   b.footY=path.y||0;n.position.y=b.footY;
+   b.archer=!!path.bow;
+   b.bow?.setEnabled(b.archer&&!died);j.Blade.setEnabled(!b.archer);j.Kite.setEnabled(!b.archer);
+   if(path.swing!==b.lastSwing){
+    b.lastSwing=path.swing;b.swing=.61;
+    const victim=guardsNow[path.enemy];
+    if(b.archer&&victim){
+     sound('bow');flight([b.x,1.4+b.footY,b.z],[victim.x,1+victim.y,victim.z],.26,.48,true,()=>{});
+    }else sound('strike');
+   }
    if(died){
     if(!b.fall){
      b.side=i%2?1:-1;
@@ -376,10 +593,10 @@ function advanceGuard(b,i,dt,gate){
     b.fall+=dt;
    }
    const dx=path.x-b.x,dz=path.z-b.z,d=Math.hypot(dx,dz);
-   const step=fresh||d>2?d:Math.min(d,dt*2.75);
+   const step=fresh||d>2?d:Math.min(d,dt*(i>=2&&path.leg?3.9:2.75));
    if(!died&&d>.0001){
     b.x+=dx*step/d;b.z+=dz*step/d;
-    n.position.set(b.x,0,b.z);
+    n.position.set(b.x,b.footY,b.z);
    }
    const moving=!died&&!fresh&&d>.001;
    if(moving)b.phase+=step*5.3;
@@ -417,6 +634,11 @@ function advanceGuard(b,i,dt,gate){
     j['Upper'+side].rotation.z=s*(.17+.71*roll);
     j['Fore'+side].rotation.x=-(s===1 ? .98:1.19)*(1-.8*roll)+.49*hit;
    }
+   if(b.archer&&!died){
+    j.UpperL.rotation.x=-1.34;j.ForeL.rotation.x=-.29;
+    j.UpperR.rotation.x=-.85;j.ForeR.rotation.x=-1.4+.45*hit;
+    b.bow.draw(hit);
+   }
    j.Blade.rotation.x=1.18+.92*hit-.39*roll;
    j.Blade.rotation.z=-.29-.51*roll;
    j.Kite.rotation.x=1.56-1.13*roll;
@@ -447,11 +669,12 @@ function advanceGuard(b,i,dt,gate){
    }
    health=value;flash=.32;
    if(value>0){pulse=0;sound('wound');note('−'+(event.arrow?25:35)+' HP');return;}
+   if(!shared)loseLife(solo,team*2);
    sound('death');dead=3;climb=null;aiming=false;drawTime=null;lower();aim(walker);
    walker.siegeAim=false;volley=0;warning=false;
   }
   function incoming(i,arrow){
-   if(dead||safe||!sentries[i].n.isEnabled()||match()?.down[i])return;
+   if(match()?.winner||dead||safe||!sentries[i].n.isEnabled()||match()?.down[i])return;
    if(shared){rp.siege('sentry',i,arrow?1:0);return;}
    takeContact({arrow,blocked:guard>0},Math.max(0,health-(arrow?25:35)));
   }
@@ -474,7 +697,9 @@ function advanceGuard(b,i,dt,gate){
    }
    if(dead){
     dead=Math.max(.01,dead-dt);
-    if(shared?state.health?.[me]>0:dead<=.01)respawn();
+    if(state.lives?.[me]!==0&&!state.winner&&(shared?state.health?.[me]>0:dead<=.01)){
+     if(!shared)solo.down[me]=false;respawn();
+    }
    }else if(health<=30){
     if((pulse-=dt)<=0){sound('heartbeat');pulse=1.25;}
    }
@@ -494,12 +719,12 @@ function advanceGuard(b,i,dt,gate){
    walkingLocation.siegeDown=!!dead;
    const players=fighters(state);
    sentries.forEach((b,i)=>{
-    if(!shared&&b.wait>0&&(b.wait-=dt)<=1e-8){solo.down[i]=false;solo.health[i]=100;}
+    if(!shared&&!state.winner&&b.wait>0&&(b.wait-=dt)<=1e-8){solo.down[i]=false;solo.health[i]=100;}
     animateGuard(b,i,state,Math.min(.15,dt));
     const peer=players[i],badge=badges[i];
     badge.setEnabled(!!state.slots[i]&&!!peer&&i!==me);
     if(badge.isEnabled())badge.position.set(peer.x,2.28+(peer.footY||0),peer.z);
-    if(!state.slots[i]&&!state.down[i]&&(i>>1)!==team&&Math.hypot(w.x-b.x,w.z-b.z)<2.3)b.n.rotation.y=Math.atan2(w.x-b.x,w.z-b.z);
+    if(!state.slots[i]&&!state.down[i]&&(i>>1)!==team&&Math.hypot(w.x-b.x,w.z-b.z,w.y-1.5-b.footY)<2.3)b.n.rotation.y=Math.atan2(w.x-b.x,w.z-b.z);
    });
   }
   const badges=sentries.map((_,i)=>round(root,[.23,.25,0],[0,0,0],colors[i>>1],[Math.PI,0,0]));
@@ -507,14 +732,21 @@ function advanceGuard(b,i,dt,gate){
    const d=j===18 ? .32:.104,m=round(root,[d,d,d],[0,0,0],brass);
    m.setEnabled(false);return m;
   });
+  const ammo=i=>match()?.ammo?.[i]??(shared?0:3);
+  function labelGuns(){
+   for(const i of attack?[0,2]:[1]){
+    const prompt=walkingLocation.interactions.find(p=>p.id===(i===2?'vr-castle-catapult-west':'vr-castle-catapult'));
+    if(prompt)prompt.label=ammo(i)?((aiming&&gun===i?'FIRE':'AIM')+' CATAPULT · '+ammo(i)+'/3'):'CATAPULT EMPTY · 0/3';
+   }
+  }
   function aim(w){
-   const [x,z]=battery[side],t=target();
-   if(Math.hypot(w.x-x,w.z-z)>3.6||Math.cos(w.yaw)*(attack?1:-1)<.45)aiming=false;
-   const prompt=walkingLocation.interactions.find(i=>i.id==='vr-castle-catapult');
-   if(prompt)prompt.label=aiming?'FIRE CATAPULT':'AIM CATAPULT';
+   const side=guns[gun];
+   const [x,z]=battery[side];
+   if(Math.hypot(w.x-x,w.z-z)>3.5||!ammo(gun)||Math.cos(w.yaw)*(attack?1:-1)<(gun===2 ? .3:.45))aiming=false;
+   labelGuns();
    for(const d of dots)d.setEnabled(aiming);
    if(!aiming)return;
-   const dx=Math.sin(w.yaw)*Math.abs(t[2]-z)/Math.max(.5,Math.abs(Math.cos(w.yaw)));
+   const dx=Math.sin(w.yaw)*Math.abs((attack?-5.56:-18.5)-z)/Math.abs(Math.cos(w.yaw));
    const tx=Math.max(-15,Math.min(15,x+dx)),ty=Math.max(.12,Math.min(7,1.6+(.18-w.pitch)*10));
    aimPoint=[tx,ty,attack?-5.56:-18.5];
    arms[side].parent.rotation.y=Math.atan2(tx-x,aimPoint[2]-z);
@@ -525,12 +757,12 @@ function advanceGuard(b,i,dt,gate){
   }
   function launch(which,x,y){
    sound('launch');
-   const name=which?'defend':'attack',[ax,az]=battery[name],z=which?-18.5:-5.56;
+   const name=guns[which],[ax,az]=battery[name],z=which===1?-18.5:-5.56;
    arms[name].parent.rotation.y=Math.atan2(x-ax,z-az);
    flight([ax,1.65,az],[x,y,z],5,1.25,false,()=>{
     sound('rubble');
     if(shared)return;
-    const hit=impact(which,x,y);
+    const hit=impact(which===1?1:0,x,y);
     if(hit>=0&&solo.hp[hit])solo.hp[hit]--;
    });
    flights.at(-1).arm=arms[name];
@@ -550,13 +782,36 @@ function advanceGuard(b,i,dt,gate){
    const count=j=>a?.slots.slice(j,j+2).filter(Boolean).length||0;
    const hit=aimPoint?impact(team,...aimPoint):-1;
    if(flash>0){g.fillStyle='rgba(195,23,9,'+flash*.5+')';g.fillRect(0,0,w,h);}
-   const text=dead?'Defeated · Respawning in '+Math.ceil(dead):feedbackTime?feedback:drawTime!==null?'Draw '+Math.round(drawTime/1.15*100)+'%   ·   Release to shoot':aiming?'AIM · '+(['Gate','Camp','Left wall','Right wall'][hit]||'Miss')+'   ·   Fire to launch   ·   Guard to cancel':
+   const me=a?.slots.indexOf(shared?rp.me:'you');
+   const out=a?.lives?.[me]===0;
+   const result=a?.winner&&(a.winner==='attack'?'Attackers win':'Defenders win')+(a.chest?' · Treasure claimed':' · Team eliminated');
+   const text=result?result+' · Backspace to exit':out?'Out of lives · Watching the battle':dead?'Defeated · Respawning in '+Math.ceil(dead):feedbackTime?feedback:drawTime!==null?'Draw '+Math.round(drawTime/1.15*100)+'%   ·   Release to shoot':aiming?ammo(gun)+'/3 · '+(['Gate','Camp','Left wall','Right wall'][hit]||'Miss')+' · Fire to launch · Guard to cancel':
     climb?'Climbing siege tower':('Attack '+count(0)+'/2   ·   Defend '+count(2)+'/2   ·   Vacancies filled by NPCs');
    g.fillStyle='#091018dd';g.fillRect(w/2-220,h-129,440,29);g.fillStyle='#ffe2a6';g.fillText(text,w/2,h-109);g.restore();
 
+   if(a?.lives){
+    g.save();g.textAlign='left';g.font='bold 14px monospace';
+    g.shadowColor='#000';g.shadowBlur=3;g.shadowOffsetY=1;
+    for(const start of [0,2]){
+     const top=132+start*40;
+     g.fillStyle=start?'#94ceff':'#ffab86';
+     g.fillText((start?'DEFENDERS':'ATTACKERS')+'   '+(a.lives[start]+a.lives[start+1])+'/6',30,top+20);
+     for(let i=start;i<start+2;i++){
+      const id=a.slots[i],name=i===me?'YOU':id?rp?.peers?.find(p=>p.id===id)?.name||'Player '+(i+1):'NPC 0'+(i+1);
+      g.fillStyle=!a.lives[i]?'#9a9fa6':i===me?'#ffe09b':'#f3f6ff';
+      const row=top+42+(i-start)*21;
+      g.fillText(name.slice(0,14)+' : '+a.lives[i]+'/3',30,row,167);
+      const life=i===me?health:a.health[i];
+      g.fillStyle=life<=30?'#ff9386':'#bfe9ef';
+      g.textAlign='right';g.fillText(life+' HP',265,row);g.textAlign='left';
+     }
+    }
+    g.restore();
+   }
+   if(result||out)return;
    g.save();g.translate(0,-84);g.font='14px sans-serif';g.fillStyle='rgba(12,16,20,.82)';g.fillRect(16,h-99,Math.min(382,w-32),54);
    g.fillStyle='#f0e4c9';g.fillText((attack?'Attacker':'Defender')+'   ·   '+([equipped,offhand&&'shield'].filter(Boolean).join(' + ')||'Press E at your equipment rack')+(equipped==='bow'?'   ·   '+arrows+' arrows':''),27,h-77);
-   const objective=attack?(gateHP?'Gate integrity '+gateHP+'/3':'Gate breached'):(campHP?'Camp standard '+campHP+'/3':'Field standard captured');
+   const objective=attack?'Open the rear chest':'Protect the rear chest';
    g.fillText(guard?'Guard raised':warning?(lastMelee?'Incoming sword · guard or move':'Incoming arrow · guard or move'):objective+(equipped==='bow'?'   ·   Hold LMB to draw':'')+(equipped==='sword'?'   ·   LMB swing':'')+(offhand?(guardReady?'   ·   Guard '+guardReady.toFixed(1)+'s':'   ·   RMB guard'):''),27,h-56);g.restore();
   }
   const active=()=>typeof walkingLocation!=='undefined'&&walkingLocation?.id==='vr-suite'&&typeof walker!=='undefined'&&walker;
@@ -573,6 +828,10 @@ function advanceGuard(b,i,dt,gate){
    if(equipped==='sword')offhand=model('shield',held);
    if(equipped==='ram')ramStand.setEnabled(false);
    if(equipped==='bow')arrows=8;
+   if(!attack){
+    if(shared)rp.siege('bow',equipped==='bow'?1:0);
+    else solo.bows[team*2]=equipped==='bow';
+   }
    for(const [name,item] of rackItems){
     if(name==='arrows')continue;
     const taken=name==='shield'?!!offhand:equipped===name;
@@ -584,13 +843,13 @@ function advanceGuard(b,i,dt,gate){
   }
   function block(){
    if(aiming){aiming=false;aim(walker);return;}
-   if(!offhand||!active()||dead||guardReady)return;
+   if(!offhand||!active()||match()?.winner||dead||guardReady)return;
    if(shared)rp.siege('guard');
    guard=1.8;guardReady=3;say('Shield raised.');
   }
   function hurtBot(i,damage){
    const remaining=solo.health[i]=Math.max(0,solo.health[i]-damage);
-   if(!remaining){solo.down[i]=true;sentries[i].wait=8;}
+   if(!remaining&&!solo.down[i]){loseLife(solo,i);sentries[i].wait=solo.lives[i]?8:0;}
    return remaining;
   }
   function damage(power){
@@ -602,7 +861,7 @@ function advanceGuard(b,i,dt,gate){
    if(!arrow){m.parent=root;m.material=stone;m.position.set(...from);m.isPickable=false;}
    m.rotation.y=Math.atan2(to[0]-from[0],to[2]-from[2]);flights.push({m,from,to,arc,duration,time:0,finish});
   }
-  const target=()=>attack?[0,1.6,-5.7]:[5.4,1.7,-18.5];
+  const target=()=>attack?[0,1.6,-5.56]:[5.4,1.7,-18.5];
   function release(shoot){
    if(drawTime===null)return;
    const strength=Math.min(1,drawTime/1.15);
@@ -610,13 +869,13 @@ function advanceGuard(b,i,dt,gate){
    if(shoot&&equipped==='bow'&&!aiming&&!climb)fire(strength);
   }
   function fire(strength){
-   const w=active();if(!w||dead||cooldown>0||climb)return;
+   const w=active();if(!w||dead||match()?.winner||cooldown>0||climb)return;
    if(aiming){
     aim(w);if(!aiming)return;
-    if(reload>0){say('Reloading catapult.');return;}
+    if(reload[gun]>0){say('Reloading catapult.');return;}
     const [x,y]=aimPoint;
-    if(shared)rp.siege('launch',x,y);else launch(team,x,y);
-    reload=4.5;aiming=false;aim(w);return;
+    if(shared)rp.siege('launch',x,y);else{solo.ammo[gun]--;launch(gun,x,y);}
+    reload[gun]=4.5;aiming=false;aim(w);return;
    }
    if(!equipped)return block();
    const bow=equipped==='bow';
@@ -627,50 +886,67 @@ function advanceGuard(b,i,dt,gate){
    cooldown=.45;bonus=.28;
    lower();sound(bow?'bow':'swing');
    if(bow)arrows--;
-   const speed=bow?11+strength*39:1;let seconds=0;
+   let seconds=0,cover;
    const dir=[Math.sin(w.yaw)*Math.cos(w.pitch),-Math.sin(w.pitch),Math.cos(w.yaw)*Math.cos(w.pitch)],t=target();
    // Resolve against simulation props only. Stop the trace at intervening castle walls and rocks.
    const targets=match()?fighters(match()):[];
-   let victim=-1,hit=false,end=[w.x,w.y,w.z];const range=bow?54:equipped==='ram'?3:2.6;
-   for(let d=.25;d<=range;d+=.25){seconds=d/speed;end=[w.x+dir[0]*d,w.y+dir[1]*d-(bow?4.905*seconds*seconds:0),w.z+dir[2]*d];
+   let victim=-1,hit=false,end=[w.x,w.y,w.z];const range=equipped==='ram'?3:2.6;
+   if(bow){
+    ({victim,end,seconds,hit,cover}=traceArrow(w,strength,team,targets,walkingLocation.solids,towerHit,hp[1]>0));
+   }else for(let d=.25;d<=range;d+=.25){end=[w.x+dir[0]*d,w.y+dir[1]*d,w.z+dir[2]*d];
     victim=targets.findIndex((p,i)=>p&&(i>>1)!==team&&Math.hypot(end[0]-p.x,end[2]-p.z)<.43&&end[1]>=(p.footY||0)&&end[1]<(p.footY||0)+2);
     if(victim>=0)break;
     if(Math.hypot(end[0]-t[0],end[2]-t[2])<1.2&&Math.abs(end[1]-t[1])<1.35){hit=true;break;}
     if(end[1]<0||walkingLocation.solids.some(s=>!s.open&&Math.abs(end[0]-s.position[0])<s.size[0]/2&&Math.abs(end[2]-s.position[2])<s.size[2]/2&&Math.abs(end[1]-s.position[1])<s.size[1]/2))break;
    }
    const resolve=()=>{
-    if(dead)return;
+    if(match()?.winner||dead)return;
     if(victim>=0){
      if(shared)rp.siege('hit',victim,bow?1:0);
      else if(!solo.down[victim]){
       const remaining=hurtBot(victim,bow?25:35);
       sound('strike');note(remaining?'Hit · '+remaining+' HP left':'Enemy defeated');
      }
-    }else if(hit){sound('strike');damage(bow?0:equipped==='ram'?2:1);}
+    }else if(hit){sound('strike');damage(bow?0:equipped==='ram'?2:1);if(bow)note(attack?'Arrow hit the gate':'Arrow hit the standard');}
+    else if(bow)note(cover==='tower'?'Arrow struck the siege tower':cover?'Arrow stopped by cover':'Arrow missed');
    };
    if(bow)flight([w.x,w.y,w.z],end,9.81*seconds*seconds/8,seconds,true,resolve);else resolve();
   }
   function interact(id){
    if(!id.startsWith('castle-'))return false;
-   if(climb||dead)return true;
+   if(climb||dead||match()?.winner)return true;
    drawTime=null;
    const tool=id.slice(7);
+   if(tool==='treasure'){
+    if(attack&&!walker.rampart&&walker.y<2.25&&Math.hypot(walker.x-treasure[0],walker.z-treasure[1])<=1.95){
+     if(shared)rp.siege('chest');
+     else{solo.chest=true;solo.winner='attack';}
+    }
+    return true;
+   }
    if(tool==='arrows'){if(equipped!=='bow')equip('bow');arrows=8;say('Quiver refilled · 8 arrows.');}
    else if(tool==='ram'&&equipped==='ram'){ramStand.position.set(walker.x,.65,walker.z);ramStand.setEnabled(true);hand.dispose();hand=null;equipped='';say('Ram set down.');}
    else if(['sword','shield','bow','ram'].includes(tool))equip(tool);
-   else if(tool==='catapult'){
-    if(aiming)fire();
+   else if(tool==='catapult'||(attack&&tool==='catapult-west')){
+    const selected=tool==='catapult-west'?2:team;
+    if(!ammo(selected)){say('This catapult is out of ammunition.');return true;}
+    if(aiming&&selected===gun)fire();
     else{
-     const [x,z]=battery[side],t=target();
+     gun=selected;
+     const [x,z]=battery[guns[gun]],t=target();
      walker.yaw=Math.atan2(t[0]-x,t[2]-z);walker.pitch=.18;
      aiming=true;aim(walker);say('Look to aim. Fire to launch. Guard to cancel.');
     }
    }else if(tool.startsWith('tower-')&&!climb){
     const i=Number(tool.slice(-1)),e=engines[i];
     if(e.position.z>=-6.651){
+     if(!shared)solo.lead=i;
      climb={x:e.position.x,time:0};walker.yaw=0;walker.pitch=.23;
     }else{
-     if(shared)rp.siege('push',i);else solo.towers[i]=Math.min(-6.65,e.position.z+2.8);
+     if(shared)rp.siege('push',i);else{
+      solo.lead=i;sentries[i].route.yieldPush=4;
+      solo.towers[i]=Math.min(-6.65,solo.towers[i]+2.8);
+     }
      say('Pushing the tower toward the wall.');
     }
    }
@@ -684,13 +960,22 @@ function advanceGuard(b,i,dt,gate){
    lastFrame=now;
    const w=active();if(!w||mode!=='walking')return;
    const state=match();if(!state)return;
+   if(state.winner){
+    walkingLocation.siegeDown=true;w.siegeAim=false;
+    for(const point of walkingLocation.interactions)if(point.id.startsWith('vr-castle-'))point.hidden=true;
+    if(state.chest)lid.rotation.x=Math.min(1.82,lid.rotation.x+dt*3);
+    return;
+   }
    syncDamage(state);debris(dt);updateSlots(state,w,elapsed);
-   reload=Math.max(0,reload-elapsed);if(aiming)aim(w);
+   for(let i=0;i<3;i++)reload[i]=Math.max(0,reload[i]-elapsed);
+   if(aiming)aim(w);else labelGuns();
    w.siegeAim=aiming;
    if(aiming)w.y=attack?4.7:6;
    if(climb)ascend(w,dt);
    for(let i=0;i<2;i++){
     travel[i]=Math.max(0,state.towers[i]-engines[i].position.z);
+   }
+   for(let i=0;i<3;i++){
     const shot=state.shots[i];
     if(shot&&shot.id!==lastShot[i]){lastShot[i]=shot.id;launch(i,shot.x,shot.y);}
    }
@@ -725,7 +1010,7 @@ function advanceGuard(b,i,dt,gate){
    const visible=b=>{
     const dx=w.x-b.x,dz=w.z-b.z,steps=Math.ceil(Math.hypot(dx,dz)*8);
     for(let j=1;j<steps;j++){
-     const f=j/steps,x=b.x+dx*f,y=1.5+(w.y-1.5)*f,z=b.z+dz*f;
+     const f=j/steps,x=b.x+dx*f,y=1.5+b.footY+(w.y-1.5-b.footY)*f,z=b.z+dz*f;
      if(walkingLocation.solids.some(s=>!s.open&&Math.abs(x-s.position[0])<s.size[0]/2&&Math.abs(z-s.position[2])<s.size[2]/2&&Math.abs(y-s.position[1])<s.size[1]/2))return false;
     }
     return true;
@@ -733,9 +1018,9 @@ function advanceGuard(b,i,dt,gate){
    // Trace cover at 10 Hz and again at contact instead of marching rays every frame.
    scan-=dt;
    let nearest=22,enemy=-1;
-   if(!dead&&!safe&&!climb&&!aiming&&equipped&&gateHP&&campHP)for(let i=0;i<4;i++){
-    const b=sentries[i],distance=Math.hypot(w.x-b.x,w.z-b.z,w.y-1.5);
-    if((i>>1)!==team&&!state.down[i]&&b.n.isEnabled()&&distance<nearest&&(scan<=0?visible(b):i===lastEnemy)){enemy=i;nearest=distance;}
+   if(!state.winner&&!dead&&!safe&&!climb&&!aiming&&(equipped||attack&&w.rampart))for(let i=0;i<4;i++){
+    const b=sentries[i],distance=Math.hypot(w.x-b.x,w.z-b.z,w.y-1.5-b.footY);
+    if((i>>1)!==team&&!state.down[i]&&b.n.isEnabled()&&(distance<2.25||b.archer)&&distance<nearest&&(scan<=0?visible(b):i===lastEnemy)){enemy=i;nearest=distance;}
    }
    if(scan<=0)scan=.1;
    if(enemy<0){lastEnemy=-1;volley=0;warning=false;return;}
@@ -750,13 +1035,17 @@ function advanceGuard(b,i,dt,gate){
     if(melee){if(visible(sentries[enemy]))incoming(enemy,false);}
     else{
      const b=sentries[enemy],{x,y,z}=w;
-     flight([b.x,1.5,b.z],[x,y,z],.18,.55,true,()=>{
+     flight([b.x,1.5+b.footY,b.z],[x,y,z],.18,.55,true,()=>{
       if(!climb&&Math.hypot(w.x-x,w.z-z,w.y-y)<1.3&&visible(b))incoming(enemy,true);
      });
     }
    }
   }
-  return {get healthLabel(){return 'SIEGE HP '+health+(safe?' · PROTECTED':'');},tick,interact,fire,release,block,overlay,drawBow(){if(equipped==='bow'&&!aiming)fire();}};
+  return {
+   openingMessage:attack
+    ? 'ATTACK · Open the treasure chest at the back of the castle to win.'
+    : 'DEFEND · Protect the treasure chest at the back of the castle. If attackers open it, they win.',
+   get healthLabel(){return 'SIEGE HP '+health+(safe?' · PROTECTED':'');},tick,interact,fire,release,block,overlay,drawBow(){if(equipped==='bow'&&!aiming)fire();}};
  }
- const api={duel,patrol,advanceGuard,spawn,start,layout,build,rocks,impact};globalThis.VoidVRCastle=api;if(typeof module==='object')module.exports=api;
+ const api={teamColors,rockCover,towerSegment,traceArrow,march,loseLife,duel,patrol,advanceGuard,spawn,start,layout,build,rocks,impact};globalThis.VoidVRCastle=api;if(typeof module==='object')module.exports=api;
 })();

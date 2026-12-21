@@ -6,11 +6,11 @@ The supplied AnimationsMF.zip has 40 GLBs and 20 exact, case-sensitive pairs. Ea
 
 All files have one animation. I evaluated parent transforms and sampled joint positions at 101 normalized phases per track. The last column records the pose geometry that informed selection. The seam is the largest sampled joint displacement from the last to the first frame across the two performers, rounded to centimetres at 31 cm upper-arm scale. Zero means under half a centimetre. A small position seam does not guarantee a continuous velocity. The player blends the last 160 ms or less into the start. Track counts refer to animated channels, not bone counts.
 
-The source uses root.x and stretch joints. The existing camera operator and actors use Set_ joints. The development animation lab has a Mara fighting idle and slow clap on VR_Humanoid_v1. Neither that rig nor the seated classroom rig is a direct binding for these pairs. The original studio actors keep the existing gestures, blocking and facial animation. During paired motion two stylized adult doubles follow the 18 sampled joints per role at 30 samples per second on one phase clock. The director continues operating the monitor and camera independently.
+The source uses root.x and stretch joints. The existing camera operator and actors use Set_ joints. The development animation lab has a Mara fighting idle and slow clap on VR_Humanoid_v1. Neither that rig nor the seated classroom rig is a direct binding for these pairs. The four installed scenes drive the original Set_ rigs. A shared clock samples both tracks at 30 Hz. Each rig converts the targets to its own bind space and solves the limbs while retaining bone lengths. The camera operator remains independent. User-imported files use the separate stage doubles.
 
 ## Selected for directed takes
 
-The scene names are new interpretations of the blocking. Each performer has a separate lane on the set, with a fixed floor offset and fit for the entire clip. The original channels are not edited.
+The scene names are new interpretations of the blocking. Both performers share one coordinate transform, scale and floor offset throughout a clip. Double agents uses the floor in front of the bed. The other three use the mattress. The original channels are not edited.
 
 | Stem | Scene | M / F seconds | Seam cm | Observed blocking |
 |---|---|---:|---:|---|
@@ -44,6 +44,10 @@ All pairs decode. These are suitability and contact limitations. No action was i
 
 All files have 21 animated channels except RodeoF.glb. The optional local ZIP picker remains available separately. Local imports have not been curated by the installed-library filter.
 
-## Verification
+## Current verification
+
+Chrome with local scripts exercised the entrance, F prompt, four directed takes in Watch and M modes, camera feed and return to normal activities. The private archive test checks relative joint distances on every sampled frame before retargeting. The rigs have different proportions, so end contacts may vary.
+
+## Earlier verification
 
 Local Chrome exercised all four directed scenes in both roles with accelerated dialogue. Both performers changed joint positions in every scene. The feed was active for all four. The test checked return to normal activities, set interruption, a break, retake, a changed cast and a second visit. A separate run confirmed new director audio. The 1.45-second sampling windows measured roughly 6 ms between browser animation callbacks, which is not a headset frame-time benchmark. The suite also exercised isolated game instances, the studio controller adapter and a simulated WebXR runtime. Physical headset comfort, exhaustive visual inspection of every frame and concurrent signed-in multiplayer playback remain unverified.
