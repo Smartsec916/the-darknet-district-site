@@ -210,7 +210,7 @@ test('staged destination frame prevents reentry and stops on rejected work',asyn
 test('mounted scheduler polls admission only with a waiting staged pump and drives it after actor frames',()=>{
  const a=source.indexOf('  function tick(dt){if(disposed)return;'),b=source.indexOf('  const ownedDriver=',a);
  const tick=source.slice(a,b);
- assert.ok(tick.includes('discardVisibleArrivals(true);sync();cleanupGateSources();if(stagedGateMayAcquire())tryAcquireGateDeparture();'));
+ assert.ok(tick.includes('discardVisibleArrivals(true);sync();cleanupGateSources();const pump=stagedGateDestination;if(stagedGateMayAcquire(pump))tryAcquireGateDeparture(()=>stagedGateMayAcquire(pump));'));
  assert.ok(tick.indexOf('step(p,dt,cam)')<tick.indexOf('advanceStagedGateDestination(dt,clock)'));
 });
 
@@ -410,4 +410,11 @@ test('late grant revocation or substitution during controller or ground prevents
 test('late grant revocation during ground preserves a pending exact settlement',()=>{
  const f=fixture({lateGeneration:7,realCoordinator:true});f.groundHook(()=>{f.setPending(true);f.setGrant(null);});
  assert.equal(f.advance(),false);assert.equal(f.calls(),1);assert.equal(f.cancels(),0);assert.equal(f.n.position.x,4);assert.equal(f.reclaim(),null);
+});
+
+test('stale waiting-pump admission cannot use a replacement pump after explicit rearm',()=>{
+ const f=stagedDestinationFixture(source);assert.ok(f.stage({}));const original=f.transfer;
+ assert.equal(f.ready(original),true);f.phase('retained');f.retained(f.owner);
+ const next=f.stage({});assert.ok(next);assert.notEqual(next,original);
+ assert.equal(f.ready(original),false);assert.equal(f.ready(next),true);
 });

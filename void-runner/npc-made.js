@@ -924,7 +924,7 @@
      if(has(c.model)){away.delete(id);arrive(id,c,P);}else ask(c.model);}}
    if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going&&!sourceSuppressed(id)&&!gatePinned(p);if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
    nameCards();}
-  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{ownedDriver?.reconcileAbandonedClaim?.();ownedDriver?.stepSettlement?.();discardVisibleArrivals(true);sync();cleanupGateSources();if(stagedGateMayAcquire())tryAcquireGateDeparture();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}advanceStagedGateDestination(dt,clock);}
+  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{ownedDriver?.reconcileAbandonedClaim?.();ownedDriver?.stepSettlement?.();discardVisibleArrivals(true);sync();cleanupGateSources();const pump=stagedGateDestination;if(stagedGateMayAcquire(pump))tryAcquireGateDeparture(()=>stagedGateMayAcquire(pump));}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}advanceStagedGateDestination(dt,clock);}
   // Explicitly injected ledger enables construction. Automatic acquisition also
   // requires a trusted caller's explicit positive mount generation.
   const ownedDriver=sourceOwnership===null&&sourceLedger&&where.scene==='street'
@@ -955,9 +955,9 @@
   }
   // Explicit initial ownership admission only; never replace a ledger row or
   // infer a generation. The trusted caller still owns mount lifecycle.
-  function registerGateSource(id,generation){
+  function registerGateSource(id,generation,admissionCurrent=()=>true){
    try{
-    if(!ownedDriver||!Number.isSafeInteger(generation)||generation<1||
+    if(!ownedDriver||!Number.isSafeInteger(generation)||generation<1||admissionCurrent()!==true||
        gateSourcePolicy()!==ownedDriver)return null;
     const candidate=gateDepartureCandidate(id),g=root.VoidBabylon?.district?.gates;
     if(!candidate||!g||candidate.from!==where.quarter||
@@ -969,7 +969,7 @@
      o.identity===candidate.identity&&o.controller===g;
     const existing=sourceLedger.read(mountedAccount,id);
     if(candidate.sourcePolicyCurrent()!==true||gateSourcePolicy()!==ownedDriver||
-       root.VoidBabylon?.district?.gates!==g)return null;
+       root.VoidBabylon?.district?.gates!==g||admissionCurrent()!==true)return null;
     const admitted=existing?(matches(existing)&&sourceLedger.read(mountedAccount,id)===existing?existing:null):
      sourceLedger.register({account:mountedAccount,actor:id,session:mountedSession,
       generation,leg:0,quarter:where.quarter,identity:candidate.identity,controller:g});
@@ -977,7 +977,7 @@
     return admitted;
    }catch{return null;}
   }
-  function claimGateDeparture(id,expectedOwner,expectedMountGeneration){
+  function claimGateDeparture(id,expectedOwner,expectedMountGeneration,admissionCurrent=null){
    try{
     if(!ownedDriver||gateSourcePolicy()!==ownedDriver)return null;
     const candidate=gateDepartureCandidate(id),owner=sourceLedger.read(mountedAccount,id),g=root.VoidBabylon?.district?.gates;
@@ -987,14 +987,33 @@
        owner.identity!==candidate.identity||owner.controller!==g||owner.session!==mountedSession||
        owner.account!==mountedAccount||owner.quarter!==where.quarter||gateSourcePolicy()!==ownedDriver)return null;
     if(expectedMountGeneration!==undefined&&candidate.sourcePolicyCurrent()!==true)return null;
-    return ownedDriver.claim(owner,candidate);
+    if(admissionCurrent===null)return ownedDriver.claim(owner,candidate);
+    // During admission, preserve the exact waiting pump even inside coordinator
+    // callbacks. Once admitted, the ordinary itinerary policy owns movement.
+    let admitted=false,denied=false;
+    const authorized=()=>{
+     if(denied)return false;
+     if(admitted)return true;
+     try{if(admissionCurrent()===true)return true;}catch{}
+     denied=true;return false;
+    };
+    if(!authorized())return null;
+    const guarded=Object.freeze({...candidate,sourcePolicyCurrent:()=>authorized()&&candidate.sourcePolicyCurrent()===true&&authorized()});
+    const token=ownedDriver.claim(owner,guarded);
+    if(!token)return null;
+    if(!authorized()){
+     // Release only the exact claim; a refused cancellation preserves settlement.
+     try{ownedDriver.cancel?.(token);}catch{}
+     return null;
+    }
+    admitted=true;return token;
    }catch{return null;}
   }
   // Opt-in acquisition is bounded to one successful claim per scheduler poll.
   // Never infer a generation, replace an owner, or bypass live departure policy.
   let acquiringGateDeparture=false;
-  function tryAcquireGateDeparture(){
-   if(acquiringGateDeparture||!ownedDriver)return null;
+  function tryAcquireGateDeparture(admissionCurrent){
+   if(acquiringGateDeparture||!ownedDriver||typeof admissionCurrent!=='function')return null;
    acquiringGateDeparture=true;
    try{
     // Capture the exact late grant for this poll; a replacement is not permission.
@@ -1004,7 +1023,8 @@
     const generation=early?sourceGeneration:read?.();
     if(!Number.isSafeInteger(generation)||generation<1)return null;
     const grantCurrent=()=>early||read()===generation;
-    const available=()=>grantCurrent()&&gateSourcePolicy()===ownedDriver&&ownedDriver.canAcquire()===true&&grantCurrent();
+    const authorized=()=>grantCurrent()&&admissionCurrent()===true&&grantCurrent();
+    const available=()=>authorized()&&gateSourcePolicy()===ownedDriver&&ownedDriver.canAcquire()===true&&authorized();
     if(!available())return null;
     for(const id of people.keys()){
      if(!available())return null;
@@ -1014,9 +1034,9 @@
      const owner=arrival?
       (arrival.person===people.get(id)&&Number.isSafeInteger(rebound?.leg)&&rebound.leg>0&&
        sourceLedger.read(mountedAccount,id)===rebound?rebound:null):
-      registerGateSource(id,generation);
+      registerGateSource(id,generation,authorized);
      if(!owner||!available())continue;
-     const token=claimGateDeparture(id,owner,early?undefined:generation);
+     const token=claimGateDeparture(id,owner,early?undefined:generation,authorized);
      if(token)return token;
     }
     return null;
@@ -1106,11 +1126,11 @@
    return !!pump&&!disposed&&!stagedGateStopRequested&&pump===stagedGateDestination&&
     root.VoidNpcDestination===stagedGateApi&&gateSourcePolicy()===ownedDriver;
   }
-  function stagedGateMayAcquire(){
+  function stagedGateMayAcquire(pump=stagedGateDestination){
    try{
-    const pump=stagedGateDestination;
-    return stagedGateOptedIn()&&!stagedGateFrameBusy&&stagedGateCurrent(pump)&&
-     pump.status()==='waiting'&&stagedGateCurrent(pump)&&stagedGateOptedIn();
+    return !stagedGateFrameBusy&&stagedGateCurrent(pump)&&stagedGateOptedIn()&&
+     pump.status()==='waiting'&&stagedGateCurrent(pump)&&stagedGateOptedIn()&&
+     stagedGateCurrent(pump)&&!stagedGateFrameBusy&&pump===stagedGateDestination;
    }catch{return false;}
   }
   function stopStagedGateFrame(pump){
