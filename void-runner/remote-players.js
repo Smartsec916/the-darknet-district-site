@@ -70,7 +70,7 @@
     x / z: a player down there reports x + UNDER_SHIFT (the hub's rooms accept +-3000 m), so everyone can tell the two levels apart and draws only the people on their own level. */
  const UNDER_SHIFT=2000,underNow=()=>{try{return typeof walkingLocation!=='undefined'&&walkingLocation?.area==='street'&&walkingLocation.quarter==='underground';}catch{return false;}};
  const reported=()=>{if(skSession)return skBridge?.pos?.()||null;if(typeof walker==='undefined'||!walker)return null;   // in a lobby or a match the bridge answers (nothing while the lobby screen is up); on the main menu there is no position
-  if(mode==='pod-waking'){try{const e=root.VoidDistrictArea.podExit(root.VoidNeoChinatown,state.story.flags.activePod||1);return [e.spawn[0],e.spawn[2],e.yaw];}catch{}}return [walker.x+(underNow()?UNDER_SHIFT:0),walker.z,walker.yaw,walker.y-(walker.eye||1.68),walker.crouched];};
+  if(mode==='pod-waking'){try{const e=root.VoidDistrictArea.podExit(root.VoidNeoChinatown,state.story.flags.activePod||1);return [e.spawn[0],e.spawn[2],e.yaw];}catch{}}return [walker.x+(underNow()?UNDER_SHIFT:0),walker.z,walker.yaw,walker.siegeAim?0:walker.y-(walker.eye||1.68),walker.crouched];};
  // Older peers and private pod occupants have no public height. Sample the ground under their avatar.
  const peerY=p=>skSession?0:p.footY??(walkingLocation?.walkFloor?.(p.x,p.z)||0);
  // ---- Shared VR sessions (the hub's rules are in tools/district-hub/protocol.cjs; the menu is in vr-core.js) ----
@@ -149,8 +149,8 @@
   if(m.t==='error'&&m.reason==='unknown room'){refusedRoom=joinedRoom;return;}   // this hub does not carry this place: it is played alone, and other places still connect
   if(m.t==='voice-token'||m.t==='voice-refused'){const w=voiceWaiting;voiceWaiting=null;if(w){clearTimeout(w.timer);m.t==='voice-token'&&/^wss:\/\//.test(String(m.url))?w.resolve({url:m.url,token:m.token,room:m.room,identity:m.identity,expires:m.expires}):w.reject(new Error(m.reason||'Voice is not available.'));}return;}
   if(m.t==='welcome'){serverClock={local:performance.now(),server:Number.isFinite(m.serverTime)?m.serverTime:Date.now()};renewFor=null;diag.joins++;emitChat({t:'chat-status',on:true});if(diag.joins>1)diag.reconnects++;selfId=String(m.you||'');clearPeers();retry=0;status='in';clearTimeout(wakeTimer);features={crouch:!!m.features?.crouch,footHeight:!!m.features?.footHeight,teaRoom:!!m.features?.teaRoom,npcDialogue:!!m.features?.npcDialogue,trade:!!m.features?.trade,tradeSimulated:!!m.features?.tradeSimulated,chat:!!m.features?.chat,voice:!!m.features?.voice,dev:!!m.features?.dev,skirmish:!!m.features?.skirmish};devSent='';hubVr=!!m.features?.vr;loadIgnored();for(const [id,mode] of ignored)if(ws?.readyState===1)ws.send(JSON.stringify({t:'ignore',id,on:true}));for(const v of m.peers)upsert(v);emitChat({t:'chat-status',on:features.chat});vrSession=null;skSession=null;skEmit({t:'sk-online'});
-   if(vrWant&&vrActive()&&ws?.readyState===1)ws.send(JSON.stringify({t:'vr-join',id:vrWant.id}));}   // reconnected during a simulation (or while it loads): go back into the same session
-  else if(m.t==='vr-room'){clearPeers();vrSession=m.session||null;vrWant=vrSession?{id:vrSession.id,exp:vrSession.exp,opts:vrSession.opts,private:vrSession.private}:null;for(const v of m.peers||[])upsert(v);vrSettle(true,vrSession);}
+   if(vrWant&&vrActive()&&ws?.readyState===1)ws.send(JSON.stringify({t:'vr-join',id:vrWant.id,...(vrWant.side?{side:vrWant.side}:{})}));}   // reconnected during a simulation (or while it loads): go back into the same session
+  else if(m.t==='vr-room'){clearPeers();vrSession=m.session||null;vrWant=vrSession?{id:vrSession.id,side:vrSession.siege?(vrSession.siege.slots.indexOf(selfId)<2?'attack':'defend'):null,exp:vrSession.exp,opts:vrSession.siege?JSON.stringify({...JSON.parse(vrSession.opts),environment:vrSession.siege.slots.indexOf(selfId)<2?"siege-attacker":"siege"}):vrSession.opts,private:vrSession.private}:null;for(const v of m.peers||[])upsert(v);vrSettle(true,vrSession);}
   else if(m.t==='vr-update'){if(vrSession&&m.session?.id===vrSession.id)vrSession=m.session;}
   else if(m.t==='vr-refused'){if(!vrWaiting&&vrWant&&vrActive()&&ws?.readyState===1){const w=vrWant;vrWant=null;ws.send(JSON.stringify({t:'vr-create',exp:w.exp,opts:w.opts||'{}',private:!!w.private}));}   // the session I was in ended while I was reconnecting: open it again, as it was
    vrSettle(false,String(m.reason||'Refused.').slice(0,160));}
@@ -285,7 +285,8 @@
   get vrSession(){return vrSession;},get vrAvailable(){return status==='in'&&hubVr;},
   vrList(){return new Promise(resolve=>{if(!(ws?.readyState===1&&status==='in'&&hubVr))return resolve(null);if(vrListWaiting){clearTimeout(vrListWaiting.timer);vrListWaiting.resolve([]);}vrListWaiting={resolve,timer:setTimeout(()=>{vrListWaiting=null;resolve([]);},5000)};ws.send('{"t":"vr-list"}');});},
   vrCreate(exp,opts,isPrivate){let text='{}';try{text=JSON.stringify(opts||{});}catch{}return vrAsk({t:'vr-create',exp:String(exp),opts:text,private:!!isPrivate});},
-  vrJoin(target){return vrAsk(target&&target.code!==undefined?{t:'vr-join',code:String(target.code).slice(0,12)}:{t:'vr-join',id:String(target?.id||'')});},
+  siege(action,x=0,y=0){if(vrSession?.siege&&ws?.readyState===1)ws.send(JSON.stringify({t:'siege',action,x,y}));},
+  vrJoin(target){return vrAsk({t:'vr-join',...(target?.side?{side:target.side}:{}),...(target?.code!==undefined?{code:String(target.code).slice(0,12)}:{id:String(target?.id||'')})});},
   vrLeave(){vrWant=null;if(vrSession&&hubVr&&ws?.readyState===1)ws.send('{"t":"vr-leave"}');vrSession=null;clearPeers();},
   // Trading hooks (void-runner/trade-window.js): subscribe to trade messages, send one, and ask who is close enough to trade with.
   onTrade(fn){listeners.add(fn);return ()=>listeners.delete(fn);},
@@ -303,7 +304,7 @@
   sendTrade(msg){if(ws?.readyState===1&&status==='in'&&features.trade&&msg&&msg.t==='trade'){ws.send(JSON.stringify(msg));return true;}return false;},
   nearest(maxMetres=3){let best=null;for(const p of peers.values()){if(!p.node||p.node.isDisposed()||p.elsewhere)continue;const d=Math.hypot(p.x-walker.x,p.z-walker.z);if(d<=maxMetres&&(!best||d<best.dist))best={id:p.id,name:p.name,dist:d};}return best;},
   get arrivalPilots(){return spaceRoom()===joinedRoom&&status==='in'?[...peers.values()].map(p=>p.name):[];},
-  get peers(){return [...peers.values()].map(p=>({id:p.id,name:p.name,model:p.model,x:p.x,z:p.z,under:p.under,yaw:p.yaw,clip:p.clip,dev:p.dev||null,devPose:p.devPose||null,seen:[...(p.seen||[])],appearance:p.appearance||null,drawn:!!p.node&&!p.node.isDisposed(),tagged:!!p.node&&p.node.getChildMeshes().some(m=>m.name==='remote-tag')}));},
+  get peers(){return [...peers.values()].map(p=>({id:p.id,name:p.name,model:p.model,x:p.x,footY:p.footY,z:p.z,under:p.under,yaw:p.yaw,clip:p.clip,dev:p.dev||null,devPose:p.devPose||null,seen:[...(p.seen||[])],appearance:p.appearance||null,drawn:!!p.node&&!p.node.isDisposed(),tagged:!!p.node&&p.node.getChildMeshes().some(m=>m.name==='remote-tag')}));},
   // Tell the hub my saved look changed (after the wardrobe): it re-reads it from my account and tells nearby players.
   async refreshLook(){if(ws?.readyState===1&&status==='in'){const t=await token();if(t)ws.send(JSON.stringify({t:'refresh',token:t}));}},
   ...(isLocalPage?{_message:onMessage}:{}),

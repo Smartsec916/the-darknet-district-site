@@ -28,6 +28,7 @@
   }
   const pinned = (x, z, location) => [[.05, 0], [-.05, 0], [0, .05], [0, -.05]].every(([a, b]) => blocked(x + a, z + b, location));
   function watch(player, input, dt, location) {
+    if(location?.walkLayer)location=location.walkLayer(player);
     const pushing = !!(input && (input.x || input.z));
     if (!pushing || !location || player.height > 0) { player.stuckTime = 0; player.stuckFrom = null; return false; }
     if (!player.stuckFrom || Math.hypot(player.x - player.stuckFrom[0], player.z - player.stuckFrom[1]) > .05) { player.stuckFrom = [player.x, player.z]; player.stuckTime = 0; return false; }
@@ -57,7 +58,10 @@
     const approach=(a,b,d)=>a+Math.sign(b-a)*Math.min(Math.abs(b-a),d),steps=Math.max(1,Math.ceil(dt/.008));
     player.crouched=!!input.crouch;
     if(player.jumpRequested){if(!(player.height>0)){player.vy=config.jump*Math.sqrt(1+(effects?.modifier('jumpHeight')||0));player.height=.001;}player.jumpRequested=false;}
-    for(let i=0;i<steps;i++){const t=dt/steps,acc=(length>1||input.x||input.z?config.acceleration:config.braking)*(1+(root.VoidConsumableGame?.modifier('movementControl')||0))*t;
+    const baseLocation=location;
+    for(let i=0;i<steps;i++){
+      if(baseLocation.walkLayer)location=baseLocation.walkLayer(player);
+      const t=dt/steps,acc=(length>1||input.x||input.z?config.acceleration:config.braking)*(1+(root.VoidConsumableGame?.modifier('movementControl')||0))*t;
       const ax=tx-(player.vx||0),az=tz-(player.vz||0),delta=Math.hypot(ax,az),gain=delta?Math.min(1,acc/delta):0;
       player.vx=(player.vx||0)+ax*gain;player.vz=(player.vz||0)+az*gain;
       // a blocked move is still taken when it leads out of a solid the player already overlaps (depth(): never further in)
@@ -81,6 +85,7 @@
     return true;
   }
   function select(player, location, allowed = () => true) {
+    if(location.walkLayer)location=location.walkLayer(player);
     let object = null, objectDistance = Infinity, person = null, personScore = null;
     const reach=1+(root.VoidConsumableGame?.modifier('perception')||0);
     const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
