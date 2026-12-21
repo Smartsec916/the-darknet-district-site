@@ -494,16 +494,10 @@
   ['Read',['The alibi','Compare notes without looking suspicious.']],
   ['Slide',['The argument','Two rivals pretend to ignore each other.']]
  ]);
- async function pairedTakes(B,file,reviewedOnly=false,localImport=false){
+ async function pairedTakes(B,file,reviewedOnly=false){
   if(file.size>16e6)throw Error('Archive exceeds 16 MB');
   const bytes=new Uint8Array(await file.arrayBuffer()),zip=new DataView(bytes.buffer);
   const u16=i=>zip.getUint16(i,true),u32=i=>zip.getUint32(i,true),decode=b=>new TextDecoder().decode(b);
-  // Recognize the reviewed source on manual import too. A matching filename alone is insufficient.
-  let knownImport=false;
-  if(localImport&&root.crypto?.subtle){
-   const hash=new Uint8Array(await root.crypto.subtle.digest('SHA-256',bytes));
-   knownImport=Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')==='604e31516f00dd9af129f8d639d92f68c57b446f30658182d465c592e12ddfa1';
-  }
   let end=bytes.length-22;
   while(end>=0&&u32(end)!==0x06054b50)end--;
   if(end<0||u16(end+10)>128)throw Error('Invalid ZIP directory');
@@ -560,8 +554,7 @@
     if(!Number.isFinite(v.length())||Math.abs(v.x)>1.49||Math.abs(v.z-3.26)>1.24||v.y>3.25)throw Error(title+' exceeds the bed area');
    }
    const [label,pitch]=rolesByClip.get(title)||[];
-   const installedCast=(reviewedOnly||knownImport)&&!!label;
-   if(installedCast){
+   if(reviewedOnly){
     // The capture skeleton is taller than the cast. Register the pair as one
     // unit using a fixed pelvis height so limb motion cannot lift the set.
     const standing=title==='Bodyguard',fit=.81;
@@ -571,7 +564,7 @@
      v.set(v.x*fit,height+(v.y-support)*fit,(standing?1.24:3.10)-(v.z-3.26)*fit);
     }
    }
-   library.push({title,label,pitch,duration,samples,installedCast});
+   library.push({title,label,pitch,duration,samples,installedCast:reviewedOnly&&!!label});
   }
   return library.sort((a,b)=>a.title.localeCompare(b.title));
  }
@@ -932,7 +925,7 @@
   }
   return {start,stop,tick,suspend(on){if(active){suspended=on;showCast(on);if(!on)tick(0);}},get meshes(){return stage?.getChildMeshes()||[];},get suspended(){return suspended;},get list(){return localTakes;},get current(){return active;},get role(){return role;},
    install:installed?()=>installTakes(B):null,
-   async load(file){localTakes=await pairedTakes(B,file,false,true);}
+   async load(file){localTakes=await pairedTakes(B,file);}
   };
  }
 
