@@ -41,6 +41,7 @@
 
   const config={sensitivity:.0022,walk:3.9,sprint:6.4,crouch:1.65,acceleration:32,braking:44,gravity:18,jump:4.6};
   function step(player,input,dt,location){
+    if(location?.siegeDown){player.vx=player.vz=0;return;}
     dt=Math.max(0,Math.min(.1,dt));const length=Math.max(1,Math.hypot(input.x,input.z));let speed=input.crouch?config.crouch:input.run?config.sprint:config.walk;
     try{const m=root.VoidDevStudios?.moveMul?.(typeof state!=='undefined'?state?.story?.flags?.shopEffect:null,Date.now()/1000);if(m>1)speed*=m;}catch{}
     const effects=root.VoidConsumableGame;
@@ -94,6 +95,8 @@
         dz = item.position[2] - player.z,
         distance = Math.hypot(dx, dz), talk = isTalk(item);
       const facing = distance > .5 ? (dx * fx + dz * fz) / distance : 1;
+      // Raised hands are selected by the classroom sight ray above the desks.
+      if(item.classSeat!=null&&location.id==='vr-suite'&&distance<=item.range&&allowed(item))return item;
       if (talk) {
         if (distance > item.range * reach * TALK.reach || facing < TALK.cos || !allowed(item)) continue;
         if (person && (facing < personScore.facing - .02 || (Math.abs(facing - personScore.facing) <= .02 && distance >= personScore.distance))) continue;

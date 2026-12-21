@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "90689b2f7f6ac750",
+  "revision": "bb0083ef5f61db9d",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -80920,6 +80920,38 @@
       "id": "government-announcer",
       "name": "government-announcer",
       "sources": []
+    },
+    {
+      "id": "classroom-0",
+      "name": "Emi",
+      "sources": [
+        "void-runner/vr-classroom.js"
+      ],
+      "role": "VR university student"
+    },
+    {
+      "id": "classroom-1",
+      "name": "Yui",
+      "sources": [
+        "void-runner/vr-classroom.js"
+      ],
+      "role": "VR university student"
+    },
+    {
+      "id": "classroom-2",
+      "name": "Rei",
+      "sources": [
+        "void-runner/vr-classroom.js"
+      ],
+      "role": "VR university student"
+    },
+    {
+      "id": "classroom-3",
+      "name": "Nao",
+      "sources": [
+        "void-runner/vr-classroom.js"
+      ],
+      "role": "VR university student"
     },
     {
       "id": "studio-one",
@@ -88737,6 +88769,3926 @@
       "voiceProfile": "news-anchor"
     },
     {
+      "id": "classroom-0",
+      "character": "classroom-0",
+      "text": "Sensei, does confidence count if you have absolutely no idea what you're doing?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-1",
+      "character": "classroom-3",
+      "text": "Is there a beginner difficulty setting?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-2",
+      "character": "classroom-1",
+      "text": "Does the practical involve labeling things or panicking?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-3",
+      "character": "classroom-0",
+      "text": "Can I cite my roommate as an unreliable source?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-4",
+      "character": "classroom-2",
+      "text": "How many points for spelling fallopian correctly?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-5",
+      "character": "classroom-0",
+      "text": "Can my left brain take the test for both of us?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-6",
+      "character": "classroom-0",
+      "text": "Is the nervous system named after finals week?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-7",
+      "character": "classroom-3",
+      "text": "Does sleeping on my notes count as absorption?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-8",
+      "character": "classroom-1",
+      "text": "Does the appendix have a job in this textbook?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-9",
+      "character": "classroom-0",
+      "text": "If I draw a heart emoji, how many marks do I lose?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-10",
+      "character": "classroom-2",
+      "text": "Is the group project graded on actual chemistry?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-11",
+      "character": "classroom-0",
+      "text": "Can you audit a relationship before enrolling?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-12",
+      "character": "classroom-0",
+      "text": "Is a crush a prerequisite for heartbreak?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-13",
+      "character": "classroom-3",
+      "text": "Can a conversation die of natural causes?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-14",
+      "character": "classroom-1",
+      "text": "Do butterflies in the stomach need student housing?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-15",
+      "character": "classroom-0",
+      "text": "Does awkward silence count toward participation?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-16",
+      "character": "classroom-2",
+      "text": "Is pretending to check my phone a reflex?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-17",
+      "character": "classroom-0",
+      "text": "If I laugh at my own joke, is that positive feedback?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-18",
+      "character": "classroom-0",
+      "text": "Can I put emotional support snacks on my lab budget?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-19",
+      "character": "classroom-3",
+      "text": "Is sharing an umbrella a team sport?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-20",
+      "character": "classroom-1",
+      "text": "Can charisma be borrowed from the campus library?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-21",
+      "character": "classroom-0",
+      "text": "How do I tell a date from a very long study session?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-22",
+      "character": "classroom-2",
+      "text": "Can I blame my hormones for that haircut?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-23",
+      "character": "classroom-0",
+      "text": "Is there a medical name for texting my ex at midnight?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-24",
+      "character": "classroom-0",
+      "text": "Do couples who finish each other's sentences get half credit?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-25",
+      "character": "classroom-3",
+      "text": "How do I drop a class my heart signed up for?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-26",
+      "character": "classroom-1",
+      "text": "Does a broken heart qualify for an extension?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-27",
+      "character": "classroom-0",
+      "text": "Is there a citation style for things my aunt swears are true?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-28",
+      "character": "classroom-2",
+      "text": "Can I list surviving a first date under fieldwork?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-29",
+      "character": "classroom-0",
+      "text": "Why is every anatomy diagram looking so calm?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-30",
+      "character": "classroom-0",
+      "text": "Can we take a moment to thank whoever invented erasers?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-31",
+      "character": "classroom-3",
+      "text": "Is the funny bone covered in the humor module?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-32",
+      "character": "classroom-1",
+      "text": "Does the brain have office hours?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-33",
+      "character": "classroom-0",
+      "text": "Is it still independent research if my friends keep interfering?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-34",
+      "character": "classroom-2",
+      "text": "Can a study group break up over seating arrangements?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-35",
+      "character": "classroom-0",
+      "text": "How many coffees before I become a research ethics issue?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-36",
+      "character": "classroom-0",
+      "text": "Will the final have multiple choice or multiple regrets?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-37",
+      "character": "classroom-3",
+      "text": "Can I get a refund on last week's terrible advice?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-38",
+      "character": "classroom-1",
+      "text": "Why does my voice crack when I try to sound authoritative?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-39",
+      "character": "classroom-0",
+      "text": "Can punctuation ruin a perfectly good date?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-40",
+      "character": "classroom-2",
+      "text": "Is the syllabus legally allowed to know this much about me?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-41",
+      "character": "classroom-0",
+      "text": "Does nodding wisely earn any partial credit?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-42",
+      "character": "classroom-0",
+      "text": "Can we use a lifeline if the diagram has no labels?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-43",
+      "character": "classroom-3",
+      "text": "Do my notes count as modern art?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-44",
+      "character": "classroom-1",
+      "text": "Is there a lab coat that makes me look prepared?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-45",
+      "character": "classroom-0",
+      "text": "Can I submit my answer as an interpretive dance?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-46",
+      "character": "classroom-2",
+      "text": "Was that a rhetorical question or did I just fail?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-47",
+      "character": "classroom-0",
+      "text": "Does remembering the page color count as recall?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-48",
+      "character": "classroom-0",
+      "text": "If I put a graph on it, does my opinion become science?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-49",
+      "character": "classroom-3",
+      "text": "Can we grade the diagrams on artistic courage?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-50",
+      "character": "classroom-1",
+      "text": "Do we lose marks for laughing at perfectly normal words?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-51",
+      "character": "classroom-0",
+      "text": "Can I get an excused absence from my own presentation?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-52",
+      "character": "classroom-2",
+      "text": "Does a highlighter work if I highlight everything?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-53",
+      "character": "classroom-0",
+      "text": "Does the circulatory system ever get tired of going in circles?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-54",
+      "character": "classroom-0",
+      "text": "Can I call my procrastination delayed gratification?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-55",
+      "character": "classroom-3",
+      "text": "Is embarrassment contagious across desk rows?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-56",
+      "character": "classroom-1",
+      "text": "Does a dramatic pause make a wrong answer sound better?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-57",
+      "character": "classroom-0",
+      "text": "If I answer in Latin, will anyone know I'm guessing?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-58",
+      "character": "classroom-2",
+      "text": "Are we supposed to memorize the diagram or become friends with it?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-59",
+      "character": "classroom-0",
+      "text": "Is this the part where the bell saves me?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-60",
+      "character": "classroom-3",
+      "text": "Can two people have chemistry if they both failed chemistry?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-61",
+      "character": "classroom-1",
+      "text": "Does lending someone a pen count as making the first move?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-62",
+      "character": "classroom-0",
+      "text": "Is it a study date if only one of us brought a book?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-63",
+      "character": "classroom-2",
+      "text": "How long can I hold eye contact before it becomes a staring contest?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-64",
+      "character": "classroom-3",
+      "text": "If we both reach for the last dumpling, is that fate?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-65",
+      "character": "classroom-1",
+      "text": "Can I use the scientific method to find out who likes me?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-66",
+      "character": "classroom-0",
+      "text": "Is a shared playlist a reliable sign of interest?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-67",
+      "character": "classroom-2",
+      "text": "What if the spark turns out to be static from my sweater?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-68",
+      "character": "classroom-3",
+      "text": "Does offering the window seat mean what I hope it means?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-69",
+      "character": "classroom-1",
+      "text": "How many coincidences before I admit I planned the encounter?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-70",
+      "character": "classroom-0",
+      "text": "If someone brings me coffee every day, am I the experiment?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-71",
+      "character": "classroom-2",
+      "text": "Is the best way to break the ice really to ask about bones?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-72",
+      "character": "classroom-3",
+      "text": "Can two introverts flirt entirely through library book reservations?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-73",
+      "character": "classroom-1",
+      "text": "Is there a polite way to ask if that wink was intentional?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-74",
+      "character": "classroom-0",
+      "text": "What if I accidentally sent a heart to the whole seminar?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-75",
+      "character": "classroom-2",
+      "text": "Can a blush be entered into evidence?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-76",
+      "character": "classroom-3",
+      "text": "Do I need a second opinion on this very ambiguous smile?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-77",
+      "character": "classroom-1",
+      "text": "Would it be bold to put my number in the study guide?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-78",
+      "character": "classroom-0",
+      "text": "Is matching someone's walking pace a form of choreography?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-79",
+      "character": "classroom-2",
+      "text": "Can a love letter have footnotes?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-80",
+      "character": "classroom-3",
+      "text": "Is a double date twice as awkward or half as much pressure?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-81",
+      "character": "classroom-1",
+      "text": "When do matching lab coats become a couple's outfit?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-82",
+      "character": "classroom-0",
+      "text": "Can I ask a classmate out without making the whole table cheer?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-83",
+      "character": "classroom-2",
+      "text": "How should I respond if my crush asks to compare notes?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-84",
+      "character": "classroom-3",
+      "text": "Is sharing one pair of earbuds a declaration of intent?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-85",
+      "character": "classroom-1",
+      "text": "Does laughing too hard at a bad joke give me away?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-86",
+      "character": "classroom-0",
+      "text": "Is there a unit of measurement for romantic tension?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-87",
+      "character": "classroom-2",
+      "text": "Would a graph make my feelings easier to explain?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-88",
+      "character": "classroom-3",
+      "text": "If I save two seats, am I being obvious?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-89",
+      "character": "classroom-1",
+      "text": "Is it normal to forget your own major halfway through a compliment?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-90",
+      "character": "classroom-0",
+      "text": "Can we classify the difference between cute and dangerously charming?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-91",
+      "character": "classroom-2",
+      "text": "Does my pulse have to announce every visitor to the library?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-92",
+      "character": "classroom-3",
+      "text": "Is borrowing a hoodie a short-term or long-term arrangement?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-93",
+      "character": "classroom-1",
+      "text": "What is the average recovery time after calling a date by the wrong name?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-94",
+      "character": "classroom-0",
+      "text": "Does being good at group work translate to being a good partner?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-95",
+      "character": "classroom-2",
+      "text": "What's the etiquette for a first date at the campus clinic fundraiser?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-96",
+      "character": "classroom-3",
+      "text": "Can I ask someone to dance without demonstrating my technique first?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-97",
+      "character": "classroom-1",
+      "text": "Should I admit I took the long route to walk home with someone?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-98",
+      "character": "classroom-0",
+      "text": "How do you tell an invitation from an exceptionally friendly weather forecast?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-99",
+      "character": "classroom-2",
+      "text": "Do people ever actually go upstairs just to see the rooftop garden?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-100",
+      "character": "classroom-3",
+      "text": "What if my opening line works and I have no second line?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-101",
+      "character": "classroom-1",
+      "text": "Can I take my best friend along as a confidence consultant?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-102",
+      "character": "classroom-0",
+      "text": "Is a picnic still romantic if we eat convenience store rice balls?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-103",
+      "character": "classroom-2",
+      "text": "Should a confession be shorter than a graduation speech?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-104",
+      "character": "classroom-3",
+      "text": "Is it a bad sign if our horoscopes have asked for privacy?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-105",
+      "character": "classroom-1",
+      "text": "Does holding the door for my crush six buildings early seem keen?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-106",
+      "character": "classroom-0",
+      "text": "How many drafts should a two-word message need?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-107",
+      "character": "classroom-2",
+      "text": "Can I practice saying hello without my friends providing commentary?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-108",
+      "character": "classroom-3",
+      "text": "What if the person I'm trying to impress is the only one who isn't looking?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-109",
+      "character": "classroom-1",
+      "text": "Is there a way to turn a terrible pun into a decent invitation?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-110",
+      "character": "classroom-0",
+      "text": "Does it mean anything if two people always choose the same elective?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-111",
+      "character": "classroom-2",
+      "text": "Can a really good hug make you forget your train stop?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-112",
+      "character": "classroom-3",
+      "text": "Are two straws in a drink an outdated research method?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-113",
+      "character": "classroom-1",
+      "text": "Is baking cookies for one classmate a statistically significant gesture?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-114",
+      "character": "classroom-0",
+      "text": "Could I just ask if we're flirting, or does that spoil the mystery?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-115",
+      "character": "classroom-2",
+      "text": "What if my crush knows my coffee order but not my name?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-116",
+      "character": "classroom-3",
+      "text": "Should I tell someone they look good or let my face do it?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-117",
+      "character": "classroom-1",
+      "text": "Does blushing harder when someone notices count as a feedback loop?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-118",
+      "character": "classroom-0",
+      "text": "What happens when two people try to play it cool indefinitely?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-119",
+      "character": "classroom-2",
+      "text": "Is enthusiasm more attractive than pretending to be mysterious?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-120",
+      "character": "classroom-3",
+      "text": "If I invite my crush to the festival, can I call it fieldwork?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-121",
+      "character": "classroom-1",
+      "text": "Would saying I like your laugh work better than my usual nervous wave?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-122",
+      "character": "classroom-0",
+      "text": "Can I tell my lab partner they're the highlight of my timetable?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-123",
+      "character": "classroom-3",
+      "text": "Is asking someone to the planetarium too much for a first date?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-124",
+      "character": "classroom-2",
+      "text": "Would a compliment about someone's handwriting sound surprisingly intimate?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-125",
+      "character": "classroom-3",
+      "text": "Can I say the best view on campus is across my study table?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-126",
+      "character": "classroom-1",
+      "text": "How do I tell someone their smile has ruined my concentration?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-127",
+      "character": "classroom-0",
+      "text": "Is an invitation to karaoke a good way to test compatibility?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-128",
+      "character": "classroom-3",
+      "text": "What if I like the way someone explains things more than the subject?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-129",
+      "character": "classroom-2",
+      "text": "Is it charming or alarming to remember someone's favorite tea?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-130",
+      "character": "classroom-3",
+      "text": "Can I say my crush has excellent taste because they picked me?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-131",
+      "character": "classroom-1",
+      "text": "Is it fair to blame those dimples for a missed deadline?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-132",
+      "character": "classroom-0",
+      "text": "Would a handwritten invitation to lunch be a bit much?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-133",
+      "character": "classroom-3",
+      "text": "Do I tell my date I dressed up or pretend I always look this good?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-134",
+      "character": "classroom-2",
+      "text": "Can I offer my arm without sounding like a period drama?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-135",
+      "character": "classroom-3",
+      "text": "If someone calls me charming, should I insist on a larger sample?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-136",
+      "character": "classroom-1",
+      "text": "How do I compliment a classmate without turning bright red?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-137",
+      "character": "classroom-0",
+      "text": "Would you save me a dance sound better in Japanese?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-138",
+      "character": "classroom-3",
+      "text": "Can I tell a date they make the last train worth missing?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-139",
+      "character": "classroom-2",
+      "text": "Is a smile across the lecture hall enough reason to say hello?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-140",
+      "character": "classroom-3",
+      "text": "Should I let my crush win at darts or show off a little?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-141",
+      "character": "classroom-1",
+      "text": "How do I say I missed you after a single afternoon?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-142",
+      "character": "classroom-0",
+      "text": "Can I call it a coincidence if I've brought my classmate flowers?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-143",
+      "character": "classroom-3",
+      "text": "Is it too soon to name a constellation after my date?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-144",
+      "character": "classroom-2",
+      "text": "Can I ask someone out while we're both hiding from the rain?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-145",
+      "character": "classroom-3",
+      "text": "What if the butterflies start before my date even arrives?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-146",
+      "character": "classroom-1",
+      "text": "Should I admit I practiced my casual smile in the mirror?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-147",
+      "character": "classroom-0",
+      "text": "Is a bookstore date just an excuse to stand close in narrow aisles?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-148",
+      "character": "classroom-3",
+      "text": "Can I compliment someone's voice without asking them to read the whole chapter?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-149",
+      "character": "classroom-2",
+      "text": "Is it flirting if I only make terrible puns around one person?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-150",
+      "character": "classroom-3",
+      "text": "Could my classmate and I skip the guessing and go for noodles?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-151",
+      "character": "classroom-1",
+      "text": "What if I want our group project to end with dinner for two?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-152",
+      "character": "classroom-0",
+      "text": "Is a slow dance a reasonable request at a very fast concert?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-153",
+      "character": "classroom-3",
+      "text": "Can I tell my crush my calendar suddenly cleared up?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-154",
+      "character": "classroom-2",
+      "text": "Would a second invitation sound better with a little less trembling?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-155",
+      "character": "classroom-3",
+      "text": "Can a date be impressed by how well I listen?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-156",
+      "character": "classroom-1",
+      "text": "Is it corny to offer someone the first cherry blossom of spring?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-157",
+      "character": "classroom-0",
+      "text": "Do you think a confident hello beats an elaborate pickup line?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-158",
+      "character": "classroom-3",
+      "text": "How do I say I like you without recruiting my entire dorm?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-159",
+      "character": "classroom-2",
+      "text": "Would it be too direct to say I'd like to see you again?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-160",
+      "character": "classroom-2",
+      "text": "What do the ovaries do besides release eggs?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-161",
+      "character": "classroom-1",
+      "text": "What does ovulation mean?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-162",
+      "character": "classroom-2",
+      "text": "Where does fertilization usually happen?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-163",
+      "character": "classroom-3",
+      "text": "What connects the uterus to the vagina?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-164",
+      "character": "classroom-0",
+      "text": "Is the vulva the same as the vagina?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-165",
+      "character": "classroom-2",
+      "text": "What's the endometrium?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-166",
+      "character": "classroom-1",
+      "text": "What is shed during a period?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-167",
+      "character": "classroom-2",
+      "text": "Does every menstrual cycle take exactly twenty-eight days?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-168",
+      "character": "classroom-3",
+      "text": "Does ovulation always happen on day fourteen?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-169",
+      "character": "classroom-0",
+      "text": "Where does a pregnancy normally implant?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-170",
+      "character": "classroom-2",
+      "text": "Which organs produce sperm?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-171",
+      "character": "classroom-1",
+      "text": "Where do sperm mature after leaving the testes?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-172",
+      "character": "classroom-2",
+      "text": "What's the role of the vas deferens?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-173",
+      "character": "classroom-3",
+      "text": "Are semen and sperm the same thing?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-174",
+      "character": "classroom-0",
+      "text": "Does the prostate make sperm?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-175",
+      "character": "classroom-2",
+      "text": "What is the scrotum for?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-176",
+      "character": "classroom-1",
+      "text": "What does the urethra do?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-177",
+      "character": "classroom-2",
+      "text": "Do the testes make hormones too?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-178",
+      "character": "classroom-3",
+      "text": "Is testosterone found only in men?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-179",
+      "character": "classroom-0",
+      "text": "What makes a hormone different from an organ?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-180",
+      "character": "classroom-2",
+      "text": "How do hormones reach distant organs?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-181",
+      "character": "classroom-1",
+      "text": "Can hormones affect more than reproduction?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-182",
+      "character": "classroom-2",
+      "text": "Can two healthy people have different hormone levels?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-183",
+      "character": "classroom-3",
+      "text": "Can I tell if someone likes me from their pulse?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-184",
+      "character": "classroom-0",
+      "text": "Does blushing mean someone wants attention?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-185",
+      "character": "classroom-2",
+      "text": "What does contraception mean?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-186",
+      "character": "classroom-1",
+      "text": "Does the pill prevent sexually transmitted infections?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-187",
+      "character": "classroom-2",
+      "text": "Do condoms prevent every infection?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-188",
+      "character": "classroom-3",
+      "text": "Why does consistent condom use matter?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-189",
+      "character": "classroom-0",
+      "text": "Can a person have an infection without obvious symptoms?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-190",
+      "character": "classroom-2",
+      "text": "Who can help someone choose contraception?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-191",
+      "character": "classroom-1",
+      "text": "Is it okay to change your mind after saying yes?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-192",
+      "character": "classroom-2",
+      "text": "Does silence mean agreement?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-193",
+      "character": "classroom-3",
+      "text": "If someone freezes, what should a partner do?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-194",
+      "character": "classroom-0",
+      "text": "Does permission for one thing cover anything else?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-195",
+      "character": "classroom-2",
+      "text": "Can a sleeping person give consent?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-196",
+      "character": "classroom-1",
+      "text": "What if a partner says yes because they're afraid?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-197",
+      "character": "classroom-2",
+      "text": "How can someone bring up a boundary kindly?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-198",
+      "character": "classroom-3",
+      "text": "Can a healthy couple disagree about affection?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-199",
+      "character": "classroom-0",
+      "text": "Is it rude to check in more than once?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-200",
+      "character": "classroom-3",
+      "text": "Does a dating app's compatibility score count as evidence?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-201",
+      "character": "classroom-0",
+      "text": "Is emotional availability sold separately from the implant?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-202",
+      "character": "classroom-2",
+      "text": "Can a neural assistant tell the difference between a crush and caffeine?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-203",
+      "character": "classroom-1",
+      "text": "If I upgrade my optics, do I need to retake anatomy?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-204",
+      "character": "classroom-3",
+      "text": "Can a synthetic heart skip a beat for dramatic effect?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-205",
+      "character": "classroom-0",
+      "text": "Does the Communion have a policy on robot weddings?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-206",
+      "character": "classroom-2",
+      "text": "Can an android ask for space without meaning orbital space?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-207",
+      "character": "classroom-1",
+      "text": "What if my translation chip turns a compliment into a proposal?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-208",
+      "character": "classroom-3",
+      "text": "Should my pulse monitor keep my crush a secret?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-209",
+      "character": "classroom-0",
+      "text": "Is it ethical to let a chatbot write an apology?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-210",
+      "character": "classroom-2",
+      "text": "Can I ask my smart glasses to stop rating my dates?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-211",
+      "character": "classroom-1",
+      "text": "What if my avatar is better at small talk than I am?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-212",
+      "character": "classroom-3",
+      "text": "Can an augmented smile fool a lie detector?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-213",
+      "character": "classroom-0",
+      "text": "Is there a privacy setting for blushing?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-214",
+      "character": "classroom-2",
+      "text": "What happens when two matchmaking algorithms disagree?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-215",
+      "character": "classroom-1",
+      "text": "Can someone revoke permission to share a memory recording?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-216",
+      "character": "classroom-3",
+      "text": "Is a hologram date still a date if the network drops?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-217",
+      "character": "classroom-0",
+      "text": "Who owns the heart rate data from a first date?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-218",
+      "character": "classroom-2",
+      "text": "Can a cybernetic upgrade change how someone experiences touch?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-219",
+      "character": "classroom-1",
+      "text": "Should an android ask before saving a conversation?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-220",
+      "character": "classroom-3",
+      "text": "Is there a patch for saying the wrong name?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-221",
+      "character": "classroom-0",
+      "text": "Can someone choose to turn off a shared sensory link?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-222",
+      "character": "classroom-2",
+      "text": "Does my implant need permission to broadcast a mood?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-223",
+      "character": "classroom-1",
+      "text": "What if a romantic simulation mistakes politeness for interest?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-224",
+      "character": "classroom-3",
+      "text": "Would you trust a dating coach built by the District transit authority?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-225",
+      "character": "classroom-0",
+      "text": "Can I mute a breakup notification until after finals?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-226",
+      "character": "classroom-2",
+      "text": "Is it honest to send a perfect holographic double to dinner?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-227",
+      "character": "classroom-1",
+      "text": "What if my digital assistant accepts an invitation without asking me?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-228",
+      "character": "classroom-3",
+      "text": "Should a virtual partner remember a boundary after a reset?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-229",
+      "character": "classroom-0",
+      "text": "Can the District issue a warranty for a broken heart?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-230",
+      "character": "classroom-1",
+      "text": "Sumimasen, could I submit this one anonymously?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-231",
+      "character": "classroom-3",
+      "text": "This sounded much less embarrassing in my head.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-232",
+      "character": "classroom-1",
+      "text": "Can we pretend someone else asked that?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-233",
+      "character": "classroom-2",
+      "text": "Could everyone look at the board for a moment?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-234",
+      "character": "classroom-0",
+      "text": "I had a question, and now I've forgotten how words work.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-235",
+      "character": "classroom-1",
+      "text": "Can I point to the diagram instead?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-236",
+      "character": "classroom-3",
+      "text": "Is there a less awkward word for this part?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-237",
+      "character": "classroom-1",
+      "text": "Can I have another second to find the right page?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-238",
+      "character": "classroom-2",
+      "text": "Would it help if I wrote it down first?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-239",
+      "character": "classroom-0",
+      "text": "Is it normal to go blank when the room goes quiet?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-240",
+      "character": "classroom-1",
+      "text": "I think I pronounced that wrong. Could you say it again?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-241",
+      "character": "classroom-3",
+      "text": "Could you explain the last term without using my name?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-242",
+      "character": "classroom-1",
+      "text": "Can someone else read the highlighted bit?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-243",
+      "character": "classroom-2",
+      "text": "I suddenly regret sitting this close to the front.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-244",
+      "character": "classroom-0",
+      "text": "What if I know the answer but can't say it out loud?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-245",
+      "character": "classroom-1",
+      "text": "Can we start over from before I raised my hand?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-246",
+      "character": "classroom-3",
+      "text": "Does the microphone really have to be on?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-247",
+      "character": "classroom-1",
+      "text": "I think my example just became a little too specific.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-248",
+      "character": "classroom-2",
+      "text": "Is it obvious that I'm asking about myself?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-249",
+      "character": "classroom-0",
+      "text": "Could we use imaginary names for this example?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-250",
+      "character": "classroom-1",
+      "text": "I wasn't expecting my voice to go that high.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-251",
+      "character": "classroom-3",
+      "text": "Did I just say that last part out loud?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-252",
+      "character": "classroom-1",
+      "text": "Can we agree this stays out of the group chat?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-253",
+      "character": "classroom-2",
+      "text": "I've lost my place. Could you repeat the question?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-254",
+      "character": "classroom-0",
+      "text": "Is it all right to say I haven't had that experience?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-255",
+      "character": "classroom-1",
+      "text": "May I ask a basic question without explaining why?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-256",
+      "character": "classroom-3",
+      "text": "Could you spell that while I collect myself?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-257",
+      "character": "classroom-1",
+      "text": "Can we take the diagram one label at a time?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-258",
+      "character": "classroom-2",
+      "text": "I think my face is answering before I do.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-259",
+      "character": "classroom-0",
+      "text": "Could you ask me again after someone else goes?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-260",
+      "character": "classroom-1",
+      "text": "I'm worried I'm mixing up two completely different organs.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-261",
+      "character": "classroom-3",
+      "text": "Can you explain where that is on the other diagram?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-262",
+      "character": "classroom-1",
+      "text": "Are we allowed to pass on sharing personal examples?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-263",
+      "character": "classroom-2",
+      "text": "Could my friend read the question I wrote?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-264",
+      "character": "classroom-0",
+      "text": "Sensei, I think I need a smaller audience.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-265",
+      "character": "classroom-1",
+      "text": "Is it okay if I just listen to this part?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-266",
+      "character": "classroom-3",
+      "text": "Could we have a question box next week?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-267",
+      "character": "classroom-1",
+      "text": "Can I change my example to something about plants?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-268",
+      "character": "classroom-2",
+      "text": "I practiced this all morning. Can I try again?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-269",
+      "character": "classroom-0",
+      "text": "Hai, Sensei. Actually, could I have a moment?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-270",
+      "character": "classroom-1",
+      "text": "So that's your study plan.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-271",
+      "character": "classroom-1",
+      "text": "You skipped the tutorial again.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-272",
+      "character": "classroom-0",
+      "text": "You can multitask.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-273",
+      "character": "classroom-1",
+      "text": "Finally, an accurate citation.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-274",
+      "character": "classroom-0",
+      "text": "You just lost one for asking.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-275",
+      "character": "classroom-3",
+      "text": "Has it attended a lecture?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-276",
+      "character": "classroom-1",
+      "text": "Mine starts two weeks early.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-277",
+      "character": "classroom-1",
+      "text": "Only if you drool.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-278",
+      "character": "classroom-0",
+      "text": "That's where the answers hide.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-279",
+      "character": "classroom-1",
+      "text": "Both ventricles, for starters.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-280",
+      "character": "classroom-0",
+      "text": "Then we're switching partners.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-281",
+      "character": "classroom-3",
+      "text": "Please read the withdrawal policy.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-282",
+      "character": "classroom-1",
+      "text": "So is checking your messages.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-283",
+      "character": "classroom-1",
+      "text": "Yours did at hello.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-284",
+      "character": "classroom-0",
+      "text": "They're already living rent free.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-285",
+      "character": "classroom-1",
+      "text": "You've got perfect attendance.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-286",
+      "character": "classroom-0",
+      "text": "Your phone's upside down.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-287",
+      "character": "classroom-3",
+      "text": "That's a very small sample.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-288",
+      "character": "classroom-1",
+      "text": "Only if there's a control snack.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-289",
+      "character": "classroom-1",
+      "text": "You left me in the rain.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-290",
+      "character": "classroom-0",
+      "text": "You're on the waiting list.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-291",
+      "character": "classroom-1",
+      "text": "Did you open the book?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-292",
+      "character": "classroom-0",
+      "text": "No, I saw the reference photo.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-293",
+      "character": "classroom-3",
+      "text": "Bad time management.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-294",
+      "character": "classroom-1",
+      "text": "Let me finish that for you.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-295",
+      "character": "classroom-1",
+      "text": "Ask the registrar nicely.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-296",
+      "character": "classroom-0",
+      "text": "Only on your poetry assignment.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-297",
+      "character": "classroom-1",
+      "text": "Use the fiction shelf.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-298",
+      "character": "classroom-0",
+      "text": "Where are your notes?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-299",
+      "character": "classroom-3",
+      "text": "It already knows the answers.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-300",
+      "character": "classroom-1",
+      "text": "You've worn yours to a nub.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-301",
+      "character": "classroom-1",
+      "text": "You've got a lot of catching up.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-302",
+      "character": "classroom-0",
+      "text": "Mine closes at noon.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-303",
+      "character": "classroom-1",
+      "text": "We call that peer review.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-304",
+      "character": "classroom-0",
+      "text": "You took my window seat.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-305",
+      "character": "classroom-3",
+      "text": "Put the cup down.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-306",
+      "character": "classroom-1",
+      "text": "I'm circling all of the above.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-307",
+      "character": "classroom-1",
+      "text": "You paid in cafeteria coupons.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-308",
+      "character": "classroom-0",
+      "text": "Say that again in a lower key.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-309",
+      "character": "classroom-1",
+      "text": "You sent a semicolon.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-310",
+      "character": "classroom-0",
+      "text": "Wait till you read chapter five.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-311",
+      "character": "classroom-3",
+      "text": "You nodded through the break.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-312",
+      "character": "classroom-1",
+      "text": "Phone a biology major.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-313",
+      "character": "classroom-1",
+      "text": "They're certainly abstract.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-314",
+      "character": "classroom-0",
+      "text": "We've tried three.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-315",
+      "character": "classroom-1",
+      "text": "Please leave room for the projector.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-316",
+      "character": "classroom-0",
+      "text": "You were so close.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-317",
+      "character": "classroom-3",
+      "text": "It was white.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-318",
+      "character": "classroom-1",
+      "text": "Show me your axes.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-319",
+      "character": "classroom-1",
+      "text": "Your ovaries have eyebrows.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-320",
+      "character": "classroom-0",
+      "text": "We're all in trouble.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-321",
+      "character": "classroom-1",
+      "text": "Who will click the slides?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-322",
+      "character": "classroom-0",
+      "text": "You just bought a yellow book.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-323",
+      "character": "classroom-3",
+      "text": "This discussion certainly does.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-324",
+      "character": "classroom-1",
+      "text": "Very delayed.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-325",
+      "character": "classroom-1",
+      "text": "I caught it from you.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-326",
+      "character": "classroom-0",
+      "text": "We're still waiting.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-327",
+      "character": "classroom-1",
+      "text": "The professor might.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-328",
+      "character": "classroom-0",
+      "text": "You've already given it a name.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-329",
+      "character": "classroom-3",
+      "text": "We're at university. There is no bell.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-330",
+      "character": "classroom-0",
+      "text": "There goes my perfect timing.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-331",
+      "character": "classroom-0",
+      "text": "I'll save it for the blooper reel.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-332",
+      "character": "classroom-0",
+      "text": "My arm's getting more exercise than my brain.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-333",
+      "character": "classroom-0",
+      "text": "So much for my grand entrance.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-334",
+      "character": "classroom-0",
+      "text": "I think I just waved at the clock.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-335",
+      "character": "classroom-0",
+      "text": "I'll workshop that punchline.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-336",
+      "character": "classroom-0",
+      "text": "My moment has passed.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-337",
+      "character": "classroom-0",
+      "text": "Good thing I didn't stand up.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-338",
+      "character": "classroom-0",
+      "text": "An excellent question goes into retirement.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-339",
+      "character": "classroom-0",
+      "text": "Another triumph for silent comedy.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-340",
+      "character": "classroom-1",
+      "text": "Maybe next time.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-341",
+      "character": "classroom-1",
+      "text": "I'll put it in my notebook.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-342",
+      "character": "classroom-1",
+      "text": "Actually, I need a little longer.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-343",
+      "character": "classroom-1",
+      "text": "That's okay. I can wait.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-344",
+      "character": "classroom-1",
+      "text": "I might ask after the lecture.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-345",
+      "character": "classroom-1",
+      "text": "Let me check the wording first.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-346",
+      "character": "classroom-1",
+      "text": "I think I nearly had it.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-347",
+      "character": "classroom-1",
+      "text": "I can look it up for now.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-348",
+      "character": "classroom-1",
+      "text": "I lost my nerve a bit.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-349",
+      "character": "classroom-1",
+      "text": "Maybe it's on the next page.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-350",
+      "character": "classroom-2",
+      "text": "I'll mark the margin.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-351",
+      "character": "classroom-2",
+      "text": "I'll check the glossary.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-352",
+      "character": "classroom-2",
+      "text": "Let me flag that for revision.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-353",
+      "character": "classroom-2",
+      "text": "I can compare the diagrams.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-354",
+      "character": "classroom-2",
+      "text": "I'll revisit that point later.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-355",
+      "character": "classroom-2",
+      "text": "I'll add it to my reading list.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-356",
+      "character": "classroom-2",
+      "text": "Perhaps the next slide explains it.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-357",
+      "character": "classroom-2",
+      "text": "I should check my sources first.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-358",
+      "character": "classroom-2",
+      "text": "I'll keep a note of that.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-359",
+      "character": "classroom-2",
+      "text": "Another question for office hours.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-360",
+      "character": "classroom-3",
+      "text": "Well, I tried.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-361",
+      "character": "classroom-3",
+      "text": "Message received.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-362",
+      "character": "classroom-3",
+      "text": "Back to my excellent doodle.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-363",
+      "character": "classroom-3",
+      "text": "Oh, they've moved on.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-364",
+      "character": "classroom-3",
+      "text": "I'll spare everyone the suspense.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-365",
+      "character": "classroom-3",
+      "text": "Time for a strategic retreat.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-366",
+      "character": "classroom-3",
+      "text": "Was I on mute?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-367",
+      "character": "classroom-3",
+      "text": "My hand needs a break.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-368",
+      "character": "classroom-3",
+      "text": "Guess I'll hold that thought.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-369",
+      "character": "classroom-3",
+      "text": "And back to the lecture.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-370",
+      "character": "classroom-0",
+      "text": "I'll trade the punchline for a better source.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-371",
+      "character": "classroom-0",
+      "text": "Fine, I'll give the textbook a chance.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-372",
+      "character": "classroom-0",
+      "text": "Nobody tell my roommate.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-373",
+      "character": "classroom-0",
+      "text": "My theory lasted almost a minute.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-374",
+      "character": "classroom-0",
+      "text": "I'm retiring that hypothesis.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-375",
+      "character": "classroom-0",
+      "text": "I'll add a footnote to my dignity.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-376",
+      "character": "classroom-0",
+      "text": "I walked right into that one.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-377",
+      "character": "classroom-0",
+      "text": "Fair enough. You win this round.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-378",
+      "character": "classroom-0",
+      "text": "I'm putting that on a shirt.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-379",
+      "character": "classroom-0",
+      "text": "That deserves at least a polite laugh.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-380",
+      "character": "classroom-0",
+      "text": "I'll let the next person rescue me.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-381",
+      "character": "classroom-0",
+      "text": "A dramatic exit it is.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-382",
+      "character": "classroom-0",
+      "text": "I'll spare you the sequel.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-383",
+      "character": "classroom-0",
+      "text": "Back to the diagram. I promise.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-384",
+      "character": "classroom-0",
+      "text": "Next slide, before I get ideas.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-385",
+      "character": "classroom-1",
+      "text": "Oh, that helps. Thank you.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-386",
+      "character": "classroom-1",
+      "text": "I appreciate you explaining it gently.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-387",
+      "character": "classroom-1",
+      "text": "I can write that down now.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-388",
+      "character": "classroom-1",
+      "text": "That's clearer than what I had in mind.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-389",
+      "character": "classroom-1",
+      "text": "I'm glad I asked after all.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-390",
+      "character": "classroom-1",
+      "text": "Okay, I can laugh about it now.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-391",
+      "character": "classroom-1",
+      "text": "I really thought I was the only one.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-392",
+      "character": "classroom-1",
+      "text": "That makes it a little less awkward.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-393",
+      "character": "classroom-1",
+      "text": "I think I'm finally breathing again.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-394",
+      "character": "classroom-1",
+      "text": "I needed that smile.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-395",
+      "character": "classroom-1",
+      "text": "I'd rather listen for a bit.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-396",
+      "character": "classroom-1",
+      "text": "I'll pass the question along.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-397",
+      "character": "classroom-1",
+      "text": "Can I think about it quietly?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-398",
+      "character": "classroom-1",
+      "text": "I'll come back to that later.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-399",
+      "character": "classroom-1",
+      "text": "That's enough attention for me.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-400",
+      "character": "classroom-2",
+      "text": "That distinction matters.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-401",
+      "character": "classroom-2",
+      "text": "I'll update my notes.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-402",
+      "character": "classroom-2",
+      "text": "That clears up the wording.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-403",
+      "character": "classroom-2",
+      "text": "I'll underline the key point.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-404",
+      "character": "classroom-2",
+      "text": "Now I see what I was missing.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-405",
+      "character": "classroom-2",
+      "text": "I suppose that counts as an example.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-406",
+      "character": "classroom-2",
+      "text": "I'll leave the joke out of my summary.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-407",
+      "character": "classroom-2",
+      "text": "That's surprisingly memorable.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-408",
+      "character": "classroom-2",
+      "text": "I'll file that under unofficial terminology.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-409",
+      "character": "classroom-2",
+      "text": "That might actually help me remember.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-410",
+      "character": "classroom-2",
+      "text": "I'll check the next section.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-411",
+      "character": "classroom-2",
+      "text": "I'm curious what the others think.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-412",
+      "character": "classroom-2",
+      "text": "We can return to it in review.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-413",
+      "character": "classroom-2",
+      "text": "I'll keep that question open.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-414",
+      "character": "classroom-2",
+      "text": "I'll wait for the next example.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-415",
+      "character": "classroom-3",
+      "text": "That sounds like a plan.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-416",
+      "character": "classroom-3",
+      "text": "Good point. I hadn't thought of that.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-417",
+      "character": "classroom-3",
+      "text": "I'll try putting it that way.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-418",
+      "character": "classroom-3",
+      "text": "That's much simpler than my version.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-419",
+      "character": "classroom-3",
+      "text": "I can work with that.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-420",
+      "character": "classroom-3",
+      "text": "I knew there was a catch.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-421",
+      "character": "classroom-3",
+      "text": "Okay, that was better than my line.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-422",
+      "character": "classroom-3",
+      "text": "Somebody write that one down.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-423",
+      "character": "classroom-3",
+      "text": "I should have seen that coming.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-424",
+      "character": "classroom-3",
+      "text": "I guess the joke's on me.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-425",
+      "character": "classroom-3",
+      "text": "Let's give someone else a turn.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-426",
+      "character": "classroom-3",
+      "text": "I'm happy to move along.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-427",
+      "character": "classroom-3",
+      "text": "We can save it for later.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-428",
+      "character": "classroom-3",
+      "text": "I'll let the room recover.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-429",
+      "character": "classroom-3",
+      "text": "Right, where were we?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-430",
+      "character": "classroom-0",
+      "text": "Which page are we on?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-431",
+      "character": "classroom-2",
+      "text": "Thirty-two, left column.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-432",
+      "character": "classroom-1",
+      "text": "Can I borrow a pen?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-433",
+      "character": "classroom-3",
+      "text": "Take the blue one.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-434",
+      "character": "classroom-2",
+      "text": "Did I miss roll call?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-435",
+      "character": "classroom-0",
+      "text": "You were here for it.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-436",
+      "character": "classroom-3",
+      "text": "Is the projector humming?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-437",
+      "character": "classroom-1",
+      "text": "I thought that was you.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-438",
+      "character": "classroom-0",
+      "text": "Are those notes or a poem?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-439",
+      "character": "classroom-2",
+      "text": "A little of both.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-440",
+      "character": "classroom-1",
+      "text": "What's for lunch?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-441",
+      "character": "classroom-3",
+      "text": "Anything but vending machine soup.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-442",
+      "character": "classroom-2",
+      "text": "Is this seat taken?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-443",
+      "character": "classroom-0",
+      "text": "By your bag, mostly.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-444",
+      "character": "classroom-3",
+      "text": "Did you finish the reading?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-445",
+      "character": "classroom-1",
+      "text": "I finished reading the title.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-446",
+      "character": "classroom-0",
+      "text": "Can you see past me?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-447",
+      "character": "classroom-2",
+      "text": "Just tilt your head a little.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-448",
+      "character": "classroom-1",
+      "text": "What time is the seminar?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-449",
+      "character": "classroom-3",
+      "text": "Right after this lecture.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-450",
+      "character": "classroom-2",
+      "text": "Did you hear the rain?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-451",
+      "character": "classroom-0",
+      "text": "I left my umbrella outside.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-452",
+      "character": "classroom-3",
+      "text": "Is the campus café open?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-453",
+      "character": "classroom-1",
+      "text": "Only until four.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-454",
+      "character": "classroom-0",
+      "text": "Do you have a spare charger?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-455",
+      "character": "classroom-2",
+      "text": "My tablet's at two percent too.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-456",
+      "character": "classroom-1",
+      "text": "Was that the exam date?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-457",
+      "character": "classroom-3",
+      "text": "No, that's the review session.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-458",
+      "character": "classroom-2",
+      "text": "Did you label both diagrams?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-459",
+      "character": "classroom-0",
+      "text": "I used different colors.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-460",
+      "character": "classroom-3",
+      "text": "Whose notebook is this?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-461",
+      "character": "classroom-1",
+      "text": "Check the name inside.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-462",
+      "character": "classroom-0",
+      "text": "Can you share the slides?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-463",
+      "character": "classroom-2",
+      "text": "I'll send the link later.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-464",
+      "character": "classroom-1",
+      "text": "Is your implant recording?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-465",
+      "character": "classroom-3",
+      "text": "No, it's in lecture mode.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-466",
+      "character": "classroom-2",
+      "text": "Did the clock stop?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-467",
+      "character": "classroom-0",
+      "text": "It always feels that way.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-468",
+      "character": "classroom-3",
+      "text": "How do you draw so neatly?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-469",
+      "character": "classroom-1",
+      "text": "I use a ruler.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-470",
+      "character": "classroom-0",
+      "text": "Can we revise together?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-471",
+      "character": "classroom-2",
+      "text": "Meet me downstairs at five.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-472",
+      "character": "classroom-1",
+      "text": "What did that last word mean?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-473",
+      "character": "classroom-3",
+      "text": "The definition is underneath.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-474",
+      "character": "classroom-2",
+      "text": "Was that a trick question?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-475",
+      "character": "classroom-0",
+      "text": "Just read it twice.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-476",
+      "character": "classroom-3",
+      "text": "Is there chalk on my sleeve?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-477",
+      "character": "classroom-1",
+      "text": "On the other one too.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-478",
+      "character": "classroom-0",
+      "text": "I can't find my eraser.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-479",
+      "character": "classroom-2",
+      "text": "It's behind your water bottle.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-480",
+      "character": "classroom-1",
+      "text": "Did you save my seat?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-481",
+      "character": "classroom-3",
+      "text": "Right by the window.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-482",
+      "character": "classroom-2",
+      "text": "Another group assignment?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-483",
+      "character": "classroom-0",
+      "text": "At least we know each other.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-484",
+      "character": "classroom-3",
+      "text": "Does this pen still work?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
+      "id": "classroom-485",
+      "character": "classroom-1",
+      "text": "Try the back of my notes.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-486",
+      "character": "classroom-0",
+      "text": "Is the train running late?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-0"
+    },
+    {
+      "id": "classroom-487",
+      "character": "classroom-2",
+      "text": "The app says six minutes.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-2"
+    },
+    {
+      "id": "classroom-488",
+      "character": "classroom-1",
+      "text": "Did you get that last bit?",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-1"
+    },
+    {
+      "id": "classroom-489",
+      "character": "classroom-3",
+      "text": "I'll show you after class.",
+      "source": "void-runner/vr-classroom.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "classroom-3"
+    },
+    {
       "id": "studio-0",
       "character": "studio-one",
       "text": "My agent promised wider exposure.",
@@ -95931,7 +99883,7 @@
     {
       "source": "void-runner/chance-encounter-game.js",
       "line": 203,
-      "text": "return occupied()||typeof mode==='undefined'||mode!=='walking'||typeof speech!=='undefined'&&!!speech||",
+      "text": "return !!root.VoidVR?.session?.world?.lesson||occupied()||typeof mode==='undefined'||mode!=='walking'||typeof speech!=='undefined'&&!!speech||",
       "kind": "source-reference"
     },
     {
@@ -103664,25 +107616,25 @@
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 204,
+      "line": 205,
       "text": "sock.onclose=e=>{if(ws===sock){features={trade:false,tradeSimulated:false,chat:false};emitChat({t:'chat-status',on:false});for(const fn of listeners)try{fn({t:'trade',ev:'offline'});}catch{}}trace('close '+e.code+(ws===sock?'':' (stale)'));clearTimeout(giveUp);clearTimeout(wakeTimer);if(ws!==sock)return;   // a socket this client already gave up on says nothing about the current one",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 235,
+      "line": 236,
       "text": "if(skSession){   // a skirmish match: the arena is flat, everyone in the room is in the match; the bridge says who is shown (a player who is down is not)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 271,
+      "line": 273,
       "text": "/* The device itself (any model, see myDevice): sent only to a hub that says it knows it (features.dev; an older hub would count the message as a fault), and only",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 313,
+      "line": 316,
       "text": "sendChat(text){if(ws?.readyState===1&&status==='in'&&features.chat&&typeof text==='string'){ws.send(JSON.stringify({t:'chat',text:text.slice(0,800)}));return true;}return false;},",
       "kind": "source-reference"
     },
@@ -104936,13 +108888,13 @@
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 206,
+      "line": 212,
       "text": "renderLine=function(){if(speech)speech.rate=null;voicedRender();const line=speech?.lines[speech.index];if(line&&line.who!=='pilot')screen.querySelector('.speech-controls')?.insertAdjacentHTML('afterbegin','<button data-action=\"speech-replay\" class=\"quiet\" title=\"Replay line\">REPLAY ↺</button>');};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 207,
+      "line": 213,
       "text": "screen.addEventListener('click',e=>{if(e.target.closest('button')?.dataset.action!=='speech-replay'||!speech)return;speakLine();});",
       "kind": "source-reference"
     },
@@ -105140,86 +109092,332 @@
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 264,
+      "line": 304,
       "text": "say(['Gate','Camp standard','Left wall','Right wall'][i]+(value?' · '+value+'/3':i===1?' captured!':' breached!'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 308,
-      "text": "say('Hit! Back at your starting point.');",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 370,
+      "line": 543,
       "text": "if(t===5){climb=null;w.rampart=true;say('On the wall walk. Take the stairs down to the courtyard.');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 389,
+      "line": 563,
       "text": "const say=t=>announce(t);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 409,
+      "line": 583,
       "text": "say(returning?'Equipment returned.':next==='sword'?'Sword and shield equipped. Left-click to swing. Right-click to guard.':tool==='ram'?'Ram lifted. Use Fire at the gate.':'Bow and 8 arrows equipped. Hold left mouse to draw, release to shoot.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 415,
-      "text": "guard=2.5;say('Shield raised.');",
+      "line": 589,
+      "text": "guard=1.8;guardReady=3;say('Shield raised.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 437,
+      "line": 616,
       "text": "if(reload>0){say('Reloading catapult.');return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 445,
+      "line": 624,
       "text": "if(!arrows){say('Refill your quiver at the rack.');return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 475,
+      "line": 658,
       "text": "if(tool==='arrows'){if(equipped!=='bow')equip('bow');arrows=8;say('Quiver refilled · 8 arrows.');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 476,
+      "line": 659,
       "text": "else if(tool==='ram'&&equipped==='ram'){ramStand.position.set(walker.x,.65,walker.z);ramStand.setEnabled(true);hand.dispose();hand=null;equipped='';say('Ram set down.');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 483,
+      "line": 666,
       "text": "aiming=true;aim(walker);say('Look to aim. Fire to launch. Guard to cancel.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-castle-field.js",
-      "line": 491,
+      "line": 674,
       "text": "say('Pushing the tower toward the wall.');",
       "kind": "source-reference"
     },
     {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 538,
-      "text": "if(enemy&&!climb&&!aiming&&(equipped||offhand)&&gateHP&&campHP&&((Math.abs(w.x)<6&&w.z<-7&&w.z>-16)||(!attack&&Math.abs(w.x)<2&&w.z>-3&&w.z<2))){volley+=dt;if(volley>=5&&!warning){warning=true;say('Incoming volley · raise a shield or leave the approach.');}",
+      "source": "void-runner/vr-classroom.js",
+      "line": 18,
+      "text": "[3,\"Can a conversation die of natural causes?\",\"Some conversations just reach a natural end.\",\"A respectful goodbye works wonders.\"],",
       "kind": "source-reference"
     },
     {
-      "source": "void-runner/vr-castle-field.js",
-      "line": 539,
-      "text": "if(volley>=7){const {x,z}=w;flight([enemy.x,1.5,enemy.z],[w.x,w.y,w.z],3,.55,true,()=>{if(guard)say('Volley blocked.');else if(!climb&&Math.hypot(w.x-x,w.z-z)<1.3)respawn();});volley=0;warning=false;}}",
+      "source": "void-runner/vr-classroom.js",
+      "line": 19,
+      "text": "[1,\"Do butterflies in the stomach need student housing?\",\"It's an expression for a nervous feeling.\",\"The housing office says no insects.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 65,
+      "text": "[3,\"Can two people have chemistry if they both failed chemistry?\",\"A grade says nothing about how two people get along.\",\"Leave your research team at home for this one.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 66,
+      "text": "[1,\"Does lending someone a pen count as making the first move?\",\"It's a kindness. Start a conversation before assuming more.\",\"Even a good detective checks the evidence.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 68,
+      "text": "[2,\"How long can I hold eye contact before it becomes a staring contest?\",\"If they seem uncomfortable, look away and give them space.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 72,
+      "text": "[2,\"What if the spark turns out to be static from my sweater?\",\"Static is real. Attraction takes a little more conversation.\",\"Even a good detective checks the evidence.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 77,
+      "text": "[3,\"Can two introverts flirt entirely through library book reservations?\",\"You can start with a book recommendation.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 83,
+      "text": "[0,\"Is matching someone's walking pace a form of choreography?\",\"You can walk together if you're both comfortable.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 85,
+      "text": "[3,\"Is a double date twice as awkward or half as much pressure?\",\"It depends on the people. Let everyone choose.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 89,
+      "text": "[3,\"Is sharing one pair of earbuds a declaration of intent?\",\"It means you've agreed to share music.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 91,
+      "text": "[0,\"Is there a unit of measurement for romantic tension?\",\"Try words instead of measurements.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 92,
+      "text": "[2,\"Would a graph make my feelings easier to explain?\",\"A direct conversation is easier to interpret.\",\"Try it without a slide deck.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 95,
+      "text": "[0,\"Can we classify the difference between cute and dangerously charming?\",\"Different people find different qualities appealing.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 97,
+      "text": "[3,\"Is borrowing a hoodie a short-term or long-term arrangement?\",\"Return it when agreed. Ask before borrowing it again.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 99,
+      "text": "[0,\"Does being good at group work translate to being a good partner?\",\"Listening helps in both, but every relationship is different.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 108,
+      "text": "[2,\"Should a confession be shorter than a graduation speech?\",\"A few honest words leave room for a reply.\",\"Try it without a slide deck.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 109,
+      "text": "[3,\"Is it a bad sign if our horoscopes have asked for privacy?\",\"Talk to each other about what you want.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 112,
+      "text": "[2,\"Can I practice saying hello without my friends providing commentary?\",\"You can ask friends to give you some space.\",\"Try it without a slide deck.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 116,
+      "text": "[2,\"Can a really good hug make you forget your train stop?\",\"Ask before a hug, and keep an eye on the train map.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 117,
+      "text": "[3,\"Are two straws in a drink an outdated research method?\",\"Sharing a drink is a choice, not a test.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 119,
+      "text": "[0,\"Could I just ask if we're flirting, or does that spoil the mystery?\",\"Yes. Asking is often the kindest option.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 122,
+      "text": "[1,\"Does blushing harder when someone notices count as a feedback loop?\",\"Noticing attention can make someone more self-conscious.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 123,
+      "text": "[0,\"What happens when two people try to play it cool indefinitely?\",\"Someone can break the silence with an honest question.\",\"Start with a conversation, skip the lab report.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 126,
+      "text": "[1,\"Would saying I like your laugh work better than my usual nervous wave?\",\"A sincere compliment can be a good start.\",\"Leave your research team at home for this one.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 130,
+      "text": "[3,\"Can I say the best view on campus is across my study table?\",\"Keep it simple and make sure the attention is welcome.\",\"Leave your research team at home for this one.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 135,
+      "text": "[3,\"Can I say my crush has excellent taste because they picked me?\",\"Only if you both enjoy that kind of humor.\",\"Try it without a slide deck.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 138,
+      "text": "[3,\"Do I tell my date I dressed up or pretend I always look this good?\",\"It's fine to say you made an effort.\",\"Leave your research team at home for this one.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 144,
+      "text": "[2,\"Is a smile across the lecture hall enough reason to say hello?\",\"You can say hello and see if they want to talk.\",\"Leave your research team at home for this one.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 146,
+      "text": "[1,\"How do I say I missed you after a single afternoon?\",\"Say you enjoyed spending time together.\",\"Leave your research team at home for this one.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 154,
+      "text": "[2,\"Is it flirting if I only make terrible puns around one person?\",\"If you're interested, try saying so clearly.\",\"Leave your research team at home for this one.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 162,
+      "text": "[0,\"Do you think a confident hello beats an elaborate pickup line?\",\"A simple greeting is often easier to answer.\",\"Leave your research team at home for this one.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 163,
+      "text": "[3,\"How do I say I like you without recruiting my entire dorm?\",\"Find a quiet moment without an audience.\",\"Try it without a slide deck.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 164,
+      "text": "[2,\"Would it be too direct to say I'd like to see you again?\",\"That's clear and respectful. Give them time to answer.\",\"Leave your research team at home for this one.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 196,
+      "text": "[1,\"Is it okay to change your mind after saying yes?\",\"Yes. Consent can be withdrawn at any time.\",\"How could we check in respectfully?\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 201,
+      "text": "[1,\"What if a partner says yes because they're afraid?\",\"Pressure and fear undermine free choice. Stop.\",\"How could we check in respectfully?\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 216,
+      "text": "[1,\"What if my avatar is better at small talk than I am?\",\"Practice the same conversations without your avatar.\",\"There is no firmware patch for listening.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 224,
+      "text": "[1,\"Should an android ask before saving a conversation?\",\"Ask before recording. Respect a refusal.\",\"Privacy comes before convenience.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 225,
+      "text": "[3,\"Is there a patch for saying the wrong name?\",\"Apologize directly. A software patch can't do that for you.\",\"There is no firmware patch for listening.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 245,
+      "text": "[1,\"I think I pronounced that wrong. Could you say it again?\",\"I'll repeat it slowly, one syllable at a time.\",\"We can go one label at a time.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 249,
+      "text": "[0,\"What if I know the answer but can't say it out loud?\",\"You can submit a written answer.\",\"Take your time. We can wait.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 256,
+      "text": "[3,\"Did I just say that last part out loud?\",\"We'll focus on the question, not the speaker.\",\"Take your time. We can wait.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 259,
+      "text": "[0,\"Is it all right to say I haven't had that experience?\",\"Yes. Experience is never a prerequisite.\",\"Take your time. We can wait.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 313,
+      "text": "[0,\"Say that again in a lower key.\"],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-classroom.js",
+      "line": 492,
+      "text": "[2,\"The app says six minutes.\"],",
       "kind": "source-reference"
     },
     {
@@ -105668,7 +109866,7 @@
     },
     {
       "source": "void-runner/vr-core.js",
-      "line": 319,
+      "line": 373,
       "text": "if(policy.name==='conversation'&&policy.camera&&walkKey){stand();return;}",
       "kind": "source-reference"
     },
@@ -105728,25 +109926,25 @@
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 58,
+      "line": 92,
       "text": "const places=[cmd[0],cmd[16]],greetings=[cmd[14],cmd[15],cmd[20]],notes=[cmd[17],cmd[18],cmd[19],cmd[21],cmd[22]];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 67,
+      "line": 101,
       "text": "else q.push({text:[part[role]+' '+movies[movie].line,'Plot twist. I own this building.','Are you neon? You light up my district.','*Strikes a dramatic pose*','Is this thing live?','You can thank me at the premiere.','Dinner after the credits?'][i],move:'player'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 84,
+      "line": 119,
       "text": "clear();auto=false;phase='casting';q.push(cue(pick(greetings),'welcome'),films);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 97,
+      "line": 133,
       "text": "const l=next.text?{w:3,text:next.text}:D.lines[next.id];",
       "kind": "source-reference"
     },
@@ -105897,24 +110095,30 @@
     {
       "source": "void-runner/vr-suite.js",
       "line": 443,
+      "text": "(prompt,opts,answer)=>ask2({prompt,c:{},who:{name:'Sensei'}},'',opts.map((label,i)=>[label,()=>{resumeWalking();answer(i);},'Respond']))):null;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-suite.js",
+      "line": 445,
       "text": "(prompt,opts)=>ask2({prompt,c:{},who:{name:'Director'}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 451,
-      "text": "return {studio,field:room.field,useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},",
+      "line": 453,
+      "text": "return {lesson,studio,field:room.field,useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 460,
+      "line": 462,
       "text": "else if(id.startsWith('sit-')||id==='balcony'){const s=seats[id.replace('sit-','')]||seats.balcony;api.sit({...s,text:id==='balcony'?'You lean on the rail. The city hums far below, all neon and rain-haze.':'You sit down. The room is quiet and soft.'});}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 483,
+      "line": 485,
       "text": "{title:'CHOOSE A COMPANION',prompt:'Pick who you would like to meet: one companion alone, or two together where a card says so. You can change your mind by leaving the simulation and choosing again.',",
       "kind": "source-reference"
     },
@@ -106313,7 +110517,7 @@
     "void-runner/catalog-shop.js": "087902686b152ab175ffa584b3212ed33ce3d93f974bfec300e649df71e9a602",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "05f4dd55f9cafc352df90516316784a5bcee81eafc30fd32b98c991bb56198e6",
-    "void-runner/chance-encounter-game.js": "e6c57f181ad1cbeb355f56dcd2e1fd5b514aef1c67b0126e4c8feacec04d483c",
+    "void-runner/chance-encounter-game.js": "221e3ee21e84511ea5e6ef926a664607e4eebf47955739a8e809422e7bcd3d9f",
     "void-runner/chance-encounter.js": "96d2a6f269940b8462a3a5e86cec45aa77798d138aaa42c981d3e69aec1000ae",
     "void-runner/character-appearance.js": "f76ab92408f493893e2b93ead88d933770de9e9fcbe728c70795e36c5a631dfa",
     "void-runner/character-assembler.js": "4e537d58434c80596e3ad73c4202d2d8a6671c6e1e9f7f625dba7cc1da8db0ad",
@@ -106390,7 +110594,7 @@
     "void-runner/equipment-studio.js": "d8e835d4b4bf141a327f649f0d5818d655b3983c2f25d9a4a26bf7191fb8438b",
     "void-runner/escort.js": "0d8213a1b25b4748f954d1e1e86fecd14c22429682ec1f5f36a8b46b81bd8ec2",
     "void-runner/expansion.js": "edb1612b5e4827242edb349e40c600fbd37c8cee15bb23f8f7c259812cce9cf8",
-    "void-runner/exploration-controller.js": "edda0c71350c59c3ba01064bc0795968d8f66a0ec3cae0f843a0b173601e472a",
+    "void-runner/exploration-controller.js": "d83f8a17c6da38455231ae767540595b06a53cc5f7b85f3295d292c3a967da7d",
     "void-runner/exploration-data.js": "1a7f311dd37ddf545a0d83423848a7959f66976456f8dfbdcb7c1e6c56e6c638",
     "void-runner/face-patches.js": "c4bdb67130fb2a8c8503614cf17c29e8a2c72d41d77c2f99cc7551f18443908a",
     "void-runner/faction-battle.js": "3566336f27e8a33636ec164fd2a31c2d3c2d1473bbdac3ca02df176432d3887a",
@@ -106522,7 +110726,7 @@
     "void-runner/npc-escort.js": "6068fef6619642184dee87d757380940f4d8a3fc2129203eb7234268e572e5e9",
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
-    "void-runner/npc-lip-sync.js": "d2ba23f72876a3b2bb7f16934aeab4e3658824ba823785f293bb7c2f19c68640",
+    "void-runner/npc-lip-sync.js": "cc6457a3b0bc67972e71ce3a8ca10dfe14381ec1d6b580452a52479c6bb0648d",
     "void-runner/npc-look.js": "6d45eeb6217966bc8ac3a2a719303a5bfe1604126dceca66fc77bb81ee2d97bd",
     "void-runner/npc-looks.js": "41818cd45e667d46c2db50742460c8d476476e2eab1456c1b2afc4ad53116a1c",
     "void-runner/npc-made.js": "264b2431a03e87f792e51f3f29cc85749bc8825aaa8e94d98f9b42d7bfcdb03b",
@@ -106554,7 +110758,7 @@
     "void-runner/police-patrols.js": "57614ddd295db94f323c7dca1674392443cf43441c1c57d638b9aacc05064e1b",
     "void-runner/preparation.js": "b54284533e1d3af709097f17874d4b476b6b8a454dc62a88909c95eecaf6fe7f",
     "void-runner/progression.js": "327a4a30cc91f074c62286d4919b9bcfbe41e890737f3f375c4042e38e07b896",
-    "void-runner/prologue-integration.js": "437ce6f325e388a4a474c518f55621139b1909cef43d574cbf0cef9440f114ad",
+    "void-runner/prologue-integration.js": "240416edc7e5366ebcfcb1fe3d119e0fbf65da6942f58d8a0bc32b46ea32631f",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
     "void-runner/quay-coastal-rail.js": "64e96949b962b655a10a4e15031a4e861803996d53f5502bdfb8a3cdbcbcd8ae",
     "void-runner/quay-freight-art.js": "55cec08377ce3dba3c6b74a3180c2beabbab90bf28c0df13052e65a6ecef025c",
@@ -106573,7 +110777,7 @@
     "void-runner/relay-radio.js": "99b016e1f7e382db82c9678523bd156468fee3e8934bf9f328571039902b3a1e",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",
     "void-runner/relay.js": "9d6ddf78aba19d66545431c4eb87d23e974991792851191548039b80f2097b3f",
-    "void-runner/remote-players.js": "43b372691c4b9b042df2723bd58972dc9543be481d95a6a95f905346ec493e6f",
+    "void-runner/remote-players.js": "7df42ccfde3c878acf1b1fd4f96d3f9cb4809400a3f1052b94eb034a64646d02",
     "void-runner/road-taxi-rules.js": "98532d396bd554ee823666087a394473eb62b5f60aebc793336de1db6b6cd6fd",
     "void-runner/road-taxi-van.js": "0d484de1dd381dc188627395b2292ff33b87b1effd47336759d31064799eb1c3",
     "void-runner/road-taxi.js": "5e7b80fbf781337cb26e82ed5251f7315ac2dfd99a8b486451a555f871a34f12",
@@ -106632,21 +110836,22 @@
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "9c915611e873d0fbf886acbd35d5853f1402191448b851601cecb8e5d27fc768",
     "void-runner/vesper.js": "bea434dd77ba6c3e39ff0af1e1ff564e021df76799e9ea2fa3d0b7dc6fef1232",
-    "void-runner/voice-clips.js": "ed927492e56f509964f9c26e66e248660cae888d2607cf164140221501989312",
+    "void-runner/voice-clips.js": "2f77cb59bc1fee8b5a1f195ea2314278a5bf09dfceb01df3414816797bebb348",
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
-    "void-runner/vr-castle-field.js": "ba31828b39cddc5f49766ffded17b4c0b1e0474194df1e564e5677643e09ab08",
+    "void-runner/vr-castle-field.js": "a7b349192d629a5e84dad5cd7afa16a3915ddc49d0ab3282d28b0dbe4ad76dc9",
     "void-runner/vr-classroom-campus.js": "5ab2b7e927ce4396d0cb295f6e2bb1bf5b439ed20d7cc614304b4b03841a398b",
+    "void-runner/vr-classroom.js": "3a3363426e0ac15aed4a8185a792a17d00277b093c1b8cdb117953c05117d130",
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",
-    "void-runner/vr-companion-studio.js": "aa5111101e83573801fd867fac4cbfe24e05e9d07c035b9b73420cb7f1eb708b",
+    "void-runner/vr-companion-studio.js": "b6a0040c7ad15531e04a867ed4ea126b4f4e587ffc4010171d2fdcfbc7aae31d",
     "void-runner/vr-companions.js": "3dab8a7458516b470cd82369f6d05ebbbe0e99e1c8d4fbb40779e5ad6a1460c1",
-    "void-runner/vr-core.js": "ce48b9d290c0004a339e57c716f2e56c554d132db521f775ddbe33bf84ee6405",
+    "void-runner/vr-core.js": "654f87390f2fc89deb7cdbc0256e4b520caed50f20fd1246939b2567f831f0cf",
     "void-runner/vr-forest.js": "01b2b3bd52543e4d00e9ff3e87f1dd7422b586342adfeb5d5721f155afd2f9c8",
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
     "void-runner/vr-studio-script.js": "3f333bcca60fc1ea56f314dc7bb492de01f294d156d59d8b7b59a182e4383ee6",
-    "void-runner/vr-studio.js": "291a57a163453430e5e7f68c5a9d32a91cf8e2d8a45ac652175e2c3189fe179c",
-    "void-runner/vr-suite-environments.js": "aefca4e517ed17e22163bc2666a198e6229faa3f3ee7871925ff504a77763dc1",
+    "void-runner/vr-studio.js": "62f52341f0e952ae069fda1afa3f429c0ea61c149600b28c6bea09dc78e84f26",
+    "void-runner/vr-suite-environments.js": "be6f691d975c712c9d6eeb3c3ef39a353d587a338b503b0ea4e5c2127382a0ad",
     "void-runner/vr-suite-room.js": "5dbd0afc03b79d0390aacb50e4a343c30bd962b6935c699032e5df5962a59508",
-    "void-runner/vr-suite.js": "65f0b97b77f4c0d72241077e6cea5c98964631e43d70d53f97235826257ced7b",
+    "void-runner/vr-suite.js": "feec78870e31bfcbcc82a76f7eeb6a1808cd409489c1f7397ed47d142d27b4d4",
     "void-runner/vr-tropical.js": "3b143450b358cf0c0f918c3afff0498ca13459c603459ef9bdfd68d868d68cdf",
     "void-runner/wardrobe-layers.js": "1e08d0519ef832995cea6f1fff78bae255c4ad1f9ebae3401cb4042dbd3bb15f",
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
@@ -106665,7 +110870,7 @@
     "void-runner/zone-integration.js": "f029277af77605bde05cff82b8a454581e48008132e21d48724e83f2a7887280",
     "void-runner/zones.js": "65eab07198881b8faebd71078ef46bf61e85206130bfc24608a3d4a50a3b1663",
     "void-runner/zoom-detail.js": "6510598c4633a95bb673d68d16707784fe394fdff50a5842561ffb5e4675b0b3",
-    "tools/admin-inventory.cjs": "beecbb4d7b549fca23ffffae5d4ea29172bdbfba599c253b7298f990f0d199f0",
+    "tools/admin-inventory.cjs": "92a6c4743981ab8e91ab6f7b38c6fa9823b9e0fd9700b538353659ba9ebdbc5c",
     "tools/audio/npc-voice-registry.json": "744d41508bddea4a9c5e1ef38cf16b6a148ad00653b6787fb50f985153694363",
     "void-runner/assets/audio/voice/manifest.json": "e1c8ffb4ce30e26115ba034152d54a22cf37ef389363afa8157e17876b3b4c32",
     "void-runner/save-manifest.json": "1d077a3e637da4d135331c43e31b87e7fd39197878df9a421eecad16a144f387"

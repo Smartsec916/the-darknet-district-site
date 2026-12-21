@@ -200,7 +200,7 @@
   return !!(running||roomRun||roomPending||Date.now()<quietUntil);
  }
  function blocked(){
-  return occupied()||typeof mode==='undefined'||mode!=='walking'||typeof speech!=='undefined'&&!!speech||
+  return !!root.VoidVR?.session?.world?.lesson||occupied()||typeof mode==='undefined'||mode!=='walking'||typeof speech!=='undefined'&&!!speech||
    root.VoidLiveContent?.nearBlocked?.()||root.VoidConversationUI?.isOpen||root.VoidPersonalDevice?.isOpen||
    root.VoidGraphics?.busy||root.VoidCinematicPresentation?.active||root.VoidZoneRun?.alarmed?.()||
    root.VoidLowQuay?.live?.riding?.()||root.document?.hidden||root.document?.querySelector?.('dialog[open]');

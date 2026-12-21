@@ -27,6 +27,21 @@
  function audioStart(spec){audioStop();if(globalThis.VoidAudio?.settings?.enabled===false)return;
   try{const A=globalThis.AudioContext||globalThis.webkitAudioContext;audio.ctx=audio.ctx||new A();const c=audio.ctx;c.resume?.();
    audio.master=audioNode(c,'createGain');audio.master.gain.value=0;audio.master.connect(c.destination);audio.master.gain.linearRampToValueAtTime(.55*(globalThis.VoidAudio?.settings?.volume??1),c.currentTime+2.5);
+   if(spec.studio){
+    // Keep the score below the cast. Route only music through this gain, including the synth pad.
+    const bus=audio.musicBus=audioNode(c,'createGain');bus.connect(audio.master);
+    bus.gain.value=.35;
+    let ducked=false;
+    const followVoice=()=>{
+     const speaking=!!globalThis.VoidAudio?.voiceStatus?.active;
+     if(speaking!==ducked){
+      ducked=speaking;
+      bus.gain.setTargetAtTime(speaking ? .12:.35,c.currentTime,speaking ? .04:.45);
+     }
+     later(followVoice,80);
+    };
+    followVoice();
+   }
    const noise=()=>{const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=w*.5+last*3;}const s=audioNode(c,'createBufferSource');s.buffer=b;s.loop=true;s.start();return s;};
    const filtered=(type,freq,q,gain)=>{const s=noise(),f=audioNode(c,'createBiquadFilter'),g=audioNode(c,'createGain');f.type=type;f.frequency.value=freq;f.Q.value=q;g.gain.value=gain;s.connect(f);f.connect(g);g.connect(audio.master);audio.layers.push({stop:()=>s.stop(),gain:g});return g;};
    const lfo=(param,rate,depth,base)=>{const o=audioNode(c,'createOscillator'),g=audioNode(c,'createGain');o.frequency.value=rate;g.gain.value=depth;o.connect(g);g.connect(param);param.value=base;o.start();audio.layers.push({stop:()=>o.stop()});};
@@ -45,10 +60,10 @@
   }catch(e){console.warn('[VOID VR audio]',e.message);}}
  // A slow chord pad: the suite's music presets.
  const padChords={lounge:[220,277.2,329.6,415.3],velvet:[196,246.9,293.7,369.9],midnight:[174.6,220,261.6,329.6]};
- function pad(preset){const c=audio.ctx,g=audioNode(c,'createGain'),f=audioNode(c,'createBiquadFilter');f.type='lowpass';f.frequency.value=900;g.gain.value=.05;f.connect(g);g.connect(audio.master);const osc=(padChords[preset]||padChords.lounge).flatMap(fr=>[0,4].map(d=>{const o=audioNode(c,'createOscillator');o.type='triangle';o.frequency.value=fr;o.detune.value=d;o.connect(f);o.start();return o;}));audio.layers.push({stop:()=>{osc.forEach(o=>o.stop());for(const n of [g,f]){n.disconnect();audio.nodes.delete(n);}},pad:true});return {gain:g,osc};}
+ function pad(preset){const c=audio.ctx,g=audioNode(c,'createGain'),f=audioNode(c,'createBiquadFilter');f.type='lowpass';f.frequency.value=900;g.gain.value=.05;f.connect(g);g.connect(audio.musicBus||audio.master);const osc=(padChords[preset]||padChords.lounge).flatMap(fr=>[0,4].map(d=>{const o=audioNode(c,'createOscillator');o.type='triangle';o.frequency.value=fr;o.detune.value=d;o.connect(f);o.start();return o;}));audio.layers.push({stop:()=>{osc.forEach(o=>o.stop());for(const n of [g,f]){n.disconnect();audio.nodes.delete(n);}},pad:true});return {gain:g,osc};}
  /* Recorded music for a simulation (the owner, 16 Nov 2026): one looped recording under the generated ambience, void-runner/assets/audio/vr/<id>.ogg (LICENSES.md there).
     Fetched when the simulation starts, faded in, faded over when it changes, gone with the rest of the simulation's sound. */
- const MUSIC_DIR='void-runner/assets/audio/vr/',PAD_MUSIC={lounge:'vr-lounge',velvet:'vr-sensual',medieval:'vr-siege',bard:'vr-kings-bard'},musicBuffers=new Map();let musicNow=null;
+ const MUSIC_DIR='void-runner/assets/audio/vr/',PAD_MUSIC={wink:'vr-wink',lounge:'vr-lounge',velvet:'vr-sensual',medieval:'vr-siege',bard:'vr-kings-bard'},musicBuffers=new Map();let musicNow=null;
  const siegeSongs=['vr-kings-bard','vr-well','vr-ladder','vr-armor','vr-truce','vr-prayer'];
  async function fetchRoomMusic(id){
   const file=MUSIC_DIR+id+'.ogg';
@@ -59,7 +74,7 @@
  function setMusic(id,level=.34){
   if(!audio.ctx||!audio.master)return;if(musicNow&&(musicNow.playlist||musicNow.id)===id)return;const c=audio.ctx;
   if(musicNow){const old=musicNow;musicNow=null;try{old.gain.gain.cancelScheduledValues(c.currentTime);old.gain.gain.setTargetAtTime(0,c.currentTime,.5);}catch{}later(()=>{try{old.src?.stop();}catch{}},2500);}
-  if(!id)return;const g=audioNode(c,'createGain'),cur={id,gain:g,src:null},generation=audio.generation;g.gain.value=0;g.connect(audio.master);musicNow=cur;
+  if(!id)return;const g=audioNode(c,'createGain'),cur={id,gain:g,src:null},generation=audio.generation;g.gain.value=0;g.connect(audio.musicBus||audio.master);musicNow=cur;
   if(id===siegeSongs[0]){
    // Keep one decoded song at a time. A missing track must not break the cycle.
    const live=()=>generation===audio.generation&&musicNow===cur;
@@ -89,8 +104,47 @@
  // The suite's music setting: Lounge and Velvet are recordings; Midnight is the generated chord pad it always was; Off is silence.
  function setPad(preset){if(!audio.ctx)return;for(const l of audio.layers.filter(l=>l.pad)){l.stop();l.dead=true;}audio.layers=audio.layers.filter(l=>!l.dead);const rec=PAD_MUSIC[preset];setMusic(rec||null,.4);if(preset&&preset!=='off'&&!rec)audio.named.pad=pad(preset);}
  function audioLevel(name,v,ramp=.4){const g=audio.named?.[name],node=g?.gain instanceof AudioParam?g:g?.gain;if(node&&audio.ctx)node.gain.linearRampToValueAtTime(v,audio.ctx.currentTime+ramp);}
+ // Short, cached, mono Foley clips. Each layer has a start, decay, pitch sweep and gain.
+ // Negative frequencies select filtered noise (air, wood, stone).
+ const siegeClips=new Map();
+ const siegeLayers={
+  swing:[[0,.29,-380,-3900,.42],[.035,.19,470,115,.075]],
+  bow:[[0,.15,335,86,.27],[0,.085,-8500,-1100,.32],[.04,.21,-530,-3400,.2]],
+  swordBlock:[[0,.065,-9600,-1200,.65],[0,.24,174,88,.33],[.004,.53,961,952,.17],[.004,.39,1471,1453,.13],[.006,.27,2530,2511,.09]],
+  arrowBlock:[[0,.04,-11200,-740,.6],[0,.18,245,103,.36],[.012,.22,621,507,.14],[.04,.14,339,202,.11]],
+  wound:[[0,.13,-2700,-190,.53],[0,.25,146,48,.38],[.04,.14,260,75,.12]],
+  death:[[0,.48,-2600,-180,.52],[0,.72,130,43,.37],[.11,.47,293,277,.13],[.36,.79,196,147,.18],[.53,.62,98,74,.23]],
+  heartbeat:[[0,.16,99,49,.35],[.2,.15,87,50,.26]],
+  launch:[[0,.18,140,47,.41],[0,.16,-6500,-390,.45],[.08,.49,-390,-1700,.33]],
+  rubble:[[0,.48,104,37,.37],[0,.63,-3900,-180,.56],[.09,.25,-5600,-390,.32],[.22,.33,-3900,-570,.29]],
+  strike:[[0,.08,-7400,-430,.53],[.01,.2,202,65,.29],[.01,.26,722,694,.1]]
+ };
+ function siegeSound(id){
+  const c=audio.ctx,layers=siegeLayers[id];
+  if(!c||!audio.master||!layers||globalThis.VoidAudio?.settings?.enabled===false)return;
+  let buffer=siegeClips.get(id);
+  if(!buffer){
+   const rate=c.sampleRate;
+   buffer=c.createBuffer(1,Math.ceil(rate*Math.max(...layers.map(([at,len])=>at+len))),rate);
+   const samples=buffer.getChannelData(0);
+   for(const [at,len,from,to,level] of layers){
+    let phase=0,filtered=0;
+    for(let j=0;j<rate*len;j++){
+     const t=j/(rate*len),freq=from+(to-from)*t;
+     phase+=2*Math.PI*freq/rate;
+     const wave=from>0?Math.sin(phase):(filtered+=(Math.random()*2-1-filtered)*(1-Math.exp(2*Math.PI*freq/rate)));
+     const env=id==='swing'?Math.sin(Math.PI*t)**2:Math.min(1,j/(rate*.002))*(1-t)**3;
+     samples[Math.floor(at*rate)+j]+=wave*level*env;
+    }
+   }
+   siegeClips.set(id,buffer);
+  }
+  const source=audioNode(c,'createBufferSource');
+  source.buffer=buffer;source.playbackRate.value=.96+Math.random()*.08;
+  source.connect(audio.master);source.start();
+ }
  function sfx(freq,len,type='square',vol=.06){if(!audio.ctx||!audio.master)return;const c=audio.ctx,o=audioNode(c,'createOscillator'),g=audioNode(c,'createGain'),t=c.currentTime;o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(40,freq*.4),t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+len);o.connect(g);g.connect(audio.master);o.start(t);o.stop(t+len+.02);endAudio(o,g);}
- function audioStop(){audio.generation++;musicNow=null;for(const t of audio.timers)clearTimeout(t);audio.timers.clear();for(const l of audio.layers)try{l.stop();}catch{}audio.layers=[];try{audio.master?.disconnect();}catch{}audio.master=null;audio.named={};for(const n of audio.nodes)try{n.disconnect();}catch{}audio.nodes.clear();}
+ function audioStop(){audio.generation++;musicNow=null;for(const t of audio.timers)clearTimeout(t);audio.timers.clear();for(const l of audio.layers)try{l.stop();}catch{}audio.layers=[];try{audio.master?.disconnect();}catch{}audio.master=null;audio.musicBus=null;audio.named={};for(const n of audio.nodes)try{n.disconnect();}catch{}audio.nodes.clear();}
  // ---- Digital transition: the frame breaks into glowing cells, a data void, then the new world assembles ----
  function makeOverlay(){overlay=document.createElement('canvas');overlay.id='vr-transition';overlay.width=innerWidth;overlay.height=innerHeight;document.body.append(overlay);return overlay;}
  function transition(dir,title,wait){return new Promise(resolve=>{
@@ -327,6 +381,6 @@
     date and looked like night: while a simulation is running the picture is given back its full brightness, and the 0.3 returns on leaving. */
  setInterval(()=>{try{const p=globalThis.VoidBabylon?.scene?.postProcessRenderPipelineManager?.supportedPipelines?.find(x=>x.name==='void-look');if(p?.sharpen&& !globalThis.VoidCharacterCreator?.isOpen){const want=session||globalThis.VoidStationKit?.aboard||globalThis.VoidVantor?.active?1:(globalThis.VoidBabylon.scene.metadata?.courtColorAmount??.3);if(p.sharpen.colorAmount!==want)p.sharpen.colorAmount=want;}}catch{}},150);
  const audioSet=(key,val)=>{if(audio.named)audio.named[key]=val;};
- const api={register,launch,exit,openMenu,sit,stand,sfx,audioLevel,audioSet,setPad,setMusic,get music(){return musicNow?musicNow.id:null;},transition,buildWorld,get active(){return !!session;},get debug(){return {session:!!session,busy,pauseMenu:!!pauseMenu,menu:!!menu,overlay:!!overlay,page:{...menuPage},audio:{nodes:audio.nodes.size,timers:audio.timers.size}};},listed,get busy(){return busy;},get session(){return session;},registry,order};
+ const api={register,launch,exit,openMenu,sit,stand,sfx,siegeSound,audioLevel,audioSet,setPad,setMusic,get music(){return musicNow?musicNow.id:null;},transition,buildWorld,get active(){return !!session;},get debug(){return {session:!!session,busy,pauseMenu:!!pauseMenu,menu:!!menu,overlay:!!overlay,page:{...menuPage},audio:{nodes:audio.nodes.size,timers:audio.timers.size}};},listed,get busy(){return busy;},get session(){return session;},registry,order};
  globalThis.VoidVR=api;
 })();

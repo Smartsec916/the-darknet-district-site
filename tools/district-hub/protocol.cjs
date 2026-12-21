@@ -74,6 +74,10 @@ function parse(raw){
   if(m.t==='report')return (keys==='id,reason,t'||keys==='id,note,reason,t')&&/^[0-9a-f]{12}$/.test(String(m.id))&&Chat.RULES.reasons.includes(m.reason)&&(m.note===undefined||typeof m.note==='string')?m:null;
   if(m.t==='vr-list'||m.t==='vr-leave'||m.t==='voice-token')return keys==='t'?m:null;
   if(m.t==='vr-create')return keys==='exp,opts,private,t'&&VR.exp.test(String(m.exp))&&typeof m.private==='boolean'&&cleanOpts(m.opts)!==null?m:null;
+  if(m.t==='lesson'){
+   if(keys==='pick,t')return Number.isInteger(m.pick)&&m.pick>=0&&m.pick<4?m:null;
+   return keys==='busy,line,mask,t'&&typeof m.busy==='boolean'&&Number.isInteger(m.mask)&&m.mask>=0&&m.mask<15&&Number.isInteger(m.line)&&m.line>=-1&&m.line<490?m:null;
+  }
   if(m.t==='siege')return Siege.valid(m,keys)?m:null;
   if(m.t==='vr-join'&&['attack','defend'].includes(m.side))return ((keys==='id,side,t'&&VR.id.test(String(m.id)))||(keys==='code,side,t'&&typeof m.code==='string'&&m.code.length<=12))?m:null;
   if(m.t==='vr-join')return (keys==='id,t'&&VR.id.test(String(m.id)))||(keys==='code,t'&&typeof m.code==='string'&&m.code.length<=12)?m:null;
@@ -218,18 +222,31 @@ class Hub{
   }
   /* ---- Shared VR sessions ---- */
   vrOf(p){return p.room.startsWith('vr:')?this.sessions.get(p.room.slice(3))||null:null;}
-  vrInfo(s,forMember){const owner=this.peers.get(s.owner);return {id:s.id,exp:s.exp,opts:s.opts,private:s.private,count:s.members.size,cap:VR.cap,...Siege.info(s,forMember),host:owner?owner.name:'',...(forMember&&s.private?{code:s.code,codeExpires:s.createdAt+VR.codeMs}:{})};}
+  vrInfo(s,forMember){const owner=this.peers.get(s.owner);return {id:s.id,exp:s.exp,opts:s.opts,private:s.private,count:s.members.size,cap:VR.cap,...Siege.info(s,forMember),...(forMember&&s.classroom?{teacher:owner?.id}:{}),host:owner?owner.name:'',...(forMember&&s.private?{code:s.code,codeExpires:s.createdAt+VR.codeMs}:{})};}
   /* A member is gone from its session (left, disconnected, kicked): pass ownership on or end the session. */
-  vrDepart(p){const s=this.vrOf(p);if(!s)return;s.members.delete(p.uid);if(s.siege){const i=s.siege.slots.indexOf(p.id);if(i>=0)s.siege.slots[i]=null;}
+  vrDepart(p){const s=this.vrOf(p);if(!s)return;s.members.delete(p.uid);if(s.siege){const i=s.siege.slots.indexOf(p.id);if(i>=0)Siege.resetSlot(s.siege,i,null);}
    if(!s.members.size){this.sessions.delete(s.id);return;}
    if(s.owner===p.uid)s.owner=[...s.members][0];
    for(const uid of s.members){const q=this.peers.get(uid);if(q)this.send(q.conn,{t:'vr-update',session:this.vrInfo(s,true)});}}
   /* Move a player between the District and a session: gone from the old room's screens, and shown in the new one with its next position. */
-  vrMove(p,room){this.skirmish.depart(p,false);this.tea.leave(p);this.dialogue.depart(p);this.trades?.onLeave(p.uid);if(p.placed)this.broadcast(p.room,{t:'leave',id:p.id});this.vrDepart(p);p.room=room;p.siegeGuard=p.nextStrike=p.nextSiege=0;p.crouched=false;p.y=undefined;p.placed=false;p.lastSnap=-Infinity;p.clip='idle';
+  vrMove(p,room){this.skirmish.depart(p,false);this.tea.leave(p);this.dialogue.depart(p);this.trades?.onLeave(p.uid);if(p.placed)this.broadcast(p.room,{t:'leave',id:p.id});this.vrDepart(p);p.room=room;p.safeUntil=p.nextGuard=p.nextSentry=p.siegeGuard=p.nextStrike=p.nextSiege=0;p.crouched=false;p.y=undefined;p.placed=false;p.lastSnap=-Infinity;p.clip='idle';
    const s=this.vrOf(p);if(s)s.members.add(p.uid);
    this.send(p.conn,{t:'vr-room',session:s?this.vrInfo(s,true):null,peers:this.roomPeers(room).filter(q=>q.id!==p.id&&q.placed).map(q=>this.view(q))});
    if(s)for(const uid of s.members){const q=this.peers.get(uid);if(q&&q!==p)this.send(q.conn,{t:'vr-update',session:this.vrInfo(s,true)});}}
   vrRefuse(conn,reason){this.send(conn,{t:'vr-refused',reason});return {ok:false,reason};}
+  lesson(conn,m){
+   const p=this.byConn.get(conn),s=p&&this.vrOf(p);
+   if(!s?.classroom)return;
+   const host=this.peers.get(s.owner),now=this.now();
+   if(m.pick!==undefined){
+    if(!host||p===host||now<(p.nextQuestion||0))return;
+    p.nextQuestion=now+700;
+    this.send(host.conn,{t:'lesson',room:s.id,pick:m.pick});return;
+   }
+   if(p!==host||now<(p.nextLesson||0)&&m.line<0)return;
+   p.nextLesson=now+150;
+   this.broadcast(p.room,{t:'lesson',room:s.id,mask:m.mask,line:m.line,busy:m.busy},p.id);
+  }
   siegeTick(){Siege.tick(this);}
   siege(conn,m){Siege.act(this,conn,m);}
   vrList(conn){const p=this.byConn.get(conn);if(!p)return;this.send(conn,{t:'vr-sessions',list:[...this.sessions.values()].filter(s=>!s.private).map(s=>this.vrInfo(s,false))});}
@@ -238,7 +255,7 @@ class Hub{
    if(t-(p.lastVrCreate??-Infinity)<VR.createEveryMs)return this.vrRefuse(conn,'Wait a moment before opening another session.');
    if(this.sessions.size>=VR.maxSessions)return this.vrRefuse(conn,'Too many sessions are open right now.');
    p.lastVrCreate=t;let id;do{id=crypto.randomBytes(6).toString('hex');}while(this.sessions.has(id));
-   const s={id,exp:m.exp,opts:cleanOpts(m.opts),private:m.private,code:m.private?newCode():null,owner:p.uid,members:new Set(),allowed:new Set([p.uid]),createdAt:t};Siege.create(s,p);this.sessions.set(id,s);
+   const s={id,exp:m.exp,opts:cleanOpts(m.opts),private:m.private,code:m.private?newCode():null,owner:p.uid,members:new Set(),allowed:new Set([p.uid]),createdAt:t};s.classroom=s.exp==='suite'&&JSON.parse(s.opts)?.environment==='college';Siege.create(s,p);this.sessions.set(id,s);
    this.vrMove(p,'vr:'+id);return {ok:true,id};}
   vrJoin(conn,m){const p=this.byConn.get(conn);if(!p)return {ok:false};const t=this.now(),NONE='That session is not available.';
    if(p.anonymous)return this.vrRefuse(conn,'Shared VR sessions need a registered account.');
