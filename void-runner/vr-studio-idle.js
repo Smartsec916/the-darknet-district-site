@@ -2,14 +2,15 @@
 // Reuses the existing Set_ IK poses and morphs. No new animation clips.
 (function(root){
  'use strict';
- const gestures=['still','idle','weight','hip','cross','hair','clothes','stretch','roll','nails','furniture','yawn','tilt','rest','listen','smirk','glance'];
+ // These Set_ rigs cannot sell crossed arms, hair touches or hand-to-face IK. Idle stays on relaxed hangs, hip rests, weight shifts and head/gaze changes.
+ const gestures=['still','idle','weight','hip','tilt','rest','smirk','glance'];
  const reactions=['smile','laugh','brow','shake','eyeroll','shrug','amused','embarrassed','glance','knowing'];
  const looks=['player','partner','director','room','away','camera'];
  const personalities={
   1:{id:1,name:'confident',hold:[3.4,8.6],still:.16,walk:.34,lookPlayer:.42,lookAway:.16,react:.52,express:1.18,eye:.5,amp:1.08,
-   prefer:{idle:1.1,weight:1.45,hip:1.5,hair:1.15,stretch:1.05,glance:1.25,listen:1.2,rest:.85,cross:.7,still:.75,tilt:.8,smirk:.7,nails:.7,clothes:.9,roll:1,furniture:.8,yawn:.55}},
+   prefer:{idle:1.1,weight:1.45,hip:1.5,glance:1.25,rest:.85,still:.75,tilt:.8,smirk:.7}},
   2:{id:2,name:'mischievous',hold:[4.6,11.2],still:.28,walk:.24,lookPlayer:.26,lookAway:.28,react:.4,express:.82,eye:.34,amp:.86,
-   prefer:{idle:1.15,weight:1.05,hip:.7,hair:.85,stretch:.7,glance:1.05,listen:.9,rest:1.2,cross:1.65,still:1.35,tilt:1.55,smirk:1.6,nails:1.15,clothes:.8,roll:.75,furniture:1.35,yawn:.7}}
+   prefer:{idle:1.15,weight:1.05,hip:.7,glance:1.05,rest:1.35,still:1.35,tilt:1.55,smirk:1.6}}
  };
  const marks={1:{x:-1.76,z:1.37},2:{x:1.76,z:1.37}};
  const stools={1:{x:-1.76,z:1.72,hipY:.595},2:{x:1.76,z:1.72,hipY:.595}};
@@ -106,7 +107,7 @@
   const dx=a.target.x-a.x,dz=a.target.z-a.z,remain=Math.hypot(dx,dz);
   if(remain<.04){
    a.x=a.target.x;a.z=a.target.z;a.sit=!!a.target.sit;a.lean=!!a.target.lean;a.target=null;a.walk=0;
-   if(a.sit)a.pose=a.random()<.5?'idle':'listen';if(a.lean)a.pose=a.index===2?'cross':'rest';
+   if(a.sit)a.pose=a.random()<.5?'idle':'rest';if(a.lean)a.pose='rest';
    return;
   }
   const speed=.78+a.personality.express*.08,step=Math.min(remain,speed*dt);
@@ -131,7 +132,7 @@
   if(a.paused){a.walk=0;a.target=null;return;}
   if(world.now>=a.until){
    a.lastPose=a.pose;
-   a.pose=a.sit?pick(['idle','listen','rest','tilt'].filter(p=>p!==a.lastPose),a.random):choosePose(a,other);
+   a.pose=a.sit?pick(['idle','rest','tilt'].filter(p=>p!==a.lastPose),a.random):choosePose(a,other);
    a.history.push(a.pose);if(a.history.length>8)a.history.shift();
    a.until=world.now+(a.sit?Math.min(7.5,holdFor(a)):holdFor(a));a.hold=a.until-world.now;
    if(a.pose==='weight')a.weight=-a.weight;
@@ -143,8 +144,7 @@
   if(a.look==='player'&&a.lookAge>2.4+a.personality.eye*2&&a.random()<dt*.7){a.look='away';a.lookUntil=world.now+1.1+a.random()*1.6;}
   if(a.reactAt&&world.now>=a.reactAt){
    a.react=a.nextReact;a.reactUntil=world.now+1.05+a.random()*.7;a.reactAt=0;
-   if(a.react==='laugh')a.pose='listen';
-   if(a.react==='shrug')a.pose='shrug';
+   if(a.react==='laugh'||a.react==='shrug')a.pose='tilt';
    if(a.react==='shake')a.pose='tilt';
    if(a.react==='eyeroll'||a.react==='smirk')a.pose=a.react==='eyeroll'?'tilt':'smirk';
    if(a.react==='glance')a.look='player';

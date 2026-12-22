@@ -417,7 +417,7 @@
   }
   const phase=Math.random()*6.28,rate=.86+Math.random()*.26;
   let sway=0,breath=0;
-  function tick({dt,move,t,walk,step,low,gaze,sit,partner,bed=false,seatY,lookPitch=0,lean=0,weight=0,amp=1,still=false}){
+  function tick({dt,move,t,walk,step,low,gaze,sit,partner,bed=false,seatY,lookPitch=0,lean=0,weight=0,amp=1,still=false,idle=false}){
    const ease=1-Math.exp(-dt*9),beat=Math.sin(7*t);
    seated+=((sit?1:0)-seated)*(1-Math.exp(-dt*4));
    const quiet=director||partner?0:1-walk;
@@ -427,9 +427,12 @@
    breath+=(.014*Math.sin(cycle*1.91)*quiet-breath)*ease;
    const hip=seatY??(bed?.81:.595);
    const drop=director?low*.22+walk*.035:seated*(1.265-hip/scale)+walk*.065;
-   const shift=v(sway+weight*.045*quiet,-drop+breath-quiet*.038,director?-low*.068:-seated*.35/scale);
+   const stance=director||partner||!idle?0:quiet*(1-seated);
+   const hipShift=weight*(still?.07:.12)*stance;
+   const shift=v(sway+hipShift,-drop+breath-quiet*.038-stance*.012,director?-low*.068:-seated*.35/scale);
    joints.Root.position.copyFrom(shift);
-   const torso=Q.RotationYawPitchRoll(.085*Math.sin(cycle*.72)*quiet*hush+lean*.11,-.035*quiet-lean*.04,-sway*.69-weight*.05*quiet);
+   // Contrapposto: pelvis shifts onto one leg, spine and shoulders counter-tilt, torso turns a little off the camera.
+   const torso=Q.RotationYawPitchRoll(.085*Math.sin(cycle*.72)*quiet*hush+lean*.11+(index===1?.09:-.07)*stance,-.028*quiet-lean*.04-stance*.025,-sway*.69-weight*.16*stance);
    rotate(joints.Root,torso);
    const unturn=B.Matrix.Compose(v(1,1,1),torso.conjugate(),v(0,0,0));
    look+=(Math.min(.66,Math.max(-.66,gaze))-look)*ease;
@@ -437,7 +440,7 @@
    const tilt=move==='tilt'||move==='smirk'?.11*amp:move==='eyeroll'?.08:0;
    rotate(joints.Head,Q.RotationYawPitchRoll(-turn+(move==='shake'?.21*beat:0),.03*Math.sin(2*t)+lookPitch+(move==='nod'?.14*beat:move==='review'?.2:move==='yawn'?.08:0), (move==='laugh'?.07*beat:0)+tilt));
    const clap=move==='clap',salute=move==='approve',finger=move==='point'||move==='places';
-   grip+=((finger||salute||move==='proud'?1:0)-grip)*ease;
+   grip+=((finger||salute||move==='proud'?1:idle&&!director&&quiet?.42:0)-grip)*ease;
    point+=((finger?1:0)-point)*ease;thumb+=((salute?1:0)-thumb)*ease;
    for(const limb of limbs){
     const {side,s,arm,leg,dir}=limb;
@@ -454,18 +457,23 @@
     foot.z+=walk*Math.sin(stride)*.15/scale;
     foot.y+=walk*Math.max(0,Math.cos(stride))*.085/scale;
     foot.x-=s*seated*.105;
-    if(!director&&!seated){foot.x+=weight*.028*s;foot.z+= (move==='weight'? .03*s*weight:0);}
+    if(!director&&!seated){
+     const free=weight*s<0;
+     foot.x+=weight*.04*s;foot.z+=(move==='weight'?.035:0)*s*weight+(free?.028:0);
+     foot.y+=free?.022:0;
+    }
     leg.solve(V.TransformNormal(foot,unturn),v(.09*s,0,1),torso.conjugate());
     // Targets are wrist centres. Forward is the positive Z axis in the asset.
     const sign=s>0,meeting=partner&&sign===(index===1);
-    let p=director?arm.rest.clone():v(.34*s,.15,.09),aim=director?dir:v(.02*s,-1,.16);
+    let p=director?arm.rest.clone():v(.355*s,.13,.05),aim=director?dir:v(-.05*s,-1,.06);
     if(!director){
-     p.y+=seated*.16+breath+.024*Math.sin(cycle*1.4+s);p.z+=seated*.24+.035*Math.cos(cycle+s);
-     if(move==='rest'&&sign){p=v(.31,.32,.11);aim=v(-.2,-1,.2);}
-     if(move==='listen'&&!sign){p=v(-.18,.76,.25);aim=v(.55,1,-.25);}
+     p.y+=seated*.16+breath+.018*Math.sin(cycle*1.4+s);p.z+=seated*.24+.02*Math.cos(cycle+s);
+     p.x+=weight*.012*s;p.y-=stance*.01*(sign=== (weight>0));
+     if(move==='rest'&&sign){p=v(.33,.22,.08);aim=v(-.1,-1,.1);}
+     if(move==='hip'&&sign){p=v(.30,.24,.06);aim=v(-.12,-1,.08);}
      if(seated>.4){
-      p=v(.198*s,.129+.024*Math.sin(cycle+s),.361+.02*s);
-      aim=v(-.45*s,-.3,1);
+      p=v(.20*s,.14+.016*Math.sin(cycle+s),.30+.015*s);
+      aim=v(-.28*s,-.55,.55);
      }
     }
     if(walk>.05){
@@ -475,8 +483,8 @@
     }else if(clap){
      p=v(s*(.062+.065*(1+beat)),1.26,.32);aim=v(-.22*s,.84,.5);
     }else if(move==='cross'){
-     // Actor wrists stay at the lower chest. The old y=1.145 target sat at head height on these Set_ rigs and folded both arms up beside the face.
-     p=director?v(-.116*s,1.145+s*.06,.19):v(-.10*s,.56+s*.015,.19);aim=director?v(-s,0,.08):v(-.22*s,-.7,.18);
+     // Actor idle no longer crosses the wrists. These Set_ rigs cannot form a natural fold without finger posing.
+     p=director?v(-.116*s,1.145+s*.06,.19):v(.35*s,.14,.05);aim=director?v(-s,0,.08):v(-.05*s,-1,.06);
     }else if(move==='facepalm'&&sign){
      p=v(.035,1.45,.165);aim=v(-.15,1,-.12);
     }else if(salute&&sign){
@@ -492,39 +500,23 @@
      p=director?v(.196*s,1.08,.055):v(.28*s,.32,.08);aim=v(-.22*s,-1,.18);
     }else if(move==='nervous'||move==='forget'){
      p=v(s*(.09+.025*beat),.39,.295);aim=v(-s,-.2,.38);
-    }else if(!director&&move==='hip'&&sign){
-     p=v(.28,.28,.08);aim=v(-.16,-1,.14);
-    }else if(!director&&move==='hair'&&sign){
-     p=v(.24,.68,.12);aim=v(-.08,-.15,.18);
-    }else if(!director&&move==='clothes'){
-     p=v(.20*s,.46,.16);aim=v(-.12*s,-.55,.22);
-    }else if(!director&&(move==='stretch'||move==='yawn')){
-     p=v(.33*s,.30,.11);aim=v(.03*s,-.85,.14);
-    }else if(!director&&move==='roll'){
-     p=v(.32*s,.26,.09);aim=v(.02*s,-.9,.14);
-    }else if(!director&&move==='nails'&&!sign){
-     p=v(-.18,.52,.20);aim=v(.12,-.25,.28);
-    }else if(!director&&move==='furniture'&&sign){
-     p=v(.34,.36,.14);aim=v(-.08,-.7,.18);
-    }else if(!director&&move==='glance'){
-     p=v(.33*s,.18,.11);aim=v(.02*s,-1,.16);
-    }else if(!director&&move==='smirk'&&sign){
-     p=v(.29,.30,.10);aim=v(-.14,-1,.12);
-    }else if(!director&&move==='still'){
-     p=v(.32*s,.16,.08);aim=v(.02*s,-1,.14);
+    }else if(!director&&['hair','clothes','stretch','roll','nails','furniture','yawn','glance','smirk','still','tilt','weight','listen'].includes(move)){
+     p=v(.35*s,.13,.05);aim=v(-.05*s,-1,.06);
+     if(move==='smirk'&&sign){p=v(.31,.20,.06);aim=v(-.1,-1,.08);}
     }else if(director&&['review','fault','message'].includes(move)&&sign){
      p.y+=.036*beat;p.z+=.022;aim=v(-.22,-.31,1);
     }
-    // Idle wrists stay below the chin. Shoulder height on these rigs is about y=.74 in bind space.
-    if(!director&&walk<=.05&&seated<.4&&!partner&&['cross','hair','clothes','stretch','roll','nails','furniture','yawn','hip','smirk','glance','still','weight','tilt','idle','rest','listen'].includes(move||'idle')){
-     p.y=Math.min(.72,Math.max(.10,p.y));
-     if(Math.abs(p.x)>.42)p.x=Math.sign(p.x||s)*.42;
+    // Idle wrists stay beside the thighs. Crossing the midline or lifting toward the chest splays these open hands.
+    if(idle&&!director&&walk<=.05&&seated<.4&&!partner){
+     p.y=Math.min(.28,Math.max(.10,p.y));
+     p.x=s*Math.min(.40,Math.max(.26,Math.abs(p.x)));
+     p.z=Math.min(.12,Math.max(.02,p.z));
     }
     V.LerpToRef(limb.hand,p,ease,limb.hand);
     // Align the palm plane as well as the fingers at the shared contact mark.
     const wrist=meeting?Q.RotationYawPitchRoll(.94*s,0,0).multiply(between(v(.105*s,-.083,-.009),aim)):between(dir,aim);
     Q.SlerpToRef(limb.orientation,wrist,ease,limb.orientation);
-    arm.solve(limb.hand,v(.32*s,-1,-.59),limb.orientation);
+    arm.solve(limb.hand,v(.42*s,-.55,-.28),limb.orientation);
     const curl=(amount)=>Q.RotationAxis(v(.65,s*.7,0).normalize(),s*amount);
     rotate(joints[side+'Grip'],curl(grip*1.03));
     rotate(joints[side+'Index'],curl((grip-point)*.9+(move==='welcome'?.28*(1+beat):0)));
@@ -1398,7 +1390,7 @@
      const look=gaze-n.rotation.y;
      bodies[i].tick({dt,move:pose,t:live?live.clock:elapsed+actor.offset,walk:i?Math.max(gait,actor.walk):pace,step:i?pair*13+(actor.distance||0)*Math.PI/.32:step,low:i?0:crouch,
       gaze:Math.atan2(Math.sin(look),Math.cos(look)),bed:false,seatY:live?.sit?idle?.hipY:idle?.hipY,sit:duo.spectating&&i===1?false:!!live?.sit,partner:!!i&&pair>.91&&!(duo.spectating&&i===1),
-      lookPitch:live?live.lookPitch:0,lean:live?.lean?1:0,weight:live?live.weight:0,amp:live?live.amp:1,still:!!live?.still});
+      lookPitch:live?live.lookPitch:0,lean:live?.lean?1:0,weight:live?live.weight:0,amp:live?live.amp:1,still:!!live?.still,idle:!!live});
     }
     for(const t of tracks[i]){
      let weight=0;

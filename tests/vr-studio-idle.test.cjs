@@ -13,7 +13,7 @@ test('each actress has an independent controller, timer, rate and personality',(
  assert.equal(a.personality.name,'confident');
  assert.equal(b.personality.name,'mischievous');
  assert.ok(a.personality.prefer.hip>b.personality.prefer.hip);
- assert.ok(b.personality.prefer.cross>a.personality.prefer.cross);
+ assert.ok(b.personality.prefer.tilt>a.personality.prefer.tilt);
  assert.ok(a.personality.lookPlayer>b.personality.lookPlayer);
  g.tick(.2,{player:{x:0,z:-3.2}});
  assert.notEqual(g.state.one.clock,g.state.two.clock);
@@ -57,31 +57,34 @@ test('gestures stay varied and avoid short loops',()=>{
  }
  assert.ok(seen[0].size>=6, [...seen[0]]);
  assert.ok(seen[1].size>=6, [...seen[1]]);
- assert.ok(repeats[0]<130&&repeats[1]<130,'a single idle hold should stay under 13s');
- for(const pose of ['hip','cross','hair','stretch','nails','tilt','weight']){
+ assert.ok(repeats[0]<150&&repeats[1]<150,'a single idle hold should stay under 15s');
+ for(const pose of ['hip','tilt','weight','glance','rest','smirk']){
   assert.ok(Idle.gestures.includes(pose),pose);
+ }
+ for(const pose of ['cross','hair','nails','yawn','clothes','stretch']){
+  assert.equal(Idle.gestures.includes(pose),false,pose);
  }
 });
 
 test('personality biases show up without locking either actress to one pose',()=>{
- const counts=[{hip:0,cross:0,still:0,player:0},{hip:0,cross:0,still:0,player:0}];
+ const counts=[{hip:0,tilt:0,still:0,player:0},{hip:0,tilt:0,still:0,player:0}];
  for(let seed=1;seed<=8;seed++){
   const g=pair(seed*13);
   for(let i=0;i<900;i++){
    const s=g.tick(.1,{player:{x:-.2,z:-1.1}});
    [s.one,s.two].forEach((a,n)=>{
     if(a.pose==='hip')counts[n].hip++;
-    if(a.pose==='cross')counts[n].cross++;
+    if(a.pose==='tilt')counts[n].tilt++;
     if(a.still)counts[n].still++;
     if(a.look==='player')counts[n].player++;
    });
   }
  }
  assert.ok(counts[0].hip>counts[1].hip);
- assert.ok(counts[1].cross>counts[0].cross);
+ assert.ok(counts[1].tilt>counts[0].tilt);
  assert.ok(counts[1].still>counts[0].still);
  assert.ok(counts[0].player>counts[1].player);
- assert.ok(counts[0].cross>0&&counts[1].hip>0);
+ assert.ok(counts[0].tilt>0&&counts[1].hip>0);
 });
 
 test('look tracking stays inside rotation limits and looks away from constant eye contact',()=>{
@@ -184,8 +187,8 @@ test('studio page loads the idle module before the studio runtime',()=>{
  const src=fs.readFileSync(path.join(__dirname,'../void-runner/vr-studio.js'),'utf8');
  assert.match(src,/VoidStudioIdle/);
  assert.match(src,/idlePair/);
- assert.match(src,/Idle wrists stay below the chin/);
- assert.match(src,/y=1\.145 target sat at head height/);
+ assert.match(src,/Idle wrists stay beside the thighs/);
+ assert.match(src,/Contrapposto/);
  assert.equal(S.idle,Idle);
  assert.equal(S.currentIdle().id,'seated-camera');
 });
