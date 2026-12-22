@@ -9,7 +9,9 @@ function fixture(){
  const gate={axis:'x',shut:false};
  const Q={lane:()=>lane,gate:()=>gate,valid:q=>q==='a'||q==='b',endOf:(g,q)=>q==='a'?'lo':'hi',beyond:()=>({quarter:'b'})};
  const entry={x:1.25,z:0,yaw:0};
- const areas={get:()=>({quarter:'b'}),check:p=>({ok:p.x>1,area:'street'}),areaOf:()=> 'street',groundY:()=>.18};
+ // The production area registry returns a stable authored area object.
+ const streetArea=Object.freeze({quarter:'b'});
+ const areas={get:()=>streetArea,check:p=>({ok:p.x>1,area:'street'}),areaOf:()=> 'street',groundY:()=>.18};
  const escort={areaOfQuarter:()=> 'street',linkById:()=>({kind:'gate',ends:{street:{ahead:entry}}})};
  const solids=[{id:'door',open:true}];
  const plan=createDestinationApproach({Q,areas,escort,blocked:()=>false,groundAt:p=>p.expected})(scope,solids);
