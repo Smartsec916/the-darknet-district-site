@@ -184,6 +184,8 @@ test('studio page loads the idle module before the studio runtime',()=>{
  const src=fs.readFileSync(path.join(__dirname,'../void-runner/vr-studio.js'),'utf8');
  assert.match(src,/VoidStudioIdle/);
  assert.match(src,/idlePair/);
+ assert.match(src,/Idle wrists stay below the chin/);
+ assert.match(src,/y=1\.145 target sat at head height/);
  assert.equal(S.idle,Idle);
  assert.equal(S.currentIdle().id,'seated-camera');
 });

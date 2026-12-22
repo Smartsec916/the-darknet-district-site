@@ -475,7 +475,8 @@
     }else if(clap){
      p=v(s*(.062+.065*(1+beat)),1.26,.32);aim=v(-.22*s,.84,.5);
     }else if(move==='cross'){
-     p=v(-.116*s,1.145+s*.06,.19);aim=v(-s,0,.08);
+     // Actor wrists stay at the lower chest. The old y=1.145 target sat at head height on these Set_ rigs and folded both arms up beside the face.
+     p=director?v(-.116*s,1.145+s*.06,.19):v(-.10*s,.56+s*.015,.19);aim=director?v(-s,0,.08):v(-.22*s,-.7,.18);
     }else if(move==='facepalm'&&sign){
      p=v(.035,1.45,.165);aim=v(-.15,1,-.12);
     }else if(salute&&sign){
@@ -492,27 +493,32 @@
     }else if(move==='nervous'||move==='forget'){
      p=v(s*(.09+.025*beat),.39,.295);aim=v(-s,-.2,.38);
     }else if(!director&&move==='hip'&&sign){
-     p=v(.29,.3,.07);aim=v(-.18,-1,.14);
+     p=v(.28,.28,.08);aim=v(-.16,-1,.14);
     }else if(!director&&move==='hair'&&sign){
-     p=v(.14,1.38,.1);aim=v(-.16,.35,-.04);
+     p=v(.24,.68,.12);aim=v(-.08,-.15,.18);
     }else if(!director&&move==='clothes'){
-     p=v(.16*s,.92,.2);aim=v(-.2*s,-.15,.4);
+     p=v(.20*s,.46,.16);aim=v(-.12*s,-.55,.22);
     }else if(!director&&(move==='stretch'||move==='yawn')){
-     p=v(.26*s,1.12,.16);aim=v(.08*s,.55,.2);
+     p=v(.33*s,.30,.11);aim=v(.03*s,-.85,.14);
     }else if(!director&&move==='roll'){
-     p=v(.3*s,1.08,.06);aim=v(.05*s,.15,-.15);
+     p=v(.32*s,.26,.09);aim=v(.02*s,-.9,.14);
     }else if(!director&&move==='nails'&&!sign){
-     p=v(-.12,1.18,.28);aim=v(.2,.35,.4);
+     p=v(-.18,.52,.20);aim=v(.12,-.25,.28);
     }else if(!director&&move==='furniture'&&sign){
-     p=v(.38,.78,.16);aim=v(-.1,-.4,.3);
+     p=v(.34,.36,.14);aim=v(-.08,-.7,.18);
     }else if(!director&&move==='glance'){
-     p=v(.33*s,.2,.12);aim=v(.02*s,-1,.16);
+     p=v(.33*s,.18,.11);aim=v(.02*s,-1,.16);
     }else if(!director&&move==='smirk'&&sign){
-     p=v(.3,.34,.1);aim=v(-.16,-1,.12);
+     p=v(.29,.30,.10);aim=v(-.14,-1,.12);
     }else if(!director&&move==='still'){
      p=v(.32*s,.16,.08);aim=v(.02*s,-1,.14);
     }else if(director&&['review','fault','message'].includes(move)&&sign){
      p.y+=.036*beat;p.z+=.022;aim=v(-.22,-.31,1);
+    }
+    // Idle wrists stay below the chin. Shoulder height on these rigs is about y=.74 in bind space.
+    if(!director&&walk<=.05&&seated<.4&&!partner&&['cross','hair','clothes','stretch','roll','nails','furniture','yawn','hip','smirk','glance','still','weight','tilt','idle','rest','listen'].includes(move||'idle')){
+     p.y=Math.min(.72,Math.max(.10,p.y));
+     if(Math.abs(p.x)>.42)p.x=Math.sign(p.x||s)*.42;
     }
     V.LerpToRef(limb.hand,p,ease,limb.hand);
     // Align the palm plane as well as the fingers at the shared contact mark.
