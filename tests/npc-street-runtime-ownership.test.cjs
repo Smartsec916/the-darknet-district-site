@@ -65,7 +65,7 @@ function rendererFixture(){
    clearRoom();
    return districtHandle;
  }`;
- const impl=new Function('root','state','VoidNeoChinatown','performance','engine','scene',source.slice(a,b)+clearFixture+'return {buildDistrictWithStreetOwnership,sweepStreetOwnership,clearRoomForTest,revokeStreetAdmission};')(root,f.session,district,{now:()=>2000},engine,scene);
+ const impl=new Function('root','state','VoidNeoChinatown','performance','engine','scene',source.slice(a,b)+clearFixture+'return {buildDistrictWithStreetOwnership,sweepStreetOwnership,clearRoomForTest,revokeStreetAdmission,replaceScene:value=>{scene=value;},replaceEngine:value=>{engine=value;}};')(root,f.session,district,{now:()=>2000},engine,scene);
  return {...f,...impl,root,engine,scene,evidence,audits,onAudit:f=>{auditHook=f;},beforePair:f=>{beforePair=f;},afterPair:f=>{afterPair=f;},handleDisposals:()=>handleDisposals,onHandleDispose:f=>{handleDisposeHook=f;},setHandleFail:v=>{handleFail=v;},setAuditFails:v=>{auditFails=v;},setForeignScene:v=>{foreignScene=v;},options:{state:f.session},def:{area:'street',quarter:'avenue'},setFail:v=>{fail=v;},setStale:v=>{stale=v;},raw:()=>raw,pair:()=>pair};
 }
 test('gameplay renderer shares the ledger over real builder calls and cleans a partially built district',()=>{
@@ -318,4 +318,20 @@ test('walking transition revokes exact outgoing admission without disposing the 
  a.pair.clear();a.handle.dispose();
  const b=f.open();f.revokeStreetAdmission(a.handle);assert.equal(b.read(),b.grant.generation);
  b.pair.clear();b.handle.dispose();
+});
+
+// Scene/engine identity is part of the mount, not just account and campaign.
+test('renderer rejects scene replacement during disposal evidence creation',()=>{
+ const f=rendererFixture();f.onAudit(()=>f.replaceScene({getEngine:()=>f.engine}));
+ assert.throws(()=>f.buildDistrictWithStreetOwnership(f.def,f.options),/scope changed/);
+ assert.equal(f.starts.length,0);f.replaceScene(f.scene);f.onAudit(()=>{});
+ const pair=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;pair.clear();pair.dispose();
+});
+test('renderer retires the exact pair when the engine changes after attachment',()=>{
+ const f=rendererFixture();f.afterPair(()=>f.replaceEngine({}));
+ assert.throws(()=>f.buildDistrictWithStreetOwnership(f.def,f.options),/scope changed/);
+ assert.equal(f.handleDisposals(),1);assert.equal(f.starts.length,1);
+ const stale=f.starts[0].pair;assert.equal(stale.disposedCalls(),1);stale.clear();
+ f.replaceEngine(f.engine);f.afterPair(()=>{});
+ const next=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;next.clear();next.dispose();
 });

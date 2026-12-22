@@ -1576,11 +1576,13 @@
        !root.VoidNpcOwnership?.createStreetOwnershipLifecycle)
       return VoidNeoChinatown.build(options);
     streetOwnership ||= root.VoidNpcOwnership.createStreetOwnershipLifecycle({createDestinationRegistry:root.VoidNpcDestination?.createSessionDestinationRegistry});
+    const mountedScene=scene,mountedEngine=engine;
+    const scopeCurrent=()=>root.VoidAccount?.user===user&&user.uid===account&&state===session&&scene===mountedScene&&engine===mountedEngine;
     sweepStreetOwnership(true);
     let pair=null,handle=null;
     try{
       handle=VoidNeoChinatown.build({...options,startStreetPair:o=>{
-        if(pair||root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+        if(pair||!scopeCurrent())throw Error('NPC street mount scope changed');
         // Only the actual renderer can bind the source scene to its audit.
         // A missing audit must not break ordinary walking, but cannot stage travel.
         let rendererSceneEvidence=null;
@@ -1588,15 +1590,15 @@
           if(o.scene===scene&&scene?.getEngine?.()===engine)
             rendererSceneEvidence=root.VoidNpcDestination?.createRendererSceneDisposalEvidence?.({engine,sourceScene:scene})||null;
         }catch{}
-        if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+        if(!scopeCurrent())throw Error('NPC street mount scope changed');
         pair=streetOwnership.mountPair(account,session,p=>{
           // Registry initialization is a synchronous callback boundary too.
-          if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+          if(!scopeCurrent())throw Error('NPC street mount scope changed');
           return root.VoidStreetPair.start(p);
         },{...o,rendererSceneEvidence});
         // A factory can change scope while constructing the exact mounted pair.
         // The outer catch retires this attached pair before returning to gameplay.
-        if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+        if(!scopeCurrent())throw Error('NPC street mount scope changed');
         return pair;
       }});
       // Revoke exact NPC admission before district disposal touches gate geometry.
@@ -1609,7 +1611,7 @@
       }
       // The builder may run more callbacks after attaching the street pair.
       // Do not publish the returned district handle if its owner has changed.
-      if(pair&&(root.VoidAccount?.user!==user||user.uid!==account||state!==session))throw Error('NPC street mount scope changed');
+      if(pair&&(!scopeCurrent()))throw Error('NPC street mount scope changed');
       return handle;
     }catch(error){
       // Retire the returned district first if it exists; its disposal normally
