@@ -1674,6 +1674,25 @@
     record.committed=true;
     return true;
   }
+  // Read-only physical ground evidence for a canonical gate arrival in the
+  // exact committed street mount. It does not grant movement authority or
+  // attest actor ownership, collision clearance, traffic or a completed leg.
+  function probeCommittedStreetArrivalGround(scope,point){
+    const handle=districtHandle,def=room,record=districtMountPreparations.get(handle);
+    const current=s=>s===scope&&record?.committed===true&&s?.to===record.quarter&&
+      streetPreparationLive(record,handle,def)&&record.committed===true;
+    try{
+      if(!current(scope))return null;
+      const target=Object.freeze({x:point?.x,z:point?.z});
+      if(!Number.isFinite(target.x)||!Number.isFinite(target.z))return null;
+      const ground=root.VoidNpcDestination?.createDestinationStreetArrivalGround?.({
+        B:B(),Q:root.VoidQuarters,areas:root.VoidNPCAreas,escort:root.VoidNPCEscort,
+        scope,streetScene:scene,street:handle,isCurrent:current
+      });
+      const y=ground?.({scope,point:target});
+      return Number.isFinite(y)&&current(scope)?y:null;
+    }catch{return null;}
+  }
   async function prepareRoom(def, task) {
     if(!task)return VoidPreparation.run(t=>prepareRoom(def,t));
     if(def.kind==='station')return prepareStation(def,task);
@@ -2027,6 +2046,7 @@
     prepareSpace,
     prepareRoom,
     commitStreetPreparation,
+    probeCommittedStreetArrivalGround,
     revokeStreetAdmission:()=>revokeStreetAdmission(),
     renderFlight,
     renderRoom,
