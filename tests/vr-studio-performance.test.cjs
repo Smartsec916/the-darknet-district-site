@@ -36,11 +36,13 @@ test('filename pairing keeps the exact stem and never crosses M and F roles',()=
  const mark=S.spectatorMark();
  assert.ok(Math.abs(mark.x)>1.6&&mark.z<1.2&&Number.isFinite(mark.yaw));
 });
-test('each reviewed scene has varied performance lines that do not replace the recorded bank',()=>{
- const recorded=new Set([...D.lines,...D.direction.lines].map(line=>line.text));
+test('each reviewed scene has varied performance lines recorded after the directed bank',()=>{
  const pending=require('../tools/audio/studio-performance-pending.json');
- assert.equal(pending.status,'needs-elevenlabs');
- assert.equal(D.direction.lines.length,336);
+ const direction=require('../tools/audio/studio-direction.json');
+ const crypto=require('node:crypto');
+ assert.equal(pending.status,'recorded');
+ assert.equal(D.direction.lines.length,651);
+ assert.equal(direction.length,651);
  assert.equal(D.lines.length,require('../tools/audio/studio-takes.json').length);
  const expected=[];
  for(const stem of S.reviewedStems){
@@ -52,21 +54,72 @@ test('each reviewed scene has varied performance lines that do not replace the r
     assert.ok(row.length>=1&&row.length<=3);
     for(const line of row){
      assert.ok([0,1,2].includes(line.w)&&line.text.length>4&&line.tag);
-     assert.ok(!recorded.has(line.text),line.text);
      expected.push(line.text);
     }
    }
   }
  }
+ assert.equal(expected.length,184);
  assert.equal(new Set(expected).size,expected.length);
  assert.deepEqual(pending.lines.map(line=>line.text),expected);
- for(const line of pending.lines){
-  assert.equal(line.status,'needs-elevenlabs');
+ assert.deepEqual(D.direction.lines.slice(336,520).map(line=>line.text),expected);
+ for(const [i,line] of pending.lines.entries()){
+  const take=direction[336+i];
+  assert.equal(line.status,'recorded');
+  assert.equal(line.file,'extra/studio/'+(624+i)+'.mp3');
+  assert.equal(take.file,line.file);
+  assert.equal(take.text,line.text);
   assert.equal(line.speaker,['studio-director','studio-one','studio-two'][line.w]);
   assert.equal(line.voice_id,require('../tools/audio/studio-takes.json').find(row=>row.w===line.w).voice_id);
+  const bytes=fs.readFileSync(path.join(__dirname,'../void-runner/assets/audio/voice',line.file));
+  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),line.sha256);
  }
  assert.ok(pending.lines.some(line=>line.trigger==='aside'&&line.w===1));
  assert.ok(pending.lines.some(line=>line.trigger==='join'&&line.w===0));
+});
+test('edgy expansion lines are recorded and wired to studio beats and banter scenes',()=>{
+ const direction=require('../tools/audio/studio-direction.json');
+ const extra=D.direction.expansion;
+ const scenes=['Professional Standards','The Player Arrives','The Plot','The Wardrobe Budget','The Review','The Communion','The Natural Order','The Contract','The Camera','The Scriptwriter','Admin','The New Talent','The Advertisement','The Privacy Policy','The End of Filming'];
+ assert.deepEqual(extra.banter.map(row=>row.scene),scenes);
+ assert.equal(extra.greet.length,12);
+ assert.equal(extra.offer.length,10);
+ assert.equal(extra.direct.length,14);
+ assert.equal(extra.actor1.length,14);
+ assert.equal(extra.actor2.length,14);
+ assert.equal(extra.tease.length,12);
+ assert.equal(extra.banter.reduce((n,row)=>n+row.ids.length,0),55);
+ const ids=[...extra.greet,...extra.offer,...extra.direct,...extra.actor1,...extra.actor2,...extra.tease,...extra.banter.flatMap(row=>row.ids)];
+ assert.equal(ids.length,131);
+ assert.deepEqual(ids,Array.from({length:131},(_,i)=>520+i));
+ for(const [i,id] of ids.entries()){
+  const line=D.direction.lines[id],take=direction[id];
+  assert.equal(take.file,'extra/studio/'+(808+i)+'.mp3');
+  assert.equal(take.text,line.text);
+  assert.equal(take.w,line.w);
+ }
+ for(const row of extra.banter){
+  const speakers=row.ids.map(id=>D.direction.lines[id].w);
+  assert.ok(speakers.every(w=>[0,1,2].includes(w)));
+  assert.ok(row.ids.length>=3);
+ }
+ const source=fs.readFileSync(path.join(__dirname,'../void-runner/vr-studio.js'),'utf8');
+ for(const needle of ['extra.greet','extra.offer','extra.direct','extra.actor1','extra.actor2','extra.tease','cueBanter(\'The Player Arrives\'','cueBanter(\'The Plot\'','cueBanter(\'The New Talent\'','cueBanter(\'The Camera\'','cueBanter(\'The End of Filming\'','scene.ids'])
+  assert.match(source,new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+});
+test('directed performances speak the recorded scene lines and expansion cues',()=>{
+ const {g,select,until,lines}=visit();
+ g.open();select('Directed takes');select('Double agents');
+ until(()=>g.state.phase==='casting-take');
+ assert.ok(lines.some(line=>D.performances.Bodyguard.before.some(row=>row.some(item=>item.text===line.text))));
+ assert.ok(lines.some(line=>D.direction.expansion.offer.some(id=>D.direction.lines[id].text===line.text)));
+ assert.ok(lines.some(line=>D.direction.expansion.banter.find(row=>row.scene==='The Plot').ids.some(id=>D.direction.lines[id].text===line.text)));
+ select('Watch both actors');
+ until(()=>g.state.phase==='filming');
+ assert.ok(lines.some(line=>D.direction.expansion.tease.some(id=>D.direction.lines[id].text===line.text)));
+ assert.ok(lines.some(line=>D.direction.expansion.direct.some(id=>D.direction.lines[id].text===line.text)));
+ until(()=>g.state.phase==='casting-take');
+ g.dispose();
 });
 test('casting offers the five choices, repeats the same role, and finishes without leaving the room',()=>{
  const {g,select,until,history,duo,lines}=visit();
