@@ -71,3 +71,51 @@ test('arrival is not reported after the exact actor loses ownership',()=>{
  for(let i=0;i<100&&c.status()==='moving';i++)assert.ok(c.advance(.08,2));
  assert.equal(c.arrived(),true);f.state.current=false;assert.equal(c.arrived(),false);assert.equal(c.status(),'invalid');
 });
+
+// Renderer integration contract: a partial step across a surface boundary
+// carries both immutable sample classes and the exact observed prior point.
+test('cursor passes both surface classes for every bounded boundary step',()=>{
+ const f=fixture(),requests=[],writes=[];
+ const c=createDestinationApproachCursor({...f.args,
+  validateStep:r=>{requests.push(r);return f.args.validateStep(r);},
+  move:r=>{writes.push(r);return f.args.move(r);}
+ });
+ for(let i=0;i<200&&!c.arrived();i++)assert.ok(c.advance(.016,2));
+ assert.equal(c.arrived(),true);
+ const boundary=requests.filter(r=>r.fromSample.kind!==r.toSample.kind);
+ assert.ok(boundary.length>1);
+ for(const r of boundary){
+  assert.equal(r.fromSample.kind,'lane');assert.equal(r.toSample.kind,'walk');
+  assert.equal(r.scope,f.scope);assert.equal(r.actor,f.actor);
+  assert.ok(Object.isFrozen(r)&&Object.isFrozen(r.from)&&Object.isFrozen(r.point));
+  assert.ok(Object.isFrozen(r.fromSample)&&Object.isFrozen(r.toSample));
+  assert.ok(Math.hypot(r.point.x-r.from.x,r.point.z-r.from.z)<=.032001);
+ }
+ assert.equal(requests.length,writes.length);
+ for(let i=0;i<writes.length;i++){
+  assert.equal(writes[i].from,requests[i].from);
+  assert.equal(writes[i].point,requests[i].point);
+  if(i)assert.equal(writes[i].from,writes[i-1].target);
+ }
+});
+test('cursor denies a height outside the sampled envelope without writing or skipping',()=>{
+ const f=fixture();let height=.3;
+ const c=createDestinationApproachCursor({...f.args,validateStep:()=>height});
+ for(const bad of [.3,-.1,NaN,Infinity,null,Promise.resolve(.035)]){
+  height=bad;assert.equal(c.advance(.016,2),null);
+  assert.equal(f.state.writes,0);assert.equal(c.status(),'moving');
+ }
+ height=.035;assert.ok(c.advance(.016,2));
+ assert.equal(f.state.writes,1);assert.ok(f.state.position.x<=.032001);
+});
+test('cursor refuses to publish arrival if the final write replaces the observed actor',()=>{
+ const f=fixture();let identity=f.actor;
+ const c=createDestinationApproachCursor({...f.args,
+  observe:()=>({identity,...f.state.position}),
+  move:r=>{const ok=f.args.move(r);if(r.target.x===f.entry.x)identity={};return ok;}
+ });
+ for(let i=0;i<200&&c.status()==='moving';i++)c.advance(.016,2);
+ assert.equal(c.status(),'invalid');assert.equal(c.arrived(),false);
+ const count=f.state.writes;
+ assert.equal(c.advance(.016,2),null);assert.equal(f.state.writes,count);
+});
