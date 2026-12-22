@@ -1605,7 +1605,7 @@
       // Keep the original disposal and mandatory settlement order unchanged.
       if(pair&&typeof handle?.dispose==='function'){
         const owner=streetOwnership,mounted=pair,dispose=handle.dispose;
-        const preparation={def,id:def.id,quarter:def.quarter,parent:options.parent,pair,mount:pair.made,scopeCurrent,revoked:false,issued:false,receipt:null,task:null,committed:false};
+        const preparation={def,id:def.id,quarter:def.quarter,parent:options.parent,pair,mount:pair.made,floors:handle.streetFloors,scopeCurrent,revoked:false,issued:false,receipt:null,task:null,committed:false};
         const revoke=()=>{
           preparation.revoked=true;preparation.receipt=null;preparation.committed=false;
           return owner.revokeMountedPair(mounted);
@@ -1634,14 +1634,26 @@
     return !!record&&!record.revoked&&districtHandle===handle&&room===def&&record.def===def&&
       def.area==='street'&&typeof record.id==='string'&&!!record.id&&def.id===record.id&&
       !!record.quarter&&def.quarter===record.quarter&&record.scopeCurrent()&&
-      !!record.parent&&roomRoot===record.parent&&record.pair.made===record.mount&&!!record.mount&&
+      !!record.parent&&roomRoot===record.parent&&handle.streetPair===record.pair&&
+      handle.quarter===record.quarter&&handle.streetFloors===record.floors&&
+      record.pair.made===record.mount&&!!record.mount&&
       record.task?.signal?.aborted===false;
+  }
+  // Check membership of the exact builder-owned post-merge surfaces. This is
+  // not a triangle/height probe, walkability, collision or traffic clearance.
+  function streetPreparationFloors(record){
+    const floors=record.floors;
+    return Array.isArray(floors)&&Object.isFrozen(floors)&&floors.length>0&&
+      new Set(floors).size===floors.length&&Array.isArray(scene.meshes)&&
+      floors.every(m=>m.getScene()===scene&&m.isDisposed()===false&&
+        m.isEnabled()===true&&scene.meshes.includes(m));
   }
   function streetPreparationLive(record,handle,def){
     try{
       return streetPreparationScope(record,handle,def)&&record.parent.isDisposed()===false&&
         record.parent.getScene()===scene&&scene.isDisposed===false&&scene.getEngine()===engine&&
-        record.mount.isGateSourceDisposed()===false&&streetPreparationScope(record,handle,def);
+        streetPreparationFloors(record)&&record.mount.isGateSourceDisposed()===false&&
+        streetPreparationScope(record,handle,def)&&streetPreparationFloors(record)&&streetPreparationScope(record,handle,def);
     }catch{return false;}
   }
   function captureStreetPreparation(handle,def,task){
