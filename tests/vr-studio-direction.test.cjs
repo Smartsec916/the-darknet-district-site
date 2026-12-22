@@ -59,7 +59,7 @@ test('installed takes preserve the captured separation across both rigs and ever
    const source=raw.samples[i];
    for(const [a,b] of [[0,18],[3,21],[6,31],[13,24],[9,27]]){
     const gap=B.Vector3.Distance(frame[a],frame[b]);
-    assert.ok(Math.abs(gap-.81*B.Vector3.Distance(source[a],source[b]))<1e-5,take.title);
+    assert.ok(Math.abs(gap-B.Vector3.Distance(source[a],source[b]))<1e-5,take.title);
    }
   }
  }

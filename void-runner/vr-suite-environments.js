@@ -17,6 +17,13 @@
   {name:'studio-cast-1',x:-1.76,z:1.37,yaw:Math.PI-.44,scale:.667},
   {name:'studio-cast-2',x:1.76,z:1.37,yaw:Math.PI+.32,scale:.695}
  ];
+ // Seat tops come from the studio plan: stool leather sits at y=.46 with height .10.
+ const studioFurniture={
+  camera:{x:2.75,y:1.49,z:-2.25},
+  stools:studioCast.map(({name,x,z})=>({name,x,z:z+.35,seatY:.51,hipY:.595,furniture:'stool'})),
+  bed:{x:0,z:3.2,edgeZ:2.29,seatY:.81,hipY:.81,furniture:'bed'},
+  couch:{x:-4.72,z:-.64,seatY:.58,hipY:.66,furniture:'couch'}
+ };
  // The viewfinder is offset from the tripod's geometric center.
  const cameraStation={x:2.75,z:-2.25,yaw:-.68};
  function operatorMark(){
@@ -198,7 +205,7 @@
    for(const {name,x,z} of studioCast){
     solid(x,z,.58,.44);solids.at(-1).id=name;
     // Rehearsal stools directly behind the standing marks.
-    const back=z+.35;
+    const back=studioFurniture.stools.find(s=>s.name===name).z;
     cylinder('metal',x,.045,back,.39,.05);
     cylinder('steel',x,.245,back,.063,.37);
     cylinder('leather',x,.46,back,.45,.10);
@@ -1179,6 +1186,6 @@
   return {field,students,lessonTexture,tick(dt){field?.tick(dt);},music(){},follow(node){if(shadows)for(const m of node.getChildMeshes())shadows.addShadowCaster(m,false);},mood(name){fill.diffuse=B.Color3.FromHexString(({rose:'#e0ccda',warm:'#ffdbaf',night:'#96b5e8',candle:'#ffd199'})[name]||'#e0ccda');}};
  }
 
- const api={choices,known,isCastle,hasBed,plan,build,studioNormals,shadeCast};
+ const api={choices,known,isCastle,hasBed,plan,build,studioNormals,shadeCast,studioCast,studioFurniture,cameraStation};
  globalThis.VoidVRSuiteEnvironments=api;if(typeof module==='object')module.exports=api;
 })();

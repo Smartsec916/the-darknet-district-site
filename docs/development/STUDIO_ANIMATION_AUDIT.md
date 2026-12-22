@@ -50,6 +50,8 @@ The same 40 files were measured again. Each name is an exact stem plus `M` or `F
 
 Directed casting now offers Watch both actors, Participate in the M role, Select a different performance, Repeat the previous performance and Finish filming before each new take. On the M role the male cast member stands at the left mark and the player camera follows the M track. Scene-specific captions are in `vr-studio-script.js`. They are not recorded yet.
 
+The source pairs share one centimetre origin. Playback now keeps that pairing: one unit scale from both arms, one floor from the lowest joint, one stage anchor and yaw, then each cast rig converts the shared world targets through its own `0.667` or `0.695` scale. Idle uses the stool seats behind the marks.
+
 ## Current verification
 
 Chrome with local scripts exercised the entrance, F prompt, four directed takes in Watch and M modes, camera feed and return to normal activities. The private archive test checks relative joint distances on every sampled frame before retargeting. The rigs have different proportions, so end contacts may vary.
