@@ -1,5 +1,9 @@
 # The Darknet District — Active AI Roadmap
 
+## 22 Dec 2026 · Studio actress idle realism · local
+
+- Actress 1 and Actress 2 now idle independently: separate timers, rates, gesture preferences, look targets and delayed conversational reactions. Between filming they may walk, sit, lean or return to their marks. Scripted takes still pause that idle and resume it afterward. See AI_HANDOFF.md. Headset and two-client playback remain unverified.
+
 ## 22 Dec 2026 · Studio pair alignment and seated idle · local
 
 - Paired takes use one shared stage transform. Idle actors sit on the studio stools and look at the camera. See AI_HANDOFF.md. Private rig contact and a physical headset remain unverified here.

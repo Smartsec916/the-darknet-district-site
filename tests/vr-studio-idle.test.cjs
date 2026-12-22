@@ -1,0 +1,189 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const Idle=require('../void-runner/vr-studio-idle.js');
+const S=require('../void-runner/vr-studio.js');
+
+function pair(seed=11){return Idle.createPair({seed});}
+function snapshotKey(s){return [s.pose,s.look,s.sit?1:0,s.lean?1:0,s.still?1:0,s.react||'-'].join('|');}
+
+test('each actress has an independent controller, timer, rate and personality',()=>{
+ const g=pair(3), [a,b]=g.actors;
+ assert.notEqual(a.random,b.random);
+ assert.notEqual(a.rate,b.rate);
+ assert.notEqual(a.phase,b.phase);
+ assert.equal(a.personality.name,'confident');
+ assert.equal(b.personality.name,'mischievous');
+ assert.ok(a.personality.prefer.hip>b.personality.prefer.hip);
+ assert.ok(b.personality.prefer.cross>a.personality.prefer.cross);
+ assert.ok(a.personality.lookPlayer>b.personality.lookPlayer);
+ g.tick(.2,{player:{x:0,z:-3.2}});
+ assert.notEqual(g.state.one.clock,g.state.two.clock);
+});
+
+test('five uninterrupted minutes stay independent and do not resynchronize',()=>{
+ const g=pair(21);
+ const player={x:-3,z:-3.9};
+ let same=0,samples=0,stillSplit=0,poseChanges=[0,0],last=['',''];
+ const first=[],late=[];
+ for(let t=0;t<360;t+=.1){
+  const s=g.tick(.1,{player,speaker:-1,allowWalk:true});
+  samples++;
+  if(s.one.pose===s.two.pose&&s.one.pose!=='idle'&&s.one.pose!=='still')same++;
+  if((s.one.still&&!s.two.still)||(!s.one.still&&s.two.still))stillSplit++;
+  if(s.one.pose!==last[0])poseChanges[0]++;
+  if(s.two.pose!==last[1])poseChanges[1]++;
+  last=[s.one.pose,s.two.pose];
+  if(t<120)first.push(snapshotKey(s.one)+'/'+snapshotKey(s.two));
+  if(t>240)late.push(snapshotKey(s.one)+'/'+snapshotKey(s.two));
+ }
+ assert.ok(same/samples<.18,'same gesture ratio '+same/samples);
+ assert.ok(stillSplit>80,'one actress should sometimes stay still');
+ assert.ok(poseChanges[0]>18&&poseChanges[1]>18);
+ const overlap=late.filter(k=>first.includes(k)).length/late.length;
+ assert.ok(overlap<.55,'late behaviour should not collapse onto the opening loop: '+overlap);
+ assert.ok(Math.abs(g.actors[0].rate-g.actors[1].rate)>.01);
+});
+
+test('gestures stay varied and avoid short loops',()=>{
+ const g=pair(8);
+ const seen=[new Set(),new Set()],repeats=[0,0],prev=['',''],run=[0,0];
+ for(let i=0;i<2400;i++){
+  const s=g.tick(.1,{player:{x:0,z:-2.8}});
+  [s.one,s.two].forEach((a,n)=>{
+   seen[n].add(a.pose);
+   if(a.pose===prev[n]){run[n]++;repeats[n]=Math.max(repeats[n],run[n]);}
+   else run[n]=1;
+   prev[n]=a.pose;
+  });
+ }
+ assert.ok(seen[0].size>=6, [...seen[0]]);
+ assert.ok(seen[1].size>=6, [...seen[1]]);
+ assert.ok(repeats[0]<130&&repeats[1]<130,'a single idle hold should stay under 13s');
+ for(const pose of ['hip','cross','hair','stretch','nails','tilt','weight']){
+  assert.ok(Idle.gestures.includes(pose),pose);
+ }
+});
+
+test('personality biases show up without locking either actress to one pose',()=>{
+ const counts=[{hip:0,cross:0,still:0,player:0},{hip:0,cross:0,still:0,player:0}];
+ for(let seed=1;seed<=8;seed++){
+  const g=pair(seed*13);
+  for(let i=0;i<900;i++){
+   const s=g.tick(.1,{player:{x:-.2,z:-1.1}});
+   [s.one,s.two].forEach((a,n)=>{
+    if(a.pose==='hip')counts[n].hip++;
+    if(a.pose==='cross')counts[n].cross++;
+    if(a.still)counts[n].still++;
+    if(a.look==='player')counts[n].player++;
+   });
+  }
+ }
+ assert.ok(counts[0].hip>counts[1].hip);
+ assert.ok(counts[1].cross>counts[0].cross);
+ assert.ok(counts[1].still>counts[0].still);
+ assert.ok(counts[0].player>counts[1].player);
+ assert.ok(counts[0].cross>0&&counts[1].hip>0);
+});
+
+test('look tracking stays inside rotation limits and looks away from constant eye contact',()=>{
+ const g=pair(5);
+ let maxYaw=0,maxPitch=0,playerLooks=0,away=0,partner=0,director=0;
+ for(let i=0;i<1800;i++){
+  const speaker=i>400&&i<460?0:i>900&&i<960?1:-1;
+  const s=g.tick(.1,{player:{x:.2,z:-1.4,y:1.6},speaker,director:{x:2.8,z:-3}});
+  for(const a of [s.one,s.two]){
+   maxYaw=Math.max(maxYaw,Math.abs(a.lookYaw));
+   maxPitch=Math.max(maxPitch,Math.abs(a.lookPitch));
+   if(a.look==='player')playerLooks++;
+   if(a.look==='away')away++;
+   if(a.look==='partner')partner++;
+   if(a.look==='director')director++;
+  }
+ }
+ assert.ok(maxYaw<=.66+1e-6);
+ assert.ok(maxPitch<=.3+1e-6);
+ assert.ok(playerLooks>20);
+ assert.ok(away>10);
+ assert.ok(partner>5);
+ assert.ok(director>5);
+});
+
+test('conversational reactions are delayed, probabilistic and not automatic',()=>{
+ let reacted=0,immediate=0,trials=0,delays=[];
+ for(let seed=1;seed<=40;seed++){
+  const g=pair(seed*7);
+  g.tick(.2,{speaker:-1});
+  let saw=false,when=null;
+  for(let t=0;t<2.4;t+=.05){
+   const s=g.tick(.05,{speaker:1,player:{x:0,z:-2}});
+   if(s.two.react){saw=true;when=t;break;}
+  }
+  trials++;
+  if(saw){reacted++;delays.push(when);if(when<.3)immediate++;}
+ }
+ assert.ok(reacted>8&&reacted<36,'reaction rate '+reacted+'/'+trials);
+ assert.equal(immediate,0);
+ assert.ok(delays.every(d=>d>=.3));
+});
+
+test('between-filming walks stay in bounds and avoid the player, partner and furniture',()=>{
+ const g=pair(19);
+ const player={x:0,z:-3.4};
+ let walked=0,minSep=Infinity;
+ for(let i=0;i<2200;i++){
+  const s=g.tick(.1,{player,allowWalk:true});
+  for(const a of [s.one,s.two]){
+   assert.ok(Math.abs(a.x)<=Idle.bound.x+.001);
+   assert.ok(a.z>=Idle.bound.z0-.001&&a.z<=Idle.bound.z1+.001);
+   assert.equal(Idle.blocked(a.x,a.z,{player,other:null},a),false);
+   assert.ok(Math.hypot(a.x-player.x,a.z-player.z)>.8);
+   if(a.walk>.2)walked++;
+  }
+  minSep=Math.min(minSep,Math.hypot(s.one.x-s.two.x,s.one.z-s.two.z));
+ }
+ assert.ok(walked>10);
+ assert.ok(minSep>.7);
+ assert.ok(Idle.spots[1].some(s=>s.id==='couch'&&s.lean));
+ assert.ok(Idle.spots[2].some(s=>s.id==='operator'));
+});
+
+test('scripted filming pauses idle motion and resume picks a new independent state',()=>{
+ const g=pair(4);
+ for(let i=0;i<40;i++)g.tick(.1,{player:{x:-2,z:-3}});
+ const before={...g.state.one};
+ g.tick(.1,{filming:true,player:{x:-2,z:-3}});
+ assert.equal(g.state.paused,true);
+ const held={x:g.state.one.x,z:g.state.one.z,pose:g.state.one.pose};
+ for(let i=0;i<30;i++)g.tick(.1,{filming:true,speaker:1});
+ assert.equal(g.state.one.x,held.x);
+ assert.equal(g.state.one.z,held.z);
+ assert.equal(g.state.one.walk,0);
+ g.tick(.1,{filming:false,player:{x:-2,z:-3}});
+ assert.equal(g.state.paused,false);
+ for(let i=0;i<25;i++)g.tick(.1,{player:{x:-2,z:-3}});
+ assert.notEqual(g.state.one.pose+g.state.two.pose, '');
+ assert.ok(g.state.one.clock>before.clock);
+});
+
+test('idle simulation stays cheap enough for desktop and VR',()=>{
+ const g=pair(2);
+ const start=process.hrtime.bigint();
+ for(let i=0;i<3600;i++)g.tick(1/60,{player:{x:0,z:-2}});
+ const ms=Number(process.hrtime.bigint()-start)/1e6;
+ assert.ok(ms<80,'60s of idle logic took '+ms.toFixed(1)+'ms');
+ assert.equal(Idle.lodInterval(20,false),.25);
+ assert.equal(Idle.lodInterval(10,true),.06);
+ assert.equal(Idle.lodInterval(3,true),0);
+});
+
+test('studio page loads the idle module before the studio runtime',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'../void-runner.html'),'utf8');
+ assert.ok(html.includes('void-runner/vr-studio-idle.js'));
+ assert.ok(html.indexOf('void-runner/vr-studio-idle.js')<html.indexOf('void-runner/vr-studio.js'));
+ assert.equal(fs.readFileSync(path.join(__dirname,'../static/void-runner.html'),'utf8'),html);
+ const src=fs.readFileSync(path.join(__dirname,'../void-runner/vr-studio.js'),'utf8');
+ assert.match(src,/VoidStudioIdle/);
+ assert.match(src,/idlePair/);
+ assert.equal(S.idle,Idle);
+ assert.equal(S.currentIdle().id,'seated-camera');
+});
