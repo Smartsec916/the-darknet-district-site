@@ -547,7 +547,140 @@ You're making me blush.|That's the neon, darling.
   cut:[[304]],
   after:[[328],[329],[330],[331],[332],[333],[334],[335]]
  }};
- const data={direction,lines,banter,events,commands,success,failed,roles,cues,movies,scenes,reactions};
+
+ // Caption lines for the four reviewed pairs. They are not in the recorded
+ // direction bank: each one still needs an ElevenLabs take before it can speak.
+ const performances={
+  Bodyguard:{
+   before:[
+    [{w:0,text:"Shoulders offset. You're both listening for the same alarm.",tag:"[confidently]",move:"places"},{w:1,text:"Do I get a badge?",tag:"[curious]"},{w:2,text:"You get a good side and a quiet mouth.",tag:"[chuckles]"}],
+    [{w:0,text:"Small scans. The glance sells it, not a parade.",tag:"[confidently]",move:"point"},{w:1,text:"I can look suspicious on cue.",tag:"[playfully]"},{w:2,text:"You've been rehearsing that all week.",tag:"[chuckles]"}],
+    [{w:0,text:"Hold the doorway energy. Nobody touches the lens.",tag:"[confidently]",move:"wide"},{w:1,text:"What about the dramatic lean?",tag:"[curious]"},{w:2,text:"Save the lean for the poster.",tag:"[playfully]"}]
+   ],
+   during:[
+    [{w:0,text:"Hold the scan. Let the alarm play on your face.",tag:"[confidently]",move:"close"},{w:2,text:"Still listening.",tag:"[calmly]"}],
+    [{w:0,text:"Ease the shoulders. You're guards, not gargoyles.",tag:"[confidently]",move:"angle"},{w:1,text:"Gargoyle was my backup career.",tag:"[chuckles]"}],
+    [{w:0,text:"Eyes to the door, then to each other. That's the cut.",tag:"[confidently]",move:"point"},{w:2,text:"Got it. Door, then trouble.",tag:"[playfully]"}]
+   ],
+   watch:[
+    [{w:0,text:"Audience in the house. Make the stakeout look competent.",tag:"[playfully]"},{w:1,text:"I work better with a witness.",tag:"[playfully]"},{w:2,text:"You work louder.",tag:"[chuckles]"}],
+    [{w:0,text:"They're watching both of you. Share the frame.",tag:"[confidently]"},{w:2,text:"I can share. I bill extra.",tag:"[playfully]"}],
+    [{w:0,text:"Stay in it. Our guest didn't come for the catering.",tag:"[playfully]"},{w:1,text:"I did, but I can act.",tag:"[chuckles]"}]
+   ],
+   join:[
+    [{w:0,text:"Guest has the guard post. You, off the mark. Watch the door for real.",tag:"[excited]",move:"places"},{w:1,text:"I'll take the wall. Try not to miss the alarm.",tag:"[playfully]"},{w:2,text:"Follow my eyes. I'll give you the scan.",tag:"[warmly]"}],
+    [{w:0,text:"New partner in the M spot. Original, you're a spectator with opinions.",tag:"[playfully]"},{w:1,text:"I have several. I'll save them for the monitor.",tag:"[chuckles]"},{w:2,text:"Come in on my shoulder. We'll look like we planned it.",tag:"[warmly]"}],
+    [{w:0,text:"Step aside, talent. Our guest is wearing your suspicion.",tag:"[excited]"},{w:1,text:"It looks better on them already.",tag:"[playfully]"},{w:2,text:"Stand where I can see you, and don't steal the frame.",tag:"[chuckles]"}]
+   ],
+   aside:[
+    [{w:1,text:"Door's clear. You're selling the suspicion.",tag:"[playfully]"},{w:0,text:"Stay on the wall. That's a note, not a cue.",tag:"[confidently]",move:"point"}],
+    [{w:1,text:"I'd have leaned left. This is better.",tag:"[curious]"},{w:2,text:"Don't help.",tag:"[chuckles]"}],
+    [{w:1,text:"If the alarm was real, I'd still be talking.",tag:"[playfully]"},{w:0,text:"Then be grateful it's fiction.",tag:"[chuckles]"}]
+   ],
+   after:[
+    [{w:0,text:"Print the stakeout. Nobody winked at the lens.",tag:"[excited]",move:"celebrate"},{w:1,text:"I saved the wink for the wrap.",tag:"[playfully]"},{w:2,text:"Heroes, both of you. Questionable heroes.",tag:"[chuckles]"}],
+    [{w:0,text:"That's a keeper. The alarm landed.",tag:"[confidently]"},{w:2,text:"I heard it in my teeth.",tag:"[playfully]"},{w:1,text:"I heard it in the catering.",tag:"[chuckles]"}],
+    [{w:0,text:"Cut clean. The scan had a pulse.",tag:"[excited]"},{w:1,text:"Do I get the poster?",tag:"[curious]"},{w:2,text:"You get a coffee. Sit down.",tag:"[warmly]"}]
+   ]
+  },
+  De:{
+   before:[
+    [{w:0,text:"Turn in. Last carriage, one stop, too much unsaid.",tag:"[confidently]",move:"places"},{w:1,text:"Do we miss the train on purpose?",tag:"[curious]"},{w:2,text:"We miss it beautifully.",tag:"[warmly]"}],
+    [{w:0,text:"Keep the hips apart and the eyes honest.",tag:"[confidently]",move:"point"},{w:1,text:"Honest is a stretch before coffee.",tag:"[playfully]"},{w:2,text:"Then act like the coffee was excellent.",tag:"[chuckles]"}],
+    [{w:0,text:"Soft light, softer voices. This one is a whisper.",tag:"[calmly]",move:"close"},{w:1,text:"I brought my indoor voice.",tag:"[hesitates]"},{w:2,text:"Bring the one that means it.",tag:"[warmly]"}]
+   ],
+   during:[
+    [{w:0,text:"Stay in the turn. Don't sit up out of the story.",tag:"[calmly]",move:"close"},{w:2,text:"I'm right here.",tag:"[warmly]"}],
+    [{w:0,text:"Half a breath closer in the eyes, not the hands.",tag:"[confidently]",move:"angle"},{w:1,text:"Eyes I can do.",tag:"[hesitates]"}],
+    [{w:0,text:"Let the pause land. The train can wait.",tag:"[dramatically]",move:"point"},{w:2,text:"We're not chasing it.",tag:"[softly]"}]
+   ],
+   watch:[
+    [{w:0,text:"We've got a witness. Keep it tender, not theatrical.",tag:"[warmly]"},{w:2,text:"Tender I can do.",tag:"[softly]"},{w:1,text:"I'll try not to wave at them.",tag:"[playfully]"}],
+    [{w:0,text:"Let them overhear the quiet. Don't play to the door.",tag:"[calmly]"},{w:2,text:"The door can mind itself.",tag:"[chuckles]"}],
+    [{w:0,text:"Eyes on your partner. The guest can find the feeling.",tag:"[confidently]"},{w:1,text:"Feeling located.",tag:"[playfully]"}]
+   ],
+   join:[
+    [{w:0,text:"You're in the carriage now. He'll watch from the platform.",tag:"[warmly]",move:"places"},{w:1,text:"I'll keep your seat warm. Emotionally.",tag:"[playfully]"},{w:2,text:"Turn toward me. We've got one stop and a guest star.",tag:"[warmly]"}],
+    [{w:0,text:"M role is yours. Keep it quiet enough to hear the rails.",tag:"[calmly]"},{w:1,text:"I'll be the quiet one on the bench. Unbelievable, I know.",tag:"[chuckles]"},{w:2,text:"Don't rush the look. I'll meet you there.",tag:"[softly]"}],
+    [{w:0,text:"Swap's in. Original lead, eyes on the scene, hands off the cue.",tag:"[confidently]"},{w:1,text:"Hands visible. I'm a professional spectator.",tag:"[playfully]"},{w:2,text:"Then watch me be gentle. You can take notes.",tag:"[warmly]"}]
+   ],
+   aside:[
+    [{w:1,text:"That's the look. Don't blink first.",tag:"[warmly]"},{w:0,text:"Audience on the bench stays an audience.",tag:"[calmly]"}],
+    [{w:1,text:"I felt that one from here.",tag:"[softly]"},{w:2,text:"Good. Hold it where you are.",tag:"[warmly]"}],
+    [{w:1,text:"Platform's lonely. You're doing the hard part.",tag:"[playfully]"},{w:0,text:"Let them have it.",tag:"[confidently]",move:"close"}]
+   ],
+   after:[
+    [{w:0,text:"That's the carriage. We can hear the quiet.",tag:"[warmly]",move:"celebrate"},{w:2,text:"I didn't want the stop to arrive.",tag:"[softly]"},{w:1,text:"I'll pretend I wasn't moved.",tag:"[playfully]"}],
+    [{w:0,text:"Print it. Tender, and nobody fell off the bed.",tag:"[chuckles]"},{w:1,text:"I took notes. They're mostly sighs.",tag:"[playfully]"},{w:2,text:"Keep the sighs. Lose the commentary.",tag:"[warmly]"}],
+    [{w:0,text:"Beautiful pause. The train can leave without us.",tag:"[dramatically]"},{w:2,text:"Let it.",tag:"[softly]"},{w:1,text:"I'll wave from the wrong platform.",tag:"[chuckles]"}]
+   ]
+  },
+  Read:{
+   before:[
+    [{w:0,text:"Prop up. One of you hides the smile, the other reads the lie.",tag:"[confidently]",move:"places"},{w:1,text:"Which one am I?",tag:"[curious]"},{w:2,text:"The one who thinks he's subtle.",tag:"[chuckles]"}],
+    [{w:0,text:"Hand near the face. We're comparing notes, not trading them.",tag:"[confidently]",move:"point"},{w:1,text:"My notes are mostly doodles.",tag:"[playfully]"},{w:2,text:"Then doodle like they're evidence.",tag:"[sarcastically]"}],
+    [{w:0,text:"Elbows down, chins up. Make the alibi look expensive.",tag:"[confidently]",move:"angle"},{w:1,text:"I can do expensive.",tag:"[excited]"},{w:2,text:"You can do almost.",tag:"[chuckles]"}]
+   ],
+   during:[
+    [{w:0,text:"Keep the page between you. The lie is in the margin.",tag:"[confidently]",move:"close"},{w:1,text:"Which margin?",tag:"[curious]"}],
+    [{w:0,text:"Chin on the hand. Sell the thinking, not the nap.",tag:"[playfully]",move:"angle"},{w:2,text:"I'm thinking very expensively.",tag:"[chuckles]"}],
+    [{w:0,text:"Match the lean. You're conspirators with good posture.",tag:"[confidently]",move:"point"},{w:1,text:"Posture I can fake.",tag:"[playfully]"}]
+   ],
+   watch:[
+    [{w:0,text:"Critic on the set. Make the alibi convincing.",tag:"[playfully]"},{w:1,text:"I have never lied in my life.",tag:"[dramatically]"},{w:2,text:"And that was lie number one.",tag:"[chuckles]"}],
+    [{w:0,text:"They're reading you both. Turn the page like it matters.",tag:"[confidently]"},{w:2,text:"It matters. It's the only page we have.",tag:"[playfully]"}],
+    [{w:0,text:"No winking at the audience. The secret stays on the bed.",tag:"[playfully]"},{w:1,text:"My wink is retired.",tag:"[chuckles]"}]
+   ],
+   join:[
+    [{w:0,text:"Guest reads the M side. You, off the page and into the cheap seats.",tag:"[playfully]",move:"places"},{w:1,text:"I'll grade the alibi from over here.",tag:"[chuckles]"},{w:2,text:"Prop up with me. We'll make the notes look dangerous.",tag:"[warmly]"}],
+    [{w:0,text:"New reader in. Don't help them. Let the lie work.",tag:"[confidently]"},{w:1,text:"I wasn't going to help. I was going to narrate.",tag:"[playfully]"},{w:2,text:"Narrate silently. It's a close-up.",tag:"[sarcastically]"}],
+    [{w:0,text:"You're beside the set, not in the secret. Watch the hand, not the camera.",tag:"[confidently]"},{w:1,text:"Hand, not camera. I can learn.",tag:"[curious]"},{w:2,text:"Lean in when I do. We'll sell it.",tag:"[playfully]"}]
+   ],
+   aside:[
+    [{w:1,text:"The margin's the tell. You almost looked at it.",tag:"[curious]"},{w:0,text:"Notes from the peanut gallery can wait.",tag:"[playfully]"}],
+    [{w:1,text:"I'd have turned the page sooner.",tag:"[playfully]"},{w:2,text:"And ruined it. Sit pretty.",tag:"[chuckles]"}],
+    [{w:1,text:"This alibi is holding. I'm almost convinced.",tag:"[excited]"},{w:0,text:"Almost is the review we want.",tag:"[chuckles]"}]
+   ],
+   after:[
+    [{w:0,text:"The alibi holds. I'm almost ready to believe you.",tag:"[playfully]",move:"celebrate"},{w:1,text:"That's the nicest accusation today.",tag:"[chuckles]"},{w:2,text:"Don't frame it. We need the doubt.",tag:"[playfully]"}],
+    [{w:0,text:"Print the notes. The smile stayed hidden.",tag:"[confidently]"},{w:2,text:"Barely.",tag:"[chuckles]"},{w:1,text:"I saw it. I'm a professional.",tag:"[playfully]"}],
+    [{w:0,text:"Cut. That page just paid for the set.",tag:"[excited]"},{w:1,text:"Do pages get residuals?",tag:"[curious]"},{w:2,text:"Only if they can act.",tag:"[sarcastically]"}]
+   ]
+  },
+  Slide:{
+   before:[
+    [{w:0,text:"Heads apart. You're furious and pretending you aren't.",tag:"[confidently]",move:"places"},{w:1,text:"I can pretend. It's on my résumé.",tag:"[playfully]"},{w:2,text:"Your résumé also says punctual.",tag:"[chuckles]"}],
+    [{w:0,text:"Don't close the gap. The silence is the argument.",tag:"[confidently]",move:"point"},{w:1,text:"Silence is not my specialty.",tag:"[dramatically]"},{w:2,text:"Then suffer quietly. It's the scene.",tag:"[sarcastically]"}],
+    [{w:0,text:"Opposite corners of the same bed. No reaching.",tag:"[confidently]",move:"wide"},{w:1,text:"What if I reach with my eyes?",tag:"[playfully]"},{w:2,text:"Eyes are already too much. Hold them.",tag:"[warmly]"}]
+   ],
+   during:[
+    [{w:0,text:"Don't drift together. The fight is the distance.",tag:"[confidently]",move:"wide"},{w:2,text:"I can be distant on purpose.",tag:"[sarcastically]"}],
+    [{w:0,text:"Jaw soft, eyes sharp. You're angry, not auditioning for it.",tag:"[confidently]",move:"close"},{w:1,text:"This is my gentle fury.",tag:"[dramatically]"}],
+    [{w:0,text:"Hold. That look is the whole third act.",tag:"[excited]",move:"angle"},{w:2,text:"Then tell him to stop smiling.",tag:"[chuckles]"}]
+   ],
+   watch:[
+    [{w:0,text:"Guest on set. Don't settle the argument for their comfort.",tag:"[confidently]"},{w:2,text:"Comfort was never the offer.",tag:"[sarcastically]"},{w:1,text:"I can sulk very hospitably.",tag:"[playfully]"}],
+    [{w:0,text:"Let them feel the frost. Both of you.",tag:"[playfully]"},{w:1,text:"Frost is my warm color.",tag:"[chuckles]"}],
+    [{w:0,text:"Nobody apologizes until I say cut.",tag:"[confidently]"},{w:2,text:"Wouldn't dream of it.",tag:"[playfully]"}]
+   ],
+   join:[
+    [{w:0,text:"Guest takes the grudge. You can fume from the aisle.",tag:"[playfully]",move:"places"},{w:1,text:"I fume beautifully from a distance.",tag:"[dramatically]"},{w:2,text:"Stay on your side. I'll stay on mine. That's the fight.",tag:"[confidently]"}],
+    [{w:0,text:"M spot is taken. Spectator, no coaching from the wings.",tag:"[confidently]"},{w:1,text:"I'll coach with my eyebrows only.",tag:"[chuckles]"},{w:2,text:"Eyebrows count. Park them.",tag:"[sarcastically]"}],
+    [{w:0,text:"Step off the bed. Our guest is angry enough for both of you.",tag:"[excited]"},{w:1,text:"Rude, and accurate. I'll watch.",tag:"[playfully]"},{w:2,text:"Don't you dare make them laugh. This is a cold scene.",tag:"[playfully]"}]
+   ],
+   aside:[
+    [{w:1,text:"Don't apologize. I can see you thinking about it.",tag:"[dramatically]"},{w:0,text:"Spectator, the frost is working. Leave it.",tag:"[confidently]"}],
+    [{w:1,text:"That silence is louder than my version.",tag:"[curious]"},{w:2,text:"Then let it be louder.",tag:"[sarcastically]"}],
+    [{w:1,text:"I'm rooting for neither of you. It's the role.",tag:"[playfully]"},{w:0,text:"Perfect. Stay unhelpful.",tag:"[chuckles]"}]
+   ],
+   after:[
+    [{w:0,text:"The frost held. Nobody made up early.",tag:"[excited]",move:"celebrate"},{w:2,text:"I was enjoying the grudge.",tag:"[playfully]"},{w:1,text:"I felt it from the aisle. Very professional.",tag:"[chuckles]"}],
+    [{w:0,text:"Print the argument. The distance did the work.",tag:"[confidently]"},{w:1,text:"Distance is my new specialty.",tag:"[playfully]"},{w:2,text:"Don't get comfortable. I might forgive you off camera.",tag:"[warmly]"}],
+    [{w:0,text:"Cut. That silence had better timing than both of you usually do.",tag:"[chuckles]"},{w:1,text:"I am wounded, and available for the sequel.",tag:"[dramatically]"},{w:2,text:"Sequel's just more not speaking. I'm in.",tag:"[playfully]"}]
+   ]
+  }
+ };
+ const data={direction,lines,banter,events,commands,success,failed,roles,cues,movies,scenes,reactions,performances};
  if(typeof module==='object')module.exports=data;
  else root.VoidStudioScript=data;
 })(globalThis);

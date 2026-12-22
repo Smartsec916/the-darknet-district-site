@@ -44,6 +44,12 @@ All pairs decode. These are suitability and contact limitations. No action was i
 
 All files have 21 animated channels except RodeoF.glb. The optional local ZIP picker remains available separately. Local imports have not been curated by the installed-library filter.
 
+## 22 Dec 2026 recheck
+
+The same 40 files were measured again. Each name is an exact stem plus `M` or `F`. All 20 pairs decode. Bodyguard, De, Read and Slide still have matching durations and 21 channels. The other sixteen stay excluded for the reasons in the table above. This pass also measured fitted hip separation: Cowgirl, Oyster and Rodeo stay near 10 cm, which is contact blocking, not a reason to add them. Peepshow, Ride, Rodeo, Roughbj and Therapy still have unequal role lengths. RodeoF still has 19 channels.
+
+Directed casting now offers Watch both actors, Participate in the M role, Select a different performance, Repeat the previous performance and Finish filming before each new take. On the M role the male cast member stands at the left mark and the player camera follows the M track. Scene-specific captions are in `vr-studio-script.js`. They are not recorded yet.
+
 ## Current verification
 
 Chrome with local scripts exercised the entrance, F prompt, four directed takes in Watch and M modes, camera feed and return to normal activities. The private archive test checks relative joint distances on every sampled frame before retargeting. The rigs have different proportions, so end contacts may vary.

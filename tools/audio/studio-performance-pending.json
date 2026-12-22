@@ -1,0 +1,1860 @@
+{
+  "status": "needs-elevenlabs",
+  "note": "These studio performance lines are captioned in the game. They are not in studio-direction.json and have no MP3 yet. Synthesize them with the existing studio-director, studio-one and studio-two voice ids, then append the recordings after the current 624 studio clips. Do not reorder the recorded lines.",
+  "voices": {
+    "0": {
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku"
+    },
+    "1": {
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9"
+    },
+    "2": {
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5"
+    }
+  },
+  "lines": [
+    {
+      "stem": "Bodyguard",
+      "trigger": "before",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Shoulders offset. You're both listening for the same alarm.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "before",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Do I get a badge?",
+      "tag": "[curious]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "before",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "You get a good side and a quiet mouth.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "before",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Small scans. The glance sells it, not a parade.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "before",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I can look suspicious on cue.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "before",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "You've been rehearsing that all week.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "before",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Hold the doorway energy. Nobody touches the lens.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "before",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "What about the dramatic lean?",
+      "tag": "[curious]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "before",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Save the lean for the poster.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "during",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Hold the scan. Let the alarm play on your face.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "during",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Still listening.",
+      "tag": "[calmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "during",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Ease the shoulders. You're guards, not gargoyles.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "during",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Gargoyle was my backup career.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "during",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Eyes to the door, then to each other. That's the cut.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "during",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Got it. Door, then trouble.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "watch",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Audience in the house. Make the stakeout look competent.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "watch",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I work better with a witness.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "watch",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "You work louder.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "watch",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "They're watching both of you. Share the frame.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "watch",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "I can share. I bill extra.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "watch",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Stay in it. Our guest didn't come for the catering.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "watch",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I did, but I can act.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "join",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Guest has the guard post. You, off the mark. Watch the door for real.",
+      "tag": "[excited]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "join",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I'll take the wall. Try not to miss the alarm.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "join",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Follow my eyes. I'll give you the scan.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "join",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "New partner in the M spot. Original, you're a spectator with opinions.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "join",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I have several. I'll save them for the monitor.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "join",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Come in on my shoulder. We'll look like we planned it.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "join",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Step aside, talent. Our guest is wearing your suspicion.",
+      "tag": "[excited]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "join",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "It looks better on them already.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "join",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Stand where I can see you, and don't steal the frame.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "aside",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Door's clear. You're selling the suspicion.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "aside",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Stay on the wall. That's a note, not a cue.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "aside",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I'd have leaned left. This is better.",
+      "tag": "[curious]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "aside",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Don't help.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "aside",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "If the alarm was real, I'd still be talking.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "aside",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Then be grateful it's fiction.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "after",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Print the stakeout. Nobody winked at the lens.",
+      "tag": "[excited]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "after",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I saved the wink for the wrap.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "after",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Heroes, both of you. Questionable heroes.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "after",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "That's a keeper. The alarm landed.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "after",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "I heard it in my teeth.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "after",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I heard it in the catering.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "after",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Cut clean. The scan had a pulse.",
+      "tag": "[excited]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "after",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Do I get the poster?",
+      "tag": "[curious]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Bodyguard",
+      "trigger": "after",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "You get a coffee. Sit down.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "before",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Turn in. Last carriage, one stop, too much unsaid.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "before",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Do we miss the train on purpose?",
+      "tag": "[curious]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "before",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "We miss it beautifully.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "before",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Keep the hips apart and the eyes honest.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "before",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Honest is a stretch before coffee.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "before",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Then act like the coffee was excellent.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "before",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Soft light, softer voices. This one is a whisper.",
+      "tag": "[calmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "before",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I brought my indoor voice.",
+      "tag": "[hesitates]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "before",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Bring the one that means it.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "during",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Stay in the turn. Don't sit up out of the story.",
+      "tag": "[calmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "during",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "I'm right here.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "during",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Half a breath closer in the eyes, not the hands.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "during",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Eyes I can do.",
+      "tag": "[hesitates]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "during",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Let the pause land. The train can wait.",
+      "tag": "[dramatically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "during",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "We're not chasing it.",
+      "tag": "[softly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "watch",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "We've got a witness. Keep it tender, not theatrical.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "watch",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Tender I can do.",
+      "tag": "[softly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "watch",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I'll try not to wave at them.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "watch",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Let them overhear the quiet. Don't play to the door.",
+      "tag": "[calmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "watch",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "The door can mind itself.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "watch",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Eyes on your partner. The guest can find the feeling.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "watch",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Feeling located.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "join",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "You're in the carriage now. He'll watch from the platform.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "join",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I'll keep your seat warm. Emotionally.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "join",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Turn toward me. We've got one stop and a guest star.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "join",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "M role is yours. Keep it quiet enough to hear the rails.",
+      "tag": "[calmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "join",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I'll be the quiet one on the bench. Unbelievable, I know.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "join",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Don't rush the look. I'll meet you there.",
+      "tag": "[softly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "join",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Swap's in. Original lead, eyes on the scene, hands off the cue.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "join",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Hands visible. I'm a professional spectator.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "join",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Then watch me be gentle. You can take notes.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "aside",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "That's the look. Don't blink first.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "aside",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Audience on the bench stays an audience.",
+      "tag": "[calmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "aside",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I felt that one from here.",
+      "tag": "[softly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "aside",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Good. Hold it where you are.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "aside",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Platform's lonely. You're doing the hard part.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "aside",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Let them have it.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "after",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "That's the carriage. We can hear the quiet.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "after",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "I didn't want the stop to arrive.",
+      "tag": "[softly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "after",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I'll pretend I wasn't moved.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "after",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Print it. Tender, and nobody fell off the bed.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "after",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I took notes. They're mostly sighs.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "after",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Keep the sighs. Lose the commentary.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "after",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Beautiful pause. The train can leave without us.",
+      "tag": "[dramatically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "after",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Let it.",
+      "tag": "[softly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "De",
+      "trigger": "after",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I'll wave from the wrong platform.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "before",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Prop up. One of you hides the smile, the other reads the lie.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "before",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Which one am I?",
+      "tag": "[curious]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "before",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "The one who thinks he's subtle.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "before",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Hand near the face. We're comparing notes, not trading them.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "before",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "My notes are mostly doodles.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "before",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Then doodle like they're evidence.",
+      "tag": "[sarcastically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "before",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Elbows down, chins up. Make the alibi look expensive.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "before",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I can do expensive.",
+      "tag": "[excited]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "before",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "You can do almost.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "during",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Keep the page between you. The lie is in the margin.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "during",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Which margin?",
+      "tag": "[curious]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "during",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Chin on the hand. Sell the thinking, not the nap.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "during",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "I'm thinking very expensively.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "during",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Match the lean. You're conspirators with good posture.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "during",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Posture I can fake.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "watch",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Critic on the set. Make the alibi convincing.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "watch",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I have never lied in my life.",
+      "tag": "[dramatically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "watch",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "And that was lie number one.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "watch",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "They're reading you both. Turn the page like it matters.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "watch",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "It matters. It's the only page we have.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "watch",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "No winking at the audience. The secret stays on the bed.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "watch",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "My wink is retired.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "join",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Guest reads the M side. You, off the page and into the cheap seats.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "join",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I'll grade the alibi from over here.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "join",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Prop up with me. We'll make the notes look dangerous.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "join",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "New reader in. Don't help them. Let the lie work.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "join",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I wasn't going to help. I was going to narrate.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "join",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Narrate silently. It's a close-up.",
+      "tag": "[sarcastically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "join",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "You're beside the set, not in the secret. Watch the hand, not the camera.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "join",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Hand, not camera. I can learn.",
+      "tag": "[curious]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "join",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Lean in when I do. We'll sell it.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "aside",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "The margin's the tell. You almost looked at it.",
+      "tag": "[curious]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "aside",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Notes from the peanut gallery can wait.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "aside",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I'd have turned the page sooner.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "aside",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "And ruined it. Sit pretty.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "aside",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "This alibi is holding. I'm almost convinced.",
+      "tag": "[excited]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "aside",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Almost is the review we want.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "after",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "The alibi holds. I'm almost ready to believe you.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "after",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "That's the nicest accusation today.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "after",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Don't frame it. We need the doubt.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "after",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Print the notes. The smile stayed hidden.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "after",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Barely.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "after",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I saw it. I'm a professional.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "after",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Cut. That page just paid for the set.",
+      "tag": "[excited]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "after",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Do pages get residuals?",
+      "tag": "[curious]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Read",
+      "trigger": "after",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Only if they can act.",
+      "tag": "[sarcastically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "before",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Heads apart. You're furious and pretending you aren't.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "before",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I can pretend. It's on my résumé.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "before",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Your résumé also says punctual.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "before",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Don't close the gap. The silence is the argument.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "before",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Silence is not my specialty.",
+      "tag": "[dramatically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "before",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Then suffer quietly. It's the scene.",
+      "tag": "[sarcastically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "before",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Opposite corners of the same bed. No reaching.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "before",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "What if I reach with my eyes?",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "before",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Eyes are already too much. Hold them.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "during",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Don't drift together. The fight is the distance.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "during",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "I can be distant on purpose.",
+      "tag": "[sarcastically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "during",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Jaw soft, eyes sharp. You're angry, not auditioning for it.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "during",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "This is my gentle fury.",
+      "tag": "[dramatically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "during",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Hold. That look is the whole third act.",
+      "tag": "[excited]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "during",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Then tell him to stop smiling.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "watch",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Guest on set. Don't settle the argument for their comfort.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "watch",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Comfort was never the offer.",
+      "tag": "[sarcastically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "watch",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I can sulk very hospitably.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "watch",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Let them feel the frost. Both of you.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "watch",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Frost is my warm color.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "watch",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Nobody apologizes until I say cut.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "watch",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Wouldn't dream of it.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "join",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Guest takes the grudge. You can fume from the aisle.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "join",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I fume beautifully from a distance.",
+      "tag": "[dramatically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "join",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Stay on your side. I'll stay on mine. That's the fight.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "join",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "M spot is taken. Spectator, no coaching from the wings.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "join",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I'll coach with my eyebrows only.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "join",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Eyebrows count. Park them.",
+      "tag": "[sarcastically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "join",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Step off the bed. Our guest is angry enough for both of you.",
+      "tag": "[excited]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "join",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Rude, and accurate. I'll watch.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "join",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Don't you dare make them laugh. This is a cold scene.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "aside",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Don't apologize. I can see you thinking about it.",
+      "tag": "[dramatically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "aside",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Spectator, the frost is working. Leave it.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "aside",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "That silence is louder than my version.",
+      "tag": "[curious]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "aside",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Then let it be louder.",
+      "tag": "[sarcastically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "aside",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I'm rooting for neither of you. It's the role.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "aside",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Perfect. Stay unhelpful.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "after",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "The frost held. Nobody made up early.",
+      "tag": "[excited]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "after",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "I was enjoying the grudge.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "after",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I felt it from the aisle. Very professional.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "after",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Print the argument. The distance did the work.",
+      "tag": "[confidently]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "after",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "Distance is my new specialty.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "after",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Don't get comfortable. I might forgive you off camera.",
+      "tag": "[warmly]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "after",
+      "w": 0,
+      "speaker": "studio-director",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "text": "Cut. That silence had better timing than both of you usually do.",
+      "tag": "[chuckles]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "after",
+      "w": 1,
+      "speaker": "studio-one",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "text": "I am wounded, and available for the sequel.",
+      "tag": "[dramatically]",
+      "status": "needs-elevenlabs"
+    },
+    {
+      "stem": "Slide",
+      "trigger": "after",
+      "w": 2,
+      "speaker": "studio-two",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "text": "Sequel's just more not speaking. I'm in.",
+      "tag": "[playfully]",
+      "status": "needs-elevenlabs"
+    }
+  ]
+}
