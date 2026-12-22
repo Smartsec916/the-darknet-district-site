@@ -1,5 +1,9 @@
 # The Darknet District — current AI handoff
 
+## 22 Dec 2026 · Temporary studio actress cover · local
+
+The two Movie Studio actresses wear a temporary procedural overlay: torso garment, lower garment, optional sleeves, and a face visor. All of that lives in `void-runner/vr-studio-cover.js`. `VoidStudioCover.ENABLED` defaults to true. To remove it, delete that file, the `vr-studio-cover.js` script tag in `void-runner.html` and `static/void-runner.html`, and the `TEMPORARY: studio-cover` blocks in `void-runner/vr-studio.js`. Dialogue, voices, lip-sync, idle, the camera operator and the private `.vrpak` packs are unchanged. BUILD `2026-12-22-studio-cover`.
+
 ## 22 Dec 2026 · Studio actress idle realism · local
 
 The two studio actresses now run independent idle controllers in `void-runner/vr-studio-idle.js`. Idle arms now hang beside the thighs. Crossed arms, hair touches, nail checks and other wrist-across-the-body poses are not used on these Set_ rigs, because the open-hand IK cannot sell them. Standing idle uses a contrapposto weight shift, counter-tilted torso and a slight off-camera yaw so the actresses are not squared-up mannequins. Each has her own timer, playback rate, phase, gesture preferences and look target. Actress 1 is confident and outgoing; Actress 2 is mischievous and relaxed. Idle reuses the existing Set_ IK poses and morphs: weight shift, hip, crossed arms, hair, clothing, stretch, shoulder roll, nails, furniture rest, yawn, tilt, smirk, glance, plus a blink morph. No new animation clips were imported. Crowd, classroom and paired-take libraries do not bind to these DAZ Set_ rigs.
