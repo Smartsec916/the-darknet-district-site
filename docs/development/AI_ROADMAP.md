@@ -1,5 +1,9 @@
 # The Darknet District — Active AI Roadmap
 
+## 22 Dec 2026 · Temporary studio actress cover · local
+
+- Actress 1 and Actress 2 wear a removable procedural clothing and face-visor overlay from `void-runner/vr-studio-cover.js`. See AI_HANDOFF.md. Private studio packs stay out of this repository.
+
 ## 22 Dec 2026 · Studio actress idle realism · local
 
 - Actress 1 and Actress 2 now idle independently: separate timers, rates, gesture preferences, look targets and delayed conversational reactions. Between filming they may walk, sit, lean or return to their marks. Scripted takes still pause that idle and resume it afterward. Idle arms hang at the sides, and standing posture uses a relaxed weight shift instead of awkward crossed-arm or hand-to-face IK. See AI_HANDOFF.md. Headset and two-client playback remain unverified.

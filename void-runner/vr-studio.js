@@ -2,6 +2,9 @@
  'use strict';
  const D=root.VoidStudioScript||require('./vr-studio-script.js');
  const Idle=root.VoidStudioIdle||(typeof require==='function'?require('./vr-studio-idle.js'):null);
+ // TEMPORARY: studio-cover start
+ const Cover=root.VoidStudioCover||(typeof require==='function'?require('./vr-studio-cover.js'):null);
+ // TEMPORARY: studio-cover end
  const actions=['Follow the script','Improvise','Cheesy pickup line','Dramatic pose','Act nervous','Act overly confident','Flirt with a co-star'];
  const castingLabels=['Watch both actors','Participate in the M role','Select a different performance','Repeat the previous performance','Finish filming'];
  const controls=['Change angle','Close-up','Wide shot','More dramatic','More romantic','More ridiculous','Improvise'];
@@ -1169,6 +1172,9 @@
   root.VoidVoiceClips?.registerStudio?.(D.lines.concat(D.direction.lines));
   const B=k.B,find=name=>k.scene.getTransformNodeByName(name);
   const nodes=['studio-camera-operator','studio-cast-1','studio-cast-2'].map(find);
+  // TEMPORARY: studio-cover start
+  const cover=Cover?Cover.attach(k,nodes.slice(1)):null;
+  // TEMPORARY: studio-cover end
   const bodies=nodes.map((n,i)=>skeleton(B,n,i));
   const tracks=nodes.map((n,i)=>rig(B,n,!i,bodies[i])),base=nodes.map(n=>n?.rotation.y);
   const camera=find('studio-tripod'),home=camera?.rotation.y;
@@ -1293,6 +1299,9 @@
   const open=game.open;
   game.open=()=>{arrival=opening=false;open();};
   k.every(dt=>{
+   // TEMPORARY: studio-cover start
+   cover?.update();
+   // TEMPORARY: studio-cover end
    if(arrival&&mode==='walking'&&nodes[0]){
     if(!invited&&(contact()<1.95||elapsed>6)){
      invited=true;game.approach();
@@ -1429,6 +1438,9 @@
    }
   };
   game.idle=idlePair;
+  // TEMPORARY: studio-cover start
+  if(cover){const disposeGame=game.dispose.bind(game);game.dispose=()=>{cover.dispose();disposeGame();};}
+  // TEMPORARY: studio-cover end
   return game;
  }
  const api={pairedTakes,create,mount,editor,productions,pairName,performanceCast,spectatorMark,castingLabels,reviewedStems:[...rolesByClip.keys()],excludedTakes,alignPairedSamples,scaleNormalizedRoot,castScale,idlePresets,currentIdle,setIdlePreset,idleSeat,cameraYaw,studioFurniture,idle:Idle};
