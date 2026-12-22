@@ -166,8 +166,22 @@
      for(let i=1;i<=n;i++)points.push(i===n?{x:target.x,z:target.z}:{x:start.x+dx*i/n,z:start.z+dz*i/n});
     }
     const other=axis==='x'?'z':'x',edge=axis==='x'?l.rect[end==='lo'?0:1]:l.rect[end==='lo'?2:3];
+    // Bind every sampled segment to the same canonical topology and entry.
+    // A callback may close a gate, replace its lane or revise the authored entry.
+    const routeShape=()=>JSON.stringify([l.key,l.gate,l.kind,l.mid,l.rect,g.axis,end,door.id,door.x,door.z,entry.x,entry.z,entry.yaw,areas.groundY(entry,area)]);
+    const plannedShape=routeShape();
+    const routeCurrent=()=>{
+     const liveLane=Q.lane(lane),liveGate=liveLane&&Q.gate(liveLane.gate);
+     if(liveLane!==l||liveGate!==g||g.shut||l.kind!=='foot'||link!=='gate:'+l.key||
+      !Q.valid(from)||!Q.valid(to)||!Q.endOf(g,from)||Q.beyond(g,from)?.quarter!==to||
+      Q.endOf(g,to)!==end||l.doors?.[end]!==door||escort.areaOfQuarter(to)!==area||
+      areas.get(area)!==a||a.quarter!==to)return false;
+     const liveRoute=escort.linkById(link),liveEntry=liveRoute?.ends?.[area]?.ahead;
+     return liveRoute?.kind==='gate'&&liveEntry?.x===entry.x&&liveEntry?.z===entry.z&&liveEntry?.yaw===entry.yaw&&
+      areas.check(entry,area).ok&&areas.areaOf(entry,area)===area&&routeShape()===plannedShape;
+    };
     const context={quarter:to,solids},open=()=>scope.from===from&&scope.to===to&&scope.lane===lane&&scope.link===link&&
-     solids.filter(s=>s.id===door.id).length===1&&solids.find(s=>s.id===door.id).open===true;
+     routeCurrent()&&solids.filter(s=>s.id===door.id).length===1&&solids.find(s=>s.id===door.id).open===true;
     const samples=[],crossings=[];
     let crossingProbe=null;
     // A plan is only a preflight snapshot, never a reservation. Recheck traffic

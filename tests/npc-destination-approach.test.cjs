@@ -12,7 +12,7 @@ function setup({l,end,g}){
  door.open=true;
  // Deliberately simulated ground evidence; not actual Babylon attestation.
  const groundAt=s=>s.expected??areas.groundY(entry,area);
- const plan=(fn=groundAt,sc=scope,collisionCheck=blocked,crossingClear=()=>true)=>createDestinationApproach({Q,areas,escort,blocked:collisionCheck,groundAt:fn,crossingClear})(sc,solids);
+ const plan=(fn=groundAt,sc=scope,collisionCheck=blocked,crossingClear=()=>true,quarterApi=Q,escortApi=escort)=>createDestinationApproach({Q:quarterApi,areas,escort:escortApi,blocked:collisionCheck,groundAt:fn,crossingClear})(sc,solids);
  return {to,area,scope,entry,solids,door,groundAt,plan};
 }
 test('canonical preflight route matrix covers all directions',()=>assert.equal(routes.length,16));
@@ -108,4 +108,21 @@ test('Freight rechecks earlier spatial crossing clearance before returning a pla
  const t=setup(freight),first=t.plan().samples.find(s=>s.kind==='crossing');let revoked=false;
  const p=t.plan(s=>{if(s.point.x===t.entry.x&&s.point.z===t.entry.z)revoked=true;return t.groundAt(s);},t.scope,blocked,s=>!(revoked&&s.point.x===first.x&&s.point.z===first.z));
  assert.equal(revoked,true);assert.equal(p,null);
+});
+
+for(const mutation of ['closed gate','vehicle lane','changed destination','changed entry'])test('preflight rejects '+mutation+' during final segment verification',()=>{
+ const t=setup(ordinary);let changed=false,entryObserved=false;
+ const lane=Q.lane(t.scope.lane),gate=Q.gate(lane.gate);
+ const q={...Q,lane:id=>id===lane.key&&changed&&mutation==='vehicle lane'?{...lane,kind:'vehicle'}:Q.lane(id),
+  gate:id=>id===gate.id&&changed&&mutation==='closed gate'?{...gate,shut:true}:Q.gate(id),
+  beyond:(g,from)=>changed&&mutation==='changed destination'?{quarter:'outskirts'}:Q.beyond(g,from)};
+ // Use the actual lane's gate key rather than assuming the gate object has an id.
+ q.gate=id=>id===lane.gate&&changed&&mutation==='closed gate'?{...gate,shut:true}:Q.gate(id);
+ const e={...escort,linkById:id=>{const route=escort.linkById(id);return changed&&mutation==='changed entry'&&id===t.scope.link?
+  {...route,ends:{...route.ends,[t.area]:{...route.ends[t.area],ahead:{...t.entry,x:t.entry.x+.1}}}}:route;}};
+ const p=t.plan(s=>{if(s.point.x===t.entry.x&&s.point.z===t.entry.z)entryObserved=true;return t.groundAt(s);},t.scope,(x,z,c)=>{
+  const result=blocked(x,z,c);if(entryObserved&&x===t.entry.x&&z===t.entry.z)changed=true;return result;
+ },()=>true,q,e);
+ assert.equal(changed,true);assert.equal(p,null);
+ changed=false;assert.ok(t.plan(t.groundAt,t.scope,blocked,()=>true,q,e));
 });
