@@ -1,8 +1,8 @@
 # The Darknet District — Active AI Roadmap
 
-## 22 Dec 2026 · Temporary studio actress cover · local
+## 22 Dec 2026 · Temporary studio actress cover removed · local
 
-- Actress 1 and Actress 2 wear a removable procedural clothing and face-visor overlay from `void-runner/vr-studio-cover.js`. See AI_HANDOFF.md. Private studio packs stay out of this repository.
+- The temporary clothing and face-covering overlay is removed. Studio idle, dialogue, voices and private packs are unchanged. See AI_HANDOFF.md.
 
 ## 22 Dec 2026 · Studio actress idle realism · local
 
