@@ -11,13 +11,13 @@ const enter=source.slice(start,end);
 function fixture(){
  const def={id:'neochinatown',district:true,area:'street',quarter:'oldtown',spawn:[1,1.7,2],solids:[]};
  const original={id:'old-room'},state={story:{flags:{}}};
- const events=[];
+ const events=[],revocations=[];
  const controller=new AbortController();
- const env={def,original,state,events,controller,afterPrepare:null};
+ const env={def,original,state,events,revocations,controller,afterPrepare:null};
  return Object.assign(env,new Function('env', `
  const {def,original,state,events}=env;
  const VoidExplorationData={locations:{street:def},solAvailable:()=>true};
- const VoidGraphics={busy:false},VoidBabylon={prepareRoom:async()=>{events.push('prepare');}};
+ const VoidGraphics={busy:false},VoidBabylon={prepareRoom:async()=>{events.push('prepare');},revokeStreetAdmission:()=>env.revocations.push([...events])};
  const VoidAudio={event:()=>events.push('door')},VoidShips={hasShip:()=>false};
  let walker=null,walkingLocation=original,mode='walking',preparationGeneration=0,walkRetry=null;
  const clearInput=()=>{},flightUI=()=>{},clearInterval=()=>{};
@@ -54,4 +54,15 @@ test('walking commit: a pre-aborted transfer does not prepare a destination',asy
  const f=fixture(),reason=Error('cancelled before preparation');f.controller.abort(reason);
  await assert.rejects(f.enterWalking('street',opts(f)),e=>e===reason);
  assert.deepEqual(f.events,[]);assert.equal(f.location(),f.original);assert.equal(f.busy(),false);
+});
+
+test('walking preparation revokes outgoing admission before renderer preparation',async()=>{
+ const f=fixture();
+ await f.enterWalking('street',opts(f));
+ assert.deepEqual(f.revocations,[[]]);assert.equal(f.location(),f.def);
+});
+test('a pre-aborted walking request leaves outgoing admission untouched',async()=>{
+ const f=fixture(),reason=Error('cancelled before preparation');f.controller.abort(reason);
+ await assert.rejects(f.enterWalking('street',opts(f)),e=>e===reason);
+ assert.deepEqual(f.revocations,[]);assert.equal(f.location(),f.original);
 });

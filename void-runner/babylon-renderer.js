@@ -1560,6 +1560,10 @@
   // guest, interior and unpartitioned builds keep their original behavior.
   let streetOwnership=null,lastStreetSweep=0;
   const districtAdmissionRevokers=new WeakMap();
+  // Revoke only the exact outgoing mount; no scheduler disposal or settlement here.
+  function revokeStreetAdmission(handle=districtHandle){
+    districtAdmissionRevokers.get(handle)?.();
+  }
   function sweepStreetOwnership(force=false){
     if(!streetOwnership?.retainedCount())return;
     const now=performance.now();
@@ -1856,7 +1860,7 @@
   }
   function clearRoom() {
     // Close admission before any shared room cleanup, which may throw or reenter.
-    districtAdmissionRevokers.get(districtHandle)?.();
+    revokeStreetAdmission(districtHandle);
     root.VoidRelayScreens?.release();
     handGun?.dispose();handGun=null;
     roomRoot?.metadata?.art?.dispose?.();
@@ -1966,6 +1970,7 @@
     wardPistol,
     prepareSpace,
     prepareRoom,
+    revokeStreetAdmission:()=>revokeStreetAdmission(),
     renderFlight,
     renderRoom,
     release,

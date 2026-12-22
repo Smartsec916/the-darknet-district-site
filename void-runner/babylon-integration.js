@@ -230,6 +230,10 @@ async function enterWalking(id, options = {}) {
       if(def.district&&def.area==='street'&&def.quarter)task.streetArrival=options.spawn||def.spawn;
       if(options.gateLane||options.checkpointArrival||def.corporate)task.gateSpawn=options.spawn||def.spawn;
       if(signal?.aborted)throw signal.reason;
+      // Walking preparation may await before the renderer tears down the old scene.
+      // Revoke its NPC admission now, without touching mandatory settlement.
+      task.check();
+      VoidBabylon.revokeStreetAdmission?.();
       const cancel=()=>task.cancel();
       signal?.addEventListener('abort',cancel,{once:true});
       try{await VoidBabylon.prepareRoom(def,task);task.check();}

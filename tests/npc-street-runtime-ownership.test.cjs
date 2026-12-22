@@ -65,7 +65,7 @@ function rendererFixture(){
    clearRoom();
    return districtHandle;
  }`;
- const impl=new Function('root','state','VoidNeoChinatown','performance','engine','scene',source.slice(a,b)+clearFixture+'return {buildDistrictWithStreetOwnership,sweepStreetOwnership,clearRoomForTest};')(root,f.session,district,{now:()=>2000},engine,scene);
+ const impl=new Function('root','state','VoidNeoChinatown','performance','engine','scene',source.slice(a,b)+clearFixture+'return {buildDistrictWithStreetOwnership,sweepStreetOwnership,clearRoomForTest,revokeStreetAdmission};')(root,f.session,district,{now:()=>2000},engine,scene);
  return {...f,...impl,root,engine,scene,evidence,audits,onAudit:f=>{auditHook=f;},beforePair:f=>{beforePair=f;},afterPair:f=>{afterPair=f;},handleDisposals:()=>handleDisposals,onHandleDispose:f=>{handleDisposeHook=f;},setHandleFail:v=>{handleFail=v;},setAuditFails:v=>{auditFails=v;},setForeignScene:v=>{foreignScene=v;},options:{state:f.session},def:{area:'street',quarter:'avenue'},setFail:v=>{fail=v;},setStale:v=>{stale=v;},raw:()=>raw,pair:()=>pair};
 }
 test('gameplay renderer shares the ledger over real builder calls and cleans a partially built district',()=>{
@@ -309,4 +309,13 @@ test('renderer room cleanup closes admission before shared callbacks without ear
  f.onHandleDispose(()=>{order.push('district');assert.equal(a.read(),null);assert.equal(a.pair.disposedCalls(),0);});
  a.pair.clear();assert.equal(f.clearRoomForTest(a.handle),null);
  assert.equal(order.join(','),'screens,crowd,district');assert.equal(a.pair.disposedCalls(),1);
+});
+
+test('walking transition revokes exact outgoing admission without disposing the mounted pair',()=>{
+ const f=rendererWithLateGrant(),a=f.open();
+ f.revokeStreetAdmission(a.handle);assert.equal(a.read(),null);assert.equal(a.grant.current(),false);
+ assert.equal(a.pair.disposedCalls(),0);assert.equal(f.handleDisposals(),0);
+ a.pair.clear();a.handle.dispose();
+ const b=f.open();f.revokeStreetAdmission(a.handle);assert.equal(b.read(),b.grant.generation);
+ b.pair.clear();b.handle.dispose();
 });
