@@ -13,16 +13,16 @@ function fixture(){
  const original={id:'old-room'},state={story:{flags:{}}};
  const events=[],revocations=[];
  const controller=new AbortController();
- const env={def,original,state,events,revocations,controller,afterPrepare:null};
+ const env={def,original,state,events,revocations,controller,afterPrepare:null,prepareRoom:null,runPreparation:null};
  return Object.assign(env,new Function('env', `
  const {def,original,state,events}=env;
  const VoidExplorationData={locations:{street:def},solAvailable:()=>true};
- const VoidGraphics={busy:false},VoidBabylon={prepareRoom:async()=>{events.push('prepare');},revokeStreetAdmission:()=>env.revocations.push([...events])};
+ const VoidGraphics={busy:false},VoidBabylon={prepareRoom:async(def,task)=>{events.push('prepare');await env.prepareRoom?.(def,task);},revokeStreetAdmission:()=>env.revocations.push([...events])};
  const VoidAudio={event:()=>events.push('door')},VoidShips={hasShip:()=>false};
  let walker=null,walkingLocation=original,mode='walking',preparationGeneration=0,walkRetry=null;
  const clearInput=()=>{},flightUI=()=>{},clearInterval=()=>{};
  const resumeWalking=()=>events.push('resume'),panel=()=>events.push('panel');
- const boundedPrepare=async fn=>{await fn({check:()=>{},cancel:()=>events.push('cancel')});await env.afterPrepare?.();};
+ const boundedPrepare=async fn=>{if(env.runPreparation)await env.runPreparation(fn);else await fn({check:()=>{},cancel:()=>events.push('cancel')});await env.afterPrepare?.();};
  ${enter}
  return {enterWalking, supersede:()=>++preparationGeneration, location:()=>walkingLocation, currentWalker:()=>walker, busy:()=>VoidGraphics.busy};
  `)(env));
@@ -65,4 +65,49 @@ test('a pre-aborted walking request leaves outgoing admission untouched',async()
  const f=fixture(),reason=Error('cancelled before preparation');f.controller.abort(reason);
  await assert.rejects(f.enterWalking('street',opts(f)),e=>e===reason);
  assert.deepEqual(f.revocations,[]);assert.equal(f.location(),f.original);
+});
+
+// Use the production preparation controller for the actual asynchronous abort
+// boundary; the renderer itself remains an injected dependency, not WebGL.
+const Preparation=require('../void-runner/preparation.js');
+test('walking preparation forwards an in-flight abort to the actual preparation task',async()=>{
+ const f=fixture();let activeTask,started,finish;
+ const entered=new Promise(resolve=>{started=resolve;});
+ const pending=new Promise(resolve=>{finish=resolve;});
+ f.runPreparation=fn=>Preparation.run(fn);
+ f.prepareRoom=async(def,task)=>{activeTask=task;started();await pending;};
+ const work=f.enterWalking('street',opts(f,{beforeReveal:()=>f.events.push('reveal')}));
+ await entered;
+ try {
+  assert.equal(activeTask.signal.aborted,false);
+  assert.deepEqual(f.revocations,[[]]);
+  f.controller.abort(Error('transfer interrupted during room preparation'));
+  assert.equal(activeTask.signal.aborted,true);
+ } finally {finish();}
+ await assert.rejects(work,/Preparation cancelled/);
+ notCommitted(f);
+ assert.equal(Preparation.current,null);
+});
+test('walking preparation detaches transfer abort after successful task completion',async()=>{
+ const f=fixture();let activeTask;
+ f.runPreparation=fn=>Preparation.run(fn);
+ f.prepareRoom=async(def,task)=>{activeTask=task;};
+ await f.enterWalking('street',opts(f));
+ assert.equal(f.location(),f.def);
+ assert.equal(Preparation.current,null);
+ assert.equal(activeTask.signal.aborted,false);
+ f.controller.abort(Error('transfer ended after walking commit'));
+ assert.equal(activeTask.signal.aborted,false);
+ assert.deepEqual(f.events,['prepare','resume','door','entered']);
+});
+test('walking preparation already cancelled by its task does not revoke the outgoing mount',async()=>{
+ const f=fixture();
+ f.runPreparation=fn=>Preparation.run(task=>{task.cancel();return fn(task);});
+ await assert.rejects(f.enterWalking('street',opts(f)),/Preparation cancelled/);
+ assert.deepEqual(f.events,[]);
+ assert.deepEqual(f.revocations,[]);
+ assert.equal(f.location(),f.original);
+ assert.equal(f.currentWalker(),null);
+ assert.equal(f.busy(),false);
+ assert.equal(Preparation.current,null);
 });
