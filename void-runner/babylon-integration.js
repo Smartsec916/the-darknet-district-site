@@ -85,6 +85,8 @@ launch = function prepareCampaignFlight() {
   if (preparingLaunch) {
     return preparingLaunch.then(() => { if(VoidFlightSession.owns(owner)) return prepareCampaignFlight(); });
   }
+  // The accepted launch abandons the outgoing walking scope before async preparation.
+  VoidBabylon.revokeStreetAdmission?.();
   ambientTraffic = VoidTraffic.create(() => 0);
   walker = walkingLocation = null;
   walkingKeys.clear();
@@ -293,6 +295,8 @@ async function leaveWalking(){return launch();}
 
 const migrationJourney = newJourney;
 newJourney = function() {
+  // Revoke the exact renderer mount before changing campaign scope.
+  VoidBabylon.revokeStreetAdmission?.();
   preparationGeneration++;
   walkingLocation = walker = escortShip = null;
   walkingKeys.clear();

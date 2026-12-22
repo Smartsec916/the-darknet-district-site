@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "fead89e9a5cb8936",
+  "revision": "c016be7bd1c9ff76",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -104220,31 +104220,31 @@
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 175,
+      "line": 177,
       "text": "if (escortShip && current?.kind === 'escort' && ['arrival','dialogue'].includes(mode) && state.location === current.destination && !state.contract) escortShip.status = 'complete';",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 176,
+      "line": 178,
       "text": "if(wasFlying && ['arrival','dialogue'].includes(mode)) {ambientTraffic.contacts=[];VoidFlightSession.end();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 279,
+      "line": 281,
       "text": "speech = null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 320,
+      "line": 324,
       "text": "screen.querySelector('.speech-controls,.cinematic-space')?.insertAdjacentHTML('beforeend', button('RETURN TO EXPLORATION', 'walk-resume', true));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 372,
+      "line": 376,
       "text": "if(walkKey&&policy.name==='conversation'&&policy.camera&&globalThis.VoidTeaDuo?.standPlayer?.()){",
       "kind": "source-reference"
     },
@@ -116240,7 +116240,7 @@
     "void-runner/asset-pipeline.js": "8dc25c2bfd7f201e81c9491381a951a831278c5197fbe32f101676fa3da1f837",
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
-    "void-runner/babylon-integration.js": "82cb882ac1d9b3ec142e5d2302204be3be75c1298c113eea606c24376f0f76f6",
+    "void-runner/babylon-integration.js": "8019d8acfbd11acd572ccc886de5677382633e192e82e9d50b2717779b4eafe4",
     "void-runner/babylon-renderer.js": "28f871276dbb47b08a8ddc1991cf4937799bd71dcc62bbff45bb304d03d86f68",
     "void-runner/balance-data.js": "5ed58ffd5b55659268fbff3235df196a2483a899014764b64a9752270b8363b2",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
