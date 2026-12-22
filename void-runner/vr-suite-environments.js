@@ -61,10 +61,27 @@
   }
   return out;
  }
- // Seam normals only. Body, face and eye meshes keep their authored positions, materials and textures.
+ // Hair, lash, shadow and mole maps carry real cut-out alpha. Body, face, eye, hairband and pubes maps do not:
+ // those DAZ exports still ship as BLEND with baseColor alpha 0.9999, so the skin sorts as glass.
+ function solidCastMaterial(name){
+  const n=String(name||'');
+  if(/hairband/i.test(n))return true;
+  if(/hair|lash|eyeash|shadow|mole/i.test(n))return false;
+  return /body|face|eyeball|eyes|pubes/i.test(n);
+ }
+ function opaqueCastMaterial(mat){
+  if(!mat||!solidCastMaterial(mat.name))return;
+  const opaque=globalThis.BABYLON?.PBRMaterial?.PBRMATERIAL_OPAQUE??0;
+  mat.transparencyMode=opaque;mat.alpha=1;mat.useAlphaFromAlbedoTexture=false;mat.forceDepthWrite=true;
+  if(mat.albedoTexture)mat.albedoTexture.hasAlpha=false;
+ }
+ // Seam normals, plus opaque depth writes on solid cast surfaces. Authored positions, colours and textures stay.
  function shadeCast(node){
+  const seen=new Set();
   for(const mesh of node.getChildMeshes()){
-   if(!/_(body|face|head_eyeballs|eyes)_/i.test(mesh.material?.name))continue;
+   const mat=mesh.material;
+   if(mat&&!seen.has(mat)){seen.add(mat);opaqueCastMaterial(mat);}
+   if(!/_(body|face|head_eyeballs|eyes)_/i.test(mat?.name))continue;
    const p=mesh.getVerticesData('position'),n=mesh.getVerticesData('normal'),tri=mesh.getIndices();
    if(!p||!n||!tri?.length)continue;
    mesh.makeGeometryUnique();

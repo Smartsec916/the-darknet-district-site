@@ -175,3 +175,39 @@ test('studio cast shading keeps authored positions and materials',()=>{
  assert.equal(hair.material,materials.get(hair));assert.deepEqual(hair.writes,[]);assert.equal(hair.unique,false);
  assert.deepEqual([...hair.store.position],[...before.get(hair).position]);assert.deepEqual([...hair.store.normal],[...before.get(hair).normal]);
 });
+test('studio cast shading makes solid DAZ surfaces opaque without rewriting hair cards',()=>{
+ const {shadeCast}=require('../void-runner/vr-suite-environments.js');
+ const blend=name=>({name,alpha:.9999,transparencyMode:2,useAlphaFromAlbedoTexture:true,forceDepthWrite:false,albedoTexture:{hasAlpha:true},albedoColor:{r:.7,g:.7,b:.7}});
+ const mesh=material=>({material,getVerticesData:()=>null,getIndices:()=>null,makeGeometryUnique(){throw Error('unread');},setVerticesData(){throw Error('rewritten');}});
+ const body=blend('_0_body_1_0_0'),face=blend('_4_face_1_0_0'),balls=blend('_0_head_eyeballs_1_0_0'),eyes=blend('_5_eyeballs_0_1_16_16'),band=blend('_4_hairband_1_0_0'),pubes=blend('_1_+pubes_pubes_1_0_0');
+ const hair=blend('_1_hair_b_001_0_8_16_16'),lash=blend('__head_eyelashes_upper_0_1_16_16'),lashTypo=blend('__head_eyeashes_upper_0_1_16_16'),shadow=blend('__head_eyeshadow_0_1_16_16'),mole=blend('__mole_0_1_16_16');
+ const copies=[body,face,balls,eyes,band,pubes].map(material=>({...material,albedoTexture:{...material.albedoTexture},albedoColor:{...material.albedoColor}}));
+ shadeCast({getChildMeshes:()=>[body,face,balls,eyes,band,pubes,hair,lash,lashTypo,shadow,mole].map(mesh)});
+ for(const [i,mat] of [body,face,balls,eyes,band,pubes].entries()){
+  assert.equal(mat.transparencyMode,0);assert.equal(mat.alpha,1);assert.equal(mat.useAlphaFromAlbedoTexture,false);assert.equal(mat.forceDepthWrite,true);
+  assert.equal(mat.albedoTexture.hasAlpha,false);assert.deepEqual(mat.albedoColor,copies[i].albedoColor);
+ }
+ for(const mat of [hair,lash,lashTypo,shadow,mole]){
+  assert.equal(mat.transparencyMode,2);assert.equal(mat.alpha,.9999);assert.equal(mat.useAlphaFromAlbedoTexture,true);assert.equal(mat.forceDepthWrite,false);
+  assert.equal(mat.albedoTexture.hasAlpha,true);
+ }
+});
+test('licensed studio cast packs mark one body as BLEND and keep hair cards blended',
+ {skip:!process.env.VR_STUDIO_MODELS&&'set VR_STUDIO_MODELS to the private studio pack directory'},()=>{
+ const {unscramble}=require('../tools/assets/build-pages.cjs');
+ const path=require('node:path'),fs=require('node:fs');
+ const read=name=>{
+  const b=unscramble(fs.readFileSync(path.join(process.env.VR_STUDIO_MODELS,name+'.vrpak')));
+  const size=b.readUInt32LE(12);return JSON.parse(b.subarray(20,20+size));
+ };
+ const one=read('studio-cast-1'),two=read('studio-cast-2');
+ const mode=(g,name)=>g.materials.find(m=>m.name===name);
+ assert.equal(mode(one,'_0_body_1_0_0').alphaMode,'BLEND');
+ assert.equal(mode(one,'_0_body_1_0_0').pbrMetallicRoughness.baseColorFactor[3],0.9999);
+ assert.equal(mode(one,'_0_head_eyeballs_1_0_0').alphaMode,'BLEND');
+ assert.equal(mode(two,'_4_body_1_0_0').alphaMode||'OPAQUE','OPAQUE');
+ assert.equal(mode(two,'_4_face_1_0_0').alphaMode||'OPAQUE','OPAQUE');
+ assert.equal(mode(two,'_5_eyeballs_0_1_16_16').alphaMode,'BLEND');
+ for(const name of ['_1_hair_b_001_0_8_16_16','_1_hair_c_006_0_8_16_16','__head_eyeashes_upper_0_1_16_16','__head_eyelashes_lower_0_1_16_16'])assert.equal(mode(one,name).alphaMode,'BLEND');
+ for(const name of ['_5_hairbase_1_0_0','_5_hairtail_1_0_0','__eyelashes_upper_0_1_16_16'])assert.equal(mode(two,name).alphaMode,'BLEND');
+});
