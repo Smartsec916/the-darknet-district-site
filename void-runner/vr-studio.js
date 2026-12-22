@@ -1,6 +1,7 @@
 (function(root){
  'use strict';
  const D=root.VoidStudioScript||require('./vr-studio-script.js');
+ const Idle=root.VoidStudioIdle||(typeof require==='function'?require('./vr-studio-idle.js'):null);
  const actions=['Follow the script','Improvise','Cheesy pickup line','Dramatic pose','Act nervous','Act overly confident','Flirt with a co-star'];
  const castingLabels=['Watch both actors','Participate in the M role','Select a different performance','Repeat the previous performance','Finish filming'];
  const controls=['Change angle','Close-up','Wide shot','More dramatic','More romantic','More ridiculous','Improvise'];
@@ -416,25 +417,30 @@
   }
   const phase=Math.random()*6.28,rate=.86+Math.random()*.26;
   let sway=0,breath=0;
-  function tick({dt,move,t,walk,step,low,gaze,sit,partner,bed=false,seatY}){
+  function tick({dt,move,t,walk,step,low,gaze,sit,partner,bed=false,seatY,lookPitch=0,lean=0,weight=0,amp=1,still=false,idle=false}){
    const ease=1-Math.exp(-dt*9),beat=Math.sin(7*t);
    seated+=((sit?1:0)-seated)*(1-Math.exp(-dt*4));
    const quiet=director||partner?0:1-walk;
    const cycle=t*rate+phase;
-   sway+=((.065*Math.sin(cycle*.87)+.032*Math.sin(cycle*1.54))*quiet-sway)*ease;
+   const hush=still?.28:1;
+   sway+=((.065*Math.sin(cycle*.87)+.032*Math.sin(cycle*1.54))*quiet*hush-sway)*ease;
    breath+=(.014*Math.sin(cycle*1.91)*quiet-breath)*ease;
    const hip=seatY??(bed?.81:.595);
    const drop=director?low*.22+walk*.035:seated*(1.265-hip/scale)+walk*.065;
-   const shift=v(sway,-drop+breath-quiet*.038,director?-low*.068:-seated*.35/scale);
+   const stance=director||partner||!idle?0:quiet*(1-seated);
+   const hipShift=weight*(still?.07:.12)*stance;
+   const shift=v(sway+hipShift,-drop+breath-quiet*.038-stance*.012,director?-low*.068:-seated*.35/scale);
    joints.Root.position.copyFrom(shift);
-   const torso=Q.RotationYawPitchRoll(.085*Math.sin(cycle*.72)*quiet,-.035*quiet,-sway*.69);
+   // Contrapposto: pelvis shifts onto one leg, spine and shoulders counter-tilt, torso turns a little off the camera.
+   const torso=Q.RotationYawPitchRoll(.085*Math.sin(cycle*.72)*quiet*hush+lean*.11+(index===1?.09:-.07)*stance,-.028*quiet-lean*.04-stance*.025,-sway*.69-weight*.16*stance);
    rotate(joints.Root,torso);
    const unturn=B.Matrix.Compose(v(1,1,1),torso.conjugate(),v(0,0,0));
    look+=(Math.min(.66,Math.max(-.66,gaze))-look)*ease;
-   const turn=look+.095*quiet*Math.sin(cycle*1.3);
-   rotate(joints.Head,Q.RotationYawPitchRoll(-turn+(move==='shake'?.21*beat:0),.03*Math.sin(2*t)+(move==='nod'?.14*beat:move==='review'?.2:0),move==='laugh'?.07*beat:0));
+   const turn=look+.095*quiet*Math.sin(cycle*1.3)*hush;
+   const tilt=move==='tilt'||move==='smirk'?.11*amp:move==='eyeroll'?.08:0;
+   rotate(joints.Head,Q.RotationYawPitchRoll(-turn+(move==='shake'?.21*beat:0),.03*Math.sin(2*t)+lookPitch+(move==='nod'?.14*beat:move==='review'?.2:move==='yawn'?.08:0), (move==='laugh'?.07*beat:0)+tilt));
    const clap=move==='clap',salute=move==='approve',finger=move==='point'||move==='places';
-   grip+=((finger||salute||move==='proud'?1:0)-grip)*ease;
+   grip+=((finger||salute||move==='proud'?1:idle&&!director&&quiet?.42:0)-grip)*ease;
    point+=((finger?1:0)-point)*ease;thumb+=((salute?1:0)-thumb)*ease;
    for(const limb of limbs){
     const {side,s,arm,leg,dir}=limb;
@@ -451,17 +457,23 @@
     foot.z+=walk*Math.sin(stride)*.15/scale;
     foot.y+=walk*Math.max(0,Math.cos(stride))*.085/scale;
     foot.x-=s*seated*.105;
+    if(!director&&!seated){
+     const free=weight*s<0;
+     foot.x+=weight*.04*s;foot.z+=(move==='weight'?.035:0)*s*weight+(free?.028:0);
+     foot.y+=free?.022:0;
+    }
     leg.solve(V.TransformNormal(foot,unturn),v(.09*s,0,1),torso.conjugate());
     // Targets are wrist centres. Forward is the positive Z axis in the asset.
     const sign=s>0,meeting=partner&&sign===(index===1);
-    let p=director?arm.rest.clone():v(.34*s,.15,.09),aim=director?dir:v(.02*s,-1,.16);
+    let p=director?arm.rest.clone():v(.355*s,.13,.05),aim=director?dir:v(-.05*s,-1,.06);
     if(!director){
-     p.y+=seated*.16+breath+.024*Math.sin(cycle*1.4+s);p.z+=seated*.24+.035*Math.cos(cycle+s);
-     if(move==='rest'&&sign){p=v(.31,.32,.11);aim=v(-.2,-1,.2);}
-     if(move==='listen'&&!sign){p=v(-.18,.76,.25);aim=v(.55,1,-.25);}
+     p.y+=seated*.16+breath+.018*Math.sin(cycle*1.4+s);p.z+=seated*.24+.02*Math.cos(cycle+s);
+     p.x+=weight*.012*s;p.y-=stance*.01*(sign=== (weight>0));
+     if(move==='rest'&&sign){p=v(.33,.22,.08);aim=v(-.1,-1,.1);}
+     if(move==='hip'&&sign){p=v(.30,.24,.06);aim=v(-.12,-1,.08);}
      if(seated>.4){
-      p=v(.198*s,.129+.024*Math.sin(cycle+s),.361+.02*s);
-      aim=v(-.45*s,-.3,1);
+      p=v(.20*s,.14+.016*Math.sin(cycle+s),.30+.015*s);
+      aim=v(-.28*s,-.55,.55);
      }
     }
     if(walk>.05){
@@ -471,7 +483,8 @@
     }else if(clap){
      p=v(s*(.062+.065*(1+beat)),1.26,.32);aim=v(-.22*s,.84,.5);
     }else if(move==='cross'){
-     p=v(-.116*s,1.145+s*.06,.19);aim=v(-s,0,.08);
+     // Actor idle no longer crosses the wrists. These Set_ rigs cannot form a natural fold without finger posing.
+     p=director?v(-.116*s,1.145+s*.06,.19):v(.35*s,.14,.05);aim=director?v(-s,0,.08):v(-.05*s,-1,.06);
     }else if(move==='facepalm'&&sign){
      p=v(.035,1.45,.165);aim=v(-.15,1,-.12);
     }else if(salute&&sign){
@@ -487,14 +500,23 @@
      p=director?v(.196*s,1.08,.055):v(.28*s,.32,.08);aim=v(-.22*s,-1,.18);
     }else if(move==='nervous'||move==='forget'){
      p=v(s*(.09+.025*beat),.39,.295);aim=v(-s,-.2,.38);
+    }else if(!director&&['hair','clothes','stretch','roll','nails','furniture','yawn','glance','smirk','still','tilt','weight','listen'].includes(move)){
+     p=v(.35*s,.13,.05);aim=v(-.05*s,-1,.06);
+     if(move==='smirk'&&sign){p=v(.31,.20,.06);aim=v(-.1,-1,.08);}
     }else if(director&&['review','fault','message'].includes(move)&&sign){
      p.y+=.036*beat;p.z+=.022;aim=v(-.22,-.31,1);
+    }
+    // Idle wrists stay beside the thighs. Crossing the midline or lifting toward the chest splays these open hands.
+    if(idle&&!director&&walk<=.05&&seated<.4&&!partner){
+     p.y=Math.min(.28,Math.max(.10,p.y));
+     p.x=s*Math.min(.40,Math.max(.26,Math.abs(p.x)));
+     p.z=Math.min(.12,Math.max(.02,p.z));
     }
     V.LerpToRef(limb.hand,p,ease,limb.hand);
     // Align the palm plane as well as the fingers at the shared contact mark.
     const wrist=meeting?Q.RotationYawPitchRoll(.94*s,0,0).multiply(between(v(.105*s,-.083,-.009),aim)):between(dir,aim);
     Q.SlerpToRef(limb.orientation,wrist,ease,limb.orientation);
-    arm.solve(limb.hand,v(.32*s,-1,-.59),limb.orientation);
+    arm.solve(limb.hand,v(.42*s,-.55,-.28),limb.orientation);
     const curl=(amount)=>Q.RotationAxis(v(.65,s*.7,0).normalize(),s*amount);
     rotate(joints[side+'Grip'],curl(grip*1.03));
     rotate(joints[side+'Index'],curl((grip-point)*.9+(move==='welcome'?.28*(1+beat):0)));
@@ -522,6 +544,7 @@
    const lips={jawOpen:1,visemeE:.52,visemeO:.55,visemeU:.32};
    if(articulated)poses.length=1;
    poses.push('visemeE','visemeO','visemeU');
+   if(!director)poses.push('blink');
    for(const pose of poses){
     const a=new Float32Array(rest);let changed=false;
     for(let i=0;i<a.length;i+=3){
@@ -544,6 +567,10 @@
       dy=-.014*lip*lips[pose];
       if(pose==='visemeE')dx=x*.18*lip;
       if(pose==='visemeO'||pose==='visemeU'){dx=-x*.26*lip;dz=.008*lip;}
+     }
+     if(pose==='blink'){
+      const lid=ramp(1-Math.abs(h-1.545)/.028)*ramp(1-Math.abs(Math.abs(x)-.032)/.028)*ramp((z-.02)*18);
+      dy=-.011*lid;dz=-.004*lid;
      }
      if(pose==='nod'){dy=-z*.2*head;dz=(h-1.4)*.22*head;}
      if(pose==='shake'){dx=z*.23*head;dz=-x*.23*head;}
@@ -1168,41 +1195,22 @@
    if(!on){const i=k.scene.customRenderTargets.indexOf(feed);if(i>=0)k.scene.customRenderTargets.splice(i,1);}
   }
   let pair=0,pairTime=0,seat=0,crouch=0,gait=0;
-  // Both performers settle onto the current idle preset. Extra presets can be
-  // registered later without changing this visit loop.
-  const delay=.4+Math.random()*2.3;
+  const idlePair=Idle?Idle.createPair({seed:(Math.random()*1e9)|0}):null;
   const cast=nodes.map((n,i)=>({offset:Math.random()*7,until:1+Math.random()*3,
    pose:'idle',speed:.65+.3*Math.random(),travel:0,walk:0,heading:base[i],distance:0}));
-  let opening=true,arrival=true,invited=false;
+  let opening=true,arrival=true,invited=false,idleAcc=0,wasBusy=false;
   const contact=()=>Math.hypot(walker.x-nodes[0].position.x,walker.z-nodes[0].position.z);
-  function warmup(i,dt){
-   const actor=cast[i],n=nodes[i],home=bodies[i].origin,seat=idleSeat(i);
-   if(!seat)return false;
-   if(!opening&&actor.travel===0&&Math.hypot(n.position.x-seat.x,n.position.z-seat.z)<.02)return false;
-   const ready=!opening||elapsed>delay||actor.travel>0;
-   const target=ready||bodies[i].seated>.1?1:0;
-   const next=actor.travel+Math.sign(target-actor.travel)*Math.min(Math.abs(target-actor.travel),dt*actor.speed);
-   const x=home.x+next*(seat.x-home.x),z=home.z+next*(seat.z-home.z);
-   const d=Math.hypot(x-n.position.x,z-n.position.z);
-   const moving=d>.00001&&Math.hypot(x-walker.x,z-walker.z)>.76;
-   if(moving){
-    actor.travel=next;actor.distance+=d;
-    actor.heading=Math.atan2(x-n.position.x,z-n.position.z);
-    n.position.x=x;n.position.z=z;
-    const wall=walkingLocation.solids.find(o=>o.id===n.name);
-    if(wall){wall.position[0]=x;wall.position[2]=z;}
-   }else if(target===1&&Math.hypot(seat.x-walker.x,seat.z-walker.z)>.76){
-    actor.travel=1;n.position.x=seat.x;n.position.z=seat.z;
-    const wall=walkingLocation.solids.find(o=>o.id===n.name);
-    if(wall){wall.position[0]=seat.x;wall.position[2]=seat.z;}
-   }
-   actor.walk+=((moving?1:0)-actor.walk)*(1-Math.exp(-dt*10));
-   return true;
+  function placeCast(i,x,z){
+   const n=nodes[i];if(!n)return;
+   n.position.x=x;n.position.z=z;
+   const wall=walkingLocation.solids.find(o=>o.id===n.name);
+   if(wall){wall.position[0]=x;wall.position[2]=z;}
   }
   function blocking(dt){
    const actors=bodies.slice(1);
    if(!actors.every(Boolean))return 0;
-   if((opening||cast[1].travel||cast[2].travel)&&pairTime<=0&&pair<=0){for(const i of [1,2])warmup(i,dt);return 0;}
+   const busy=!!duo.current||game.state.phase!=='idle'||game.state.paused||pairTime>0||pair>0;
+   if(!busy)return 0;
    const free=Math.abs(walker.z-1.37)>.9||Math.abs(walker.x)>2.52;
    const goal=pairTime>0&&free?1:0;
    const previous=pair;
@@ -1215,12 +1223,11 @@
     if(Math.hypot(x-walker.x,home.z-walker.z)<.76){pair=previous;break;}
    }
    for(let i=1;i<=2;i++){
-    const n=nodes[i],home=bodies[i].origin,seat=idleSeat(i);
-    const rest=pair<=0&&currentIdle().sit&&seat?seat:null;
-    n.position.x=rest?rest.x:home.x*(1-pair)+Math.sign(home.x)*.405*pair;
-    if(rest)n.position.z=rest.z;
+    const n=nodes[i],home=bodies[i].origin;
+    n.position.x=home.x*(1-pair)+Math.sign(home.x)*.405*pair;
+    n.position.z=home.z;
     const obstacle=walkingLocation.solids.find(o=>o.id===n.name);
-    if(obstacle){obstacle.position[0]=n.position.x;if(rest)obstacle.position[2]=n.position.z;}
+    if(obstacle){obstacle.position[0]=n.position.x;obstacle.position[2]=n.position.z;}
    }
    return Math.sign(pair-previous);
   }
@@ -1314,6 +1321,30 @@
    const heading=block(dt),crossing=duo.current?0:blocking(dt);
    gait+=((crossing ? .85 : 0)-gait)*ease;
    crouch+=((low&&recording?1:0)-crouch)*ease;
+   const busy=!!duo.current||game.state.phase!=='idle'||game.state.paused||pair>0||pairTime>0;
+   if(idlePair){
+    idleAcc+=dt;
+    const near=Math.hypot(walker.x,walker.z-1.2);
+    const wait=Idle.lodInterval(near,!!(nodes[1]?.isEnabled()||nodes[2]?.isEnabled()));
+    if(idleAcc>=wait){
+     idlePair.tick(idleAcc,{player:{x:walker.x,z:walker.z,y:walker.y},director:nodes[0]&&{x:nodes[0].position.x,z:nodes[0].position.z},
+      speaker:who,filming:busy,allowWalk:!busy,paused:game.state.paused});
+     idleAcc=0;
+    }
+    if(wasBusy&&!busy){
+     for(const i of [1,2])if(nodes[i]&&idlePair.actors[i-1]){idlePair.actors[i-1].x=nodes[i].position.x;idlePair.actors[i-1].z=nodes[i].position.z;}
+    }
+    wasBusy=busy;
+    if(!busy){
+     const live=idlePair.state;
+     for(const i of [1,2]){
+      const s=i===1?live.one:live.two,actor=cast[i];
+      if(!nodes[i]||duo.spectating&&i===1)continue;
+      if(Math.hypot(s.x-walker.x,s.z-walker.z)>.76)placeCast(i,s.x,s.z);
+      actor.walk=s.walk;actor.heading=s.heading;actor.pose=s.pose;actor.distance=(actor.distance||0)+s.walk*dt;
+     }
+    }
+   }
    nodes.forEach((n,i)=>{
     if(!n||i&&duo.current&&!duo.suspended&&!(duo.spectating&&i===1))return;
     let target=base[i];
@@ -1321,16 +1352,11 @@
     else if(i&&who>=0&&who<3&&nodes[who]&&who!==i)target=Math.atan2(nodes[who].position.x-n.position.x,nodes[who].position.z-n.position.z);
     if(!i&&arrival&&heading===undefined)target=Math.atan2(walker.x-n.position.x,walker.z-n.position.z);
     const actor=cast[i],idle=idleSeat(i),bed=false;
-    const seatedIdle=!!i&&currentIdle().sit&&!duo.current&&!pair&&actor.travel>.98;
-    const gaze=seatedIdle?cameraYaw(n.position.x,n.position.z):duo.spectating&&i===1?spectatorMark().yaw:target;
-    if(i&&elapsed>actor.until){
-     const choices=['idle','rest','listen','nod','idle'].filter(p=>p==='idle'||p!==cast[3-i].pose);
-     actor.pose=choices[Math.floor(Math.random()*choices.length)];
-     actor.until=elapsed+2+Math.random()*4;
-    }
+    const live=!busy&&idlePair&&i? (i===1?idlePair.state.one:idlePair.state.two):null;
+    const seatedIdle=!!live?.sit;
+    const gaze=live?n.rotation.y+live.lookYaw:duo.spectating&&i===1?spectatorMark().yaw:target;
     if(bodies[i]&&i){
-     target=seatedIdle||seat&&!duo.current||bodies[i].seated>.06?(idle?.yaw??cameraYaw(n.position.x,n.position.z)):base[i];
-     if(actor.walk>.1)target=actor.heading;
+     target=live?(live.walk>.1?live.heading:live.yaw+live.lookYaw*.35):base[i];
      if(pair>0)target=(i===1?1:-1)*Math.PI/2;
     }
     if(duo.spectating&&i===1){
@@ -1344,9 +1370,10 @@
     const angle=target-n.rotation.y;
     n.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*ease*.5;
     const reaction=age-.35-actor.offset*.13;
-    const active=i===who?age<2.3:i&&reaction>0&&reaction<1.4&&['celebrate','drama','romance','dance','improv','places'].includes(move);
+    const scripted=i===who?age<2.3:i&&reaction>0&&reaction<1.4&&['celebrate','drama','romance','dance','improv','places'].includes(move);
+    const active=scripted;
     if(bodies[i]){
-     let pose=active?(i&&i!==who?(i===1?'nod':'rest'):move):actor.pose;
+     let pose=scripted?(i&&i!==who?(i===1?'nod':'rest'):move):(live?live.pose:actor.pose);
      if(!i){
       if(move==='celebrate')pose=age<1.25?'clap':'approve';
       if(move==='shake')pose=age<1.2?'facepalm':'shake';
@@ -1359,9 +1386,11 @@
      if(i&&pose==='drama')pose='point';
      if(i&&pose==='romance')pose='wave';
      if(duo.spectating&&i===1)pose='idle';
+     if(live&&i===who)pose=live.pose;
      const look=gaze-n.rotation.y;
-     bodies[i].tick({dt,move:pose,t:elapsed+actor.offset,walk:i?Math.max(gait,actor.walk):pace,step:i?pair*13+actor.distance*Math.PI/.32:step,low:i?0:crouch,
-      gaze:Math.atan2(Math.sin(look),Math.cos(look)),bed:false,seatY:idle?.hipY,sit:duo.spectating&&i===1?false:!!i&&currentIdle().sit&&!duo.current&&!pair&&actor.travel>.98,partner:!!i&&pair>.91&&!(duo.spectating&&i===1)});
+     bodies[i].tick({dt,move:pose,t:live?live.clock:elapsed+actor.offset,walk:i?Math.max(gait,actor.walk):pace,step:i?pair*13+(actor.distance||0)*Math.PI/.32:step,low:i?0:crouch,
+      gaze:Math.atan2(Math.sin(look),Math.cos(look)),bed:false,seatY:live?.sit?idle?.hipY:idle?.hipY,sit:duo.spectating&&i===1?false:!!live?.sit,partner:!!i&&pair>.91&&!(duo.spectating&&i===1),
+      lookPitch:live?live.lookPitch:0,lean:live?.lean?1:0,weight:live?live.weight:0,amp:live?live.amp:1,still:!!live?.still,idle:!!live});
     }
     for(const t of tracks[i]){
      let weight=0;
@@ -1372,12 +1401,16 @@
       if(t.name==='wave'&&['wave','dance','celebrate','early'].includes(move))weight=.7+.3*beat;
       if(t.name==='point'&&['point','drama','pay'].includes(move))weight=.95;
       if(t.name==='shrug'&&['shrug','script','nervous','light','improv','romance'].includes(move))weight=.6+.4*pulse;
-     }else if(t.name==='nod')weight=.06*Math.sin(elapsed*1.6+i);
+     }else if(t.name==='nod')weight=live?.react==='smile'||live?.pose==='listen'?.12:.04*Math.sin((live?live.clock:elapsed)*1.6+i);
+     if(live&&t.name==='laugh'&&(live.react==='laugh'||live.react==='amused'))weight=.35+.25*pulse;
+     if(live&&t.name==='shake'&&(live.react==='shake'||live.pose==='tilt'))weight=.28;
+     if(live&&t.name==='shrug'&&(live.react==='shrug'||live.pose==='shrug'))weight=.55;
+     if(t.name==='blink')weight=live?.blink?1:0;
      if(t.name==='stride')weight=Math.sin(step)*pace;
      if(t.name==='liftLeft')weight=Math.max(0,Math.cos(step))*pace;
      if(t.name==='liftRight')weight=Math.max(0,-Math.cos(step))*pace;
      if(t.name==='crouch')weight=low&&recording?1:0;
-     t.influence+=(weight-t.influence)*ease;
+     t.influence+=(weight-t.influence)*(t.name==='blink'?1-Math.exp(-dt*22):ease);
     }
    });
   });
@@ -1395,8 +1428,9 @@
     return true;
    }
   };
+  game.idle=idlePair;
   return game;
  }
- const api={pairedTakes,create,mount,editor,productions,pairName,performanceCast,spectatorMark,castingLabels,reviewedStems:[...rolesByClip.keys()],excludedTakes,alignPairedSamples,scaleNormalizedRoot,castScale,idlePresets,currentIdle,setIdlePreset,idleSeat,cameraYaw,studioFurniture};
+ const api={pairedTakes,create,mount,editor,productions,pairName,performanceCast,spectatorMark,castingLabels,reviewedStems:[...rolesByClip.keys()],excludedTakes,alignPairedSamples,scaleNormalizedRoot,castScale,idlePresets,currentIdle,setIdlePreset,idleSeat,cameraYaw,studioFurniture,idle:Idle};
  if(typeof module==='object')module.exports=api;else root.VoidMovieStudio=api;
 })(globalThis);
