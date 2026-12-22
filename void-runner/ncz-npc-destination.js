@@ -81,9 +81,13 @@
   const deny=()=>null,finite=Number.isFinite;
   try{
    if(!scope||!Object.isFrozen(scope)||typeof isCurrent!=='function')return deny;
-   const {from,to,lane,link}=scope,l=Q.lane(lane),g=l&&Q.gate(l.gate);
-   if(!l||l.kind!=='foot'||!g||g.shut||from===to||!Q.valid(from)||!Q.valid(to)||
-    link!=='gate:'+l.key||!Q.endOf(g,from)||Q.beyond(g,from)?.quarter!==to)return deny;
+   const {from,to,lane,link}=scope;
+   const routeCurrent=()=>{
+    const l=Q.lane(lane),g=l&&Q.gate(l.gate);
+    return !!(l&&l.kind==='foot'&&g&&!g.shut&&from!==to&&Q.valid(from)&&Q.valid(to)&&
+     link==='gate:'+l.key&&Q.endOf(g,from)&&Q.beyond(g,from)?.quarter===to);
+   };
+   if(!routeCurrent())return deny;
    const area=escort.areaOfQuarter(to),engine=streetScene.getEngine(),floors=street.streetFloors;
    if(!Array.isArray(floors)||!Object.isFrozen(floors)||!floors.length||
     new Set(floors).size!==floors.length)return deny;
@@ -99,12 +103,12 @@
    const live=m=>m.getScene()===streetScene&&m.isDisposed()===false&&
     m.isEnabled()===true&&streetScene.meshes.includes(m);
    const valid=()=>{
-    if(isCurrent(scope)!==true||street.quarter!==to||street.streetFloors!==floors||
+    if(isCurrent(scope)!==true||!routeCurrent()||street.quarter!==to||street.streetFloors!==floors||
      streetScene.isDisposed!==false||streetScene.getEngine()!==engine||
      !Array.isArray(engine.scenes)||!engine.scenes.includes(streetScene)||!floors.every(live))return false;
     const p=entry();
     // Recheck physical scene evidence after the final owner callback.
-     return !!p&&['x','z','yaw','y'].every(k=>p[k]===target[k])&&isCurrent(scope)===true&&
+     return !!p&&['x','z','yaw','y'].every(k=>p[k]===target[k])&&isCurrent(scope)===true&&routeCurrent()&&
       street.quarter===to&&street.streetFloors===floors&&streetScene.isDisposed===false&&
       streetScene.getEngine()===engine&&Array.isArray(engine.scenes)&&
       engine.scenes.includes(streetScene)&&floors.every(live);

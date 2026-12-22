@@ -146,3 +146,18 @@ test('committed street arrival ground fails closed when ownership or scene disap
   assert.equal(f.options().readCompletedMountGeneration(),null);
  }
 });
+
+test('committed arrival ground cannot outlive a canonical gate route changed during the ray',()=>{
+ for(const invalidate of [
+  f=>{const g=f.root.VoidQuarters.gate('test');g.shut=true;return ()=>{g.shut=false;};},
+  f=>{const l=f.root.VoidQuarters.lane(f.scope.lane);l.kind='vehicle';return ()=>{l.kind='foot';};},
+  f=>{const q=f.root.VoidQuarters,prior=q.beyond;q.beyond=()=>({quarter:'other'});return ()=>{q.beyond=prior;};}
+ ]){
+  const f=groundFixture();f.commit();const original=f.floor.hit;let restore;
+  f.floor.hit=origin=>{restore=invalidate(f);return original(origin);};
+  assert.equal(f.probeCommittedStreetArrivalGround(f.scope,f.point),null);
+  restore();f.floor.hit=original;
+  assert.equal(f.probeCommittedStreetArrivalGround(f.scope,f.point),.18);
+  assert.equal(f.options().readCompletedMountGeneration(),null);
+ }
+});
