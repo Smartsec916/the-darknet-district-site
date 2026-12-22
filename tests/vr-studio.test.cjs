@@ -145,3 +145,33 @@ test('studio shading smooths duplicated corners without rounding sharp edges or 
  assert.deepEqual([...out.slice(18)],n.slice(18));
  assert.equal(n[0],0);
 });
+test('studio cast shading keeps authored positions and materials',()=>{
+ const {shadeCast,studioNormals}=require('../void-runner/vr-suite-environments.js');
+ const positions=[0,0,0,1,0,0,0,1,0, 0,0,0,0,1,0,-.8,0,.6];
+ const normals=[0,0,1,0,0,1,0,0,1, .6,0,.8,.6,0,.8,.6,0,.8];
+ const indices=[0,1,2,3,4,5];
+ const mesh=name=>{
+  const store={position:Float32Array.from(positions),normal:Float32Array.from(normals)};
+  const material={name};
+  return {material,store,unique:false,writes:[],
+   getVerticesData:k=>store[k],getIndices:()=>indices,
+   makeGeometryUnique(){this.unique=true;},
+   setVerticesData(k,v){store[k]=v;this.writes.push(k);}
+  };
+ };
+ const body=mesh('actor_body_0'),face=mesh('actor_face_0'),balls=mesh('actor_head_eyeballs_0'),eyes=mesh('actor_eyes_0'),hair=mesh('actor_hair_0');
+ const cast=[body,face,balls,eyes],parts=[...cast,hair];
+ const materials=new Map(parts.map(part=>[part,part.material]));
+ const before=new Map(parts.map(part=>[part,{position:Float32Array.from(part.store.position),normal:Float32Array.from(part.store.normal)}]));
+ const smoothed=studioNormals(body.store.position,body.store.normal,indices);
+ const bare={material:null,getVerticesData(){throw Error('unread');}};
+ shadeCast({getChildMeshes:()=>[...parts,bare]});
+ assert.ok([...smoothed].some((v,i)=>v!==before.get(body).normal[i]));
+ for(const part of cast){
+  assert.equal(part.material,materials.get(part));assert.deepEqual(part.writes,['normal']);assert.equal(part.unique,true);
+  assert.equal(part.store.color,undefined);assert.deepEqual([...part.store.position],[...before.get(part).position]);
+  assert.deepEqual([...part.store.normal],[...smoothed]);
+ }
+ assert.equal(hair.material,materials.get(hair));assert.deepEqual(hair.writes,[]);assert.equal(hair.unique,false);
+ assert.deepEqual([...hair.store.position],[...before.get(hair).position]);assert.deepEqual([...hair.store.normal],[...before.get(hair).normal]);
+});
