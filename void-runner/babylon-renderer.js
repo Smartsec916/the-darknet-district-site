@@ -1704,7 +1704,8 @@
     try{
       if(!current())return false;
       const target=Object.freeze({x:point?.x,z:point?.z});
-      if(!Number.isFinite(probeCommittedStreetArrivalGround(scope,target))||!current())return false;
+      const height=probeCommittedStreetArrivalGround(scope,target);
+      if(!Number.isFinite(height)||!current())return false;
       const bounds=def.bounds,solids=def.solids;
       const shape=s=>s&&typeof s.id==='string'&&
         Array.isArray(s.position)&&s.position.length===3&&s.position.every(Number.isFinite)&&
@@ -1721,7 +1722,9 @@
       if(!current()||!layoutCurrent())return false;
       // Use the same collision policy and live solid objects as player walking.
       // Do not substitute a freshly generated layout or ignore a blocking door.
-      return root.VoidExplorer?.blocked?.(target.x,target.z,def)===false&&
+      if(root.VoidExplorer?.blocked?.(target.x,target.z,def)!==false||!current()||!layoutCurrent())return false;
+      // Collision callbacks can invalidate canonical route or physical floor evidence.
+      return probeCommittedStreetArrivalGround(scope,target)===height&&
         current()&&layoutCurrent()&&walkingLocation===def;
     }catch{return false;}
   }

@@ -214,3 +214,28 @@ test('committed arrival collision rejects live door changes during the collision
  assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),true);
  assert.equal(f.options().readCompletedMountGeneration(),null);
 });
+
+test('committed collision rechecks canonical route after the collision callback',()=>{
+ for(const invalidate of [
+  f=>{const g=f.root.VoidQuarters.gate('test');g.shut=true;return ()=>{g.shut=false;};},
+  f=>{const l=f.root.VoidQuarters.lane(f.scope.lane);l.kind='vehicle';return ()=>{l.kind='foot';};},
+  f=>{const q=f.root.VoidQuarters,prior=q.beyond;q.beyond=()=>({quarter:'other'});return ()=>{q.beyond=prior;};}
+ ]){
+  const f=groundFixture();f.commit();const original=f.root.VoidExplorer;let restore;
+  f.root.VoidExplorer={blocked(x,z,def){const result=original.blocked(x,z,def);restore=invalidate(f);return result;}};
+  assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+  restore();f.root.VoidExplorer=original;
+  assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),true);
+  assert.equal(f.options().readCompletedMountGeneration(),null);
+ }
+});
+test('committed collision rejects lost or changed ground during collision evaluation',()=>{
+ for(const hit of [f=>()=>({hit:false}),f=>()=>({hit:true,pickedMesh:f.floor,pickedPoint:{y:.19}})]){
+  const f=groundFixture();f.commit();const original=f.root.VoidExplorer,ray=f.floor.hit;
+  f.root.VoidExplorer={blocked(x,z,def){const result=original.blocked(x,z,def);f.floor.hit=hit(f);return result;}};
+  assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+  f.root.VoidExplorer=original;f.floor.hit=ray;
+  assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),true);
+  assert.equal(f.options().readCompletedMountGeneration(),null);
+ }
+});
