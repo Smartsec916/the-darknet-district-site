@@ -36,7 +36,7 @@ for(const n of [.1,.9])test('directed take '+n+' supports recasting, interruptio
  g.open();select('Directed takes');select('First');select('Watch both actors');
  until(()=>g.state.phase==='filming');g.open();select('Take a break');select('Resume take');
  select('Request another take');assert.equal(g.state.slot,null);
- select('Take the M role');until(()=>g.state.phase==='filming');
+ select('Participate in the M role');until(()=>g.state.phase==='filming');assert.equal(g.state.spectator,true);
  g.open();select('Change angle');select('Choose another scene');select('Second');select('Watch both actors');
  select('Normal studio activities');assert.equal(g.state.phase,'idle');assert.equal(duo.current,null);
  assert.deepEqual(history,['watch','M','watch']);assert.equal(other.g.state.phase,'idle');assert.equal(other.history.length,0);

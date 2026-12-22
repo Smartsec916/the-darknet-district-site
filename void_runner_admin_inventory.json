@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "46ebc289cc348011",
+  "revision": "7d669c231e03d413",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -112673,27 +112673,465 @@
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 556,
+      "text": "[{w:0,text:\"Shoulders offset. You're both listening for the same alarm.\",tag:\"[confidently]\",move:\"places\"},{w:1,text:\"Do I get a badge?\",tag:\"[curious]\"},{w:2,text:\"You get a good side and a quiet mouth.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 557,
+      "text": "[{w:0,text:\"Small scans. The glance sells it, not a parade.\",tag:\"[confidently]\",move:\"point\"},{w:1,text:\"I can look suspicious on cue.\",tag:\"[playfully]\"},{w:2,text:\"You've been rehearsing that all week.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 558,
+      "text": "[{w:0,text:\"Hold the doorway energy. Nobody touches the lens.\",tag:\"[confidently]\",move:\"wide\"},{w:1,text:\"What about the dramatic lean?\",tag:\"[curious]\"},{w:2,text:\"Save the lean for the poster.\",tag:\"[playfully]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 561,
+      "text": "[{w:0,text:\"Hold the scan. Let the alarm play on your face.\",tag:\"[confidently]\",move:\"close\"},{w:2,text:\"Still listening.\",tag:\"[calmly]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 562,
+      "text": "[{w:0,text:\"Ease the shoulders. You're guards, not gargoyles.\",tag:\"[confidently]\",move:\"angle\"},{w:1,text:\"Gargoyle was my backup career.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 563,
+      "text": "[{w:0,text:\"Eyes to the door, then to each other. That's the cut.\",tag:\"[confidently]\",move:\"point\"},{w:2,text:\"Got it. Door, then trouble.\",tag:\"[playfully]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 566,
+      "text": "[{w:0,text:\"Audience in the house. Make the stakeout look competent.\",tag:\"[playfully]\"},{w:1,text:\"I work better with a witness.\",tag:\"[playfully]\"},{w:2,text:\"You work louder.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 567,
+      "text": "[{w:0,text:\"They're watching both of you. Share the frame.\",tag:\"[confidently]\"},{w:2,text:\"I can share. I bill extra.\",tag:\"[playfully]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 568,
+      "text": "[{w:0,text:\"Stay in it. Our guest didn't come for the catering.\",tag:\"[playfully]\"},{w:1,text:\"I did, but I can act.\",tag:\"[chuckles]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 571,
+      "text": "[{w:0,text:\"Guest has the guard post. You, off the mark. Watch the door for real.\",tag:\"[excited]\",move:\"places\"},{w:1,text:\"I'll take the wall. Try not to miss the alarm.\",tag:\"[playfully]\"},{w:2,text:\"Follow my eyes. I'll give you the scan.\",tag:\"[warmly]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 572,
+      "text": "[{w:0,text:\"New partner in the M spot. Original, you're a spectator with opinions.\",tag:\"[playfully]\"},{w:1,text:\"I have several. I'll save them for the monitor.\",tag:\"[chuckles]\"},{w:2,text:\"Come in on my shoulder. We'll look like we planned it.\",tag:\"[warmly]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 573,
+      "text": "[{w:0,text:\"Step aside, talent. Our guest is wearing your suspicion.\",tag:\"[excited]\"},{w:1,text:\"It looks better on them already.\",tag:\"[playfully]\"},{w:2,text:\"Stand where I can see you, and don't steal the frame.\",tag:\"[chuckles]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 576,
+      "text": "[{w:1,text:\"Door's clear. You're selling the suspicion.\",tag:\"[playfully]\"},{w:0,text:\"Stay on the wall. That's a note, not a cue.\",tag:\"[confidently]\",move:\"point\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 577,
+      "text": "[{w:1,text:\"I'd have leaned left. This is better.\",tag:\"[curious]\"},{w:2,text:\"Don't help.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 578,
+      "text": "[{w:1,text:\"If the alarm was real, I'd still be talking.\",tag:\"[playfully]\"},{w:0,text:\"Then be grateful it's fiction.\",tag:\"[chuckles]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 581,
+      "text": "[{w:0,text:\"Print the stakeout. Nobody winked at the lens.\",tag:\"[excited]\",move:\"celebrate\"},{w:1,text:\"I saved the wink for the wrap.\",tag:\"[playfully]\"},{w:2,text:\"Heroes, both of you. Questionable heroes.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 582,
+      "text": "[{w:0,text:\"That's a keeper. The alarm landed.\",tag:\"[confidently]\"},{w:2,text:\"I heard it in my teeth.\",tag:\"[playfully]\"},{w:1,text:\"I heard it in the catering.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 583,
+      "text": "[{w:0,text:\"Cut clean. The scan had a pulse.\",tag:\"[excited]\"},{w:1,text:\"Do I get the poster?\",tag:\"[curious]\"},{w:2,text:\"You get a coffee. Sit down.\",tag:\"[warmly]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 588,
+      "text": "[{w:0,text:\"Turn in. Last carriage, one stop, too much unsaid.\",tag:\"[confidently]\",move:\"places\"},{w:1,text:\"Do we miss the train on purpose?\",tag:\"[curious]\"},{w:2,text:\"We miss it beautifully.\",tag:\"[warmly]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 589,
+      "text": "[{w:0,text:\"Keep the hips apart and the eyes honest.\",tag:\"[confidently]\",move:\"point\"},{w:1,text:\"Honest is a stretch before coffee.\",tag:\"[playfully]\"},{w:2,text:\"Then act like the coffee was excellent.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 590,
+      "text": "[{w:0,text:\"Soft light, softer voices. This one is a whisper.\",tag:\"[calmly]\",move:\"close\"},{w:1,text:\"I brought my indoor voice.\",tag:\"[hesitates]\"},{w:2,text:\"Bring the one that means it.\",tag:\"[warmly]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 593,
+      "text": "[{w:0,text:\"Stay in the turn. Don't sit up out of the story.\",tag:\"[calmly]\",move:\"close\"},{w:2,text:\"I'm right here.\",tag:\"[warmly]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 594,
+      "text": "[{w:0,text:\"Half a breath closer in the eyes, not the hands.\",tag:\"[confidently]\",move:\"angle\"},{w:1,text:\"Eyes I can do.\",tag:\"[hesitates]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 595,
+      "text": "[{w:0,text:\"Let the pause land. The train can wait.\",tag:\"[dramatically]\",move:\"point\"},{w:2,text:\"We're not chasing it.\",tag:\"[softly]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 598,
+      "text": "[{w:0,text:\"We've got a witness. Keep it tender, not theatrical.\",tag:\"[warmly]\"},{w:2,text:\"Tender I can do.\",tag:\"[softly]\"},{w:1,text:\"I'll try not to wave at them.\",tag:\"[playfully]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 599,
+      "text": "[{w:0,text:\"Let them overhear the quiet. Don't play to the door.\",tag:\"[calmly]\"},{w:2,text:\"The door can mind itself.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 600,
+      "text": "[{w:0,text:\"Eyes on your partner. The guest can find the feeling.\",tag:\"[confidently]\"},{w:1,text:\"Feeling located.\",tag:\"[playfully]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 603,
+      "text": "[{w:0,text:\"You're in the carriage now. He'll watch from the platform.\",tag:\"[warmly]\",move:\"places\"},{w:1,text:\"I'll keep your seat warm. Emotionally.\",tag:\"[playfully]\"},{w:2,text:\"Turn toward me. We've got one stop and a guest star.\",tag:\"[warmly]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 604,
+      "text": "[{w:0,text:\"M role is yours. Keep it quiet enough to hear the rails.\",tag:\"[calmly]\"},{w:1,text:\"I'll be the quiet one on the bench. Unbelievable, I know.\",tag:\"[chuckles]\"},{w:2,text:\"Don't rush the look. I'll meet you there.\",tag:\"[softly]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 605,
+      "text": "[{w:0,text:\"Swap's in. Original lead, eyes on the scene, hands off the cue.\",tag:\"[confidently]\"},{w:1,text:\"Hands visible. I'm a professional spectator.\",tag:\"[playfully]\"},{w:2,text:\"Then watch me be gentle. You can take notes.\",tag:\"[warmly]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 608,
+      "text": "[{w:1,text:\"That's the look. Don't blink first.\",tag:\"[warmly]\"},{w:0,text:\"Audience on the bench stays an audience.\",tag:\"[calmly]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 609,
+      "text": "[{w:1,text:\"I felt that one from here.\",tag:\"[softly]\"},{w:2,text:\"Good. Hold it where you are.\",tag:\"[warmly]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 610,
+      "text": "[{w:1,text:\"Platform's lonely. You're doing the hard part.\",tag:\"[playfully]\"},{w:0,text:\"Let them have it.\",tag:\"[confidently]\",move:\"close\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 613,
+      "text": "[{w:0,text:\"That's the carriage. We can hear the quiet.\",tag:\"[warmly]\",move:\"celebrate\"},{w:2,text:\"I didn't want the stop to arrive.\",tag:\"[softly]\"},{w:1,text:\"I'll pretend I wasn't moved.\",tag:\"[playfully]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 614,
+      "text": "[{w:0,text:\"Print it. Tender, and nobody fell off the bed.\",tag:\"[chuckles]\"},{w:1,text:\"I took notes. They're mostly sighs.\",tag:\"[playfully]\"},{w:2,text:\"Keep the sighs. Lose the commentary.\",tag:\"[warmly]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 615,
+      "text": "[{w:0,text:\"Beautiful pause. The train can leave without us.\",tag:\"[dramatically]\"},{w:2,text:\"Let it.\",tag:\"[softly]\"},{w:1,text:\"I'll wave from the wrong platform.\",tag:\"[chuckles]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 620,
+      "text": "[{w:0,text:\"Prop up. One of you hides the smile, the other reads the lie.\",tag:\"[confidently]\",move:\"places\"},{w:1,text:\"Which one am I?\",tag:\"[curious]\"},{w:2,text:\"The one who thinks he's subtle.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 621,
+      "text": "[{w:0,text:\"Hand near the face. We're comparing notes, not trading them.\",tag:\"[confidently]\",move:\"point\"},{w:1,text:\"My notes are mostly doodles.\",tag:\"[playfully]\"},{w:2,text:\"Then doodle like they're evidence.\",tag:\"[sarcastically]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 622,
+      "text": "[{w:0,text:\"Elbows down, chins up. Make the alibi look expensive.\",tag:\"[confidently]\",move:\"angle\"},{w:1,text:\"I can do expensive.\",tag:\"[excited]\"},{w:2,text:\"You can do almost.\",tag:\"[chuckles]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 625,
+      "text": "[{w:0,text:\"Keep the page between you. The lie is in the margin.\",tag:\"[confidently]\",move:\"close\"},{w:1,text:\"Which margin?\",tag:\"[curious]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 626,
+      "text": "[{w:0,text:\"Chin on the hand. Sell the thinking, not the nap.\",tag:\"[playfully]\",move:\"angle\"},{w:2,text:\"I'm thinking very expensively.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 627,
+      "text": "[{w:0,text:\"Match the lean. You're conspirators with good posture.\",tag:\"[confidently]\",move:\"point\"},{w:1,text:\"Posture I can fake.\",tag:\"[playfully]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 630,
+      "text": "[{w:0,text:\"Critic on the set. Make the alibi convincing.\",tag:\"[playfully]\"},{w:1,text:\"I have never lied in my life.\",tag:\"[dramatically]\"},{w:2,text:\"And that was lie number one.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 631,
+      "text": "[{w:0,text:\"They're reading you both. Turn the page like it matters.\",tag:\"[confidently]\"},{w:2,text:\"It matters. It's the only page we have.\",tag:\"[playfully]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 632,
+      "text": "[{w:0,text:\"No winking at the audience. The secret stays on the bed.\",tag:\"[playfully]\"},{w:1,text:\"My wink is retired.\",tag:\"[chuckles]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 635,
+      "text": "[{w:0,text:\"Guest reads the M side. You, off the page and into the cheap seats.\",tag:\"[playfully]\",move:\"places\"},{w:1,text:\"I'll grade the alibi from over here.\",tag:\"[chuckles]\"},{w:2,text:\"Prop up with me. We'll make the notes look dangerous.\",tag:\"[warmly]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 636,
+      "text": "[{w:0,text:\"New reader in. Don't help them. Let the lie work.\",tag:\"[confidently]\"},{w:1,text:\"I wasn't going to help. I was going to narrate.\",tag:\"[playfully]\"},{w:2,text:\"Narrate silently. It's a close-up.\",tag:\"[sarcastically]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 637,
+      "text": "[{w:0,text:\"You're beside the set, not in the secret. Watch the hand, not the camera.\",tag:\"[confidently]\"},{w:1,text:\"Hand, not camera. I can learn.\",tag:\"[curious]\"},{w:2,text:\"Lean in when I do. We'll sell it.\",tag:\"[playfully]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 640,
+      "text": "[{w:1,text:\"The margin's the tell. You almost looked at it.\",tag:\"[curious]\"},{w:0,text:\"Notes from the peanut gallery can wait.\",tag:\"[playfully]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 641,
+      "text": "[{w:1,text:\"I'd have turned the page sooner.\",tag:\"[playfully]\"},{w:2,text:\"And ruined it. Sit pretty.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 642,
+      "text": "[{w:1,text:\"This alibi is holding. I'm almost convinced.\",tag:\"[excited]\"},{w:0,text:\"Almost is the review we want.\",tag:\"[chuckles]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 645,
+      "text": "[{w:0,text:\"The alibi holds. I'm almost ready to believe you.\",tag:\"[playfully]\",move:\"celebrate\"},{w:1,text:\"That's the nicest accusation today.\",tag:\"[chuckles]\"},{w:2,text:\"Don't frame it. We need the doubt.\",tag:\"[playfully]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 646,
+      "text": "[{w:0,text:\"Print the notes. The smile stayed hidden.\",tag:\"[confidently]\"},{w:2,text:\"Barely.\",tag:\"[chuckles]\"},{w:1,text:\"I saw it. I'm a professional.\",tag:\"[playfully]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 647,
+      "text": "[{w:0,text:\"Cut. That page just paid for the set.\",tag:\"[excited]\"},{w:1,text:\"Do pages get residuals?\",tag:\"[curious]\"},{w:2,text:\"Only if they can act.\",tag:\"[sarcastically]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 652,
+      "text": "[{w:0,text:\"Heads apart. You're furious and pretending you aren't.\",tag:\"[confidently]\",move:\"places\"},{w:1,text:\"I can pretend. It's on my résumé.\",tag:\"[playfully]\"},{w:2,text:\"Your résumé also says punctual.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 653,
+      "text": "[{w:0,text:\"Don't close the gap. The silence is the argument.\",tag:\"[confidently]\",move:\"point\"},{w:1,text:\"Silence is not my specialty.\",tag:\"[dramatically]\"},{w:2,text:\"Then suffer quietly. It's the scene.\",tag:\"[sarcastically]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 654,
+      "text": "[{w:0,text:\"Opposite corners of the same bed. No reaching.\",tag:\"[confidently]\",move:\"wide\"},{w:1,text:\"What if I reach with my eyes?\",tag:\"[playfully]\"},{w:2,text:\"Eyes are already too much. Hold them.\",tag:\"[warmly]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 657,
+      "text": "[{w:0,text:\"Don't drift together. The fight is the distance.\",tag:\"[confidently]\",move:\"wide\"},{w:2,text:\"I can be distant on purpose.\",tag:\"[sarcastically]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 658,
+      "text": "[{w:0,text:\"Jaw soft, eyes sharp. You're angry, not auditioning for it.\",tag:\"[confidently]\",move:\"close\"},{w:1,text:\"This is my gentle fury.\",tag:\"[dramatically]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 659,
+      "text": "[{w:0,text:\"Hold. That look is the whole third act.\",tag:\"[excited]\",move:\"angle\"},{w:2,text:\"Then tell him to stop smiling.\",tag:\"[chuckles]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 662,
+      "text": "[{w:0,text:\"Guest on set. Don't settle the argument for their comfort.\",tag:\"[confidently]\"},{w:2,text:\"Comfort was never the offer.\",tag:\"[sarcastically]\"},{w:1,text:\"I can sulk very hospitably.\",tag:\"[playfully]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 663,
+      "text": "[{w:0,text:\"Let them feel the frost. Both of you.\",tag:\"[playfully]\"},{w:1,text:\"Frost is my warm color.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 664,
+      "text": "[{w:0,text:\"Nobody apologizes until I say cut.\",tag:\"[confidently]\"},{w:2,text:\"Wouldn't dream of it.\",tag:\"[playfully]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 667,
+      "text": "[{w:0,text:\"Guest takes the grudge. You can fume from the aisle.\",tag:\"[playfully]\",move:\"places\"},{w:1,text:\"I fume beautifully from a distance.\",tag:\"[dramatically]\"},{w:2,text:\"Stay on your side. I'll stay on mine. That's the fight.\",tag:\"[confidently]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 668,
+      "text": "[{w:0,text:\"M spot is taken. Spectator, no coaching from the wings.\",tag:\"[confidently]\"},{w:1,text:\"I'll coach with my eyebrows only.\",tag:\"[chuckles]\"},{w:2,text:\"Eyebrows count. Park them.\",tag:\"[sarcastically]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 669,
+      "text": "[{w:0,text:\"Step off the bed. Our guest is angry enough for both of you.\",tag:\"[excited]\"},{w:1,text:\"Rude, and accurate. I'll watch.\",tag:\"[playfully]\"},{w:2,text:\"Don't you dare make them laugh. This is a cold scene.\",tag:\"[playfully]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 672,
+      "text": "[{w:1,text:\"Don't apologize. I can see you thinking about it.\",tag:\"[dramatically]\"},{w:0,text:\"Spectator, the frost is working. Leave it.\",tag:\"[confidently]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 673,
+      "text": "[{w:1,text:\"That silence is louder than my version.\",tag:\"[curious]\"},{w:2,text:\"Then let it be louder.\",tag:\"[sarcastically]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 674,
+      "text": "[{w:1,text:\"I'm rooting for neither of you. It's the role.\",tag:\"[playfully]\"},{w:0,text:\"Perfect. Stay unhelpful.\",tag:\"[chuckles]\"}]",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 677,
+      "text": "[{w:0,text:\"The frost held. Nobody made up early.\",tag:\"[excited]\",move:\"celebrate\"},{w:2,text:\"I was enjoying the grudge.\",tag:\"[playfully]\"},{w:1,text:\"I felt it from the aisle. Very professional.\",tag:\"[chuckles]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 678,
+      "text": "[{w:0,text:\"Print the argument. The distance did the work.\",tag:\"[confidently]\"},{w:1,text:\"Distance is my new specialty.\",tag:\"[playfully]\"},{w:2,text:\"Don't get comfortable. I might forgive you off camera.\",tag:\"[warmly]\"}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio-script.js",
+      "line": 679,
+      "text": "[{w:0,text:\"Cut. That silence had better timing than both of you usually do.\",tag:\"[chuckles]\"},{w:1,text:\"I am wounded, and available for the sequel.\",tag:\"[dramatically]\"},{w:2,text:\"Sequel's just more not speaking. I'm in.\",tag:\"[playfully]\"}]",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/vr-studio.js",
-      "line": 224,
+      "line": 131,
+      "text": "for(const line of row)q.push({spoken:{w:line.w,text:line.text,tag:line.tag},move:line.move||(line.w===0?move:undefined)});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-studio.js",
+      "line": 262,
       "text": "const places=[cmd[0],cmd[16]],greetings=[cmd[14],cmd[15],cmd[20]],notes=[cmd[17],cmd[18],cmd[19],cmd[21],cmd[22]];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 233,
+      "line": 271,
       "text": "else q.push({text:[part[role]+' '+movies[movie].line,'Plot twist. I own this building.','Are you neon? You light up my district.','*Strikes a dramatic pose*','Is this thing live?','You can thank me at the premiere.','Dinner after the credits?'][i],move:'player'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 252,
+      "line": 290,
       "text": "clear();auto=false;phase='casting';q.push(cue(pick(greetings),'welcome'),films);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 267,
-      "text": "const l=next.direction!=null?book.lines[next.direction]:next.text?{w:3,text:next.text}:D.lines[next.id];",
+      "line": 311,
+      "text": "const l=next.direction!=null?book.lines[next.direction]:next.spoken||(next.text?{w:3,text:next.text}:D.lines[next.id]);",
       "kind": "source-reference"
     },
     {
@@ -113595,8 +114033,8 @@
     "void-runner/vr-core.js": "33f09994b63fc4027c1a2db9140c0f2848ee7116eabcdc780d3f78173c63f345",
     "void-runner/vr-forest.js": "01b2b3bd52543e4d00e9ff3e87f1dd7422b586342adfeb5d5721f155afd2f9c8",
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
-    "void-runner/vr-studio-script.js": "2af2fb88bebc7c0eeed33398177fb0752735e2bda32aedfecff7688ffa7d6d0d",
-    "void-runner/vr-studio.js": "47f80efb3ae5542c53a2d717eddb55eec1f81b10b5ccd796748a0fe36da6095a",
+    "void-runner/vr-studio-script.js": "bdab4c8a5be4691dbda5fc907337c3ced13ad28faf74c998ca3d9e5c065977bb",
+    "void-runner/vr-studio.js": "ddcfb8c732a1213638ac940c2603d874653d53f0338cd258a1b231c28d2db5e5",
     "void-runner/vr-suite-environments.js": "684ede4592415c68849a302eeba9a679c39b1c2d3cd39109e137a356256562b3",
     "void-runner/vr-suite-room.js": "5dbd0afc03b79d0390aacb50e4a343c30bd962b6935c699032e5df5962a59508",
     "void-runner/vr-suite.js": "286a4f082ddd630f0c44024f5454705def79f18c9ea0b96b8967d523ec177ca2",

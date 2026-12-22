@@ -1,5 +1,11 @@
 # The Darknet District — current AI handoff
 
+## 22 Dec 2026 · Studio M/F performances · local
+
+Directed takes now ask the same five choices before every new performance: Watch both actors, Participate in the M role, Select a different performance, Repeat the previous performance, and Finish filming. The older Request another take and Choose another scene controls stay on the menu. When the player takes the M role, studio-cast-1 steps to the left mark and watches; the female actor keeps the F track and the player camera follows the M track. Idle actors can start a watch take on their own. Finish filming holds the next automatic take and returns the cast to their marks.
+
+The four reviewed pairs are unchanged: Bodyguard, De, Read and Slide. The other sixteen pairs stay out of the automatic rotation; see [the motion review](STUDIO_ANIMATION_AUDIT.md). New scene lines are captions in `void-runner/vr-studio-script.js` (`performances`). They are listed in `tools/audio/studio-performance-pending.json` and still need ElevenLabs synthesis with the existing studio-director, studio-one and studio-two voices. The 288 original lines and the 336 directed recordings are unchanged. No API key was available here, so those new lines do not speak yet. Performances stay client-local. Physical headset and signed-in multiplayer checks are still open. The archive stays out of this repository.
+
 ## 21 Dec 2026 · Castle Siege expanded grounds · local
 
 The battlefield spans 96 by 110 meters. Attacker spawn and respawn moved from z=-27 to -43 along with the rack, ram and NPC starts. A new ridge shelters the camp. Towers and catapults keep their existing positions. The hub and field share the longer NPC approach. Verified spawn, sword pickup, movement and respawn in Chrome with local scripts.
