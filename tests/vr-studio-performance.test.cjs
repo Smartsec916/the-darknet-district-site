@@ -173,3 +173,85 @@ test('reviewed archive pairs stay the four non-explicit stems',
  }
  for(const take of all)if(!S.reviewedStems.includes(take.title))assert.ok(!take.label);
 });
+function fakeFrame(B,shift=0){
+ const V=(x,y,z)=>new B.Vector3(x,y,z);
+ const actor=(x,z)=>[
+  V(x,90+shift,z),V(x,120,z),V(x,145,z),V(x,160,z+4),
+  V(x+18,140,z),V(x+38,140,z),V(x+52,140,z),
+  V(x+10,50,z),V(x+10,25,z),V(x+10,8,z),V(x+10,4,z+8),
+  V(x-18,140,z),V(x-38,140,z),V(x-52,140,z),
+  V(x-10,50,z),V(x-10,25,z),V(x-10,8,z),V(x-10,4,z+8)
+ ];
+ return [...actor(-20,0),...actor(22,6)];
+}
+test('paired M/F samples share one stage anchor, facing, floor and scale',()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ const samples=[fakeFrame(B,0),fakeFrame(B,2),fakeFrame(B,0)];
+ const before=B.Vector3.Distance(samples[0][0],samples[0][18]);
+ const aligned=S.alignPairedSamples(B,samples,{title:'Bodyguard',arm:20});
+ assert.equal(aligned.stage.x,0);
+ assert.equal(aligned.stage.yaw,0);
+ assert.equal(aligned.floor,0);
+ const after=B.Vector3.Distance(samples[0][0],samples[0][18]);
+ assert.ok(Math.abs(after/before-(.31/20)*.81)<1e-6);
+ for(const frame of samples){
+  const minY=Math.min(...frame.map(v=>v.y));
+  assert.ok(Math.abs(minY-aligned.floor)<1e-6);
+  const mFront=B.Vector3.Cross(frame[4].subtract(frame[11]),frame[2].subtract(frame[0])).normalize();
+  const fFront=B.Vector3.Cross(frame[22].subtract(frame[29]),frame[20].subtract(frame[18])).normalize();
+  assert.ok(mFront.z>.7&&fFront.z>.7);
+  assert.ok(Math.abs(frame[0].x-frame[18].x)>0);
+ }
+ const pelvis=samples[1][0],anchor=aligned.stage;
+ for(const scale of [S.castScale.m,S.castScale.f]){
+  const local=S.scaleNormalizedRoot(pelvis,anchor,scale,anchor.yaw,0);
+  assert.ok(Math.abs(local.x*scale-(pelvis.x-anchor.x))<1e-9);
+  assert.ok(Math.abs(local.z*scale-(pelvis.z-anchor.z))<1e-9);
+  assert.ok(Math.abs((local.y*scale+anchor.floor)-pelvis.y)<1e-9);
+ }
+ const male=S.scaleNormalizedRoot(samples[0][0],anchor,S.castScale.m);
+ const female=S.scaleNormalizedRoot(samples[0][18],anchor,S.castScale.f);
+ const worldM={x:anchor.x+male.x*S.castScale.m,z:anchor.z+male.z*S.castScale.m};
+ const worldF={x:anchor.x+female.x*S.castScale.f,z:anchor.z+female.z*S.castScale.f};
+ assert.ok(Math.abs(worldM.x-samples[0][0].x)<1e-9&&Math.abs(worldF.x-samples[0][18].x)<1e-9);
+ assert.ok(Math.abs((worldF.x-worldM.x)-(samples[0][18].x-samples[0][0].x))<1e-9);
+});
+test('idle preset seats both actors on the studio stools facing the camera',()=>{
+ const env=require('../void-runner/vr-suite-environments.js');
+ const idle=S.currentIdle();
+ assert.equal(idle.id,'seated-camera');
+ assert.equal(idle.sit,true);
+ assert.equal(idle.look,'camera');
+ for(const i of [1,2]){
+  const seat=S.idleSeat(i),stool=env.studioFurniture.stools[i-1];
+  assert.equal(seat.x,stool.x);assert.equal(seat.z,stool.z);assert.equal(seat.hipY,stool.hipY);
+  assert.ok(Math.abs(seat.yaw-S.cameraYaw(seat.x,seat.z))<1e-9);
+  const toCam=Math.atan2(env.studioFurniture.camera.x-seat.x,env.studioFurniture.camera.z-seat.z);
+  assert.ok(Math.abs(seat.yaw-toCam)<1e-9);
+ }
+ S.setIdlePreset('seated-camera');
+ assert.throws(()=>S.setIdlePreset('missing'),/Unknown idle preset/);
+ const mark=S.spectatorMark();
+ assert.equal(mark.sit,false);
+ assert.ok(Math.abs(mark.yaw-S.cameraYaw(mark.x,mark.z))<1e-9);
+});
+test('archive pairs keep M/F alignment after the shared stage transform',
+ {skip:!process.env.VR_STUDIO_ARCHIVE&&'requires the private paired motion archive'},async()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ const zip=new Blob([fs.readFileSync(process.env.VR_STUDIO_ARCHIVE)]);
+ const all=await S.pairedTakes(B,zip,false);
+ for(const take of all){
+  assert.ok(take.stage&&take.stage.yaw===0);
+  let clipMin=Infinity;
+  for(const frame of take.samples){
+   const minY=Math.min(...frame.map(v=>v.y));
+   clipMin=Math.min(clipMin,minY);
+   assert.ok(minY>=take.stage.floor-1e-5,take.title+' floor');
+   const sep=B.Vector3.Distance(frame[0],frame[18]);
+   assert.ok(sep>.05&&sep<1.4,take.title+' separation');
+  }
+  assert.ok(Math.abs(clipMin-take.stage.floor)<1e-5,take.title+' shared floor');
+  const first=take.samples[0],last=take.samples.at(-1);
+  assert.ok(Math.abs(B.Vector3.Distance(first[0],first[18])-B.Vector3.Distance(last[0],last[18]))<.2||take.duration>0);
+ }
+});

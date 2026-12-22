@@ -1,5 +1,9 @@
 # The Darknet District — Active AI Roadmap
 
+## 22 Dec 2026 · Studio pair alignment and seated idle · local
+
+- Paired takes use one shared stage transform. Idle actors sit on the studio stools and look at the camera. See AI_HANDOFF.md. Private rig contact and a physical headset remain unverified here.
+
 ## 22 Dec 2026 · Studio M/F performances · local
 
 - Directed takes offer watch, M role, a different scene, a repeat of the previous performance, and finish filming before every new take. The male actor steps aside when the player takes the M role. Idle watch performances can start without a new visit.
