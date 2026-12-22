@@ -8,7 +8,7 @@ test('directed dialogue uses only new takes with the original voice assignments'
  assert.equal(new Set(a.map(l=>l.text)).size,a.length);
  const reactions=keys=>keys.flatMap(k=>bank.events[k].flat());
  for(const keys of [['offer','join','watch','change'],['film','direct','angle','success','failed']])assert.ok(reactions(keys).length>=40);
- assert.equal(Object.values(bank.events).flat().filter(r=>r.length===3).length,90);
+ assert.equal(Object.values(bank.events).flat().filter(r=>r.length===3).length,97);
  assert.equal(['mistake','character','failed','break','recover'].flatMap(k=>bank.events[k]).filter(r=>r.length===3).length,30);
  for(const w of [0,1,2])assert.ok(a.filter(l=>l.w===w).length>=(w?80:100));
  for(const [i,x] of a.entries()){

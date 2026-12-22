@@ -3,7 +3,7 @@ const D=require('../void-runner/vr-studio-script.js'),S=require('../void-runner/
 function visit(random=()=>.1){
  let options=[],seen=[],resets=0;
  const g=S.create({menu:(p,o)=>options=o,line:(l,a,id)=>seen.push({l,a,id}),playing:()=>false,stop(){},reset(){resets++;}},random);
- const advance=()=>{for(let i=0;i<40&&!g.state.paused;i++)g.tick(4);assert.ok(g.state.paused);};
+ const advance=()=>{for(let i=0;i<80&&!g.state.paused;i++)g.tick(4);assert.ok(g.state.paused);};
  const select=i=>{const row=options.at(i);assert.ok(row);options=[];row[1]();};
  return {g,seen,advance,select,get resets(){return resets;},enter(m,r){g.open();advance();select(m);select(r);advance();}};
 }
@@ -22,7 +22,7 @@ test('all films, roles, performance and camera choices with good and bad rolls',
   assert.ok(v.seen.some(x=>x.id===D.scenes[m][0]));
   assert.ok(v.seen.some(x=>x.id===D.cues[r]));
   assert.ok(v.seen.some(x=>(a&&r<7&&n<.2?D.failed:D.success).includes(x.id)));
-  v.select(3);v.g.tick(5);v.g.tick(5);assert.equal(v.g.state.phase,'idle');
+  v.select(3);for(let i=0;i<24&&v.g.state.phase!=='idle';i++)v.g.tick(5);assert.equal(v.g.state.phase,'idle');
  }
 });
 test('retakes, changes, exits, ambient filming and disposal',()=>{
@@ -59,8 +59,8 @@ test('all recordings match the script and their baked facial cues',()=>{
 test('a long voice holds the next cue and opening the controls pauses the queue',()=>{
  let busy=true,menu,spoken=0;
  const g=S.create({menu:(_,m)=>menu=m,line:()=>spoken++,stop(){},reset(){},playing:()=>busy});
- g.open();g.tick(1);g.tick(6);assert.equal(spoken,1);assert.ok(!menu);
- busy=false;g.tick(1);menu[0][1]();menu[0][1]();g.tick(1);
+ g.open();g.tick(1);const held=spoken;g.tick(6);assert.equal(spoken,held);assert.ok(!menu);
+ busy=false;for(let i=0;i<20&&!menu;i++)g.tick(4);menu[0][1]();menu[0][1]();g.tick(1);
  g.open();const n=spoken;g.tick(10);assert.equal(spoken,n);menu.at(-1)[1]();assert.equal(g.state.phase,'idle');
 });
 
@@ -108,7 +108,7 @@ test('paired takes support both viewpoints, switching scenes and leaving without
  let options=[],lines=0;
  const g=S.create({duo,menu:(p,o)=>options=o,line(){lines++;},playing:()=>false,stop(){},reset(){}});
  const pick=name=>{const item=options.find(([label])=>label===name);assert.ok(item,name);options=[];item[1]();};
- g.open();g.tick(1);g.tick(15);
+ g.open();for(let i=0;i<24&&!options.length;i++)g.tick(5);
  pick('Paired takes');pick('One');pick('Watch');
  const before=lines;
  for(let i=0;i<12;i++)g.tick(10);
@@ -124,7 +124,7 @@ test('installed paired library loads on demand, retries and remains available wi
  const duo={list:[],async install(){if(++calls===1)throw Error('offline');this.list=[{title:'Wave'}];},stop(){}};
  const g=S.create({duo,menu:(p,o)=>options=o,line(){},playing:()=>false,stop(){},reset(){}});
  const pick=async name=>{const item=options.find(([label])=>label===name);assert.ok(item,name);options=[];item[1]();await new Promise(resolve=>setImmediate(resolve));};
- g.open();g.tick(1);g.tick(15);
+ g.open();for(let i=0;i<24&&!options.length;i++)g.tick(5);
  await pick('Paired takes');await pick('Retry');await pick('Back to scripts');await pick('Paired takes');
  assert.equal(calls,2);await pick('Wave');assert.ok(options.some(([s])=>s==='Watch'));
  g.dispose();

@@ -39,7 +39,7 @@
   const cue=(id,move)=>({id,move});
   function clear(){q.length=0;remaining=0;busy=false;ui.stop();}
   function idle(){setup=slot=null;rolling=held=false;ui.duo?.stop();clear();phase='idle';auto=false;ui.reset();remaining=6+random()*6;}
-  function wrap(){clear();phase='wrap';q.push(cue(cmd[13],'wrap'),idle);}
+  function wrap(){clear();phase='wrap';q.push(cue(cmd[13],'wrap'));cueBanter('The End of Filming','wrap');q.push(idle);}
   const decline=['Leave set',idle,'Exit'];
   function menu(prompt,options){
    paused=true;
@@ -99,7 +99,22 @@
   let setup=null,slot=null,previous=null,run=0,rolling=false,held=false,approached=false,rehearseHold=0;
   const previousEvent={},recent=[],said=new Map();
   const book=D.direction;
+  const extra=book.expansion||{};
+  const recorded=new Map(book.lines.map((line,i)=>[line.text,i]));
   const cameras=['wide','close','angle'];
+  function cueExtra(pool,move){
+   if(!pool?.length)return;
+   const id=pickRow(pool),line=book.lines[id];
+   q.push({direction:id,move:line.w===0?move:undefined});
+  }
+  function cueBanter(scene,move){
+   const row=(extra.banter||[]).find(item=>item.scene===scene);
+   if(!row)return;
+   for(const id of row.ids){
+    const line=book.lines[id];
+    q.push({direction:id,move:line.w===0?move:undefined});
+   }
+  }
   function event(name,move,kind){
    let pool=book.events[name].filter(row=>!kind||(kind==='single'?row.length===1:row.length>1));
    if(name==='approach'&&pool.length>1)pool=pool.filter(row=>row!==lastIntro);
@@ -128,14 +143,18 @@
    let bag=said.get(key);
    if(!bag?.length){bag=pool.slice();said.set(key,bag);}
    const row=bag.splice(Math.floor(random()*bag.length),1)[0];
-   for(const line of row)q.push({spoken:{w:line.w,text:line.text,tag:line.tag},move:line.move||(line.w===0?move:undefined)});
+   for(const line of row){
+    const id=recorded.get(line.text),beat=line.move||(line.w===0?move:undefined);
+    if(id!=null)q.push({direction:id,move:beat});
+    else q.push({spoken:{w:line.w,text:line.text,tag:line.tag},move:beat});
+   }
   }
   function leaveStage(){
    clear();ui.duo.stop();ui.reset();rolling=held=false;slot=null;
   }
   function finishStage(){
    rehearseHold=4;
-   leaveStage();setup=null;phase='returning';event('leave','wave');q.push(idle);
+   leaveStage();setup=null;phase='returning';event('leave','wave');cueBanter('The End of Filming','wave');q.push(idle);
   }
   function stageMenu(prompt,options){
    paused=true;
@@ -144,8 +163,10 @@
   function selectScene(t,repeat=false){
    leaveStage();phase='offering';setup=t;if(!repeat)run=0;
    event(repeat?'retake':'introduce','point');
+   if(!repeat)cueBanter('The Plot','point');
    sceneBeat('before','places');
    event('offer','welcome',random()<.7?'single':'exchange');
+   cueExtra(extra.offer,'welcome');
    q.push(cast);
   }
   function cast(){
@@ -200,8 +221,11 @@
    if(view==='M')event('change','point');
    event(view==='M'?'join':'watch','welcome');
    sceneBeat(view==='M'?'join':'watch',view==='M'?'wave':'nod');
+   cueExtra(extra.tease,'nod');
+   if(view==='M')cueBanter('The New Talent','wave');
    event('position','places');event('rehearse','nod');
-   if(random()<.5)event('angle',pick(cameras),'exchange');
+   cueExtra(extra.direct,'point');
+   if(random()<.5){event('angle',pick(cameras),'exchange');cueBanter('The Camera','angle');}
    event('film','point');
    const mistake=random()<.24;
    q.push(()=>{
@@ -212,6 +236,7 @@
    sceneBeat('during','point');
    if(view==='M')sceneBeat('aside','rest');
    event('direct','point','single');
+   cueExtra(extra.direct,'point');
    event('angle',pick(cameras),'single');
    q.push(()=>{remaining=Math.max(2,setup.duration*.55);});
    sceneBeat('during','point');
@@ -224,6 +249,7 @@
     }else event('success','celebrate','exchange');
     event('after','nod');
     sceneBeat('after','nod');
+    cueExtra(random()<.5?extra.actor1:extra.actor2,'nod');
     q.push(()=>unattended?idle():cast());
    });
   }
@@ -287,7 +313,7 @@
    if(setup){if(held)return;if(phase==='filming'||phase==='rehearsal')setControls();else{clear();cast();}return;}
    if(ui.duo?.current){choose(ui.duo.current);return;}
    if(phase!=='idle'&&!auto){menu('On set · '+movies[movie].title,[['Resume',()=>{},'Take'],...production()]);return;}
-   clear();auto=false;phase='casting';q.push(cue(pick(greetings),'welcome'),films);
+   clear();auto=false;phase='casting';q.push(cue(pick(greetings),'welcome'));cueExtra(extra.greet,'welcome');q.push(films);
   }
   function tick(dt){
    if(disposed||paused)return;
@@ -300,7 +326,8 @@
     const labeled=(ui.duo?.list||[]).filter(t=>t.label&&t.duration>0);
     if(rehearseHold)rehearseHold--;
     else if(phase==='idle'&&labeled.length&&random()<.16)rehearse(labeled);
-    else if(ui.duo&&random()<.22){auto=true;event('ambient','nod');q.push(idle);}
+    else if(ui.duo&&random()<.22){auto=true;event('ambient','nod');cueExtra(random()<.5?extra.actor1:extra.actor2,'nod');q.push(idle);}
+    else if(extra.banter?.length&&random()<.34){auto=true;const scene=pickRow(extra.banter);for(const id of scene.ids){const line=book.lines[id];q.push({direction:id,move:line.w===0?'nod':undefined});}q.push(idle);}
     else if(random()<.44){auto=true;role=8;movie=pick(indices);take=0;start();}
     else q.push(...pick(D.banter),...(random()<.35?[pick(notes)]:[]),idle);
    }
@@ -313,7 +340,7 @@
    ui.line(l,next.move,next.direction!=null?D.lines.length+next.direction:next.id);
   }
   const indices=movies.map((_,i)=>i);
-  return {tick,open,approach(){if(!disposed&&!approached&&phase==='idle'&&!auto&&!q.length&&!paused&&!ui.duo?.current){approached=true;auto=true;remaining=0;event('approach','welcome');q.push(idle);}},dispose(){disposed=true;ui.duo?.stop();clear();ui.reset();},get state(){return {phase,auto,movie,role,take,paused,held,run,slot,scene:setup?.title,spectator:slot==='M',previous:previous?.slot||null};}};
+  return {tick,open,approach(){if(!disposed&&!approached&&phase==='idle'&&!auto&&!q.length&&!paused&&!ui.duo?.current){approached=true;auto=true;remaining=0;event('approach','welcome');cueExtra(extra.greet,'welcome');cueBanter('The Player Arrives','welcome');q.push(idle);}},dispose(){disposed=true;ui.duo?.stop();clear();ui.reset();},get state(){return {phase,auto,movie,role,take,paused,held,run,slot,scene:setup?.title,spectator:slot==='M',previous:previous?.slot||null};}};
  }
 
  // Native glTF bind space. Bone translations are retained so neither reach nor

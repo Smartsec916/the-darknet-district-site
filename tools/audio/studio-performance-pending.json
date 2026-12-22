@@ -1,6 +1,6 @@
 {
-  "status": "needs-elevenlabs",
-  "note": "These studio performance lines are captioned in the game. They are not in studio-direction.json and have no MP3 yet. Synthesize them with the existing studio-director, studio-one and studio-two voice ids, then append the recordings after the current 624 studio clips. Do not reorder the recorded lines.",
+  "status": "recorded",
+  "note": "These 184 studio performance lines are recorded as extra/studio/624.mp3 through extra/studio/807.mp3 with the existing studio-director, studio-one and studio-two voices. Do not reorder the recorded lines.",
   "voices": {
     "0": {
       "speaker": "studio-director",
@@ -24,7 +24,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Shoulders offset. You're both listening for the same alarm.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/624.mp3",
+      "generation_id": "0dV4pSHLZYrArSKejUTp",
+      "duration": 4.13,
+      "credits": 36.5,
+      "sha256": "c970bdd5a3a8e47928423883fa0031eb4636af6c7eb2f73cf6917bf099b06bfb"
     },
     {
       "stem": "Bodyguard",
@@ -34,7 +39,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Do I get a badge?",
       "tag": "[curious]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/625.mp3",
+      "generation_id": "1MP1hO1OtS2w9zQphLS8",
+      "duration": 1.49,
+      "credits": 13.5,
+      "sha256": "f527e98ab8873f4b62afaee3683e89a83b2f7b97a240900458c590076cbb9b1e"
     },
     {
       "stem": "Bodyguard",
@@ -44,7 +54,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "You get a good side and a quiet mouth.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/626.mp3",
+      "generation_id": "sNirlEJh4bpfJ7AFzi6s",
+      "duration": 3.71,
+      "credits": 24.5,
+      "sha256": "045132cfaa93641daf3033a96f9adc46e74e4a3ec345fa1c5b6c6b18a5622d34"
     },
     {
       "stem": "Bodyguard",
@@ -54,7 +69,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Small scans. The glance sells it, not a parade.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/627.mp3",
+      "generation_id": "2mlaoYuh1aW4gsRHQef2",
+      "duration": 4.05,
+      "credits": 30.5,
+      "sha256": "430e795843de9541bbafd4f9b3b6a50c9586ee53900a1de4672062b1d7014fc0"
     },
     {
       "stem": "Bodyguard",
@@ -64,7 +84,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I can look suspicious on cue.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/628.mp3",
+      "generation_id": "kdzukRpQF9bNUFLq9j0O",
+      "duration": 2.43,
+      "credits": 20.5,
+      "sha256": "603c62409f262e42f0e0a51595973ee6514fc0041eb0400ba57c69a2579824b8"
     },
     {
       "stem": "Bodyguard",
@@ -74,7 +99,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "You've been rehearsing that all week.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/629.mp3",
+      "generation_id": "1LIe7ihQ9kKW7ProlM4j",
+      "duration": 3.16,
+      "credits": 24.0,
+      "sha256": "1508b221554d79797de0645d7d9b02e26542cf2cb9a522991144e05ac739121a"
     },
     {
       "stem": "Bodyguard",
@@ -84,7 +114,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Hold the doorway energy. Nobody touches the lens.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/630.mp3",
+      "generation_id": "rj0t6ZhfVHd4MSzLiJWe",
+      "duration": 3.87,
+      "credits": 31.5,
+      "sha256": "e0643fecd4ef6c9ef76bf77e83b76f7ab7f465884d03c65d342c2961c7726f0a"
     },
     {
       "stem": "Bodyguard",
@@ -94,7 +129,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "What about the dramatic lean?",
       "tag": "[curious]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/631.mp3",
+      "generation_id": "KNMOf64S3E6EKyuc9rhC",
+      "duration": 2.51,
+      "credits": 19.5,
+      "sha256": "81e0c3b04e8bdd9eea4b2a16325fca0177aa1deb60e7a7dc0e8d028b709d0980"
     },
     {
       "stem": "Bodyguard",
@@ -104,7 +144,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Save the lean for the poster.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/632.mp3",
+      "generation_id": "BL2muXALxfzttPkJGkXN",
+      "duration": 2.43,
+      "credits": 20.5,
+      "sha256": "7166c81059f5e3bb95ac41925dc730b0e4782d193e5d19ce97aa1a1aab606250"
     },
     {
       "stem": "Bodyguard",
@@ -114,7 +159,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Hold the scan. Let the alarm play on your face.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/633.mp3",
+      "generation_id": "LURmMNn3x1HNBsEb35d7",
+      "duration": 3.47,
+      "credits": 30.5,
+      "sha256": "5fdc32f69d8db19f8fa4405c040c49fedea23d2f312cb60e777d3bab7626d0f9"
     },
     {
       "stem": "Bodyguard",
@@ -124,7 +174,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Still listening.",
       "tag": "[calmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/634.mp3",
+      "generation_id": "TtSI72YzOzhYnxNJeIK2",
+      "duration": 1.57,
+      "credits": 12.5,
+      "sha256": "f77aa323f7bd3b168cd130728790c3288f94042e441d7c78b3eb629d1b2dc66a"
     },
     {
       "stem": "Bodyguard",
@@ -134,7 +189,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Ease the shoulders. You're guards, not gargoyles.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/635.mp3",
+      "generation_id": "QbrTIksuV2dMcuqeKgWd",
+      "duration": 4.05,
+      "credits": 31.5,
+      "sha256": "c9ae56e594f74c43705fce0e584ecd75c7af5511991a444b051c37adc7c61fec"
     },
     {
       "stem": "Bodyguard",
@@ -144,7 +204,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Gargoyle was my backup career.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/636.mp3",
+      "generation_id": "qEY3WkTr0zwXcZ74bAfl",
+      "duration": 3.32,
+      "credits": 20.5,
+      "sha256": "5513206690c48b10eb3e0e4afce6e4a5c375f843c3c474efb33fb9dcae2284c8"
     },
     {
       "stem": "Bodyguard",
@@ -154,7 +219,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Eyes to the door, then to each other. That's the cut.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/637.mp3",
+      "generation_id": "T4bW4LgiNwWY5Qx7gbml",
+      "duration": 3.63,
+      "credits": 33.5,
+      "sha256": "903dcfc91de172d7137518b4e635bae335ecd26ce7424e7b87d29ce16a7ec53b"
     },
     {
       "stem": "Bodyguard",
@@ -164,7 +234,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Got it. Door, then trouble.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/638.mp3",
+      "generation_id": "m7Vgq3SK7AOvN0Z6pIgu",
+      "duration": 2.93,
+      "credits": 19.5,
+      "sha256": "de4155bebf59f21a6aa92805ac91ffc0fd77fccb55ffb1a31dd5f82eb57da28a"
     },
     {
       "stem": "Bodyguard",
@@ -174,7 +249,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Audience in the house. Make the stakeout look competent.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/639.mp3",
+      "generation_id": "nb4OxwWt6TBFNoBlravy",
+      "duration": 4.21,
+      "credits": 34.0,
+      "sha256": "474b7fc29fdf38ae05a4cbe20d3728a5596174746fd1a94e9673a15e7bcde4f7"
     },
     {
       "stem": "Bodyguard",
@@ -184,7 +264,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I work better with a witness.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/640.mp3",
+      "generation_id": "2WvqRY4aPW2MmIF5WawX",
+      "duration": 2.27,
+      "credits": 20.5,
+      "sha256": "c0c22b213c26b10d088f984a50065ca46076e9e3dd4b675e371e701bb7754e03"
     },
     {
       "stem": "Bodyguard",
@@ -194,7 +279,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "You work louder.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/641.mp3",
+      "generation_id": "HEhh59g0Q0k3HK6wwJXf",
+      "duration": 2.43,
+      "credits": 13.5,
+      "sha256": "2bd705ae3c541c93e6569935ff174d25257f7c24a06bf419c92a7d93f4193f63"
     },
     {
       "stem": "Bodyguard",
@@ -204,7 +294,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "They're watching both of you. Share the frame.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/642.mp3",
+      "generation_id": "Z3tWywcUUmwcBS4xThJT",
+      "duration": 3.08,
+      "credits": 30,
+      "sha256": "97ca3cb0c998e2b5b25d5f8466f3ca3c486f8f02987bf0d41b7106f7b1f3b3b5"
     },
     {
       "stem": "Bodyguard",
@@ -214,7 +309,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "I can share. I bill extra.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/643.mp3",
+      "generation_id": "ARuwaz1Kp4p0GU2Eveyf",
+      "duration": 3.08,
+      "credits": 19,
+      "sha256": "2bbabc2f2261ebfebaff197a8222f5cc5e1eca4e801f229f95b383b9ca9e8f14"
     },
     {
       "stem": "Bodyguard",
@@ -224,7 +324,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Stay in it. Our guest didn't come for the catering.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/644.mp3",
+      "generation_id": "5ZDY1B13ALZVMnkLIxNj",
+      "duration": 3.87,
+      "credits": 31.5,
+      "sha256": "091f0f53bfe683364456c06995dc89a6f3b98e1d6395be9b668b19f629fd5e4b"
     },
     {
       "stem": "Bodyguard",
@@ -234,7 +339,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I did, but I can act.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/645.mp3",
+      "generation_id": "1rgEOH4Mc8HVGtJL0yOj",
+      "duration": 3.32,
+      "credits": 16,
+      "sha256": "cca91faa4030ad9f32b1867e34dfd1f960d2eb385181dc1c041345cb4225c9e9"
     },
     {
       "stem": "Bodyguard",
@@ -244,7 +354,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Guest has the guard post. You, off the mark. Watch the door for real.",
       "tag": "[excited]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/646.mp3",
+      "generation_id": "JN8Nnw8M6gGBZvD0R5ZD",
+      "duration": 4.91,
+      "credits": 39.5,
+      "sha256": "f29f0614d83a2c817ca595d1a56525cffc1604692434d286f495e23ddb2330a2"
     },
     {
       "stem": "Bodyguard",
@@ -254,7 +369,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I'll take the wall. Try not to miss the alarm.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/647.mp3",
+      "generation_id": "rFi1vQ2DtaU8lRLJaBwV",
+      "duration": 3.47,
+      "credits": 29.0,
+      "sha256": "d1d73358d5d481bf0e27b68dbb1d742b47f406d15de3790a6cc44e00d1f0e849"
     },
     {
       "stem": "Bodyguard",
@@ -264,7 +384,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Follow my eyes. I'll give you the scan.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/648.mp3",
+      "generation_id": "s7YSYCtIJNqfVtA7KF2H",
+      "duration": 2.77,
+      "credits": 24.0,
+      "sha256": "b84ad240e26584c5c1e7c48ec15c414344a7e4320fe54a651e0f4ab418371075"
     },
     {
       "stem": "Bodyguard",
@@ -274,7 +399,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "New partner in the M spot. Original, you're a spectator with opinions.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/649.mp3",
+      "generation_id": "86Sf4OjlA0K21YLLfdSE",
+      "duration": 6.03,
+      "credits": 41,
+      "sha256": "a8952694b6c5533ae66aeaf9f2b0bd15cfd9910152f7986adc6e755f35c1ed2f"
     },
     {
       "stem": "Bodyguard",
@@ -284,7 +414,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I have several. I'll save them for the monitor.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/650.mp3",
+      "generation_id": "pT5ORYu6hyNJOlI2lTCL",
+      "duration": 3.79,
+      "credits": 29.0,
+      "sha256": "8f652de25274fe2572cb28bf074cf7296651de9324513caaeabc891576bb6c8f"
     },
     {
       "stem": "Bodyguard",
@@ -294,7 +429,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Come in on my shoulder. We'll look like we planned it.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/651.mp3",
+      "generation_id": "k4B54SrQ2OSA7x5jAQko",
+      "duration": 3.32,
+      "credits": 31.5,
+      "sha256": "33e8a4fbab8c2c56b5c6d72422b568fbf36ca57c634413d9b365053a3972a773"
     },
     {
       "stem": "Bodyguard",
@@ -304,7 +444,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Step aside, talent. Our guest is wearing your suspicion.",
       "tag": "[excited]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/652.mp3",
+      "generation_id": "zTmRbfDf6ImD7PLid1h8",
+      "duration": 4.68,
+      "credits": 33,
+      "sha256": "fc51e6d01eaadef5c4570862c77b26668398aa1e59aae51e9b8bdb735c6cdfef"
     },
     {
       "stem": "Bodyguard",
@@ -314,7 +459,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "It looks better on them already.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/653.mp3",
+      "generation_id": "VOKmiHmOTQIQ1azDGq0x",
+      "duration": 2.19,
+      "credits": 22,
+      "sha256": "75d3441c2842f6656f7c320735ac9dc586954c0d316c4467c9df6231fa947369"
     },
     {
       "stem": "Bodyguard",
@@ -324,7 +474,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Stand where I can see you, and don't steal the frame.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/654.mp3",
+      "generation_id": "1Is1BFWJ1OOlhVZphkx3",
+      "duration": 4.28,
+      "credits": 32,
+      "sha256": "33622909ad7794ee54290eef24902b7412d514e8a5d07d5c82062b68b366323d"
     },
     {
       "stem": "Bodyguard",
@@ -334,7 +489,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Door's clear. You're selling the suspicion.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/655.mp3",
+      "generation_id": "C6odfehRswRK2FicQ90o",
+      "duration": 3.4,
+      "credits": 27.5,
+      "sha256": "66b0be01ee3333f92ff52c9c608730cbb5072e82db9d6da296f0cd1ebe3771df"
     },
     {
       "stem": "Bodyguard",
@@ -344,7 +504,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Stay on the wall. That's a note, not a cue.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/656.mp3",
+      "generation_id": "FxgRkpmMwWF8KAoQmaBm",
+      "duration": 3.63,
+      "credits": 28.5,
+      "sha256": "d96379a20899116f048fe6c5c7bd459aa490441298cf19fb5be0947bd994a0a0"
     },
     {
       "stem": "Bodyguard",
@@ -354,7 +519,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I'd have leaned left. This is better.",
       "tag": "[curious]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/657.mp3",
+      "generation_id": "dFoQJEXA5ogt56PgASox",
+      "duration": 3.0,
+      "credits": 23.5,
+      "sha256": "3c0edbb4d651858e6fe719d947a5793c763fac1ecc69f0eb83040f62c8a020e6"
     },
     {
       "stem": "Bodyguard",
@@ -364,7 +534,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Don't help.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/658.mp3",
+      "generation_id": "gLiqlBoSpVmDTXGEkusH",
+      "duration": 1.88,
+      "credits": 11,
+      "sha256": "a7d81dfa3951466cd1f084cedb0143f2a41e3d6ce4e612bf5950957270ec6004"
     },
     {
       "stem": "Bodyguard",
@@ -374,7 +549,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "If the alarm was real, I'd still be talking.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/659.mp3",
+      "generation_id": "eeJ8tBwvWR11bFPsdMuJ",
+      "duration": 3.32,
+      "credits": 28.0,
+      "sha256": "e3ab9c385b0203554f0157acdddf3cda4ce8626327266802d93225663384e903"
     },
     {
       "stem": "Bodyguard",
@@ -384,7 +564,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Then be grateful it's fiction.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/660.mp3",
+      "generation_id": "3e2dCqqe0lQRpUJwvgZf",
+      "duration": 3.08,
+      "credits": 20.5,
+      "sha256": "dd3d2299bf8c62e55cffd2b7bc79c903939090b825cc9b70add3c7fe25791b2e"
     },
     {
       "stem": "Bodyguard",
@@ -394,7 +579,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Print the stakeout. Nobody winked at the lens.",
       "tag": "[excited]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/661.mp3",
+      "generation_id": "jVXrIqAbhi5y8W8tE3LA",
+      "duration": 3.47,
+      "credits": 28.0,
+      "sha256": "2acb8a1f0367188ac5701cf176d1931c687076221b26bda2c5142bd598e839fb"
     },
     {
       "stem": "Bodyguard",
@@ -404,7 +594,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I saved the wink for the wrap.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/662.mp3",
+      "generation_id": "s8M5AgBDwhXejg3s22Vy",
+      "duration": 2.43,
+      "credits": 21.0,
+      "sha256": "386a424f1db4bdcda76e42899fd91a4bdea8ab24ecee5c3f11f68f9a658c9e24"
     },
     {
       "stem": "Bodyguard",
@@ -414,7 +609,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Heroes, both of you. Questionable heroes.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/663.mp3",
+      "generation_id": "C5vOvbXjePc9U54tIAks",
+      "duration": 5.15,
+      "credits": 26,
+      "sha256": "4fb024b9b2ed6967826bac099fb324d9b122daf6569e728ffe3036bd400e3ca4"
     },
     {
       "stem": "Bodyguard",
@@ -424,7 +624,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "That's a keeper. The alarm landed.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/664.mp3",
+      "generation_id": "kSJpAhvByU3Mk5oiZSvd",
+      "duration": 3.16,
+      "credits": 24.0,
+      "sha256": "dfda9a1dab2757899c21bc500771b6984639da26ebecce81b00de75bf82ffe07"
     },
     {
       "stem": "Bodyguard",
@@ -434,7 +639,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "I heard it in my teeth.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/665.mp3",
+      "generation_id": "ybeVgHgSb9sU2j2QCsyK",
+      "duration": 2.12,
+      "credits": 17.5,
+      "sha256": "ef754d0efc782b43fb49c79780a965f5f00e24dcf760b9f4c9fb3d0582b2ebe4"
     },
     {
       "stem": "Bodyguard",
@@ -444,7 +654,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I heard it in the catering.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/666.mp3",
+      "generation_id": "txWyUG3eDzP1kNcvmeFm",
+      "duration": 2.59,
+      "credits": 19,
+      "sha256": "f3f9eb485bd2b355848fa50efcb503fad97e1493eb2ab454cfef9161263e3ebe"
     },
     {
       "stem": "Bodyguard",
@@ -454,7 +669,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Cut clean. The scan had a pulse.",
       "tag": "[excited]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/667.mp3",
+      "generation_id": "6KpACjvxHFQvpmWqIsTf",
+      "duration": 2.93,
+      "credits": 21.0,
+      "sha256": "3232ffed1dca506e8e1586f1e7279d666eeb766aa72ca2bdb8b14a3f0743c947"
     },
     {
       "stem": "Bodyguard",
@@ -464,7 +684,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Do I get the poster?",
       "tag": "[curious]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/668.mp3",
+      "generation_id": "meCLRRd8vBfvoByQLBzY",
+      "duration": 1.57,
+      "credits": 15,
+      "sha256": "2abd45c132925f25780f032c8f3d76ae558ed02ecab37b2f30809a944552769a"
     },
     {
       "stem": "Bodyguard",
@@ -474,7 +699,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "You get a coffee. Sit down.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/669.mp3",
+      "generation_id": "7oiaKZIfDYr9d0q7eQnG",
+      "duration": 2.43,
+      "credits": 18,
+      "sha256": "1b33a09813f423ae6fb3a7d26e2112b308ab05280030125e4e01cbcea75d745f"
     },
     {
       "stem": "De",
@@ -484,7 +714,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Turn in. Last carriage, one stop, too much unsaid.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/670.mp3",
+      "generation_id": "BVzjckvMYS8B1W0Auoew",
+      "duration": 4.6,
+      "credits": 32,
+      "sha256": "63dc3880db12db00a7569f23373ced492fb0c6ae8f86845a5b40b5f5db385965"
     },
     {
       "stem": "De",
@@ -494,7 +729,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Do we miss the train on purpose?",
       "tag": "[curious]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/671.mp3",
+      "generation_id": "3Cb8wHjs1fTgPOLpgnxM",
+      "duration": 2.43,
+      "credits": 21.0,
+      "sha256": "a11c6e1b7f0bf49f27670e44c7c54c9ca53ad1f4ef99724802378d12d930968c"
     },
     {
       "stem": "De",
@@ -504,7 +744,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "We miss it beautifully.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/672.mp3",
+      "generation_id": "oDWNph4sAIP8D9xXv6m9",
+      "duration": 2.04,
+      "credits": 16,
+      "sha256": "15654d0ff1caafab2d8fbfe0ecf610fb1a4504e157d1835485d994e7e83f50c7"
     },
     {
       "stem": "De",
@@ -514,7 +759,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Keep the hips apart and the eyes honest.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/673.mp3",
+      "generation_id": "2F1gab92P9ndDgRDWdOV",
+      "duration": 3.08,
+      "credits": 27,
+      "sha256": "58aa38cf5d66cd274b216fea60765a2d0674faad800e22c753aa3c62ed8b3802"
     },
     {
       "stem": "De",
@@ -524,7 +774,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Honest is a stretch before coffee.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/674.mp3",
+      "generation_id": "g9i2NQznYwxyFvaaYBDU",
+      "duration": 2.93,
+      "credits": 23,
+      "sha256": "67a89d592ae800b6dd67d84705ea553bf23e2c0556e82d467c57977037a6f915"
     },
     {
       "stem": "De",
@@ -534,7 +789,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Then act like the coffee was excellent.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/675.mp3",
+      "generation_id": "osJcGERgqmOxLoZnJAFp",
+      "duration": 3.79,
+      "credits": 25.0,
+      "sha256": "d3debff633ffc0049bfb159cc2d4525c14d8261be51cee587812a8de74dac7e0"
     },
     {
       "stem": "De",
@@ -544,7 +804,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Soft light, softer voices. This one is a whisper.",
       "tag": "[calmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/676.mp3",
+      "generation_id": "dUzRnLFRgowyoPT0Rtat",
+      "duration": 5.25,
+      "credits": 29.0,
+      "sha256": "24ad93e625b2e5319e8e00164c35549002b57c6f73ec695ab450dc3a06caaf7b"
     },
     {
       "stem": "De",
@@ -554,7 +819,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I brought my indoor voice.",
       "tag": "[hesitates]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/677.mp3",
+      "generation_id": "aWwwxoGgNoPoETg0LHUP",
+      "duration": 3.08,
+      "credits": 19,
+      "sha256": "587363f7a82ea65044a8550bc76b33e67144b8df75645367bc0fa97b08b29802"
     },
     {
       "stem": "De",
@@ -564,7 +834,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Bring the one that means it.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/678.mp3",
+      "generation_id": "cGmDVSXr2ZgdRL274bJ9",
+      "duration": 2.12,
+      "credits": 18.5,
+      "sha256": "e402a3fe96ffb9cad590de2946bd98197f55fb5ec0180f6fa56e3c112aac6c58"
     },
     {
       "stem": "De",
@@ -574,7 +849,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Stay in the turn. Don't sit up out of the story.",
       "tag": "[calmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/679.mp3",
+      "generation_id": "82ru7vAW5YHRVrCUvijK",
+      "duration": 3.71,
+      "credits": 28.5,
+      "sha256": "427674e3a5e724d3c28fefb78a9ada8fe70e875ddc24a4d88be05da38688ea29"
     },
     {
       "stem": "De",
@@ -584,7 +864,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "I'm right here.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/680.mp3",
+      "generation_id": "p9yUVzMHGgEGjmWjTa6s",
+      "duration": 1.57,
+      "credits": 12.0,
+      "sha256": "d6fc8b534ca79acf5dc4a7014fffbbe6ba5bba2279aa8ee47d7bf6adf636ca63"
     },
     {
       "stem": "De",
@@ -594,7 +879,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Half a breath closer in the eyes, not the hands.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/681.mp3",
+      "generation_id": "zKk4ORKgJROOpzOQnxx8",
+      "duration": 3.55,
+      "credits": 31,
+      "sha256": "513f4fcd7b88fafff5e45acbf97bb9129fdbc8eccdc83f8a87167e420ab239af"
     },
     {
       "stem": "De",
@@ -604,7 +894,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Eyes I can do.",
       "tag": "[hesitates]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/682.mp3",
+      "generation_id": "zGFxXrcTWatg44CW2IpC",
+      "duration": 2.35,
+      "credits": 13,
+      "sha256": "957216039d4b83def88ba8630661937d7ecea291318ead83d6276c74f4e10364"
     },
     {
       "stem": "De",
@@ -614,7 +909,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Let the pause land. The train can wait.",
       "tag": "[dramatically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/683.mp3",
+      "generation_id": "A0ukDUTY8DZtVPXw4V8M",
+      "duration": 3.87,
+      "credits": 27,
+      "sha256": "00d06425cf6ccfaed951e6c9129b40d352f1def96be23b31d7a84a157e817352"
     },
     {
       "stem": "De",
@@ -624,7 +924,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "We're not chasing it.",
       "tag": "[softly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/684.mp3",
+      "generation_id": "azO7hcIwQzgVh3w7fay8",
+      "duration": 1.88,
+      "credits": 15,
+      "sha256": "f35f936970cd1171c55ab94c00099e9e8776b22ffab005190127f7129074470d"
     },
     {
       "stem": "De",
@@ -634,7 +939,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "We've got a witness. Keep it tender, not theatrical.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/685.mp3",
+      "generation_id": "R4h633iPr6B3VzLQXef6",
+      "duration": 4.52,
+      "credits": 30.5,
+      "sha256": "9027e25fc4ae5da0ea10cd2c4c3b6d3df2e739263082905465b8dfae8fb845a1"
     },
     {
       "stem": "De",
@@ -644,7 +954,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Tender I can do.",
       "tag": "[softly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/686.mp3",
+      "generation_id": "pcodq3U2gLwgg1lzBFSe",
+      "duration": 2.43,
+      "credits": 12.5,
+      "sha256": "a7e896cd9bce099064569e330fa0695405eb0e736f71a2aad6717bcd5adbe8bc"
     },
     {
       "stem": "De",
@@ -654,7 +969,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I'll try not to wave at them.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/687.mp3",
+      "generation_id": "2lOKPksSKJ0jEnOsNceY",
+      "duration": 2.27,
+      "credits": 20.5,
+      "sha256": "555a900b50ed73bc6f960889fd6448f99c04e11d05f5f08eafc08705d6efa50c"
     },
     {
       "stem": "De",
@@ -664,7 +984,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Let them overhear the quiet. Don't play to the door.",
       "tag": "[calmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/688.mp3",
+      "generation_id": "hsxcTFVDKQABZFvawb9a",
+      "duration": 3.87,
+      "credits": 30.5,
+      "sha256": "beb6df2cec5ba5e541554b3346fb12c3ae5c829dc2b5e8704a50bddedcb9665d"
     },
     {
       "stem": "De",
@@ -674,7 +999,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "The door can mind itself.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/689.mp3",
+      "generation_id": "hkCaz0dflfdCJp4M3nIV",
+      "duration": 2.77,
+      "credits": 18,
+      "sha256": "0c727ab5bd8bdfe6a4472cea1722fa81ad3c04363c64876fec2667f4e90f90b4"
     },
     {
       "stem": "De",
@@ -684,7 +1014,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Eyes on your partner. The guest can find the feeling.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/690.mp3",
+      "generation_id": "AxTBXQSTjJT34rJbWUZ9",
+      "duration": 3.71,
+      "credits": 33.5,
+      "sha256": "717eb7a34695fd17c71775879fa0795d4ef4f80c2ac8354ee1ab0262bdaefc9c"
     },
     {
       "stem": "De",
@@ -694,7 +1029,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Feeling located.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/691.mp3",
+      "generation_id": "Stap0GnRVipUgikU58ac",
+      "duration": 1.96,
+      "credits": 14.0,
+      "sha256": "3f81bf9259f7839e97a1fb88fd6b8de4099d8a18625ff8bca5ccb03e9847ca86"
     },
     {
       "stem": "De",
@@ -704,7 +1044,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "You're in the carriage now. He'll watch from the platform.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/692.mp3",
+      "generation_id": "XEGZraOpIW93Jt6ZUdT1",
+      "duration": 3.4,
+      "credits": 33.5,
+      "sha256": "62dc9cfcad214f69f115ff0c6073ffab8ab7677cc005e9043c49e81ef4662334"
     },
     {
       "stem": "De",
@@ -714,7 +1059,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I'll keep your seat warm. Emotionally.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/693.mp3",
+      "generation_id": "crg34SLV3UvvRWFZ14W9",
+      "duration": 3.32,
+      "credits": 25.0,
+      "sha256": "ee46da551824c5fa01115a36760d4fec9838328a12002ac7bca8021b748872f3"
     },
     {
       "stem": "De",
@@ -724,7 +1074,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Turn toward me. We've got one stop and a guest star.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/694.mp3",
+      "generation_id": "j4Xj7Ms5IO5PgiZzmURu",
+      "duration": 3.79,
+      "credits": 30.5,
+      "sha256": "9cec996186f4a81c18d8637181ad638cd4d4b246739bbde1fca76eda597459da"
     },
     {
       "stem": "De",
@@ -734,7 +1089,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "M role is yours. Keep it quiet enough to hear the rails.",
       "tag": "[calmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/695.mp3",
+      "generation_id": "vn1It4vBuFzcogfkZGYI",
+      "duration": 4.36,
+      "credits": 32.5,
+      "sha256": "2b87759536902936a65a862f0607243624ffb525592f275a70a2527f7871d792"
     },
     {
       "stem": "De",
@@ -744,7 +1104,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I'll be the quiet one on the bench. Unbelievable, I know.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/696.mp3",
+      "generation_id": "wiShIRWjpP9yi4T66x3L",
+      "duration": 5.15,
+      "credits": 34.0,
+      "sha256": "4e3008af1c5745d7f2f2ff86d249e8f68547dca11722822c84b4a9d11d499e7a"
     },
     {
       "stem": "De",
@@ -754,7 +1119,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Don't rush the look. I'll meet you there.",
       "tag": "[softly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/697.mp3",
+      "generation_id": "UGyacawK0NhSVbiFNuCT",
+      "duration": 2.85,
+      "credits": 25.0,
+      "sha256": "2bedb7ec3f8259abbcb766651a8c721ffd08def475aaf1b75fe18fa66b98d92f"
     },
     {
       "stem": "De",
@@ -764,7 +1134,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Swap's in. Original lead, eyes on the scene, hands off the cue.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/698.mp3",
+      "generation_id": "qYQ3T4Hon1n58OdHQ523",
+      "duration": 4.75,
+      "credits": 38.5,
+      "sha256": "a3d802f789626364f4fd153007237b2423d3f4e095e3c0b096f06757e60bbd5b"
     },
     {
       "stem": "De",
@@ -774,7 +1149,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Hands visible. I'm a professional spectator.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/699.mp3",
+      "generation_id": "kMqx2T2QrjMVSfLgzD15",
+      "duration": 3.79,
+      "credits": 28.0,
+      "sha256": "9000de1f620a2a1af8de95f5b2d87dda029574d3c474871cd7b72d5b74f92411"
     },
     {
       "stem": "De",
@@ -784,7 +1164,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Then watch me be gentle. You can take notes.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/700.mp3",
+      "generation_id": "goxdlXild6Qxa554TYxl",
+      "duration": 3.24,
+      "credits": 26.5,
+      "sha256": "2ccf66ab9551eb0dc2b745f7a247740983d98adfb970a7a9db3989fec8d15597"
     },
     {
       "stem": "De",
@@ -794,7 +1179,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "That's the look. Don't blink first.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/701.mp3",
+      "generation_id": "9gpwvDap9pFsoyChaFr3",
+      "duration": 3.08,
+      "credits": 22,
+      "sha256": "f573f0d9b8bd3bea90ee8bfd4bd5393c451dd6ab56b43310c6fee484939328c7"
     },
     {
       "stem": "De",
@@ -804,7 +1194,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Audience on the bench stays an audience.",
       "tag": "[calmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/702.mp3",
+      "generation_id": "K8VpaR0EIDWTUZpWj46o",
+      "duration": 3.63,
+      "credits": 24.5,
+      "sha256": "42ed354331bb729a7b3fddacedc8f3c28487a89d2dd6f0bbdfe88e38929f2cd7"
     },
     {
       "stem": "De",
@@ -814,7 +1209,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I felt that one from here.",
       "tag": "[softly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/703.mp3",
+      "generation_id": "wAtfBRGFeolfWmLhWtJa",
+      "duration": 2.19,
+      "credits": 17.5,
+      "sha256": "85ea22574c3b7ea0b5242f634440e2e3f1a4bd8fc3e93d86dc2dbb01ef556859"
     },
     {
       "stem": "De",
@@ -824,7 +1224,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Good. Hold it where you are.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/704.mp3",
+      "generation_id": "oWqpvQxgbyfmkESwOArO",
+      "duration": 2.43,
+      "credits": 18.5,
+      "sha256": "a2a87ee1ab4bd849961674c19107e4864d4d3f81ea3c1c8b8e92082318f784ac"
     },
     {
       "stem": "De",
@@ -834,7 +1239,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Platform's lonely. You're doing the hard part.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/705.mp3",
+      "generation_id": "v20BGuiNvcdcsM6zgq4B",
+      "duration": 3.32,
+      "credits": 29.0,
+      "sha256": "3d0af70d5e48faacabf9a29f2ac0180bc0bc34462bd14a5acf246b11d137d29d"
     },
     {
       "stem": "De",
@@ -844,7 +1254,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Let them have it.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/706.mp3",
+      "generation_id": "TZPwT6oDABG1ApEoXW8s",
+      "duration": 1.49,
+      "credits": 15.5,
+      "sha256": "183e4e1511bece6183d22d977cb54a43b9457c08194db9e91fadec55fd848706"
     },
     {
       "stem": "De",
@@ -854,7 +1269,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "That's the carriage. We can hear the quiet.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/707.mp3",
+      "generation_id": "6DjDPXJIA9FNADuHUlDI",
+      "duration": 3.24,
+      "credits": 26,
+      "sha256": "9f92ebaa6dd329c4e397ac7d7ac3df0fcf1c0c4f60791026aecb38e1ef26fbd7"
     },
     {
       "stem": "De",
@@ -864,7 +1284,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "I didn't want the stop to arrive.",
       "tag": "[softly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/708.mp3",
+      "generation_id": "B4TqV5VwKqOmM7KoaNUI",
+      "duration": 2.51,
+      "credits": 21.0,
+      "sha256": "05932fb2ca482caac9abf96047961c85a91224a2c39613538666a990c33db58a"
     },
     {
       "stem": "De",
@@ -874,7 +1299,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I'll pretend I wasn't moved.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/709.mp3",
+      "generation_id": "0CRKwQlbyBXdf7CtU2KR",
+      "duration": 2.35,
+      "credits": 20.0,
+      "sha256": "bc609cc548bd5072c65ecf17e2eb3d0d31e4b93c5acc24b55bfe2fdb65510975"
     },
     {
       "stem": "De",
@@ -884,7 +1314,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Print it. Tender, and nobody fell off the bed.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/710.mp3",
+      "generation_id": "D4M7MCkavALiMNOexJMp",
+      "duration": 5.07,
+      "credits": 28.5,
+      "sha256": "0998956ada04a323e8e22b838f07098608fafdbfb1fe9d50f8aa3f9c239bbb23"
     },
     {
       "stem": "De",
@@ -894,7 +1329,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I took notes. They're mostly sighs.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/711.mp3",
+      "generation_id": "TUJkCpY608lNHKOE7v1p",
+      "duration": 3.24,
+      "credits": 23.5,
+      "sha256": "eeeda19432f303ba89ad5b00dd8dde627e866d5394877c9734d578cb1af62c05"
     },
     {
       "stem": "De",
@@ -904,7 +1344,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Keep the sighs. Lose the commentary.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/712.mp3",
+      "generation_id": "FTsmqWE3RZbYEmHZo4LO",
+      "duration": 3.32,
+      "credits": 22.5,
+      "sha256": "3d43d5d563d0d072f893a116c71b49455faf597c8dffda6c39cfc01fa853b6da"
     },
     {
       "stem": "De",
@@ -914,7 +1359,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Beautiful pause. The train can leave without us.",
       "tag": "[dramatically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/713.mp3",
+      "generation_id": "ioZE2x67u6q6iusc8YJ4",
+      "duration": 4.05,
+      "credits": 31.5,
+      "sha256": "ce2d516234e2cfb2983a5fec1af9d69198c4b147cda9d9e1ab8180d595555465"
     },
     {
       "stem": "De",
@@ -924,7 +1374,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Let it.",
       "tag": "[softly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/714.mp3",
+      "generation_id": "Em4T2880vj8UINUIHwm4",
+      "duration": 1.31,
+      "credits": 8,
+      "sha256": "177b8c20a7ba566b801981bec6716b660f2228076aed6af71af952b403fcb99f"
     },
     {
       "stem": "De",
@@ -934,7 +1389,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I'll wave from the wrong platform.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/715.mp3",
+      "generation_id": "RNX3i03vAra0rm6EiTBo",
+      "duration": 2.85,
+      "credits": 22.5,
+      "sha256": "5882f1fb9b5a487c5d7c3c26faa994ebd68368c2feabe90a81f3ef07cb8efe6c"
     },
     {
       "stem": "Read",
@@ -944,7 +1404,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Prop up. One of you hides the smile, the other reads the lie.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/716.mp3",
+      "generation_id": "loVc2bkqcOZg6o7VYlXC",
+      "duration": 4.6,
+      "credits": 37.5,
+      "sha256": "9b9efe7348c781633fcd2117ea5585ef6bce2ba2670095712486ccf637a9d2c4"
     },
     {
       "stem": "Read",
@@ -954,7 +1419,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Which one am I?",
       "tag": "[curious]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/717.mp3",
+      "generation_id": "rpICmBSxT9WMtJvdq2hk",
+      "duration": 1.49,
+      "credits": 12.5,
+      "sha256": "91a605cf12a2d82786af8c8a7fce3490e1f8ab46ee70451ad6a27ad8986ac9f9"
     },
     {
       "stem": "Read",
@@ -964,7 +1434,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "The one who thinks he's subtle.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/718.mp3",
+      "generation_id": "8R3qhGW4v5b2pV74y7VU",
+      "duration": 3.24,
+      "credits": 21.0,
+      "sha256": "99cfc1a3a60333e6c40c42c584ccc69a47946178bc5000a642f33cc263755c01"
     },
     {
       "stem": "Read",
@@ -974,7 +1449,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Hand near the face. We're comparing notes, not trading them.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/719.mp3",
+      "generation_id": "pNP0awUfhvUEOtlbBElo",
+      "duration": 4.52,
+      "credits": 37,
+      "sha256": "4e742fd09cc0a8da7be777438f7f4fb8aa1d19f54fd35132eea6a4c70751f2df"
     },
     {
       "stem": "Read",
@@ -984,7 +1464,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "My notes are mostly doodles.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/720.mp3",
+      "generation_id": "VfCEu5vu1gdBYo3H2vV6",
+      "duration": 2.35,
+      "credits": 20.0,
+      "sha256": "ed8eb1539c1305dc2341a3f01f86e87a1c0eb8983a57becd7c7b16cf1575deaa"
     },
     {
       "stem": "Read",
@@ -994,7 +1479,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Then doodle like they're evidence.",
       "tag": "[sarcastically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/721.mp3",
+      "generation_id": "ACh4OrtvdbfsXkYNgxv7",
+      "duration": 2.51,
+      "credits": 25.0,
+      "sha256": "aff797894836581395589b3649630c771b6f500edb9bb32bba4d5df504df4650"
     },
     {
       "stem": "Read",
@@ -1004,7 +1494,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Elbows down, chins up. Make the alibi look expensive.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/722.mp3",
+      "generation_id": "34uwtFZDMMLh6R3Mcab2",
+      "duration": 4.44,
+      "credits": 33.5,
+      "sha256": "85966926605b2095aa4f72142a5727458cf2e3345fcdb5cd41ee61efc1b71c0b"
     },
     {
       "stem": "Read",
@@ -1014,7 +1509,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I can do expensive.",
       "tag": "[excited]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/723.mp3",
+      "generation_id": "9rZLnNjbI0XRBsRqYq26",
+      "duration": 1.96,
+      "credits": 14.5,
+      "sha256": "2663103b9e0948b01ca5d55a3c91c2a7e98f4660a129bc9885489ff55c0586b9"
     },
     {
       "stem": "Read",
@@ -1024,7 +1524,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "You can do almost.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/724.mp3",
+      "generation_id": "10G3umgdndYdJhkxJClo",
+      "duration": 2.77,
+      "credits": 14.5,
+      "sha256": "a72540dac369bfdef8fce7471c1abdf238afb794379fb54489832625805fe9c5"
     },
     {
       "stem": "Read",
@@ -1034,7 +1539,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Keep the page between you. The lie is in the margin.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/725.mp3",
+      "generation_id": "KDvprkClXXZp2LaWOcX2",
+      "duration": 3.63,
+      "credits": 33,
+      "sha256": "349bcb679f5d09e2f13992040534303a35a7d00ba61d37dfaa4629df016ef68f"
     },
     {
       "stem": "Read",
@@ -1044,7 +1554,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Which margin?",
       "tag": "[curious]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/726.mp3",
+      "generation_id": "UCyOQw8hRs4NrBHSPLS2",
+      "duration": 1.41,
+      "credits": 11.5,
+      "sha256": "5fe4fa374aa3f5efe7dd00f69b721ddf42620ee7a0903669ea2584eef9124a77"
     },
     {
       "stem": "Read",
@@ -1054,7 +1569,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Chin on the hand. Sell the thinking, not the nap.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/727.mp3",
+      "generation_id": "vFbvtZbJo9ablR3bpuq0",
+      "duration": 4.21,
+      "credits": 30.5,
+      "sha256": "bc592d3142af22c6eac780fa5077382ad158dbfa25a2c73f66c4a022405022a2"
     },
     {
       "stem": "Read",
@@ -1064,7 +1584,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "I'm thinking very expensively.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/728.mp3",
+      "generation_id": "LUNoQ5c1msPPGqqYo9Td",
+      "duration": 3.47,
+      "credits": 20.5,
+      "sha256": "4b3f27d78070787ee1cf2322fe5ec687107d9ed95748294047502f8e46468c30"
     },
     {
       "stem": "Read",
@@ -1074,7 +1599,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Match the lean. You're conspirators with good posture.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/729.mp3",
+      "generation_id": "bjwjZY8NqLwyy7kK6iyv",
+      "duration": 4.05,
+      "credits": 34.0,
+      "sha256": "570e4d987cb3fbae414be9a952c193c2afdd4ecc9ee52707e0a7046123b04bea"
     },
     {
       "stem": "Read",
@@ -1084,7 +1614,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Posture I can fake.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/730.mp3",
+      "generation_id": "b04OQJxUZDHAO31J8IHa",
+      "duration": 2.04,
+      "credits": 15.5,
+      "sha256": "74cfcdb1faae31335b2e04041382bde2c448d5f72fd3c1cea4efac77e21942ab"
     },
     {
       "stem": "Read",
@@ -1094,7 +1629,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Critic on the set. Make the alibi convincing.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/731.mp3",
+      "generation_id": "1uexeLt82bPnhJhejD5l",
+      "duration": 3.71,
+      "credits": 28.5,
+      "sha256": "b932310fc41ed5d441158f701b767b0fc22518dcb67b6fea2e19bcf64e5a2a8f"
     },
     {
       "stem": "Read",
@@ -1104,7 +1644,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I have never lied in my life.",
       "tag": "[dramatically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/732.mp3",
+      "generation_id": "CA4aPkLYOHlradO4vtjz",
+      "duration": 3.08,
+      "credits": 22,
+      "sha256": "b3602a21bee7f3918a5603230b6a0600f7476b8c8a2a36148203bdc788aadec4"
     },
     {
       "stem": "Read",
@@ -1114,7 +1659,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "And that was lie number one.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/733.mp3",
+      "generation_id": "vYcdFov01Jy8VZT5U6K7",
+      "duration": 3.16,
+      "credits": 19.5,
+      "sha256": "faa496421536a61139ce55e9add594e6c2d5c86a29c5f87141ba9501ffa162dd"
     },
     {
       "stem": "Read",
@@ -1124,7 +1674,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "They're reading you both. Turn the page like it matters.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/734.mp3",
+      "generation_id": "dyqOzxNqChrQnH6hg6kS",
+      "duration": 3.87,
+      "credits": 35,
+      "sha256": "494941da02642c7451c58f6d9037da0f6838ec98f498467ebf0ed0bb8dc64f06"
     },
     {
       "stem": "Read",
@@ -1134,7 +1689,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "It matters. It's the only page we have.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/735.mp3",
+      "generation_id": "7soh8NCIOAeLzXIoY4nY",
+      "duration": 3.47,
+      "credits": 25.5,
+      "sha256": "105ab7a4b829341aaf4538d8326e1e4e2edb20f0b3fc2232faa9f29ce5ad9162"
     },
     {
       "stem": "Read",
@@ -1144,7 +1704,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "No winking at the audience. The secret stays on the bed.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/736.mp3",
+      "generation_id": "Dbr8SESe3IlwESU4QjEi",
+      "duration": 4.21,
+      "credits": 34.0,
+      "sha256": "e89b0c067d62ee860e3f40fa6e46e69aa30ac4858dc94b22381d71bc73610803"
     },
     {
       "stem": "Read",
@@ -1154,7 +1719,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "My wink is retired.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/737.mp3",
+      "generation_id": "3pLDLIFCOcIjiIFXui0E",
+      "duration": 3.0,
+      "credits": 15,
+      "sha256": "717f8b492e47182f1ec69f0fed3c0d235f0858f02c582b47f1cb2372dac1a755"
     },
     {
       "stem": "Read",
@@ -1164,7 +1734,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Guest reads the M side. You, off the page and into the cheap seats.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/738.mp3",
+      "generation_id": "bRhDdNClGtsV5YuXTKrG",
+      "duration": 5.56,
+      "credits": 39.5,
+      "sha256": "8754d439bd193b0976241586a6a6a349efd0767a70e97ae78f8aec200ccd54fa"
     },
     {
       "stem": "Read",
@@ -1174,7 +1749,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I'll grade the alibi from over here.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/739.mp3",
+      "generation_id": "BAS1pqOm2f0xU6ROkGJH",
+      "duration": 3.0,
+      "credits": 23.5,
+      "sha256": "3f05e035fb592a223f46d03f92c4ed40cce9c4cb1556df9139c2b1a2782e6b3a"
     },
     {
       "stem": "Read",
@@ -1184,7 +1764,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Prop up with me. We'll make the notes look dangerous.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/740.mp3",
+      "generation_id": "IipQnSKaCYJoLhf46K3c",
+      "duration": 3.47,
+      "credits": 31,
+      "sha256": "cc664656239465f94867bed57bbe9c190df59408f5f7c0d8168ce029c35491e0"
     },
     {
       "stem": "Read",
@@ -1194,7 +1779,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "New reader in. Don't help them. Let the lie work.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/741.mp3",
+      "generation_id": "ltY8YsxyiMaFHytqUP35",
+      "duration": 4.36,
+      "credits": 31.5,
+      "sha256": "df4003a0d5b62e5ab2152713638df336032ea0caa6fdd3bdc967d3519cf61657"
     },
     {
       "stem": "Read",
@@ -1204,7 +1794,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I wasn't going to help. I was going to narrate.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/742.mp3",
+      "generation_id": "GfcVjXldwMOeAah7KVde",
+      "duration": 3.79,
+      "credits": 29.5,
+      "sha256": "4e484ead4df91e015299edbb8845ec884c062b4e1510215528d8feb815816d91"
     },
     {
       "stem": "Read",
@@ -1214,7 +1809,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Narrate silently. It's a close-up.",
       "tag": "[sarcastically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/743.mp3",
+      "generation_id": "rIvVl8UZ6ECNonf2TY9K",
+      "duration": 3.24,
+      "credits": 25.0,
+      "sha256": "72ca014295f07302c7141fd79fc23bdcad5cbe332973f46c38af86a961aa484a"
     },
     {
       "stem": "Read",
@@ -1224,7 +1824,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "You're beside the set, not in the secret. Watch the hand, not the camera.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/744.mp3",
+      "generation_id": "ypqGHr0lLEsIdlch99Zd",
+      "duration": 5.33,
+      "credits": 43.5,
+      "sha256": "aa49db4df257ac6941f36c091bff3b4286534feac20bc6b6463e6ca59b934ada"
     },
     {
       "stem": "Read",
@@ -1234,7 +1839,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Hand, not camera. I can learn.",
       "tag": "[curious]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/745.mp3",
+      "generation_id": "hGHyucTFzRBraBrrW5ux",
+      "duration": 3.08,
+      "credits": 20.0,
+      "sha256": "df9a64af0fd2a6d26d3fdbf3ea0f1c67241603f35ec795d527e149c03ce4ab4e"
     },
     {
       "stem": "Read",
@@ -1244,7 +1854,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Lean in when I do. We'll sell it.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/746.mp3",
+      "generation_id": "YYu7KojH2MACcIGLsuBG",
+      "duration": 2.77,
+      "credits": 22.5,
+      "sha256": "9089e7e004ae893c659cd43915a596b72ea82757dafbf7fda9f509bedd28f3fd"
     },
     {
       "stem": "Read",
@@ -1254,7 +1869,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "The margin's the tell. You almost looked at it.",
       "tag": "[curious]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/747.mp3",
+      "generation_id": "Go7hB0mxBy2cRgvPcq33",
+      "duration": 3.63,
+      "credits": 28.5,
+      "sha256": "0f1e66b60aeb77b109e0cd9a2e7ee8957921b76ab07b1e6c7237b704c9bb6635"
     },
     {
       "stem": "Read",
@@ -1264,7 +1884,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Notes from the peanut gallery can wait.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/748.mp3",
+      "generation_id": "aMIiwEVZTkoGbzWwNTpu",
+      "duration": 2.93,
+      "credits": 25.5,
+      "sha256": "83b4c1a9c8b6334652d6f3a84f61cd14b3c6b52411a8146060ccb82e67390c47"
     },
     {
       "stem": "Read",
@@ -1274,7 +1899,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I'd have turned the page sooner.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/749.mp3",
+      "generation_id": "ncCa013vEyuNDlorVABc",
+      "duration": 2.12,
+      "credits": 22,
+      "sha256": "c9afe3a36e76a71b4242a56df3a83e27c2686e352ff9602e53da6f1a8da35d82"
     },
     {
       "stem": "Read",
@@ -1284,7 +1914,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "And ruined it. Sit pretty.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/750.mp3",
+      "generation_id": "OutmDMJ3eqmb1PDuXIqC",
+      "duration": 3.32,
+      "credits": 18.5,
+      "sha256": "21ed0ff7141be606a73c182931086242f9b06bcf390d6e767046cd8a7654a0ea"
     },
     {
       "stem": "Read",
@@ -1294,7 +1929,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "This alibi is holding. I'm almost convinced.",
       "tag": "[excited]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/751.mp3",
+      "generation_id": "fhe8LBSfQFselSd8e983",
+      "duration": 3.87,
+      "credits": 27,
+      "sha256": "9be8f07988d6e7c5e308ac1bf2c386c3c0295303b93d5923774d10f57a59a504"
     },
     {
       "stem": "Read",
@@ -1304,7 +1944,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Almost is the review we want.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/752.mp3",
+      "generation_id": "UWexKuUeUI66zdUDYwCE",
+      "duration": 3.47,
+      "credits": 20.0,
+      "sha256": "0140bb6b4c55b87f186348424411b11eb6fc9c64b88c45742fa965151297955f"
     },
     {
       "stem": "Read",
@@ -1314,7 +1959,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "The alibi holds. I'm almost ready to believe you.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/753.mp3",
+      "generation_id": "2Yxacj0S6JdTQZxPhWNj",
+      "duration": 4.21,
+      "credits": 30.5,
+      "sha256": "dfe6c12318ef6e1f7dd4115e870c7cadf4deb25f26dde56e27573cbf929ec63f"
     },
     {
       "stem": "Read",
@@ -1324,7 +1974,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "That's the nicest accusation today.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/754.mp3",
+      "generation_id": "kb7V4M7WZB1bsM6SgnLp",
+      "duration": 3.55,
+      "credits": 23,
+      "sha256": "7879f047ed4b8eee19a5582460c43c1354a911c91db52ecc7ef6cc2b145dc8d3"
     },
     {
       "stem": "Read",
@@ -1334,7 +1989,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Don't frame it. We need the doubt.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/755.mp3",
+      "generation_id": "z87uFKDYT0YLfCYMFemm",
+      "duration": 3.08,
+      "credits": 23,
+      "sha256": "89f8d492615afa0324d5aa3c0cc79ae9f1b18f4fe0e0a2f77350a6618f281e0b"
     },
     {
       "stem": "Read",
@@ -1344,7 +2004,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Print the notes. The smile stayed hidden.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/756.mp3",
+      "generation_id": "X1MVnwcKi7isZVNnRYoD",
+      "duration": 3.24,
+      "credits": 27.5,
+      "sha256": "13bb2eee82b24bb48e84972f5ba9a37fb2b744d069ad0584f9d8aaab343894c4"
     },
     {
       "stem": "Read",
@@ -1354,7 +2019,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Barely.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/757.mp3",
+      "generation_id": "Vs3VPo4ngzVxyIKCLgke",
+      "duration": 1.57,
+      "credits": 9,
+      "sha256": "6375670dcf4f2a0bad298220910a90eab22ecdf4c9f5afb0762d7ea9817482be"
     },
     {
       "stem": "Read",
@@ -1364,7 +2034,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I saw it. I'm a professional.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/758.mp3",
+      "generation_id": "EUiYeAqJJJgphyFKTfCA",
+      "duration": 3.0,
+      "credits": 20.5,
+      "sha256": "6dd7001616608225361e404a292cfeaf685dd9baa07ee14966f4e7e6fbc760da"
     },
     {
       "stem": "Read",
@@ -1374,7 +2049,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Cut. That page just paid for the set.",
       "tag": "[excited]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/759.mp3",
+      "generation_id": "yZNWzYzszXlVwDzNZAQD",
+      "duration": 3.16,
+      "credits": 23.5,
+      "sha256": "8bf38c953acb725fbaa81d0b8cb8de3affeb042ccdf75b9c238522f2acb9e31d"
     },
     {
       "stem": "Read",
@@ -1384,7 +2064,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Do pages get residuals?",
       "tag": "[curious]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/760.mp3",
+      "generation_id": "rypV1VHt805IISAif79Y",
+      "duration": 2.12,
+      "credits": 16.5,
+      "sha256": "87b7ca4b568e65edff95a73ceacdbe3b7b284cb9d6f796dda60356defa1b7bd9"
     },
     {
       "stem": "Read",
@@ -1394,7 +2079,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Only if they can act.",
       "tag": "[sarcastically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/761.mp3",
+      "generation_id": "wdg24Tg2lBUDK4ZDRMq7",
+      "duration": 2.12,
+      "credits": 18.5,
+      "sha256": "b37d8ff9df18cbba3416fbd7e4edfa81588cc1e18f3339e5861c8096d9526701"
     },
     {
       "stem": "Slide",
@@ -1404,7 +2094,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Heads apart. You're furious and pretending you aren't.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/762.mp3",
+      "generation_id": "AGKLTkwiv2n7ZFM3Vwop",
+      "duration": 4.13,
+      "credits": 34.0,
+      "sha256": "9ff69a736c7fe03edacb5adda0e14bdc824d5a5a9e8aab281501702349680dca"
     },
     {
       "stem": "Slide",
@@ -1414,7 +2109,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I can pretend. It's on my résumé.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/763.mp3",
+      "generation_id": "WV6gnX2yDwhORXvdXegF",
+      "duration": 2.85,
+      "credits": 22.5,
+      "sha256": "943c7dd526e5a6ba416fd922458c6e43ad037e54c41c2272b205f4845f67271d"
     },
     {
       "stem": "Slide",
@@ -1424,7 +2124,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Your résumé also says punctual.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/764.mp3",
+      "generation_id": "XQf4Y3We5BxZmgms0Jio",
+      "duration": 3.87,
+      "credits": 21.0,
+      "sha256": "947f960919c45b589aaba825f19565643275ca6b95f2b98cf4896dc94c4b4665"
     },
     {
       "stem": "Slide",
@@ -1434,7 +2139,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Don't close the gap. The silence is the argument.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/765.mp3",
+      "generation_id": "bJDxbfsvYklHjtqbCjss",
+      "duration": 3.79,
+      "credits": 31.5,
+      "sha256": "7f51a9dbf9a7efee05a3b89b6d49dfb3ed5d9dbce228929a698bfc65c4b3ee32"
     },
     {
       "stem": "Slide",
@@ -1444,7 +2154,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Silence is not my specialty.",
       "tag": "[dramatically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/766.mp3",
+      "generation_id": "p9gZljBT3KZPCZGRtZZS",
+      "duration": 3.32,
+      "credits": 21.5,
+      "sha256": "4e1da11c13cb107f9640d6d8bdbf9144dc0b8a5fec93e80838ea062a7d48e8c9"
     },
     {
       "stem": "Slide",
@@ -1454,7 +2169,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Then suffer quietly. It's the scene.",
       "tag": "[sarcastically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/767.mp3",
+      "generation_id": "pCgEfaiN0MKrd6Q0fLmh",
+      "duration": 3.55,
+      "credits": 26,
+      "sha256": "9d9e81847bbb042e6a391715ffbda077b5fa6938a132bad7eec42e9864c56271"
     },
     {
       "stem": "Slide",
@@ -1464,7 +2184,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Opposite corners of the same bed. No reaching.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/768.mp3",
+      "generation_id": "pMAdWO2xVPEY5SK8UuFX",
+      "duration": 3.63,
+      "credits": 30,
+      "sha256": "29066d03843d4561d7d7429d5cc971a6b4239a92ee3397409a1006dbde253ce3"
     },
     {
       "stem": "Slide",
@@ -1474,7 +2199,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "What if I reach with my eyes?",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/769.mp3",
+      "generation_id": "86AjbnywHPJ9UJkPkStT",
+      "duration": 2.77,
+      "credits": 20.5,
+      "sha256": "d52cd651404411f8bb03f7507c62e978ecbc02bc16bfdeead9c7c37273c2f6e5"
     },
     {
       "stem": "Slide",
@@ -1484,7 +2214,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Eyes are already too much. Hold them.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/770.mp3",
+      "generation_id": "jhIwImxjIyxIHZ4KdNaN",
+      "duration": 3.4,
+      "credits": 23,
+      "sha256": "0e2ec973330e1a45fdd9bdce0a255a45de7166c9ea75fa3046c95da04de3365a"
     },
     {
       "stem": "Slide",
@@ -1494,7 +2229,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Don't drift together. The fight is the distance.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/771.mp3",
+      "generation_id": "LXS2zheIi6tX0SMij9c5",
+      "duration": 3.79,
+      "credits": 31,
+      "sha256": "2254f3f5befc13c3ade6f5b338d658094ec5f5d73a6a7e084a619d0e21fad1d6"
     },
     {
       "stem": "Slide",
@@ -1504,7 +2244,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "I can be distant on purpose.",
       "tag": "[sarcastically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/772.mp3",
+      "generation_id": "d4nShKGogLl2hca8E3Aw",
+      "duration": 2.43,
+      "credits": 22,
+      "sha256": "c85eaf54ec6346009b94893151b0ae6ccc82940ba3722bd071a0a5a07a7b6ec5"
     },
     {
       "stem": "Slide",
@@ -1514,7 +2259,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Jaw soft, eyes sharp. You're angry, not auditioning for it.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/773.mp3",
+      "generation_id": "huzK26fzVqZjvvuV1fzq",
+      "duration": 5.41,
+      "credits": 36.5,
+      "sha256": "863c1aac6cc1132cc52e02b9b325026fccf12558f254aa71abcf698436736b8e"
     },
     {
       "stem": "Slide",
@@ -1524,7 +2274,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "This is my gentle fury.",
       "tag": "[dramatically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/774.mp3",
+      "generation_id": "RUX4V0MnU6fAEHxJM35I",
+      "duration": 3.16,
+      "credits": 19,
+      "sha256": "54c050c53aeb9abd41ad71f8c0b7b8e55a7e12ec1550ca3b6cf075baf3fa97d2"
     },
     {
       "stem": "Slide",
@@ -1534,7 +2289,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Hold. That look is the whole third act.",
       "tag": "[excited]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/775.mp3",
+      "generation_id": "teIVqEikBWTctcfFkSWS",
+      "duration": 3.55,
+      "credits": 24.5,
+      "sha256": "2ff289865f55153a313485ac83ab3fee0aeaee4931d6a713e1c554fc55d4e2eb"
     },
     {
       "stem": "Slide",
@@ -1544,7 +2304,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Then tell him to stop smiling.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/776.mp3",
+      "generation_id": "LYcoQEYSkOpwCWBysjMS",
+      "duration": 3.4,
+      "credits": 20.5,
+      "sha256": "96a52e7be7c295fc7c2c16c4064ccae7f5b85fdd58386ae86b82ca7321c6164a"
     },
     {
       "stem": "Slide",
@@ -1554,7 +2319,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Guest on set. Don't settle the argument for their comfort.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/777.mp3",
+      "generation_id": "bONE3QFUZ9Ex7Y5QeTi1",
+      "duration": 4.28,
+      "credits": 36,
+      "sha256": "e9ea0840fcdfb51f7f3cb6427b2b1f86ab1549f2969f09e25622cafcd53dfb4b"
     },
     {
       "stem": "Slide",
@@ -1564,7 +2334,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Comfort was never the offer.",
       "tag": "[sarcastically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/778.mp3",
+      "generation_id": "Y0yAol9Cckxtt7u1roE0",
+      "duration": 2.43,
+      "credits": 22,
+      "sha256": "1ec4bff452d70a59fec40a7f89e34ac1dd4f12697772148759fd3d71e565f9ee"
     },
     {
       "stem": "Slide",
@@ -1574,7 +2349,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I can sulk very hospitably.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/779.mp3",
+      "generation_id": "DAGVFODaaSiCjMPKg6tZ",
+      "duration": 2.77,
+      "credits": 19.5,
+      "sha256": "15b39c002b0893ba4894b695c744f19b0808ee74a6871b9bf59eb508ca194c45"
     },
     {
       "stem": "Slide",
@@ -1584,7 +2364,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Let them feel the frost. Both of you.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/780.mp3",
+      "generation_id": "i8TnDAZbeTFEGSfiJgYZ",
+      "duration": 3.47,
+      "credits": 24.5,
+      "sha256": "5b39863d2be83aa2bbfce3394c3de5e85eca01441ce85ad9e31bd8d63cb26c6a"
     },
     {
       "stem": "Slide",
@@ -1594,7 +2379,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Frost is my warm color.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/781.mp3",
+      "generation_id": "EZRPe982gL9vxLF517MQ",
+      "duration": 2.93,
+      "credits": 17.0,
+      "sha256": "595a7dc85b80d4d23eb14aa2ae03448ee9abf4f1ed652e721fb2e5477d998921"
     },
     {
       "stem": "Slide",
@@ -1604,7 +2394,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Nobody apologizes until I say cut.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/782.mp3",
+      "generation_id": "kBNuOkOgjGNTlBmMLlvl",
+      "duration": 3.4,
+      "credits": 24.0,
+      "sha256": "ae4a25f96459826f1136f1c82d74cc90d413a5b1d031c3aaeb7b40ba4e015709"
     },
     {
       "stem": "Slide",
@@ -1614,7 +2409,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Wouldn't dream of it.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/783.mp3",
+      "generation_id": "nlQi46ablVfWpcXH99Jy",
+      "duration": 1.88,
+      "credits": 16.5,
+      "sha256": "e4a02613bd712d5fdc99fee756992a2b4fabdc2bed4beca1eb5d4b45b06d9cdb"
     },
     {
       "stem": "Slide",
@@ -1624,7 +2424,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Guest takes the grudge. You can fume from the aisle.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/784.mp3",
+      "generation_id": "IqEInI3ro3T9R2sdeP12",
+      "duration": 4.36,
+      "credits": 32,
+      "sha256": "e01f4250ac3dfd41a7cedc167215dbcfb740767b04aec091460f186b779a83a8"
     },
     {
       "stem": "Slide",
@@ -1634,7 +2439,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I fume beautifully from a distance.",
       "tag": "[dramatically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/785.mp3",
+      "generation_id": "hmpOGzPJb2pXRLApucPM",
+      "duration": 3.32,
+      "credits": 25.0,
+      "sha256": "69836f14ad585c7814e79b9e1cb7190b903f28ef7695154920f6bc0c39641752"
     },
     {
       "stem": "Slide",
@@ -1644,7 +2454,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Stay on your side. I'll stay on mine. That's the fight.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/786.mp3",
+      "generation_id": "cMnCzL8pNkkAHuqUnSVk",
+      "duration": 3.97,
+      "credits": 34.5,
+      "sha256": "14d5e415c7b8a255ce15f97928fee96a68b0a4f721d1d015b51dda50600e9fbc"
     },
     {
       "stem": "Slide",
@@ -1654,7 +2469,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "M spot is taken. Spectator, no coaching from the wings.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/787.mp3",
+      "generation_id": "tkEGlvyuQljBSwydpgjk",
+      "duration": 4.6,
+      "credits": 34.5,
+      "sha256": "b78c6006f3771ccbbed92b4c8d8b3512e1eab12921a398106d9bf2cf77290ca3"
     },
     {
       "stem": "Slide",
@@ -1664,7 +2484,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I'll coach with my eyebrows only.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/788.mp3",
+      "generation_id": "feSVS3Xww00wyeWwDKu8",
+      "duration": 3.32,
+      "credits": 22,
+      "sha256": "27d82841b55b19b2e108b5bbac17381f8c3f7d2354315b1e24d3f99c80ba14ae"
     },
     {
       "stem": "Slide",
@@ -1674,7 +2499,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Eyebrows count. Park them.",
       "tag": "[sarcastically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/789.mp3",
+      "generation_id": "ioBqSJDBuaYf4qcMPnV6",
+      "duration": 2.59,
+      "credits": 21.0,
+      "sha256": "8a932510b8f6c1c7c8b5125a084cbd00b862ff77ef2f2ca6530dd28e5077c647"
     },
     {
       "stem": "Slide",
@@ -1684,7 +2514,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Step off the bed. Our guest is angry enough for both of you.",
       "tag": "[excited]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/790.mp3",
+      "generation_id": "hszyyncI2kPAkJFITskG",
+      "duration": 4.28,
+      "credits": 35,
+      "sha256": "c6c2541439a8a6a48dd690a86263a5f9145718e32409e5b10ce4b02d34d445e7"
     },
     {
       "stem": "Slide",
@@ -1694,7 +2529,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Rude, and accurate. I'll watch.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/791.mp3",
+      "generation_id": "IqmUHidB93FLgSlbbnjx",
+      "duration": 3.4,
+      "credits": 21.5,
+      "sha256": "d69404f05ced5dff23cb287d7efa83935971e37b8586b546e5d5557df095cb72"
     },
     {
       "stem": "Slide",
@@ -1704,7 +2544,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Don't you dare make them laugh. This is a cold scene.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/792.mp3",
+      "generation_id": "k0tLgeiQTTs2wBeJGtC4",
+      "duration": 3.71,
+      "credits": 32.5,
+      "sha256": "db0c8ecf61062d6c0be341201c6227177bdbb93dd4723c31c95da79aeb3ae446"
     },
     {
       "stem": "Slide",
@@ -1714,7 +2559,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Don't apologize. I can see you thinking about it.",
       "tag": "[dramatically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/793.mp3",
+      "generation_id": "phjiOP89ko5trJIQox1n",
+      "duration": 4.05,
+      "credits": 32,
+      "sha256": "f2a752a70b0b589da6493f589087fa7b42c7c3e0068e988e6ecef1c923fffe83"
     },
     {
       "stem": "Slide",
@@ -1724,7 +2574,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Spectator, the frost is working. Leave it.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/794.mp3",
+      "generation_id": "heXsMCOzlIfmnJxuDVsL",
+      "duration": 3.4,
+      "credits": 28.0,
+      "sha256": "8162c28658c8aee6986365587d19f54a0bf048d81cb2e05b241c24b8abdfd4df"
     },
     {
       "stem": "Slide",
@@ -1734,7 +2589,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "That silence is louder than my version.",
       "tag": "[curious]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/795.mp3",
+      "generation_id": "a6usz3x7AZocY32bYKGz",
+      "duration": 3.0,
+      "credits": 24.5,
+      "sha256": "dcf0fd609f52cda56ee9dc5f9c28672f22ffab9c946f0f152abef6dd7ce52375"
     },
     {
       "stem": "Slide",
@@ -1744,7 +2604,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Then let it be louder.",
       "tag": "[sarcastically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/796.mp3",
+      "generation_id": "3DdO2slsYw5STzmsUHDG",
+      "duration": 2.12,
+      "credits": 19,
+      "sha256": "6f67f771cc4ccfc3d000f62b356eb0d79f4f6be454966e58d3250eddb85b3174"
     },
     {
       "stem": "Slide",
@@ -1754,7 +2619,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I'm rooting for neither of you. It's the role.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/797.mp3",
+      "generation_id": "sMn5txiG4OVxjwXjpIB1",
+      "duration": 3.47,
+      "credits": 29.0,
+      "sha256": "f0031d024fdbfd538d3c78a5f1e27751112d14daca0976bc22028746a9fee398"
     },
     {
       "stem": "Slide",
@@ -1764,7 +2634,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Perfect. Stay unhelpful.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/798.mp3",
+      "generation_id": "qwqDTfdNds02eAgegxgM",
+      "duration": 3.4,
+      "credits": 17.5,
+      "sha256": "ca7536bd234e8d89375663eacd5ed723e856c47a3093b6d1b4b3f90247c08197"
     },
     {
       "stem": "Slide",
@@ -1774,7 +2649,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "The frost held. Nobody made up early.",
       "tag": "[excited]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/799.mp3",
+      "generation_id": "3kJkR10C9hhgCLsVnyBL",
+      "duration": 3.4,
+      "credits": 23.5,
+      "sha256": "1b17ab7da29fe88857c05f1b7a1387bc04f517d407e5497d6b9c3f9f75dd3d87"
     },
     {
       "stem": "Slide",
@@ -1784,7 +2664,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "I was enjoying the grudge.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/800.mp3",
+      "generation_id": "ibt36G9oCFWaZh28pdcx",
+      "duration": 2.35,
+      "credits": 19,
+      "sha256": "d624ca1b494cf50811d989235476c45371ca2675671fc591085def2566e837f9"
     },
     {
       "stem": "Slide",
@@ -1794,7 +2679,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I felt it from the aisle. Very professional.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/801.mp3",
+      "generation_id": "aFARO9DF4GTWDGslYuWo",
+      "duration": 4.05,
+      "credits": 27.5,
+      "sha256": "dd73f85345d3e43de909aeb8124fae9e2b90035ed5eba376760a4c01055a46d3"
     },
     {
       "stem": "Slide",
@@ -1804,7 +2694,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Print the argument. The distance did the work.",
       "tag": "[confidently]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/802.mp3",
+      "generation_id": "XVxZ04rooXZqggReXPnB",
+      "duration": 3.32,
+      "credits": 30,
+      "sha256": "31beb5efecf6b2382a4a6fc268e08de9026c954be6f9f094e97f195c8cd8bb26"
     },
     {
       "stem": "Slide",
@@ -1814,7 +2709,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "Distance is my new specialty.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/803.mp3",
+      "generation_id": "m1dqCnAjY38Y79pC9GPz",
+      "duration": 2.69,
+      "credits": 20.5,
+      "sha256": "0b10e05616c5939fa35b47d332b6fe24696e736e5637e5e142b7d4eb9157c972"
     },
     {
       "stem": "Slide",
@@ -1824,7 +2724,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Don't get comfortable. I might forgive you off camera.",
       "tag": "[warmly]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/804.mp3",
+      "generation_id": "MAp8ngUcMwRD7QxS77S1",
+      "duration": 3.71,
+      "credits": 31.5,
+      "sha256": "097041801ba3ddf60d78e420f8eaf665a230f49c25ef2de296bfcacefd853778"
     },
     {
       "stem": "Slide",
@@ -1834,7 +2739,12 @@
       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
       "text": "Cut. That silence had better timing than both of you usually do.",
       "tag": "[chuckles]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/805.mp3",
+      "generation_id": "FpcWhkVTLPid0jGmuHFc",
+      "duration": 5.15,
+      "credits": 37.5,
+      "sha256": "0ca3837ca85993bd2dd06864346529431f147b707214fe6f1e47483e89722498"
     },
     {
       "stem": "Slide",
@@ -1844,7 +2754,12 @@
       "voice_id": "cgSgspJ2msm6clMCkdW9",
       "text": "I am wounded, and available for the sequel.",
       "tag": "[dramatically]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/806.mp3",
+      "generation_id": "HumJwYPkAc7u1VOMax2D",
+      "duration": 3.79,
+      "credits": 29.0,
+      "sha256": "a3a4c00fa35c2b7e871c060839155ea89cd929c25cd820e61fa17efaac66b57f"
     },
     {
       "stem": "Slide",
@@ -1854,7 +2769,12 @@
       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
       "text": "Sequel's just more not speaking. I'm in.",
       "tag": "[playfully]",
-      "status": "needs-elevenlabs"
+      "status": "recorded",
+      "file": "extra/studio/807.mp3",
+      "generation_id": "DQYiqNZUKIOHSQnLVo43",
+      "duration": 3.79,
+      "credits": 26,
+      "sha256": "cc5b5f215d2f645dd11b4a041e263ab9ad3bff410fa191a4bf3a69a8e56419fd"
     }
   ]
 }
