@@ -17,6 +17,13 @@
   {name:'studio-cast-1',x:-1.76,z:1.37,yaw:Math.PI-.44,scale:.667},
   {name:'studio-cast-2',x:1.76,z:1.37,yaw:Math.PI+.32,scale:.695}
  ];
+ // Seat tops come from the studio plan: stool leather sits at y=.46 with height .10.
+ const studioFurniture={
+  camera:{x:2.75,y:1.49,z:-2.25},
+  stools:studioCast.map(({name,x,z})=>({name,x,z:z+.35,seatY:.51,hipY:.595,furniture:'stool'})),
+  bed:{x:0,z:3.2,edgeZ:2.29,seatY:.81,hipY:.81,furniture:'bed'},
+  couch:{x:-4.72,z:-.64,seatY:.58,hipY:.66,furniture:'couch'}
+ };
  // The viewfinder is offset from the tripod's geometric center.
  const cameraStation={x:2.75,z:-2.25,yaw:-.68};
  function operatorMark(){
@@ -54,38 +61,30 @@
   }
   return out;
  }
- function shadeCast(node,k,name){
-  const B=k.B;
+ // Hair, lash, shadow and mole maps carry real cut-out alpha. Body, face, eye, hairband and pubes maps do not:
+ // those DAZ exports still ship as BLEND with baseColor alpha 0.9999, so the skin sorts as glass.
+ function solidCastMaterial(name){
+  const n=String(name||'');
+  if(/hairband/i.test(n))return true;
+  if(/hair|lash|eyeash|shadow|mole/i.test(n))return false;
+  return /body|face|eyeball|eyes|pubes/i.test(n);
+ }
+ function opaqueCastMaterial(mat){
+  if(!mat||!solidCastMaterial(mat.name))return;
+  const opaque=globalThis.BABYLON?.PBRMaterial?.PBRMATERIAL_OPAQUE??0;
+  mat.transparencyMode=opaque;mat.alpha=1;mat.useAlphaFromAlbedoTexture=false;mat.forceDepthWrite=true;
+  if(mat.albedoTexture)mat.albedoTexture.hasAlpha=false;
+ }
+ // Seam normals, plus opaque depth writes on solid cast surfaces. Authored positions, colours and textures stay.
+ function shadeCast(node){
+  const seen=new Set();
   for(const mesh of node.getChildMeshes()){
-   if(!/_(body|face|head_eyeballs|eyes)_/i.test(mesh.material?.name))continue;
+   const mat=mesh.material;
+   if(mat&&!seen.has(mat)){seen.add(mat);opaqueCastMaterial(mat);}
+   if(!/_(body|face|head_eyeballs|eyes)_/i.test(mat?.name))continue;
    const p=mesh.getVerticesData('position'),n=mesh.getVerticesData('normal'),tri=mesh.getIndices();
    if(!p||!n||!tri?.length)continue;
    mesh.makeGeometryUnique();
-   if(/_body_/i.test(mesh.material.name)){
-    // Opaque rehearsal wardrobe on the original skin weights, including all poses.
-    const cloth=k.own(new B.PBRMaterial(name+'-wardrobe',k.scene));
-    cloth.metallic=0;cloth.roughness=.85;cloth.environmentIntensity=.56;
-    const top=B.Color3.FromHexString(name.endsWith('1')?'#893951':'#206467');
-    const trousers=B.Color3.FromHexString('#252738');
-    const colors=new Float32Array(p.length/3*4);
-    for(let j=0;j<p.length;j+=3){
-     const x=Math.abs(p[j]),y=p[j+1],z=p[j+2];
-     const cuff=Math.min(1,Math.max(0,(.83-x)*8));
-     const color=B.Color3.Lerp(trousers,top,Math.min(1,Math.max(0,(y+.18)*7),cuff));
-     color.scaleInPlace(.77+.19*n[j+1]+.12*n[j+2]+.035*Math.cos(85*y));
-     colors.set([color.r,color.g,color.b,1],j/3*4);
-     // Smooth the front of the loose tunic across the chest and waistband.
-     if(x<.265&&y>-.2&&y<.73&&z>0){
-      const amount=Math.min(1,(.265-x)*18,(y+.2)*10,(.73-y)*10,z*12);
-      const shell=.218-.97*x*x+.026*Math.cos((y-.55)*5);
-      p[j+2]+=Math.max(0,shell-z)*amount;
-     }
-    }
-    mesh.setVerticesData('position',p);
-    mesh.setVerticesData('color',colors);
-    mesh.material=cloth;
-    B.VertexData.ComputeNormals(p,tri,n,{useRightHandedSystem:true});
-   }
    mesh.setVerticesData('normal',studioNormals(p,n,tri));
   }
  }
@@ -223,7 +222,7 @@
    for(const {name,x,z} of studioCast){
     solid(x,z,.58,.44);solids.at(-1).id=name;
     // Rehearsal stools directly behind the standing marks.
-    const back=z+.35;
+    const back=studioFurniture.stools.find(s=>s.name===name).z;
     cylinder('metal',x,.045,back,.39,.05);
     cylinder('steel',x,.245,back,.063,.37);
     cylinder('leather',x,.46,back,.45,.10);
@@ -1123,7 +1122,7 @@
      const actor=k.own(await VoidAssets.loadContainer({src},k.scene,ctx.task,'suite-set:'+name));
      // Both original exports have a centered origin and feet at local Y = -1.25.
      const node=k.place(actor,[x,1.25*scale,z],yaw,scale);
-     shadeCast(node,k,name);
+     shadeCast(node);
      node.name=name;
      // Align alternate export origins with the same floor mark.
      node.position.y-=node.getHierarchyBoundingVectors(true).min.y;
@@ -1204,6 +1203,6 @@
   return {field,students,lessonTexture,tick(dt){field?.tick(dt);},music(){},follow(node){if(shadows)for(const m of node.getChildMeshes())shadows.addShadowCaster(m,false);},mood(name){fill.diffuse=B.Color3.FromHexString(({rose:'#e0ccda',warm:'#ffdbaf',night:'#96b5e8',candle:'#ffd199'})[name]||'#e0ccda');}};
  }
 
- const api={choices,known,isCastle,hasBed,plan,build,studioNormals};
+ const api={choices,known,isCastle,hasBed,plan,build,studioNormals,shadeCast,studioCast,studioFurniture,cameraStation};
  globalThis.VoidVRSuiteEnvironments=api;if(typeof module==='object')module.exports=api;
 })();

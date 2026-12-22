@@ -1,5 +1,14 @@
 # The Darknet District — Active AI Roadmap
 
+## 22 Dec 2026 · Studio pair alignment and seated idle · local
+
+- Paired takes use one shared stage transform. Idle actors sit on the studio stools and look at the camera. See AI_HANDOFF.md. Private rig contact and a physical headset remain unverified here.
+
+## 22 Dec 2026 · Studio M/F performances · local
+
+- Directed takes offer watch, M role, a different scene, a repeat of the previous performance, and finish filming before every new take. The male actor steps aside when the player takes the M role. Idle watch performances can start without a new visit.
+- Four reviewed pairs remain in the automatic rotation. Sixteen pairs stay excluded. 184 new scene lines are captioned and still need ElevenLabs audio. See [the motion review](STUDIO_ANIMATION_AUDIT.md). Physical headset and two-client playback are still unverified.
+
 ## 21 Dec 2026 · Castle Siege expanded grounds · local
 
 The battlefield spans 96 by 110 meters. Attacker spawn and respawn moved from z=-27 to -43 along with the rack, ram and NPC starts. A new ridge shelters the camp. Towers and catapults keep their existing positions. The hub and field share the longer NPC approach. Verified spawn, sword pickup, movement and respawn in Chrome with local scripts.

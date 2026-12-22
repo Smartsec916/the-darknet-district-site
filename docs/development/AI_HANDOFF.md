@@ -1,5 +1,19 @@
 # The Darknet District — current AI handoff
 
+## 22 Dec 2026 · Studio performance and expansion voices · local
+
+The 184 M/F performance lines for Bodyguard, De, Read and Slide now speak from `extra/studio/624.mp3`–`807.mp3`. The 131 Edgy Dialogue Expansion lines speak from `extra/studio/808.mp3`–`938.mp3`: greeting, offering choices, directing, actor one, actor two, teasing, and the fifteen multi-character banter scenes. `tools/audio/studio-direction.json` holds 651 directed and appended takes after the original 288. `tools/audio/studio-performance-pending.json` is marked recorded. Lily, Jessica and Laura stay on the existing studio voice IDs. Lip-sync cues were baked for the three studio speakers. Existing `0.mp3`–`623.mp3` clips are unchanged.
+
+## 22 Dec 2026 · Studio pair alignment and seated idle · local
+
+Paired M/F takes now share one stage anchor, yaw, scale and floor. The capture files are centimetre-scale and already authored in one origin; the old loader scaled from one arm, swapped axes from the bounding box, parked the pair by pelvis height, and then planted each differently scaled actor (`0.667` / `0.695`) on its own mark and yaw. Root offsets are now converted through each rig's bind space from that shared anchor. While idle, both actors sit on the rehearsal stools and look at the camera. Extra idle presets can be registered in `idlePresets`. The male spectator stands at the left mark and faces the camera. `shadeCast()` still forces solid DAZ body, face, eye, hairband and pubes surfaces opaque with depth writes, and leaves hair, lash/`eyeash`, shadow and mole cards blended. Set `VR_STUDIO_ARCHIVE` to run the alignment tests. Private studio rigs were not in this checkout, so headset and close-up contact still need a local visual pass.
+
+## 22 Dec 2026 · Studio M/F performances · local
+
+Directed takes now ask the same five choices before every new performance: Watch both actors, Participate in the M role, Select a different performance, Repeat the previous performance, and Finish filming. The older Request another take and Choose another scene controls stay on the menu. When the player takes the M role, studio-cast-1 steps to the left mark and watches; the female actor keeps the F track and the player camera follows the M track. Idle actors can start a watch take on their own. Finish filming holds the next automatic take and returns the cast to their marks.
+
+The four reviewed pairs are unchanged: Bodyguard, De, Read and Slide. The other sixteen pairs stay out of the automatic rotation; see [the motion review](STUDIO_ANIMATION_AUDIT.md). Scene lines in `void-runner/vr-studio-script.js` (`performances`) now speak from `extra/studio/624.mp3`–`807.mp3`. The 288 original lines and the 336 directed recordings are unchanged. Performances stay client-local. Physical headset and signed-in multiplayer checks are still open. The archive stays out of this repository.
+
 ## 21 Dec 2026 · Castle Siege expanded grounds · local
 
 The battlefield spans 96 by 110 meters. Attacker spawn and respawn moved from z=-27 to -43 along with the rack, ram and NPC starts. A new ridge shelters the camp. Towers and catapults keep their existing positions. The hub and field share the longer NPC approach. Verified spawn, sword pickup, movement and respawn in Chrome with local scripts.

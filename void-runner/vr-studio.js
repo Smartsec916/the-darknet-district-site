@@ -2,6 +2,7 @@
  'use strict';
  const D=root.VoidStudioScript||require('./vr-studio-script.js');
  const actions=['Follow the script','Improvise','Cheesy pickup line','Dramatic pose','Act nervous','Act overly confident','Flirt with a co-star'];
+ const castingLabels=['Watch both actors','Participate in the M role','Select a different performance','Repeat the previous performance','Finish filming'];
  const controls=['Change angle','Close-up','Wide shot','More dramatic','More romantic','More ridiculous','Improvise'];
  const part=['I want the truth.','Back me up here.','Miss me?','I have a few questions.','Who authorized this expense?','I found your fault.','Nothing to see here.'];
  const key='vr-studio-productions-v1';
@@ -38,7 +39,7 @@
   const cue=(id,move)=>({id,move});
   function clear(){q.length=0;remaining=0;busy=false;ui.stop();}
   function idle(){setup=slot=null;rolling=held=false;ui.duo?.stop();clear();phase='idle';auto=false;ui.reset();remaining=6+random()*6;}
-  function wrap(){clear();phase='wrap';q.push(cue(cmd[13],'wrap'),idle);}
+  function wrap(){clear();phase='wrap';q.push(cue(cmd[13],'wrap'));cueBanter('The End of Filming','wrap');q.push(idle);}
   const decline=['Leave set',idle,'Exit'];
   function menu(prompt,options){
    paused=true;
@@ -95,10 +96,25 @@
    menu(t.title+' · F opens the set controls',options);
   }
   // One queue owns speech, stage motion and casting for this visit.
-  let setup=null,slot=null,run=0,rolling=false,held=false,approached=false;
-  const previousEvent={},recent=[];
+  let setup=null,slot=null,previous=null,run=0,rolling=false,held=false,approached=false,rehearseHold=0;
+  const previousEvent={},recent=[],said=new Map();
   const book=D.direction;
+  const extra=book.expansion||{};
+  const recorded=new Map(book.lines.map((line,i)=>[line.text,i]));
   const cameras=['wide','close','angle'];
+  function cueExtra(pool,move){
+   if(!pool?.length)return;
+   const id=pickRow(pool),line=book.lines[id];
+   q.push({direction:id,move:line.w===0?move:undefined});
+  }
+  function cueBanter(scene,move){
+   const row=(extra.banter||[]).find(item=>item.scene===scene);
+   if(!row)return;
+   for(const id of row.ids){
+    const line=book.lines[id];
+    q.push({direction:id,move:line.w===0?move:undefined});
+   }
+  }
   function event(name,move,kind){
    let pool=book.events[name].filter(row=>!kind||(kind==='single'?row.length===1:row.length>1));
    if(name==='approach'&&pool.length>1)pool=pool.filter(row=>row!==lastIntro);
@@ -120,11 +136,25 @@
   }
   function pickRow(pool){return pool[Math.floor(random()*pool.length)];}
   const sceneName=t=>t.label||t.title;
+  function sceneBeat(kind,move){
+   const pool=D.performances?.[setup?.title]?.[kind];
+   if(!pool?.length)return;
+   const key=setup.title+'|'+kind;
+   let bag=said.get(key);
+   if(!bag?.length){bag=pool.slice();said.set(key,bag);}
+   const row=bag.splice(Math.floor(random()*bag.length),1)[0];
+   for(const line of row){
+    const id=recorded.get(line.text),beat=line.move||(line.w===0?move:undefined);
+    if(id!=null)q.push({direction:id,move:beat});
+    else q.push({spoken:{w:line.w,text:line.text,tag:line.tag},move:beat});
+   }
+  }
   function leaveStage(){
    clear();ui.duo.stop();ui.reset();rolling=held=false;slot=null;
   }
   function finishStage(){
-   leaveStage();setup=null;phase='returning';event('leave','wave');q.push(idle);
+   rehearseHold=4;
+   leaveStage();setup=null;phase='returning';event('leave','wave');cueBanter('The End of Filming','wave');q.push(idle);
   }
   function stageMenu(prompt,options){
    paused=true;
@@ -133,17 +163,43 @@
   function selectScene(t,repeat=false){
    leaveStage();phase='offering';setup=t;if(!repeat)run=0;
    event(repeat?'retake':'introduce','point');
+   if(!repeat)cueBanter('The Plot','point');
+   sceneBeat('before','places');
    event('offer','welcome',random()<.7?'single':'exchange');
+   cueExtra(extra.offer,'welcome');
    q.push(cast);
   }
   function cast(){
    phase='casting-take';
    stageMenu(sceneName(setup)+' · '+setup.pitch+' · Take '+(run+1),[
-    ['Watch both actors',()=>shoot('watch'),'Casting'],
-    ['Take the M role',()=>shoot('M'),'Casting'],
-    ['Choose another scene',changeScene,'Stage'],
-    ['Request another take',()=>selectScene(setup,true),'Stage']
+    [castingLabels[0],()=>shoot('watch'),'Casting'],
+    [castingLabels[1],()=>shoot('M'),'Casting'],
+    [castingLabels[2],changeScene,'Stage'],
+    [castingLabels[3],repeatPrevious,'Stage'],
+    [castingLabels[4],finishStage,'Studio'],
+    ['Request another take',()=>selectScene(setup,true),'Stage'],
+    ['Choose another scene',changeScene,'Stage']
    ]);
+  }
+  function repeatPrevious(){
+   if(!previous?.take||!previous.slot){
+    event('retake','shake');
+    q.push(cast);
+    return;
+   }
+   const again=previous;
+   leaveStage();phase='offering';setup=again.take;
+   event('retake','point');
+   sceneBeat('before','places');
+   q.push(()=>shoot(again.slot));
+  }
+  function rehearse(list){
+   const fresh=list.filter(t=>t!==setup);
+   setup=pickRow(fresh.length?fresh:list);
+   auto=true;phase='offering';
+   event('introduce','point');
+   sceneBeat('before','places');
+   q.push(()=>shoot('watch',true));
   }
   function changeScene(){
    leaveStage();phase='selecting';event('selection','point');
@@ -159,22 +215,31 @@
     ...list.map(t=>[sceneName(t),()=>selectScene(t),'Scenes'])
    ]);
   }
-  function shoot(view){
-   clear();slot=view;run++;phase='rehearsal';
+  function shoot(view,unattended=false){
+   clear();auto=false;slot=view;run++;phase='rehearsal';
+   previous={take:setup,slot:view};
    if(view==='M')event('change','point');
    event(view==='M'?'join':'watch','welcome');
+   sceneBeat(view==='M'?'join':'watch',view==='M'?'wave':'nod');
+   cueExtra(extra.tease,'nod');
+   if(view==='M')cueBanter('The New Talent','wave');
    event('position','places');event('rehearse','nod');
-   if(random()<.5)event('angle',pick(cameras),'exchange');
+   cueExtra(extra.direct,'point');
+   if(random()<.5){event('angle',pick(cameras),'exchange');cueBanter('The Camera','angle');}
    event('film','point');
    const mistake=random()<.24;
    q.push(()=>{
     phase='filming';rolling=true;ui.duo.start(setup,view);ui.stage?.(true);
     ui.pairCaption?.(sceneName(setup),slot);
    });
-   q.push({direction:book.events.direct.at(-1)[0],move:'action'},()=>{remaining=Math.max(1,setup.duration*.3);});
+   q.push({direction:book.events.direct.at(-1)[0],move:'action'},()=>{remaining=Math.max(1,setup.duration*.28);});
+   sceneBeat('during','point');
+   if(view==='M')sceneBeat('aside','rest');
    event('direct','point','single');
+   cueExtra(extra.direct,'point');
    event('angle',pick(cameras),'single');
-   q.push(()=>{remaining=Math.max(2,setup.duration*.7);});
+   q.push(()=>{remaining=Math.max(2,setup.duration*.55);});
+   sceneBeat('during','point');
    q.push(()=>{
     rolling=false;ui.stage?.(false);ui.duo.stop();slot=null;phase='review-take';
     event('cut','cut');
@@ -183,12 +248,9 @@
      event('failed','shake','exchange');
     }else event('success','celebrate','exchange');
     event('after','nod');
-    q.push(()=>stageMenu(sceneName(setup)+' · '+(mistake?'Outtake':'Print it')+' · '+run,[
-     ['Request another take',()=>selectScene(setup,true),'Stage'],
-     ['Change cast',()=>{event('change','point');q.push(cast);},'Casting'],
-     ['Choose another scene',changeScene,'Stage'],
-     ['Wrap for today',finishStage,'Studio']
-    ]));
+    sceneBeat('after','nod');
+    cueExtra(random()<.5?extra.actor1:extra.actor2,'nod');
+    q.push(()=>unattended?idle():cast());
    });
   }
   function setControls(){
@@ -206,7 +268,9 @@
     },'Set'],
     ['Request another take',()=>selectScene(setup,true),'Stage'],
     ['Choose another scene',changeScene,'Stage'],
-    ['Change cast',()=>{leaveStage();phase='offering';event('change','point');q.push(cast);},'Casting']
+    ['Change cast',()=>{leaveStage();phase='offering';event('change','point');q.push(cast);},'Casting'],
+    [castingLabels[3],repeatPrevious,'Stage'],
+    [castingLabels[4],finishStage,'Studio']
    ]);
   }
   function roles(){clear();phase='casting';menu(movies[movie].title+'  /  '+movies[movie].pitch,[...D.roles.map((s,i)=>[s,()=>{role=i;start();},'Casting']),['Change movie',films,'Production']]);}
@@ -249,7 +313,7 @@
    if(setup){if(held)return;if(phase==='filming'||phase==='rehearsal')setControls();else{clear();cast();}return;}
    if(ui.duo?.current){choose(ui.duo.current);return;}
    if(phase!=='idle'&&!auto){menu('On set · '+movies[movie].title,[['Resume',()=>{},'Take'],...production()]);return;}
-   clear();auto=false;phase='casting';q.push(cue(pick(greetings),'welcome'),films);
+   clear();auto=false;phase='casting';q.push(cue(pick(greetings),'welcome'));cueExtra(extra.greet,'welcome');q.push(films);
   }
   function tick(dt){
    if(disposed||paused)return;
@@ -257,19 +321,26 @@
    remaining-=dt;
    if(remaining>0||busy&&ui.playing()&&remaining>-12)return;
    if(!q.length){
-    if(ui.duo&&random()<.22){auto=true;event('ambient','nod');q.push(idle);}
+    const performing=!!ui.duo?.current||['filming','rehearsal','paired','review-take','offering','casting-take','importing','returning'].includes(phase);
+    if(performing)return;
+    const labeled=(ui.duo?.list||[]).filter(t=>t.label&&t.duration>0);
+    if(rehearseHold)rehearseHold--;
+    else if(phase==='idle'&&labeled.length&&random()<.16)rehearse(labeled);
+    else if(ui.duo&&random()<.22){auto=true;event('ambient','nod');cueExtra(random()<.5?extra.actor1:extra.actor2,'nod');q.push(idle);}
+    else if(extra.banter?.length&&random()<.34){auto=true;const scene=pickRow(extra.banter);for(const id of scene.ids){const line=book.lines[id];q.push({direction:id,move:line.w===0?'nod':undefined});}q.push(idle);}
     else if(random()<.44){auto=true;role=8;movie=pick(indices);take=0;start();}
     else q.push(...pick(D.banter),...(random()<.35?[pick(notes)]:[]),idle);
    }
+   if(!q.length)return;
    let next=q.shift();
    if(typeof next==='function'){next();return;}
    if(typeof next==='number')next=cue(next);
-   const l=next.direction!=null?book.lines[next.direction]:next.text?{w:3,text:next.text}:D.lines[next.id];
+   const l=next.direction!=null?book.lines[next.direction]:next.spoken||(next.text?{w:3,text:next.text}:D.lines[next.id]);
    remaining=Math.max(1.7,l.text.length*.058+.65);busy=l.w!==3;
    ui.line(l,next.move,next.direction!=null?D.lines.length+next.direction:next.id);
   }
   const indices=movies.map((_,i)=>i);
-  return {tick,open,approach(){if(!disposed&&!approached&&phase==='idle'&&!auto&&!q.length&&!paused){approached=true;auto=true;remaining=0;event('approach','welcome');q.push(idle);}},dispose(){disposed=true;ui.duo?.stop();clear();ui.reset();},get state(){return {phase,auto,movie,role,take,paused,held,run,slot,scene:setup?.title};}};
+  return {tick,open,approach(){if(!disposed&&!approached&&phase==='idle'&&!auto&&!q.length&&!paused&&!ui.duo?.current){approached=true;auto=true;remaining=0;event('approach','welcome');cueExtra(extra.greet,'welcome');cueBanter('The Player Arrives','welcome');q.push(idle);}},dispose(){disposed=true;ui.duo?.stop();clear();ui.reset();},get state(){return {phase,auto,movie,role,take,paused,held,run,slot,scene:setup?.title,spectator:slot==='M',previous:previous?.slot||null};}};
  }
 
  // Native glTF bind space. Bone translations are retained so neither reach nor
@@ -281,7 +352,7 @@
   }
   if(!joints.Root||!joints.RGrip)return null;
   const V=B.Vector3,Q=B.Quaternion,v=(...a)=>new V(...a),director=index===0;
-  const sides=['L','R'],origin=node.position.clone(),scale=node.scaling.y;
+  const sides=['L','R'],origin=node.position.clone(),scale=node.scaling.y,restYaw=node.rotation.y;
   const between=(a,b)=>{
    const u=a.normalizeToNew(),w=b.normalizeToNew(),cross=V.Cross(u,w);
    if(V.Dot(u,w)<-.99999)return Q.RotationAxis(V.Cross(u,Math.abs(u.x)<.9?v(1,0,0):v(0,1,0)).normalize(),Math.PI);
@@ -312,8 +383,13 @@
 
   // Express both performers' targets in their own glTF bind space. This also
   // accounts for Babylon’s handedness conversion above the linked skeleton.
-  function perform(p,room){
-   node.position.copyFrom(p[0]);
+  function perform(p,room,stage){
+   // Both actors share one stage anchor and yaw. Root offsets stay in each
+   // rig's bind space, so the 0.667 / 0.695 cast scales cannot pull the pair apart.
+   if(stage){
+    node.position.x=stage.x;node.position.z=stage.z;node.position.y=origin.y;
+    node.rotation.y=stage.yaw;
+   }else node.position.copyFrom(p[0]);
    node.computeWorldMatrix(true);
    const inv=joints.Root.parent.computeWorldMatrix(true).clone().invert();
    const toLocal=room.computeWorldMatrix(true).multiply(inv);
@@ -323,6 +399,7 @@
    const front=V.Cross(across,up).normalize();
    const body=Q.RotationQuaternionFromAxis(V.Cross(up,front).normalize(),up,front);
    rotate(joints.Root,body);
+   // local[0] is the world pelvis in Root.parent space, so each actor scale is inverted once.
    joints.Root.position.copyFrom(local[0]);
    const undo=B.Matrix.Compose(v(1,1,1),body.conjugate(),v(0,0,0));
    const pt=local.map(a=>V.TransformNormal(a.subtract(local[0]),undo));
@@ -339,14 +416,15 @@
   }
   const phase=Math.random()*6.28,rate=.86+Math.random()*.26;
   let sway=0,breath=0;
-  function tick({dt,move,t,walk,step,low,gaze,sit,partner,bed=false}){
+  function tick({dt,move,t,walk,step,low,gaze,sit,partner,bed=false,seatY}){
    const ease=1-Math.exp(-dt*9),beat=Math.sin(7*t);
    seated+=((sit?1:0)-seated)*(1-Math.exp(-dt*4));
    const quiet=director||partner?0:1-walk;
    const cycle=t*rate+phase;
    sway+=((.065*Math.sin(cycle*.87)+.032*Math.sin(cycle*1.54))*quiet-sway)*ease;
    breath+=(.014*Math.sin(cycle*1.91)*quiet-breath)*ease;
-   const drop=director?low*.22+walk*.035:seated*(1.265-(bed?.81:.595)/scale)+walk*.065;
+   const hip=seatY??(bed?.81:.595);
+   const drop=director?low*.22+walk*.035:seated*(1.265-hip/scale)+walk*.065;
    const shift=v(sway,-drop+breath-quiet*.038,director?-low*.068:-seated*.35/scale);
    joints.Root.position.copyFrom(shift);
    const torso=Q.RotationYawPitchRoll(.085*Math.sin(cycle*.72)*quiet,-.035*quiet,-sway*.69);
@@ -423,7 +501,7 @@
     rotate(joints[side+'Thumb'],Q.RotationYawPitchRoll(0,-.74*thumb,0));
    }
   }
-  return {tick,perform,origin,get seated(){return seated;}};
+  return {tick,perform,origin,restYaw,scale,get seated(){return seated;}};
  }
 
 
@@ -494,6 +572,121 @@
   ['Read',['The alibi','Compare notes without looking suspicious.']],
   ['Slide',['The argument','Two rivals pretend to ignore each other.']]
  ]);
+ // Equal-length pairs that still fail the non-explicit contact review, plus the timing mismatches.
+ const excludedTakes=[
+  {stem:'Arch',reason:'Inverted supported pose with crossed limb paths.'},
+  {stem:'Atten',reason:'Kneeling head and standing pelvis in close contact.'},
+  {stem:'Bridge',reason:'Horizontal torso supported between the other performer\'s knees and hands.'},
+  {stem:'Cowgirl',reason:'Overlapping hip trajectories; fitted hips stay about 10 cm apart.'},
+  {stem:'Drill',reason:'Opposing horizontal bodies with close head and hip paths.'},
+  {stem:'Manpump',reason:'Inverted support with close head and hip paths.'},
+  {stem:'Oyster',reason:'Fitted hip centres stay about 10 cm apart.'},
+  {stem:'Peepshow',reason:'Offset prone poses with unequal cycle lengths (4.47 s and 1.47 s).'},
+  {stem:'Rear',reason:'Aligned low torsos with ambiguous contact and support.'},
+  {stem:'Ride',reason:'Stacked figures with a tenfold speed difference (1.30 s and 13.33 s).'},
+  {stem:'Rodeo',reason:'Overlapping hips, and 21 versus 19 channels with a 13.33 s / 20 s mismatch.'},
+  {stem:'Roughbj',reason:'Kneeling contact with different loop lengths (2.67 s and 3.00 s).'},
+  {stem:'Screw',reason:'Crossed legs and overlapping lower-body motion.'},
+  {stem:'Sky',reason:'Inverted torso and balancing support need a separate contact solve.'},
+  {stem:'Therapy',reason:'Reclining and upright figures with incompatible support heights and cycle lengths (7.47 s and 10.47 s).'},
+  {stem:'Victory',reason:'Raised legs and intersecting upper-body paths.'}
+ ];
+ function pairName(filename){
+  const match=/^([\w -]+)([MF])\.glb$/.exec(String(filename).split('/').pop());
+  if(!match)return null;
+  return {stem:match[1],role:match[2],reviewed:rolesByClip.has(match[1])};
+ }
+ function performanceCast(role){
+  if(role!=='watch'&&role!=='M')throw Error('Unknown casting');
+  return {male:role==='M'?'spectator':'actor',female:'actor',camera:role==='M'?'m-role':'stage'};
+ }
+ function spectatorMark(){
+  const x=-2.62,z=0.62;
+  return {x,z,yaw:Math.atan2(2.75-x,-2.25-z),sit:false,floor:0};
+ }
+ const castScale={m:.667,f:.695};
+ const sharedFit=.81;
+ const furniture=root.VoidVRSuiteEnvironments||(typeof require==='function'?require('./vr-suite-environments.js'):{});
+ const studioFurniture=furniture.studioFurniture||{
+  camera:{x:2.75,y:1.49,z:-2.25},
+  stools:[{name:'studio-cast-1',x:-1.76,z:1.72,seatY:.51,hipY:.595,furniture:'stool'},{name:'studio-cast-2',x:1.76,z:1.72,seatY:.51,hipY:.595,furniture:'stool'}],
+  bed:{x:0,z:3.2,edgeZ:2.29,seatY:.81,hipY:.81,furniture:'bed'},
+  couch:{x:-4.72,z:-.64,seatY:.58,hipY:.66,furniture:'couch'}
+ };
+ function cameraYaw(x,z,camera=studioFurniture.camera){
+  return Math.atan2(camera.x-x,camera.z-z);
+ }
+ // Idle presets stay data-only so later seated or standing variations can be added
+ // without rewriting the studio state machine.
+ const idlePresets={
+  'seated-camera':{
+   id:'seated-camera',sit:true,look:'camera',
+   seats:{
+    1:{...studioFurniture.stools[0],yaw:cameraYaw(studioFurniture.stools[0].x,studioFurniture.stools[0].z)},
+    2:{...studioFurniture.stools[1],yaw:cameraYaw(studioFurniture.stools[1].x,studioFurniture.stools[1].z)}
+   }
+  }
+ };
+ let idlePreset='seated-camera';
+ function currentIdle(){return idlePresets[idlePreset]||idlePresets['seated-camera'];}
+ function idleSeat(index){return currentIdle().seats[index];}
+ function setIdlePreset(id){
+  if(!idlePresets[id])throw Error('Unknown idle preset');
+  idlePreset=id;return currentIdle();
+ }
+ function scaleNormalizedRoot(pelvis,anchor,scale,yaw=0,floorY=0){
+  const dx=pelvis.x-anchor.x,dy=pelvis.y-(anchor.floor??floorY),dz=pelvis.z-anchor.z;
+  const c=Math.cos(-yaw),s=Math.sin(-yaw),inv=1/(scale||1);
+  return {x:(dx*c-dz*s)*inv,y:dy*inv,z:(dx*s+dz*c)*inv};
+ }
+ function pairFacing(B,frame){
+  const up=frame[2].subtract(frame[0]).add(frame[20].subtract(frame[18]));
+  const across=frame[4].subtract(frame[11]).add(frame[22].subtract(frame[29]));
+  const front=B.Vector3.Cross(across,up);
+  if(front.lengthSquared()<1e-10)front.copyFrom(B.Vector3.Forward());
+  else front.normalize();
+  return front;
+ }
+ function alignPairedSamples(B,samples,opt={}){
+  if(!samples?.length)throw Error('Empty take');
+  let arm=opt.arm;
+  if(!(arm>0)){
+   arm=0;
+   for(const frame of samples)arm+=(B.Vector3.Distance(frame[4],frame[5])+B.Vector3.Distance(frame[22],frame[23]))/2;
+   arm/=samples.length;
+  }
+  const unit=opt.unit??(.31/arm);
+  if(!Number.isFinite(unit)||!(unit>0))throw Error('Invalid arm span');
+  for(const frame of samples)for(const v of frame)v.scaleInPlace(unit);
+  let minFoot=Infinity,minAll=Infinity,maxHead=-Infinity;
+  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+  for(const frame of samples){
+   for(const v of frame){
+    minAll=Math.min(minAll,v.y);
+    v.asArray().forEach((n,j)=>{lo[j]=Math.min(lo[j],n);hi[j]=Math.max(hi[j],n);});
+   }
+   minFoot=Math.min(minFoot,frame[9].y,frame[16].y,frame[27].y,frame[34].y);
+   maxHead=Math.max(maxHead,frame[3].y,frame[21].y);
+  }
+  const standing=opt.standing??(opt.title==='Bodyguard'||maxHead-minFoot>1.35&&minFoot<minAll+.12);
+  const fit=opt.fit??sharedFit;
+  const floor=standing?0:.81;
+  // Lowest joint of either performer, including inverted or kneeling imports.
+  const support=minAll;
+  const cx=(lo[0]+hi[0])/2,cz=(lo[2]+hi[2])/2;
+  const anchorZ=opt.anchorZ??(standing?1.24:3.10);
+  // One transform for the pair: shared scale, origin, floor and facing.
+  // Source clips already share a centimetre origin, so M/F stay locked together.
+  for(const frame of samples)for(const v of frame){
+   v.set((v.x-cx)*fit,floor+(v.y-support)*fit,anchorZ+(v.z-cz)*fit);
+  }
+  for(const frame of samples)for(const v of frame){
+   if(!Number.isFinite(v.length())||Math.abs(v.x)>2.6||v.z<-.2||v.z>5.2||v.y>3.4||v.y<-.02)
+    throw Error((opt.title||'Take')+' exceeds the stage area');
+  }
+  const face=pairFacing(B,samples[0]);
+  return {stage:{x:0,z:anchorZ,yaw:0,floor},standing,fit,unit,floor,facing:face};
+ }
  async function pairedTakes(B,file,reviewedOnly=false){
   if(file.size>16e6)throw Error('Archive exceeds 16 MB');
   const bytes=new Uint8Array(await file.arrayBuffer()),zip=new DataView(bytes.buffer);
@@ -506,10 +699,10 @@
   for(let i=0,pos=u32(end+16);i<u16(end+10);i++){
    if(u32(pos)!==0x02014b50)throw Error('Incomplete ZIP');
    const name=decode(bytes.subarray(pos+46,pos+46+u16(pos+28))).split('/').pop();
-   const match=/^([\w -]+)([MF])\.glb$/.exec(name);
+   const parsed=pairName(name);
    const local=u32(pos+42),method=u16(pos+10),size=u32(pos+24),packed=u32(pos+20);
    pos+=46+u16(pos+28)+u16(pos+30)+u16(pos+32);
-   if(!match||reviewedOnly&&!rolesByClip.has(match[1]))continue;
+   if(!parsed||reviewedOnly&&!parsed.reviewed)continue;
    if((total+=size)>32e6||![0,8].includes(method)||u32(local)!==0x04034b50)throw Error('Unsupported ZIP entry');
    const offset=local+30+u16(local+26)+u16(local+28),src=bytes.subarray(offset,offset+packed);
    let data=src;
@@ -525,7 +718,7 @@
     }
     if(n!==size)throw Error('Short ZIP entry');
    }
-   const [,title,slot]=match,pair=pairs.get(title)||{title};
+   const {stem:title,role:slot}=parsed,pair=pairs.get(title)||{title};
    if(pair[slot])throw Error('Duplicate '+name);
    pair[slot]=motionTrack(B,data.slice().buffer);
    pairs.set(title,pair);
@@ -537,34 +730,15 @@
    const duration=Math.max(M.duration,F.duration),count=Math.ceil(duration*30);
    if(!Number.isFinite(count)||count<1||(frames+=count)>18000)throw Error('Invalid take length');
    const samples=[];
-   let length=0;
-   const lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
+   let arm=0;
    for(let i=0;i<=count;i++){
     const p=[...M.at(i/count),...F.at(i/count)];
-    length+=B.Vector3.Distance(p[4],p[5]);
-    for(const v of p)v.asArray().forEach((n,j)=>{lo[j]=Math.min(lo[j],n);hi[j]=Math.max(hi[j],n);});
+    arm+=(B.Vector3.Distance(p[4],p[5])+B.Vector3.Distance(p[22],p[23]))/2;
     samples.push(p);
    }
-   // One transform for both skeletons preserves their shared contact points.
-   const turn=hi[2]-lo[2]>hi[0]-lo[0],scale=.31*(count+1)/length;
-   if(!Number.isFinite(scale)||!(scale>0))throw Error('Invalid arm span');
-   for(const p of samples)for(const v of p){
-    const x=(v.x-(lo[0]+hi[0])/2)*scale,z=(v.z-(lo[2]+hi[2])/2)*scale;
-    v.set(turn?z:x,.87+(v.y-lo[1])*scale,3.26+(turn?-x:z));
-    if(!Number.isFinite(v.length())||Math.abs(v.x)>1.49||Math.abs(v.z-3.26)>1.24||v.y>3.25)throw Error(title+' exceeds the bed area');
-   }
+   const aligned=alignPairedSamples(B,samples,{title,reviewed:reviewedOnly,arm:arm/(count+1)});
    const [label,pitch]=rolesByClip.get(title)||[];
-   if(reviewedOnly){
-    // The capture skeleton is taller than the cast. Register the pair as one
-    // unit using a fixed pelvis height so limb motion cannot lift the set.
-    const standing=title==='Bodyguard',fit=.81;
-    const support=Math.min(...samples.map(p=>Math.min(p[0].y,p[18].y)));
-    const height=standing?.79:.93;
-    for(const frame of samples)for(const v of frame){
-     v.set(v.x*fit,height+(v.y-support)*fit,(standing?1.24:3.10)-(v.z-3.26)*fit);
-    }
-   }
-   library.push({title,label,pitch,duration,samples,installedCast:reviewedOnly&&!!label});
+   library.push({title,label,pitch,duration,samples,installedCast:reviewedOnly&&!!label,stage:aligned.stage,standing:aligned.standing,fit:aligned.fit});
   }
   return library.sort((a,b)=>a.title.localeCompare(b.title));
  }
@@ -846,10 +1020,20 @@
   const blendPos=(a,b,f)=>a.map((v,i)=>V.Lerp(v,b[i],f));
   function showCast(paused){
    stage?.setEnabled(!paused&&!native);
-   hidden.forEach(({n,on,position,wall,x,z},i)=>{
-    n.setEnabled(on&&(paused||native&&(i!==0||role!=='M')));
-    n.position.copyFrom(position);
-    if(wall){wall.position[0]=paused?x:0;wall.position[2]=paused?z:3.26;}
+   hidden.forEach(({n,on,position,rotation,wall,x,z},i)=>{
+    const aside=native&&role==='M'&&i===0;
+    n.setEnabled(on&&(paused||native));
+    if(aside&&!paused){
+     const mark=spectatorMark();
+     n.position.x=mark.x;n.position.z=mark.z;n.position.y=position.y;n.rotation.y=mark.yaw;
+     if(wall){wall.position[0]=mark.x;wall.position[2]=mark.z;}
+    }else if(!paused&&native&&active?.stage){
+     n.position.x=active.stage.x;n.position.z=active.stage.z;n.position.y=position.y;n.rotation.y=active.stage.yaw;
+     if(wall){wall.position[0]=active.stage.x;wall.position[2]=active.stage.z;}
+    }else{
+     n.position.copyFrom(position);n.rotation.y=rotation;
+     if(wall){wall.position[0]=paused?x:position.x;wall.position[2]=paused?z:position.z;}
+    }
    });
   }
   function stop(){
@@ -872,7 +1056,7 @@
     walker.pitch=Math.atan2(walker.y-1.45,Math.hypot(walker.x,3.26-walker.z));
     hidden=nodes.slice(1).filter(Boolean).map(n=>{
      const wall=walkingLocation.solids.find(w=>w.id===n.name);
-     return {n,on:n.isEnabled(),position:n.position.clone(),wall,x:wall?.position[0],z:wall?.position[2]};
+     return {n,on:n.isEnabled(),position:n.position.clone(),rotation:n.rotation.y,wall,x:wall?.position[0],z:wall?.position[2]};
     });
    }
    const switchView=role!==slot||!active;
@@ -914,16 +1098,41 @@
     }
     if(blend===1)previous=null;
    }
-   const drive=i=>native?bodies[i+1].perform(pose.slice(i*18,i*18+18),k.parent):
-    actors[i](pose.slice(i*18,i*18+18),!i&&role==='M');
+   const aside=performanceCast(role).male==='spectator'&&native;
+   const viewFrom=p=>{
+    const forward=V.Cross(p[3].subtract(p[2]),p[4].subtract(p[11]));
+    if(forward.lengthSquared()<1e-8)forward.copyFrom(V.Forward());
+    else forward.normalize();
+    return {eye:p[3].add(forward.scale(.107)),forward};
+   };
+   const drive=i=>{
+    const slice=pose.slice(i*18,i*18+18);
+    if(aside&&i===0)return viewFrom(slice);
+    return native?bodies[i+1].perform(slice,k.parent,active.stage):actors[i](slice,!i&&role==='M');
+   };
    const {eye,forward}=drive(0);
    drive(1);
+   if(aside){
+    const mark=spectatorMark(),male=nodes[1];
+    if(male){
+     male.position.x=mark.x;male.position.z=mark.z;male.rotation.y=mark.yaw;
+     const wall=walkingLocation.solids.find(w=>w.id===male.name);
+     if(wall){wall.position[0]=mark.x;wall.position[2]=mark.z;}
+    }
+   }else if(native&&active.stage){
+    for(const n of nodes.slice(1)){
+     if(!n)continue;
+     n.position.x=active.stage.x;n.position.z=active.stage.z;n.rotation.y=active.stage.yaw;
+     const wall=walkingLocation.solids.find(w=>w.id===n.name);
+     if(wall){wall.position[0]=active.stage.x;wall.position[2]=active.stage.z;}
+    }
+   }
    if(role==='M'){
     walker.x=eye.x;walker.y=eye.y;walker.z=eye.z;
     if(reset){walker.yaw=Math.atan2(forward.x,forward.z);walker.pitch=-Math.asin(Math.min(.9,Math.max(-.9,forward.y)));}
    }
   }
-  return {start,stop,tick,suspend(on){if(active){suspended=on;showCast(on);if(!on)tick(0);}},get meshes(){return stage?.getChildMeshes()||[];},get suspended(){return suspended;},get list(){return localTakes;},get current(){return active;},get role(){return role;},
+  return {start,stop,tick,suspend(on){if(active){suspended=on;showCast(on);if(!on)tick(0);}},get meshes(){return stage?.getChildMeshes()||[];},get suspended(){return suspended;},get list(){return localTakes;},get current(){return active;},get role(){return role;},get spectating(){return !!(active&&role==='M'&&native&&!suspended);},
    install:installed?()=>installTakes(B):null,
    async load(file){localTakes=await pairedTakes(B,file);}
   };
@@ -959,21 +1168,21 @@
    if(!on){const i=k.scene.customRenderTargets.indexOf(feed);if(i>=0)k.scene.customRenderTargets.splice(i,1);}
   }
   let pair=0,pairTime=0,seat=0,crouch=0,gait=0;
-  // One performer sits on the mattress edge while the other drifts over.
-  // Each visit rolls the lead, start delay, pace and incidental reactions separately.
-  const seatedActor=Math.random()<.5?1:2,delay=.4+Math.random()*2.3;
-  const waitingMark=.2+Math.random()*.63,bedMark=.54+Math.random()*.38;
+  // Both performers settle onto the current idle preset. Extra presets can be
+  // registered later without changing this visit loop.
+  const delay=.4+Math.random()*2.3;
   const cast=nodes.map((n,i)=>({offset:Math.random()*7,until:1+Math.random()*3,
    pose:'idle',speed:.65+.3*Math.random(),travel:0,walk:0,heading:base[i],distance:0}));
   let opening=true,arrival=true,invited=false;
   const contact=()=>Math.hypot(walker.x-nodes[0].position.x,walker.z-nodes[0].position.z);
   function warmup(i,dt){
-   const actor=cast[i],n=nodes[i],home=bodies[i].origin,side=Math.sign(home.x);
-   const rest=i===seatedActor;
-   if(!opening&&actor.travel===0)return false;
-   const target=(opening&&(rest||elapsed>delay))||(rest&&bodies[i].seated>.1)?1:0;
-   const next=rest&&opening&&actor.travel===0?1:actor.travel+Math.sign(target-actor.travel)*Math.min(Math.abs(target-actor.travel),dt*actor.speed);
-   const x=home.x+next*(side*(rest?bedMark:waitingMark)-home.x),z=home.z+next*(rest?.63:-.18);
+   const actor=cast[i],n=nodes[i],home=bodies[i].origin,seat=idleSeat(i);
+   if(!seat)return false;
+   if(!opening&&actor.travel===0&&Math.hypot(n.position.x-seat.x,n.position.z-seat.z)<.02)return false;
+   const ready=!opening||elapsed>delay||actor.travel>0;
+   const target=ready||bodies[i].seated>.1?1:0;
+   const next=actor.travel+Math.sign(target-actor.travel)*Math.min(Math.abs(target-actor.travel),dt*actor.speed);
+   const x=home.x+next*(seat.x-home.x),z=home.z+next*(seat.z-home.z);
    const d=Math.hypot(x-n.position.x,z-n.position.z);
    const moving=d>.00001&&Math.hypot(x-walker.x,z-walker.z)>.76;
    if(moving){
@@ -982,14 +1191,18 @@
     n.position.x=x;n.position.z=z;
     const wall=walkingLocation.solids.find(o=>o.id===n.name);
     if(wall){wall.position[0]=x;wall.position[2]=z;}
+   }else if(target===1&&Math.hypot(seat.x-walker.x,seat.z-walker.z)>.76){
+    actor.travel=1;n.position.x=seat.x;n.position.z=seat.z;
+    const wall=walkingLocation.solids.find(o=>o.id===n.name);
+    if(wall){wall.position[0]=seat.x;wall.position[2]=seat.z;}
    }
-   actor.walk+=((moving&&(!rest||!opening)?1:0)-actor.walk)*(1-Math.exp(-dt*10));
+   actor.walk+=((moving?1:0)-actor.walk)*(1-Math.exp(-dt*10));
    return true;
   }
   function blocking(dt){
    const actors=bodies.slice(1);
    if(!actors.every(Boolean))return 0;
-   if(opening||cast[1].travel||cast[2].travel){for(const i of [1,2])warmup(i,dt);return 0;}
+   if((opening||cast[1].travel||cast[2].travel)&&pairTime<=0&&pair<=0){for(const i of [1,2])warmup(i,dt);return 0;}
    const free=Math.abs(walker.z-1.37)>.9||Math.abs(walker.x)>2.52;
    const goal=pairTime>0&&free?1:0;
    const previous=pair;
@@ -1002,10 +1215,12 @@
     if(Math.hypot(x-walker.x,home.z-walker.z)<.76){pair=previous;break;}
    }
    for(let i=1;i<=2;i++){
-    const n=nodes[i],home=bodies[i].origin;
-    n.position.x=home.x*(1-pair)+Math.sign(home.x)*.405*pair;
+    const n=nodes[i],home=bodies[i].origin,seat=idleSeat(i);
+    const rest=pair<=0&&currentIdle().sit&&seat?seat:null;
+    n.position.x=rest?rest.x:home.x*(1-pair)+Math.sign(home.x)*.405*pair;
+    if(rest)n.position.z=rest.z;
     const obstacle=walkingLocation.solids.find(o=>o.id===n.name);
-    if(obstacle)obstacle.position[0]=n.position.x;
+    if(obstacle){obstacle.position[0]=n.position.x;if(rest)obstacle.position[2]=n.position.z;}
    }
    return Math.sign(pair-previous);
   }
@@ -1047,7 +1262,7 @@
    line(l,action){
     patrol=(game.state.phase==='idle'&&l.w!==0)||action==='angle'||action==='wide';
     if(action==='celebrate'&&bodies.slice(1).every(Boolean))pairTime=2.75;
-    seat=game.state.phase==='idle'&&l.w!==0?seatedActor:0;
+    seat=game.state.phase==='idle'&&currentIdle().sit?1:0;
     who=l.w;age=0;move=action||(['nod','shrug','point','laugh'][Math.floor(Math.random()*4)]);
     if(['places','wide','reset','wrap','recover'].includes(move))yaw=home;
     if(move==='action')roll(true);
@@ -1095,26 +1310,34 @@
     lens.rotation.x+=((low?-.16:fov<.4?0:.1)-lens.rotation.x)*ease;
     lens.fov+=(fov-lens.fov)*ease;
    }
+   if(game.state.phase==='filming'&&!game.state.held&&!game.state.paused)patrol=true;
    const heading=block(dt),crossing=duo.current?0:blocking(dt);
    gait+=((crossing ? .85 : 0)-gait)*ease;
    crouch+=((low&&recording?1:0)-crouch)*ease;
    nodes.forEach((n,i)=>{
-    if(!n||i&&duo.current&&!duo.suspended)return;
+    if(!n||i&&duo.current&&!duo.suspended&&!(duo.spectating&&i===1))return;
     let target=base[i];
     if(focus&&Math.hypot(walker.x-n.position.x,walker.z-n.position.z)>.6)target=Math.atan2(walker.x-n.position.x,walker.z-n.position.z);
     else if(i&&who>=0&&who<3&&nodes[who]&&who!==i)target=Math.atan2(nodes[who].position.x-n.position.x,nodes[who].position.z-n.position.z);
     if(!i&&arrival&&heading===undefined)target=Math.atan2(walker.x-n.position.x,walker.z-n.position.z);
-    const gaze=target,actor=cast[i],bed=i===seatedActor&&actor.travel>.98;
+    const actor=cast[i],idle=idleSeat(i),bed=false;
+    const seatedIdle=!!i&&currentIdle().sit&&!duo.current&&!pair&&actor.travel>.98;
+    const gaze=seatedIdle?cameraYaw(n.position.x,n.position.z):duo.spectating&&i===1?spectatorMark().yaw:target;
     if(i&&elapsed>actor.until){
      const choices=['idle','rest','listen','nod','idle'].filter(p=>p==='idle'||p!==cast[3-i].pose);
      actor.pose=choices[Math.floor(Math.random()*choices.length)];
      actor.until=elapsed+2+Math.random()*4;
     }
     if(bodies[i]&&i){
-     target=bed||seat===i||bodies[i].seated>.06?Math.PI:base[i];
+     target=seatedIdle||seat&&!duo.current||bodies[i].seated>.06?(idle?.yaw??cameraYaw(n.position.x,n.position.z)):base[i];
      if(actor.walk>.1)target=actor.heading;
-     else if(opening&&!bed&&actor.travel>.95)target=base[i]+Math.sign(n.position.x)*.53;
      if(pair>0)target=(i===1?1:-1)*Math.PI/2;
+    }
+    if(duo.spectating&&i===1){
+     const mark=spectatorMark();
+     target=mark.yaw;n.position.x=mark.x;n.position.z=mark.z;n.position.y=bodies[i].origin.y;
+     const wall=walkingLocation.solids.find(o=>o.id===n.name);
+     if(wall){wall.position[0]=mark.x;wall.position[2]=mark.z;}
     }
     if(!i&&heading!==undefined)target=heading;
     if(!i&&recording&&heading===undefined)target=base[i];
@@ -1135,9 +1358,10 @@
      }
      if(i&&pose==='drama')pose='point';
      if(i&&pose==='romance')pose='wave';
+     if(duo.spectating&&i===1)pose='idle';
      const look=gaze-n.rotation.y;
      bodies[i].tick({dt,move:pose,t:elapsed+actor.offset,walk:i?Math.max(gait,actor.walk):pace,step:i?pair*13+actor.distance*Math.PI/.32:step,low:i?0:crouch,
-      gaze:Math.atan2(Math.sin(look),Math.cos(look)),bed,sit:bed&&opening||seat===i&&!pair&&!opening&&actor.travel===0,partner:!!i&&pair>.91});
+      gaze:Math.atan2(Math.sin(look),Math.cos(look)),bed:false,seatY:idle?.hipY,sit:duo.spectating&&i===1?false:!!i&&currentIdle().sit&&!duo.current&&!pair&&actor.travel>.98,partner:!!i&&pair>.91&&!(duo.spectating&&i===1)});
     }
     for(const t of tracks[i]){
      let weight=0;
@@ -1173,6 +1397,6 @@
   };
   return game;
  }
- const api={pairedTakes,create,mount,editor,productions};
+ const api={pairedTakes,create,mount,editor,productions,pairName,performanceCast,spectatorMark,castingLabels,reviewedStems:[...rolesByClip.keys()],excludedTakes,alignPairedSamples,scaleNormalizedRoot,castScale,idlePresets,currentIdle,setIdlePreset,idleSeat,cameraYaw,studioFurniture};
  if(typeof module==='object')module.exports=api;else root.VoidMovieStudio=api;
 })(globalThis);

@@ -8,7 +8,7 @@ test('directed dialogue uses only new takes with the original voice assignments'
  assert.equal(new Set(a.map(l=>l.text)).size,a.length);
  const reactions=keys=>keys.flatMap(k=>bank.events[k].flat());
  for(const keys of [['offer','join','watch','change'],['film','direct','angle','success','failed']])assert.ok(reactions(keys).length>=40);
- assert.equal(Object.values(bank.events).flat().filter(r=>r.length===3).length,90);
+ assert.equal(Object.values(bank.events).flat().filter(r=>r.length===3).length,97);
  assert.equal(['mistake','character','failed','break','recover'].flatMap(k=>bank.events[k]).filter(r=>r.length===3).length,30);
  for(const w of [0,1,2])assert.ok(a.filter(l=>l.w===w).length>=(w?80:100));
  for(const [i,x] of a.entries()){
@@ -36,7 +36,7 @@ for(const n of [.1,.9])test('directed take '+n+' supports recasting, interruptio
  g.open();select('Directed takes');select('First');select('Watch both actors');
  until(()=>g.state.phase==='filming');g.open();select('Take a break');select('Resume take');
  select('Request another take');assert.equal(g.state.slot,null);
- select('Take the M role');until(()=>g.state.phase==='filming');
+ select('Participate in the M role');until(()=>g.state.phase==='filming');assert.equal(g.state.spectator,true);
  g.open();select('Change angle');select('Choose another scene');select('Second');select('Watch both actors');
  select('Normal studio activities');assert.equal(g.state.phase,'idle');assert.equal(duo.current,null);
  assert.deepEqual(history,['watch','M','watch']);assert.equal(other.g.state.phase,'idle');assert.equal(other.history.length,0);
@@ -59,7 +59,7 @@ test('installed takes preserve the captured separation across both rigs and ever
    const source=raw.samples[i];
    for(const [a,b] of [[0,18],[3,21],[6,31],[13,24],[9,27]]){
     const gap=B.Vector3.Distance(frame[a],frame[b]);
-    assert.ok(Math.abs(gap-.81*B.Vector3.Distance(source[a],source[b]))<1e-5,take.title);
+    assert.ok(Math.abs(gap-B.Vector3.Distance(source[a],source[b]))<1e-5,take.title);
    }
   }
  }
