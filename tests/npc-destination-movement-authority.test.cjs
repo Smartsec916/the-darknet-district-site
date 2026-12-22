@@ -143,3 +143,35 @@ test('physical destination step rechecks permission after collision, position an
   assert.equal(f.pump.retainedOwner(),f.successor);assert.equal(f.policyCalls(),reads);
   assert.ok(!f.events.includes('close'));m.pair.dispose();
  });
+
+ // Temporary door/collision waits must not be treated as loss of mount
+ // ownership. Exercise actual physical stepExit and real mount generation.
+ function physicalWaitFixture(){
+  const l=completedMountFixture(),m=l.mount(),g=m.authorize();
+  assert.ok(g);
+  const p={x:0,z:0},rec={node:{position:p}};
+  let open=false,obstructed=false;
+  const start=source.indexOf('    function stepExit('),end=source.indexOf('    // The trusted scheduler must arm',start);
+  assert.ok(start>=0&&end>start);
+  const factory=new Function('rec','checkedPosition','exitOpen','blocked','observe','near',
+   "let authorized=true,stepping=false,invalidMotion=false,goal={x:1,z:0},axis='x',end='hi',scope={to:'q'},solids=[],movement={arrived:false};const close=()=>{};"+source.slice(start,end)+";return stepExit;");
+  const observe=()=>({...p});
+  const step=factory(rec,observe,()=>open,()=>obstructed,observe,(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<1e-9);
+  return {l,m,g,p,step:()=>step(.08,2,()=>m.read()===g.generation),open:()=>{open=true;},block:()=>{obstructed=true;},clear:()=>{obstructed=false;}};
+ }
+ test('temporary door and collision waits preserve the same live completed-mount grant',()=>{
+  const f=physicalWaitFixture();
+  assert.equal(f.step(),null);assert.equal(f.p.x,0);assert.equal(f.m.read(),f.g.generation);
+  f.open();f.block();assert.equal(f.step(),null);assert.equal(f.p.x,0);
+  assert.equal(f.m.read(),f.g.generation);
+  f.clear();assert.ok(f.step());assert.equal(f.p.x,.12);
+  assert.equal(f.m.read(),f.g.generation);f.m.pair.dispose();
+ });
+ test('permanent mount revocation during a temporary wait cannot be revived by clearing the obstacle',()=>{
+  const f=physicalWaitFixture();
+  assert.equal(f.step(),null);assert.equal(f.p.x,0);
+  f.l.deny();assert.equal(f.m.read(),null);
+  f.l.allow();f.open();f.clear();
+  assert.equal(f.step(),null);assert.equal(f.p.x,0);assert.equal(f.m.read(),null);
+  f.m.pair.dispose();
+ });
