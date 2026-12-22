@@ -1559,7 +1559,7 @@
   // One renderer-owned ledger spans gameplay street replacements. Preview,
   // guest, interior and unpartitioned builds keep their original behavior.
   let streetOwnership=null,lastStreetSweep=0;
-  const districtAdmissionRevokers=new WeakMap();
+  const districtAdmissionRevokers=new WeakMap(),districtMountPreparations=new WeakMap();
   // Revoke only the exact outgoing mount; no scheduler disposal or settlement here.
   function revokeStreetAdmission(handle=districtHandle){
     districtAdmissionRevokers.get(handle)?.();
@@ -1605,7 +1605,12 @@
       // Keep the original disposal and mandatory settlement order unchanged.
       if(pair&&typeof handle?.dispose==='function'){
         const owner=streetOwnership,mounted=pair,dispose=handle.dispose;
-        const revoke=()=>owner.revokeMountedPair(mounted);
+        const preparation={def,id:def.id,quarter:def.quarter,parent:options.parent,pair,mount:pair.made,scopeCurrent,revoked:false,issued:false,receipt:null,task:null,committed:false};
+        const revoke=()=>{
+          preparation.revoked=true;preparation.receipt=null;preparation.committed=false;
+          return owner.revokeMountedPair(mounted);
+        };
+        districtMountPreparations.set(handle,preparation);
         districtAdmissionRevokers.set(handle,revoke);
         handle.dispose=function(){revoke();return dispose.apply(this,arguments);};
       }
@@ -1621,6 +1626,41 @@
       try{pair?.dispose?.();}catch{}
       throw error;
     }
+  }
+  // Bind successful preparation to the exact authenticated renderer mount.
+  // This receipt records readiness/commit identity only; it grants no travel
+  // generation and does not certify collision, physical ground or traffic.
+  function streetPreparationScope(record,handle,def){
+    return !!record&&!record.revoked&&districtHandle===handle&&room===def&&record.def===def&&
+      def.area==='street'&&typeof record.id==='string'&&!!record.id&&def.id===record.id&&
+      !!record.quarter&&def.quarter===record.quarter&&record.scopeCurrent()&&
+      !!record.parent&&roomRoot===record.parent&&record.pair.made===record.mount&&!!record.mount&&
+      record.task?.signal?.aborted===false;
+  }
+  function streetPreparationLive(record,handle,def){
+    try{
+      return streetPreparationScope(record,handle,def)&&record.parent.isDisposed()===false&&
+        record.parent.getScene()===scene&&scene.isDisposed===false&&scene.getEngine()===engine&&
+        record.mount.isGateSourceDisposed()===false&&streetPreparationScope(record,handle,def);
+    }catch{return false;}
+  }
+  function captureStreetPreparation(handle,def,task){
+    const record=districtMountPreparations.get(handle);
+    if(!record||record.issued||record.revoked)return null;
+    record.issued=true;record.task=task;
+    if(!streetPreparationLive(record,handle,def))return null;
+    const receipt=Object.freeze({});
+    record.receipt=receipt;
+    return receipt;
+  }
+  function commitStreetPreparation(def,receipt){
+    const handle=districtHandle,record=districtMountPreparations.get(handle);
+    if(!record||!receipt||record.receipt!==receipt)return false;
+    // Consume before any callback; a reentrant or stale attempt cannot replay it.
+    record.receipt=null;
+    if(!streetPreparationLive(record,handle,def))return false;
+    record.committed=true;
+    return true;
   }
   async function prepareRoom(def, task) {
     if(!task)return VoidPreparation.run(t=>prepareRoom(def,t));
@@ -1664,6 +1704,7 @@
       const request=podEntry?id=>{if(deferred[id])VoidAssets.requestModel(id,deferred[id],scene);}:null;
       await task.wait('assets',()=>VoidAssets.prepare(scene,definitions,task),'district models');
       districtHandle=buildDistrictWithStreetOwnership(def,{scene,parent:roomRoot,quality,characterModel,shipModel,request,kiosks:def.kiosks,state:typeof state!=='undefined'?state:{},area:def.area||'all',quarter:def.quarter||null,instance:(id,parent,only)=>VoidAssets.instance(id,parent,only)});landBoarding(def);
+      const preparedDistrict=districtHandle;
       await districtHandle.prepare?.();   // NULL and the street's light slots, behind the loading screen (neochinatown.js prepare; bounded, never throws)
       if(task.checkpointExit&&def.area==='street'&&def.quarter==='oldtown'){
         // The player arrives between the closed doors. Distant scenery and NPC textures
@@ -1676,7 +1717,8 @@
       }else if(task.gateSpawn)await waitForGate(task,arrivalMeshes(task.gateSpawn),false);
       else if(task.streetArrival)await waitForStreet(task,task.streetArrival);
       else await task.wait('scene',()=>scene.whenReadyAsync(),'neochinatown');
-      diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
+      diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;
+      return captureStreetPreparation(preparedDistrict,def,task);
     }
     if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();
       const quayModels=root.VoidLowQuay?.models(def.planet,quality)||{};
@@ -1972,6 +2014,7 @@
     wardPistol,
     prepareSpace,
     prepareRoom,
+    commitStreetPreparation,
     revokeStreetAdmission:()=>revokeStreetAdmission(),
     renderFlight,
     renderRoom,

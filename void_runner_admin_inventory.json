@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "76017a8779b37424",
+  "revision": "eab5872cf10cbdf4",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -104232,19 +104232,19 @@
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 281,
+      "line": 285,
       "text": "speech = null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 324,
+      "line": 328,
       "text": "screen.querySelector('.speech-controls,.cinematic-space')?.insertAdjacentHTML('beforeend', button('RETURN TO EXPLORATION', 'walk-resume', true));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 376,
+      "line": 380,
       "text": "if(walkKey&&policy.name==='conversation'&&policy.camera&&globalThis.VoidTeaDuo?.standPlayer?.()){",
       "kind": "source-reference"
     },
@@ -116240,8 +116240,8 @@
     "void-runner/asset-pipeline.js": "8dc25c2bfd7f201e81c9491381a951a831278c5197fbe32f101676fa3da1f837",
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
-    "void-runner/babylon-integration.js": "8019d8acfbd11acd572ccc886de5677382633e192e82e9d50b2717779b4eafe4",
-    "void-runner/babylon-renderer.js": "8688618528015c832b266dbe936f2b613559105c2e4400d4d9d4e68f6a49115a",
+    "void-runner/babylon-integration.js": "325ab0f9c8481fe945ecb08b37aaa33e249e92cd255ec00b15602baef5d5541f",
+    "void-runner/babylon-renderer.js": "cf3b969174785932e33e8144da92441d6d681b9d6adb12d6ed9dafa31dca0fbe",
     "void-runner/balance-data.js": "5ed58ffd5b55659268fbff3235df196a2483a899014764b64a9752270b8363b2",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "9e9ce55b2e058aa8700cfacb7ad9b6063a3db19c098b5bd05e06a56e8d69e58f",

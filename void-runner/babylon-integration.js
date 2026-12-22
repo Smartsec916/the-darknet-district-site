@@ -216,6 +216,7 @@ async function enterWalking(id, options = {}) {
   if(id==='darknet-district'&&globalThis.VoidNeoChinatown?.withKiosks){def=VoidNeoChinatown.withKiosks(def);VoidExplorationData.locations[id]=def;}
   VoidGraphics.busy = true;
   const token = ++preparationGeneration;
+  let streetPreparationReceipt=null;
   if (options.silent) { mode = 'preparing'; clearInput(); flightUI(false); } else preparationPanel('Preparing <em>' + escapeText(def.name) + '.</em>', false);
   const progress=options.silent?null:setInterval(()=>{
     const task=VoidPreparation.current,el=$('preparation-time');
@@ -238,7 +239,7 @@ async function enterWalking(id, options = {}) {
       VoidBabylon.revokeStreetAdmission?.();
       const cancel=()=>task.cancel();
       signal?.addEventListener('abort',cancel,{once:true});
-      try{await VoidBabylon.prepareRoom(def,task);task.check();}
+      try{streetPreparationReceipt=await VoidBabylon.prepareRoom(def,task);task.check();}
       finally{signal?.removeEventListener('abort',cancel);}
     });
     if (token !== preparationGeneration) return;
@@ -258,6 +259,9 @@ async function enterWalking(id, options = {}) {
     for (const solid of def.solids) if (solid.shipHull) solid.open = !VoidShips.hasShip(state);
     // the safety net on arrival (20 Nov 2026, "stuck in a housing room"): in the apartments, the module locations and the tunnels, an arrival point on furniture or in a wall moves to the nearest spot the player can stand on (never the Sleeping Pod's wake-up view, which is inside the pod row on purpose)
     try { const f = (def.apartment || def.underground) && !state.story?.flags?.podWakePending ? VoidExplorer.free(walker.x, walker.z, def) : {moved: false}; if (f.moved) { console.warn('[walk] arrival point inside a solid, moved ' + f.distance.toFixed(1) + ' m', id, options.spawn || def.spawn); walker.x = f.x; walker.z = f.z; } } catch {}
+    // Record only the exact completed mount at the actual walking commit.
+    // Missing or rejected NPC evidence must not block ordinary player walking.
+    if(streetPreparationReceipt)VoidBabylon.commitStreetPreparation?.(def,streetPreparationReceipt);
     resumeWalking();
     VoidAudio.event('door');
     options.onEntered?.();

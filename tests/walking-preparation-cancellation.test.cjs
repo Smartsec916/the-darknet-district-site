@@ -11,13 +11,13 @@ const enter=source.slice(start,end);
 function fixture(){
  const def={id:'neochinatown',district:true,area:'street',quarter:'oldtown',spawn:[1,1.7,2],solids:[]};
  const original={id:'old-room'},state={story:{flags:{}}};
- const events=[],revocations=[];
+ const events=[],revocations=[],receipts=[];
  const controller=new AbortController();
- const env={def,original,state,events,revocations,controller,afterPrepare:null,prepareRoom:null,runPreparation:null};
+ const env={def,original,state,events,revocations,receipts,controller,afterPrepare:null,prepareRoom:null,runPreparation:null};
  return Object.assign(env,new Function('env', `
  const {def,original,state,events}=env;
  const VoidExplorationData={locations:{street:def},solAvailable:()=>true};
- const VoidGraphics={busy:false},VoidBabylon={prepareRoom:async(def,task)=>{events.push('prepare');await env.prepareRoom?.(def,task);},revokeStreetAdmission:()=>env.revocations.push([...events])};
+ const VoidGraphics={busy:false},VoidBabylon={prepareRoom:async(def,task)=>{events.push('prepare');return await env.prepareRoom?.(def,task);},revokeStreetAdmission:()=>env.revocations.push([...events]),commitStreetPreparation:(def,receipt)=>env.receipts.push({def,receipt,location:walkingLocation,walker,events:[...events]})};
  const VoidAudio={event:()=>events.push('door')},VoidShips={hasShip:()=>false};
  let walker=null,walkingLocation=original,mode='walking',preparationGeneration=0,walkRetry=null;
  const clearInput=()=>{},flightUI=()=>{},clearInterval=()=>{};
@@ -110,4 +110,26 @@ test('walking preparation already cancelled by its task does not revoke the outg
  assert.equal(f.currentWalker(),null);
  assert.equal(f.busy(),false);
  assert.equal(Preparation.current,null);
+});
+
+test('walking receipt is presented only after actual location commit and before reveal',async()=>{
+ const f=fixture(),receipt=Object.freeze({});
+ f.prepareRoom=()=>receipt;
+ await f.enterWalking('street',opts(f,{beforeReveal:()=>{assert.equal(f.receipts.length,0);assert.equal(f.location(),f.original);}}));
+ assert.equal(f.receipts.length,1);
+ assert.equal(f.receipts[0].def,f.def);
+ assert.equal(f.receipts[0].receipt,receipt);
+ assert.equal(f.receipts[0].location,f.def);
+ assert.equal(f.receipts[0].walker,f.currentWalker());
+ assert.deepEqual(f.receipts[0].events,['prepare']);
+});
+test('walking receipt is not presented after a cancelled or superseded preparation',async()=>{
+ for(const action of ['abort','supersede']){
+  const f=fixture(),receipt=Object.freeze({});
+  f.prepareRoom=()=>receipt;
+  const work=f.enterWalking('street',opts(f,{beforeReveal:()=>action==='abort'?f.controller.abort(Error('cancelled')):f.supersede()}));
+  if(action==='abort')await assert.rejects(work,/cancelled/);else await work;
+  assert.equal(f.receipts.length,0);
+  assert.equal(f.location(),f.original);
+ }
 });
