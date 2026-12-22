@@ -60,10 +60,7 @@
    if(ui.duo?.install||ui.duo?.list.some(t=>t.label))options.unshift(['Directed takes',()=>openLibrary(true),'Stage']);
    menu('Choose a production · Directed takes to watch or join, Scripts to act',options);
   }
-  let adultConfirmed=!ui.duo?.adult;
   async function openLibrary(directed=false){
-   if(!adultConfirmed)return menu('Adult studio · 18+ only',[
-    ['I am 18 or older',()=>{adultConfirmed=true;openLibrary(directed);},'Paired takes'],['Back',films,'Production']]);
    const duo=ui.duo;
    const show=()=>directed?directMenu():library();
    if(duo.list.length||!duo.install)return show();
@@ -105,8 +102,7 @@
     options.push([t.loop?'Cycle · repeat':'Cycle · hold end',()=>{t.loop=!t.loop;choose(t);},'Timing']);
     if(t.mismatch)options.push([t.repeatShort?'Short clip · repeat':'Short clip · hold',()=>{t.repeatShort=!t.repeatShort;choose(t);},'Timing']);
    }
-   const warning=t.manual&&!t.label?' · Preview · contact unverified':'';
-   menu(t.title+warning+' · F opens the set controls',options);
+   menu(t.title+' · F opens the set controls',options);
   }
   // One queue owns speech, stage motion and casting for this visit.
   let setup=null,slot=null,previous=null,run=0,rolling=false,held=false,approached=false,rehearseHold=0;
@@ -1454,7 +1450,7 @@
     if(reset){walker.yaw=Math.atan2(forward.x,forward.z);walker.pitch=-Math.asin(Math.min(.9,Math.max(-.9,forward.y)));}
    }
   }
-  return {adult:true,start,stop,tick,suspend(on){if(active){suspended=on;showCast(on);if(!on)tick(0,true);}},get meshes(){return stage?.getChildMeshes()||[];},get suspended(){return suspended;},get list(){return localTakes;},get current(){return active;},get role(){return role;},get spectating(){return !!(active&&role==='M'&&native&&!suspended);},
+  return {start,stop,tick,suspend(on){if(active){suspended=on;showCast(on);if(!on)tick(0,true);}},get meshes(){return stage?.getChildMeshes()||[];},get suspended(){return suspended;},get list(){return localTakes;},get current(){return active;},get role(){return role;},get spectating(){return !!(active&&role==='M'&&native&&!suspended);},
    install:installed?()=>installTakes(B):null,
    async load(file){localTakes=await pairedTakes(B,file);}
   };

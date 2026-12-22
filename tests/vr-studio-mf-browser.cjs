@@ -44,7 +44,7 @@ const select=name=>{const o=opts.find(r=>r[0]===name);if(!o)throw Error(name+' '
 
 const load=async()=>{
 game.open();for(let i=0;i<1200&&!window.opts?.length;i++)clock(.033);
-select('Paired takes');select('I am 18 or older');
+select('Paired takes');
 select('Import M/F ZIP');
 };
 const shot=async(x,y,z,tx,ty,tz)=>{

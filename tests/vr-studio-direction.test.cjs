@@ -25,7 +25,7 @@ test('directed dialogue uses only new takes with the original voice assignments'
 });
 function visit(n){
  let menu=[],history=[],ended=false;
- const duo={list:[{title:'A',label:'First',duration:4},{title:'B',label:'Second',duration:5}],start(t,r){this.current=t;history.push(r);},stop(){this.current=null;}};
+ const duo={adult:true,list:[{title:'A',label:'First',duration:4},{title:'B',label:'Second',duration:5}],start(t,r){this.current=t;history.push(r);},stop(){this.current=null;}};
  const g=S.create({duo,menu:(_,m)=>menu=m,stop(){},reset(){},playing:()=>false,line(l){assert.ok(l.text);},exit(){ended=true;}},()=>n);
  function until(f){for(let i=0;i<90&&!f();i++)g.tick(20);assert.ok(f(),JSON.stringify(g.state));}
  function select(label){until(()=>menu.length);const row=menu.find(r=>r[0]===label);assert.ok(row,label+' in '+menu.map(r=>r[0]));menu=[];row[1]();}
