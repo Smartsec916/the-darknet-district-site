@@ -1,5 +1,9 @@
 # The Darknet District — current AI handoff
 
+## 22 Dec 2026 · Studio pair and idle validation · local only
+
+[Validation table and outstanding contact issues](STUDIO_MF_VALIDATION.md). This supersedes earlier centimetre and shared-fit notes for the identified MF archive. All 20 sets available manually after adult confirmation. Four remain scripted choices and 16 are preview only. All 80 reference checkpoints passed on private Set_ rigs in Babylon NullEngine. Chrome rendered all 20 sets with both licensed rigs, the operator and actual studio geometry. The 100 sampled frames passed the shared environmental support check. Bodyguard and Atten use floor marks. Bed takes use skinned contact and a common lift. Changes between takes fade through black. Individual support, inter-actor clipping, facial detail behind the visor and physical headset timing remain open. See tests/vr-studio-mf-browser.cjs and the linked report. Short clips hold unless repeat is selected. De holds by default. Independent idle beats, gaze, blink, expression and balance use the existing rigs. Preserve the cover and the original cast. No asset or voice changes.
+
 ## 22 Dec 2026 · Temporary studio actress cover · local
 
 The two Movie Studio actresses wear a temporary procedural overlay: torso garment, lower garment, optional sleeves, and a face visor. All of that lives in `void-runner/vr-studio-cover.js`. `VoidStudioCover.ENABLED` defaults to true. To remove it, delete that file, the `vr-studio-cover.js` script tag in `void-runner.html` and `static/void-runner.html`, and the `TEMPORARY: studio-cover` blocks in `void-runner/vr-studio.js`. Dialogue, voices, lip-sync, idle, the camera operator and the private `.vrpak` packs are unchanged. BUILD `2026-12-22-studio-cover`.
