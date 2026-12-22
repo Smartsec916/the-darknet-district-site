@@ -21,10 +21,10 @@ function fixture(){
   return {pair,streetPair:pair,quarter:'avenue',streetFloors:Object.freeze([floor]),dispose(){pair?.dispose();}};
  }};
  const api=new Function('root','state','VoidNeoChinatown','performance','engine','scene','B',
-  'let districtHandle=null,room=null,roomRoot=null;'+source.slice(a,b)+
-  'return {open(def,parent){room=def;roomRoot=parent;districtHandle=buildDistrictWithStreetOwnership(def,{state,parent});return districtHandle;},captureStreetPreparation,commitStreetPreparation,probeCommittedStreetArrivalGround,revokeStreetAdmission,replaceScene:value=>{scene=value;},replaceRoot:value=>{roomRoot=value;}};'
+  'let districtHandle=null,room=null,roomRoot=null,walkingLocation=null;'+source.slice(a,b)+
+  'return {open(def,parent){room=def;roomRoot=parent;districtHandle=buildDistrictWithStreetOwnership(def,{state,parent});return districtHandle;},captureStreetPreparation,commitStreetPreparation,probeCommittedStreetArrivalGround,probeCommittedStreetArrivalCollision:typeof probeCommittedStreetArrivalCollision==="function"?probeCommittedStreetArrivalCollision:null,setWalking:value=>{walkingLocation=value;},revokeStreetAdmission,replaceScene:value=>{scene=value;},replaceRoot:value=>{roomRoot=value;}};'
  )(root,state,builder,{now:()=>0},engine,scene,()=>babylon);
- const def={id:'avenue',area:'street',quarter:'avenue'},parent={isDisposed:()=>false,getScene:()=>scene},task={signal:{aborted:false}};
+ const def={id:'avenue',area:'street',quarter:'avenue',bounds:[50,50],solids:[{id:'remote',position:[20,1,20],size:[1,2,1]}]},parent={isDisposed:()=>false,getScene:()=>scene},task={signal:{aborted:false}};
  const handle=api.open(def,parent);
  return {...api,root,user,def,parent,scene,engine,floor,task,handle,options:()=>optionsSeen};
 }
@@ -108,7 +108,7 @@ test('renderer receipt rechecks live floor membership after scheduler callback',
 });
 
 function groundFixture(){
- const f=fixture(),scope=Object.freeze({from:'oldtown',to:'avenue',lane:'test:foot',link:'gate:test:foot'});
+ const f=fixture();f.root.VoidExplorer=require('../void-runner/exploration-controller.js');const scope=Object.freeze({from:'oldtown',to:'avenue',lane:'test:foot',link:'gate:test:foot'});
  const point={x:2,z:3},entry={...point,yaw:0},lane={key:scope.lane,kind:'foot',gate:'test'},gate={shut:false};
  f.root.VoidNpcDestination={createDestinationStreetArrivalGround:D.createDestinationStreetArrivalGround};
  f.root.VoidQuarters={valid:q=>['oldtown','avenue'].includes(q),lane:id=>id===scope.lane?lane:null,gate:id=>id==='test'?gate:null,endOf:()=>true,beyond:()=>({quarter:'avenue'})};
@@ -116,7 +116,7 @@ function groundFixture(){
  f.root.VoidNPCEscort={areaOfQuarter:()=> 'area',linkById:id=>id===scope.link?{kind:'gate',ends:{area:{ahead:entry}}}:null};
  f.floor.computeWorldMatrix=()=>{};
  f.floor.hit=origin=>({hit:origin.x===point.x&&origin.z===point.z,pickedMesh:f.floor,pickedPoint:{y:.18}});
- return {...f,scope,point,commit(){const receipt=f.captureStreetPreparation(f.handle,f.def,f.task);assert.ok(receipt);assert.equal(f.commitStreetPreparation(f.def,receipt),true);}};
+ return {...f,scope,point,commit(){const receipt=f.captureStreetPreparation(f.handle,f.def,f.task);assert.ok(receipt);f.setWalking(f.def);assert.equal(f.commitStreetPreparation(f.def,receipt),true);}};
 }
 test('committed street arrival ground uses actual canonical probe only after location commit',()=>{
  const f=groundFixture();
@@ -160,4 +160,57 @@ test('committed arrival ground cannot outlive a canonical gate route changed dur
   assert.equal(f.probeCommittedStreetArrivalGround(f.scope,f.point),.18);
   assert.equal(f.options().readCompletedMountGeneration(),null);
  }
+});
+
+test('committed arrival collision needs the exact walking layout and canonical physical point',()=>{
+ const f=groundFixture();
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+ f.commit();
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),true);
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,{x:3,z:3}),false);
+ f.setWalking({...f.def});
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+ f.setWalking(f.def);
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),true);
+ assert.equal(f.options().readCompletedMountGeneration(),null);
+});
+test('committed arrival collision uses current door and obstruction state without ignoring solids',()=>{
+ const f=groundFixture();f.commit();
+ const door={id:'door',position:[2,1,3],size:[.5,2,.5],open:false};
+ f.def.solids.push(door);
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+ door.open=true;
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),true);
+ f.def.solids.push({id:'crate',position:[2,1,3],size:[1,1,1]});
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+ assert.equal(f.options().readCompletedMountGeneration(),null);
+});
+test('committed arrival collision fails closed for missing or malformed live collision data',()=>{
+ const f=groundFixture();f.commit();const solids=f.def.solids;
+ f.def.solids=[{id:'bad',position:[NaN,0,0],size:[1,1,1]}];
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+ f.def.solids=[];
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+ f.def.solids=solids;f.def.bounds=[0,50];
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+ f.def.bounds=[50,50];f.root.VoidExplorer=null;
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+});
+test('committed arrival collision rejects a walking location replaced during collision evaluation',()=>{
+ const f=groundFixture();f.commit();
+ const original=f.root.VoidExplorer;
+ f.root.VoidExplorer={blocked(x,z,def){assert.equal(def,f.def);f.setWalking({...def});return original.blocked(x,z,def);}};
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+ f.root.VoidExplorer=original;f.setWalking(f.def);
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),true);
+ assert.equal(f.options().readCompletedMountGeneration(),null);
+});
+test('committed arrival collision rejects live door changes during the collision callback',()=>{
+ const f=groundFixture();f.commit();const original=f.root.VoidExplorer;
+ const door={id:'door',position:[2,1,3],size:[.5,2,.5],open:true};f.def.solids.push(door);
+ f.root.VoidExplorer={blocked(x,z,def){const blocked=original.blocked(x,z,def);door.open=false;return blocked;}};
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+ f.root.VoidExplorer=original;door.open=true;
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),true);
+ assert.equal(f.options().readCompletedMountGeneration(),null);
 });

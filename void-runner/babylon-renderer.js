@@ -1693,6 +1693,38 @@
       return Number.isFinite(y)&&current(scope)?y:null;
     }catch{return null;}
   }
+  // Read-only collision evidence at the canonical arrival point, evaluated
+  // against the exact live walking layout (including current door state).
+  // This is neither route-wide clearance, traffic reservation nor authority.
+  function probeCommittedStreetArrivalCollision(scope,point){
+    const handle=districtHandle,def=room,record=districtMountPreparations.get(handle);
+    const current=()=>typeof walkingLocation!=='undefined'&&walkingLocation===def&&
+      record?.committed===true&&scope?.to===record.quarter&&
+      streetPreparationLive(record,handle,def)&&record.committed===true&&walkingLocation===def;
+    try{
+      if(!current())return false;
+      const target=Object.freeze({x:point?.x,z:point?.z});
+      if(!Number.isFinite(probeCommittedStreetArrivalGround(scope,target))||!current())return false;
+      const bounds=def.bounds,solids=def.solids;
+      const shape=s=>s&&typeof s.id==='string'&&
+        Array.isArray(s.position)&&s.position.length===3&&s.position.every(Number.isFinite)&&
+        Array.isArray(s.size)&&s.size.length===3&&s.size.every(Number.isFinite)&&
+        s.size[0]>0&&s.size[2]>0&&(s.open===undefined||typeof s.open==='boolean');
+      if(!Array.isArray(bounds)||bounds.length!==2||!bounds.every(v=>Number.isFinite(v)&&v>0)||
+         !Array.isArray(solids)||!solids.length||!solids.every(shape))return false;
+      const limits=bounds.slice(),snapshot=solids.map(s=>({solid:s,id:s.id,position:s.position.slice(),size:s.size.slice(),open:s.open}));
+      const layoutCurrent=()=>def.bounds===bounds&&def.solids===solids&&bounds.length===2&&
+        bounds.every((v,i)=>v===limits[i])&&solids.length===snapshot.length&&
+        snapshot.every((prior,i)=>{const s=solids[i];return s===prior.solid&&shape(s)&&
+          s.id===prior.id&&s.open===prior.open&&s.position.every((v,j)=>v===prior.position[j])&&
+          s.size.every((v,j)=>v===prior.size[j]);});
+      if(!current()||!layoutCurrent())return false;
+      // Use the same collision policy and live solid objects as player walking.
+      // Do not substitute a freshly generated layout or ignore a blocking door.
+      return root.VoidExplorer?.blocked?.(target.x,target.z,def)===false&&
+        current()&&layoutCurrent()&&walkingLocation===def;
+    }catch{return false;}
+  }
   async function prepareRoom(def, task) {
     if(!task)return VoidPreparation.run(t=>prepareRoom(def,t));
     if(def.kind==='station')return prepareStation(def,task);
@@ -2047,6 +2079,7 @@
     prepareRoom,
     commitStreetPreparation,
     probeCommittedStreetArrivalGround,
+    probeCommittedStreetArrivalCollision,
     revokeStreetAdmission:()=>revokeStreetAdmission(),
     renderFlight,
     renderRoom,
