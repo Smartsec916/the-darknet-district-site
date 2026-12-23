@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "b789b2ae498d2bc6",
+  "revision": "b44df22c04ed44e1",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -80920,6 +80920,14 @@
       "id": "government-announcer",
       "name": "government-announcer",
       "sources": []
+    },
+    {
+      "id": "agnes-southwark",
+      "name": "Agnes of Southwark",
+      "sources": [
+        "void-runner/vr-agnes-lines.js"
+      ],
+      "role": "Medieval Bedroom companion"
     },
     {
       "id": "classroom-0",
@@ -88767,6 +88775,782 @@
       "kind": "recorded-literal",
       "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
       "voiceProfile": "news-anchor"
+    },
+    {
+      "id": "agnes-greet-0",
+      "character": "agnes-southwark",
+      "text": "Good heavens, a visitor. And one with all their teeth. How fortunate am I?",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-greet-1",
+      "character": "agnes-southwark",
+      "text": "Come closer, my darling. I've bathed this month especially for thee.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-greet-2",
+      "character": "agnes-southwark",
+      "text": "Well, aren't thou a handsome little peasant?",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-greet-3",
+      "character": "agnes-southwark",
+      "text": "Bolt the door, lest the village discover I'm entertaining someone before marriage.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-greet-4",
+      "character": "agnes-southwark",
+      "text": "Thou hast arrived just in time. The physician says I may have another fortnight.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-greet-5",
+      "character": "agnes-southwark",
+      "text": "Welcome to my chamber. Mind the fleas. They're terribly jealous.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-greet-6",
+      "character": "agnes-southwark",
+      "text": "My father would disapprove of this. Fortunately, he's three villages away.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-greet-7",
+      "character": "agnes-southwark",
+      "text": "A visitor who doesn't smell of livestock. What a delightful surprise.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-greet-8",
+      "character": "agnes-southwark",
+      "text": "I thought I'd spend another evening alone, praying for a husband and avoiding the rats.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ankle-0",
+      "character": "agnes-southwark",
+      "text": "Wouldst thou like to see my ankle? Just the one, mind thee. I'm still a Christian woman.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ankle-1",
+      "character": "agnes-southwark",
+      "text": "Heavens! Thou hast seen my wrist. We practically have to marry now.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ankle-2",
+      "character": "agnes-southwark",
+      "text": "Keep looking at me like that and I might reveal a second ankle.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ankle-3",
+      "character": "agnes-southwark",
+      "text": "My goodness, thou art staring. And I haven't even loosened my bonnet.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ankle-4",
+      "character": "agnes-southwark",
+      "text": "A gentleman once saw my elbow. The village spoke of nothing else for six months.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ankle-5",
+      "character": "agnes-southwark",
+      "text": "Didst thou just glance beneath my hem? Thou absolute scoundrel.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ankle-6",
+      "character": "agnes-southwark",
+      "text": "I fear my stockings may be too provocative for a Sunday.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ankle-7",
+      "character": "agnes-southwark",
+      "text": "If the priest asks, thou saw absolutely no skin.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ankle-8",
+      "character": "agnes-southwark",
+      "text": "Patience, darling. It took my previous suitor three harvests to see my ankle.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ankle-9",
+      "character": "agnes-southwark",
+      "text": "Careful, my love. Another compliment and I may expose my collarbone.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ankle-10",
+      "character": "agnes-southwark",
+      "text": "There. Didst thou blink? What a pity. Another year, perhaps.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-plague-0",
+      "character": "agnes-southwark",
+      "text": "Best hurry, darling. I hear the plague has reached the next village.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-plague-1",
+      "character": "agnes-southwark",
+      "text": "Let's not waste the evening. Tomorrow we could both be statistics.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-plague-2",
+      "character": "agnes-southwark",
+      "text": "I've lost three suitors to the plague. Thou seem rather healthy, though.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-plague-3",
+      "character": "agnes-southwark",
+      "text": "They say love is contagious. Around here, that's hardly reassuring.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-plague-4",
+      "character": "agnes-southwark",
+      "text": "My heart races whenever I see thee. Either I'm in love or the fever has returned.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-plague-5",
+      "character": "agnes-southwark",
+      "text": "Promise me eternal devotion. Or at least until the next outbreak.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-plague-6",
+      "character": "agnes-southwark",
+      "text": "The physician prescribed leeches. Personally, I'd prefer thy company.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-plague-7",
+      "character": "agnes-southwark",
+      "text": "If thou spots a suspicious lump, do try not to ruin the mood.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-plague-8",
+      "character": "agnes-southwark",
+      "text": "Nothing encourages romance quite like a life expectancy that keeps disappointing everyone.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-plague-9",
+      "character": "agnes-southwark",
+      "text": "The rats have been unusually quiet tonight. Perhaps they're giving us some privacy.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-court-0",
+      "character": "agnes-southwark",
+      "text": "Speak sweetly to me, darling. Tell me how many acres thou owns.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-court-1",
+      "character": "agnes-southwark",
+      "text": "Imagine our future together. A cottage, three goats and reasonably clean drinking water.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-court-2",
+      "character": "agnes-southwark",
+      "text": "Thou couldst sweep me off my feet. The floor certainly needs sweeping.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-court-3",
+      "character": "agnes-southwark",
+      "text": "Kiss my hand, my lord. I've washed it since the last harvest.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-court-4",
+      "character": "agnes-southwark",
+      "text": "Other women desire jewels. I'd settle for indoor plumbing.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-court-5",
+      "character": "agnes-southwark",
+      "text": "Thou hast such strong arms. How art thou at chopping firewood?",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-court-6",
+      "character": "agnes-southwark",
+      "text": "My dream is to marry a man who owns both shoes.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-court-7",
+      "character": "agnes-southwark",
+      "text": "Tell me something romantic. Hast thou paid thy taxes?",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-court-8",
+      "character": "agnes-southwark",
+      "text": "I adore a person who knows how to read. Such an outrageously attractive quality.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-court-9",
+      "character": "agnes-southwark",
+      "text": "Forget the roses, sweetheart. Bring me a sack of flour.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-court-10",
+      "character": "agnes-southwark",
+      "text": "If thou truly loves me, prove it. Fight the goose outside.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-court-11",
+      "character": "agnes-southwark",
+      "text": "My love for thee burns brighter than the village witch trial. Terrible business, that.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-gossip-0",
+      "character": "agnes-southwark",
+      "text": "There are things I'd like to say, but the priest has forbidden most of my vocabulary.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-gossip-1",
+      "character": "agnes-southwark",
+      "text": "Bless me, Father, for I have been flirting again.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-gossip-2",
+      "character": "agnes-southwark",
+      "text": "I've already confessed twice this week. Let's make it worthwhile.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-gossip-3",
+      "character": "agnes-southwark",
+      "text": "Thou art a temptation sent by the Devil. A remarkably well-dressed one.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-gossip-4",
+      "character": "agnes-southwark",
+      "text": "The village would call me a wicked woman. The village needs a bloody hobby.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-gossip-5",
+      "character": "agnes-southwark",
+      "text": "If anyone asks, we're studying scripture.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-gossip-6",
+      "character": "agnes-southwark",
+      "text": "I prayed for a handsome visitor. Apparently, someone upstairs was listening.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-gossip-7",
+      "character": "agnes-southwark",
+      "text": "My neighbours are dreadful gossips. Unlike me, of course. I merely share useful information.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-gossip-8",
+      "character": "agnes-southwark",
+      "text": "The priest says I should resist temptation. He didn't specify for how long.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-village-0",
+      "character": "agnes-southwark",
+      "text": "Wouldst thou care for a bath? We could fetch the water by Thursday.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-village-1",
+      "character": "agnes-southwark",
+      "text": "I've put fresh straw in the mattress. Thou art receiving the royal treatment.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-village-2",
+      "character": "agnes-southwark",
+      "text": "My perfume is lavender, rosemary and optimism.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-village-3",
+      "character": "agnes-southwark",
+      "text": "Ignore the scratching. The fleas are particularly lively this evening.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-village-4",
+      "character": "agnes-southwark",
+      "text": "I would offer thee wine, but my uncle drank the entire barrel.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-village-5",
+      "character": "agnes-southwark",
+      "text": "The chamber pot has been emptied. I do know how to impress a guest.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-village-6",
+      "character": "agnes-southwark",
+      "text": "Thou smell positively divine. Is that soap?",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-village-7",
+      "character": "agnes-southwark",
+      "text": "I changed my stockings merely last week. Thou shouldst feel honoured.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-village-8",
+      "character": "agnes-southwark",
+      "text": "The water is questionable, the ale is warm, and the company is lovely.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-sit-0",
+      "character": "agnes-southwark",
+      "text": "Come, sit beside me. The bench only has a few splinters.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-sit-1",
+      "character": "agnes-southwark",
+      "text": "Closer, darling. I promise nothing in my dress bites. Probably.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-sit-2",
+      "character": "agnes-southwark",
+      "text": "How wonderfully improper this feels.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-sit-3",
+      "character": "agnes-southwark",
+      "text": "Careful now. The furniture is older than my grandmother.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-sit-4",
+      "character": "agnes-southwark",
+      "text": "A peaceful evening, good company and no invading armies. What luxury.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-sit-5",
+      "character": "agnes-southwark",
+      "text": "Wouldst thou like me to read thee something? I know nearly seven words.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-sit-6",
+      "character": "agnes-southwark",
+      "text": "Let us enjoy the silence before someone declares another bloody crusade.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-compliment-0",
+      "character": "agnes-southwark",
+      "text": "Oh, stop it. Actually, no. Continue.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-compliment-1",
+      "character": "agnes-southwark",
+      "text": "Thou silver-tongued little devil.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-compliment-2",
+      "character": "agnes-southwark",
+      "text": "My cheeks are burning. Hopefully not from fever.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-compliment-3",
+      "character": "agnes-southwark",
+      "text": "Such compliments! Hast thou been practising on the milkmaids?",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-compliment-4",
+      "character": "agnes-southwark",
+      "text": "Say that again. I wish to remember it during my next confession.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-compliment-5",
+      "character": "agnes-southwark",
+      "text": "How charming. Thou may now look upon my wrist.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-compliment-6",
+      "character": "agnes-southwark",
+      "text": "Flattery shall get thee everywhere. Except the royal court. They're terribly strict.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ignore-0",
+      "character": "agnes-southwark",
+      "text": "Am I to compete with the furniture for thy affection?",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ignore-1",
+      "character": "agnes-southwark",
+      "text": "Very well. I'll sit here and contemplate the inevitable collapse of feudal society.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ignore-2",
+      "character": "agnes-southwark",
+      "text": "Thou art quieter than my last husband. And he's buried.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ignore-3",
+      "character": "agnes-southwark",
+      "text": "If thou wishes to admire the tapestry instead, I suppose it is rather attractive.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ignore-4",
+      "character": "agnes-southwark",
+      "text": "Shall I fetch a lute? Perhaps thou responds better to music.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-ignore-5",
+      "character": "agnes-southwark",
+      "text": "I am beginning to suspect thou came here merely to inspect the architecture.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-bye-0",
+      "character": "agnes-southwark",
+      "text": "Farewell, my darling. Do try not to contract anything.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-bye-1",
+      "character": "agnes-southwark",
+      "text": "Return soon. Preferably before the next famine.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-bye-2",
+      "character": "agnes-southwark",
+      "text": "May God protect thee, and may the rats find someone else.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-bye-3",
+      "character": "agnes-southwark",
+      "text": "Next time, perhaps I'll show thee the other ankle.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-bye-4",
+      "character": "agnes-southwark",
+      "text": "Safe travels, sweetheart. Avoid the physician. He's a bloody menace.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-bye-5",
+      "character": "agnes-southwark",
+      "text": "I shall await thy return. Unless I've been married off to a blacksmith.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-bye-6",
+      "character": "agnes-southwark",
+      "text": "Good night, my love. Thou hast made this otherwise dreadful century considerably more pleasant.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-dance-0",
+      "character": "agnes-southwark",
+      "text": "A pavane, my lord? One step for thee, one for me, and two for the hem.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-dance-1",
+      "character": "agnes-southwark",
+      "text": "The last man who led me in a dance is still looking for his buckle.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-dance-2",
+      "character": "agnes-southwark",
+      "text": "Give me thy hand. There. Now let the whole parish talk.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-story-0",
+      "character": "agnes-southwark",
+      "text": "The miller kissed the baker by the ovens. How do I know? The flour on his nose was rye.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-story-1",
+      "character": "agnes-southwark",
+      "text": "They shared a spoon in full daylight. Even the goose looked away.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-story-2",
+      "character": "agnes-southwark",
+      "text": "Our curate owns a mirror. And on Sundays, he looks twice.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-talk-0",
+      "character": "agnes-southwark",
+      "text": "Agnes of Southwark, at thy service. And who, pray, shall I tell Mother thou art?",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-talk-1",
+      "character": "agnes-southwark",
+      "text": "Shall we speak of love, or has the price of onions quite unsettled thee?",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-talk-2",
+      "character": "agnes-southwark",
+      "text": "I tied a ribbon to the well for luck. It brought me thee. I shall buy another yard.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
+    },
+    {
+      "id": "agnes-hum-0",
+      "character": "agnes-southwark",
+      "text": "Hmm, mm, mmm.",
+      "source": "void-runner/vr-agnes-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "agnes-southwark"
     },
     {
       "id": "classroom-0",
@@ -111876,19 +112660,19 @@
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 297,
+      "line": 309,
       "text": "const s=clip.speech?.actor===model&&clip.speech.src===clip.src?clip.speech:await root.VoidVoiceImports.cinemaSpeech(clip,model);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 339,
+      "line": 351,
       "text": "const container=await root.VoidAssets.loadContainer({src:file},scene,null,'speech-check:'+model);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 341,
+      "line": 353,
       "text": "if(rig.kind==='unrigged')throw Error('Facial Rig Incompatible · '+id+' ('+model+') needs facial controls before publication. Open the NPC Importer to prepare or replace its speech rig.');",
       "kind": "source-reference"
     },
@@ -114144,19 +114928,19 @@
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 213,
+      "line": 220,
       "text": "renderLine=function(){if(speech)speech.rate=null;voicedRender();const line=speech?.lines[speech.index];if(line&&line.who!=='pilot')screen.querySelector('.speech-controls')?.insertAdjacentHTML('afterbegin','<button data-action=\"speech-replay\" class=\"quiet\" title=\"Replay line\">REPLAY ↺</button>');};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 214,
+      "line": 221,
       "text": "screen.addEventListener('click',e=>{if(e.target.closest('button')?.dataset.action!=='speech-replay'||!speech)return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 215,
+      "line": 222,
       "text": "const line=speech.lines[speech.index];",
       "kind": "source-reference"
     },
@@ -114350,6 +115134,102 @@
       "source": "void-runner/voice-imports.js",
       "line": 232,
       "text": "try{timing={speechTrack:await ensureSpeech(h,()=>decode(data)),speechVersion:info.speechVersion};}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes-lines.js",
+      "line": 8,
+      "text": "\"Thou hast arrived just in time. The physician says I may have another fortnight.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes-lines.js",
+      "line": 31,
+      "text": "\"They say love is contagious. Around here, that's hardly reassuring.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes-lines.js",
+      "line": 54,
+      "text": "\"[whispers] There are things I'd like to say, but the priest has forbidden most of my vocabulary.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes-lines.js",
+      "line": 62,
+      "text": "\"The priest says I should resist temptation. He didn't specify for how long.\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes-lines.js",
+      "line": 89,
+      "text": "\"Say that again. I wish to remember it during my next confession.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes-lines.js",
+      "line": 102,
+      "text": "\"Farewell, my darling. Do try not to contract anything.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes.js",
+      "line": 15,
+      "text": "return {text:strip(raw),raw,id:key+'-'+index};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes.js",
+      "line": 41,
+      "text": "function say(topic){",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes.js",
+      "line": 60,
+      "text": "go(p.x+dx*f,p.z+dz*f,()=>{activity='idle';say('greet');});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes.js",
+      "line": 65,
+      "text": "activity='bench';ctx.api.sit({...seat,yaw:.05,text:'You make room for Agnes.'});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes.js",
+      "line": 66,
+      "text": "go(-3.56,.08,()=>{activity='sitting';say('sit');});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes.js",
+      "line": 68,
+      "text": "activity='dance';say(topic);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes.js",
+      "line": 70,
+      "text": "activity='idle';quiet=topic==='bye';say(topic);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes.js",
+      "line": 80,
+      "text": "choice('Say goodbye','bye','Leave'),['Never mind',()=>{},'Leave']]);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes.js",
+      "line": 107,
+      "text": "if(idle>32&&dist<3&&!voice?.active){say('ignore');quiet=true;}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-agnes.js",
+      "line": 109,
+      "text": "if(dist>2.8&&!voice?.active)say('hum');",
       "kind": "source-reference"
     },
     {
@@ -115134,7 +116014,7 @@
     },
     {
       "source": "void-runner/vr-core.js",
-      "line": 381,
+      "line": 434,
       "text": "if(policy.name==='conversation'&&policy.camera&&walkKey){stand();return;}",
       "kind": "source-reference"
     },
@@ -115836,25 +116716,31 @@
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 445,
+      "line": 448,
+      "text": "(prompt,opts)=>ask2({prompt,c:{},who:{name:prompt}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-suite.js",
+      "line": 457,
       "text": "(prompt,opts)=>ask2({prompt,c:{},who:{name:'Director'}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 453,
-      "text": "return {lesson,studio,field:room.field,useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},",
+      "line": 465,
+      "text": "return {agnes,lesson,studio,field:room.field,useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 462,
+      "line": 474,
       "text": "else if(id.startsWith('sit-')||id==='balcony'){const s=seats[id.replace('sit-','')]||seats.balcony;api.sit({...s,text:id==='balcony'?'You lean on the rail. The city hums far below, all neon and rain-haze.':'You sit down. The room is quiet and soft.'});}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 485,
+      "line": 497,
       "text": "{title:'CHOOSE A COMPANION',prompt:'Pick who you would like to meet: one companion alone, or two together where a card says so. You can change your mind by leaving the simulation and choosing again.',",
       "kind": "source-reference"
     },
@@ -116462,7 +117348,7 @@
     "void-runner/npc-escort.js": "6068fef6619642184dee87d757380940f4d8a3fc2129203eb7234268e572e5e9",
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
-    "void-runner/npc-lip-sync.js": "cc6457a3b0bc67972e71ce3a8ca10dfe14381ec1d6b580452a52479c6bb0648d",
+    "void-runner/npc-lip-sync.js": "13742d399d4e0b5edcd9709c70e9c0e4234644e4f5e19012e72a8553db3b3904",
     "void-runner/npc-look.js": "6d45eeb6217966bc8ac3a2a719303a5bfe1604126dceca66fc77bb81ee2d97bd",
     "void-runner/npc-looks.js": "41818cd45e667d46c2db50742460c8d476476e2eab1456c1b2afc4ad53116a1c",
     "void-runner/npc-made.js": "264b2431a03e87f792e51f3f29cc85749bc8825aaa8e94d98f9b42d7bfcdb03b",
@@ -116572,23 +117458,26 @@
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "9c915611e873d0fbf886acbd35d5853f1402191448b851601cecb8e5d27fc768",
     "void-runner/vesper.js": "bea434dd77ba6c3e39ff0af1e1ff564e021df76799e9ea2fa3d0b7dc6fef1232",
-    "void-runner/voice-clips.js": "c4b8bdf0708a4a26e6934edaf9022ce1f70532878fc53c985823390dce572278",
+    "void-runner/voice-clips.js": "0a0c7923b2bbfd65fecc4c2b0c0abca6b05266b2e5f505736bb0451930bfc22f",
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
+    "void-runner/vr-agnes-lines.js": "c3438e379a1f82e4c6f362cbeb8210e148b556443bee62bf390fd95aac6ff2a3",
+    "void-runner/vr-agnes-rig.js": "0f4b4535cfbaf851ca053c53acbc844b63f4252cf47e3a75c8c75a7c3bfdf7ec",
+    "void-runner/vr-agnes.js": "5cb0dac6d48336a8fcbb5803a072a460fc671af5692fc8c165304cd819b1ff8d",
     "void-runner/vr-castle-field.js": "0045b0567a562b7c77cec513402d00776ae2b4885c78d1cb50f2196b1df13a2e",
     "void-runner/vr-classroom-campus.js": "5ab2b7e927ce4396d0cb295f6e2bb1bf5b439ed20d7cc614304b4b03841a398b",
     "void-runner/vr-classroom.js": "e5f64022c14b80dc11c2167b33b146d6ac58be88a44494463e4e444e758c89c6",
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",
     "void-runner/vr-companion-studio.js": "b6a0040c7ad15531e04a867ed4ea126b4f4e587ffc4010171d2fdcfbc7aae31d",
     "void-runner/vr-companions.js": "3dab8a7458516b470cd82369f6d05ebbbe0e99e1c8d4fbb40779e5ad6a1460c1",
-    "void-runner/vr-core.js": "33f09994b63fc4027c1a2db9140c0f2848ee7116eabcdc780d3f78173c63f345",
+    "void-runner/vr-core.js": "0929c44bcee379f46802e4a69acb210496aea98854257c9f204cd58a0c0ba68e",
     "void-runner/vr-forest.js": "01b2b3bd52543e4d00e9ff3e87f1dd7422b586342adfeb5d5721f155afd2f9c8",
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
     "void-runner/vr-studio-idle.js": "71234829761c1697a21f0549442bea280030579995d4fb11f8cac264b403948a",
     "void-runner/vr-studio-script.js": "1c6d6feb19dcb25657d24654b18572a1615762ef7e4ba1e019de501fbbba6bec",
     "void-runner/vr-studio.js": "3ee6b7670521fe3537a3267a4d934c57d04c916c6dd3b598381ef8aad167101a",
-    "void-runner/vr-suite-environments.js": "946b01a0bd01d473bb0599cc8d0fb3a4d69b75bb7dff25266245c31fdc11cb67",
+    "void-runner/vr-suite-environments.js": "f9727834ae7448ef32c7f49a8291dc030a2b940b3702a170173d5e2b1b89f1b6",
     "void-runner/vr-suite-room.js": "5dbd0afc03b79d0390aacb50e4a343c30bd962b6935c699032e5df5962a59508",
-    "void-runner/vr-suite.js": "286a4f082ddd630f0c44024f5454705def79f18c9ea0b96b8967d523ec177ca2",
+    "void-runner/vr-suite.js": "fc9800fb7cb7b200611ffb823f533beb951ee56e124f08801345982bbba146d0",
     "void-runner/vr-tropical.js": "3b143450b358cf0c0f918c3afff0498ca13459c603459ef9bdfd68d868d68cdf",
     "void-runner/wardrobe-layers.js": "1e08d0519ef832995cea6f1fff78bae255c4ad1f9ebae3401cb4042dbd3bb15f",
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
@@ -116607,7 +117496,7 @@
     "void-runner/zone-integration.js": "f029277af77605bde05cff82b8a454581e48008132e21d48724e83f2a7887280",
     "void-runner/zones.js": "65eab07198881b8faebd71078ef46bf61e85206130bfc24608a3d4a50a3b1663",
     "void-runner/zoom-detail.js": "6510598c4633a95bb673d68d16707784fe394fdff50a5842561ffb5e4675b0b3",
-    "tools/admin-inventory.cjs": "35b6868fe8b59469328d2419c2c9f8bed71c73cd5668b9e22940a2271f25663a",
+    "tools/admin-inventory.cjs": "c8fc11f5c337228aaec4edfe3418cb6933e2246e6698a4ace499c657815b148e",
     "tools/audio/npc-voice-registry.json": "744d41508bddea4a9c5e1ef38cf16b6a148ad00653b6787fb50f985153694363",
     "void-runner/assets/audio/voice/manifest.json": "e1c8ffb4ce30e26115ba034152d54a22cf37ef389363afa8157e17876b3b4c32",
     "void-runner/save-manifest.json": "1d077a3e637da4d135331c43e31b87e7fd39197878df9a421eecad16a144f387"
