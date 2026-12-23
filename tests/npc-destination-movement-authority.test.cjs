@@ -208,3 +208,27 @@ test('supplied sweep is bounded and cannot degrade to endpoint validation during
   assert.equal(p.x,mode==='valid'?.1:0,mode);assert.equal(endpoint,0,mode);assert.equal(calls,mode==='invalid'?0:1,mode);
  }
 });
+
+test('isolated physical movement retains its exact collision provider between frames, including waits',()=>{
+ for(const firstBlocked of [false,true]){
+  for(const replacement of ['removed','substituted']){
+   const p={x:0,z:0},rec={node:{position:p}},observe=()=>({...p});
+   let endpoint=0,other=0,denied=firstBlocked;
+   const collision=()=>{endpoint++;return false;};
+   const retained=()=>denied;
+   collision.segment=retained;
+   const start=source.indexOf('    function stepExit('),end=source.indexOf('    // The trusted scheduler must arm',start);
+   const factory=new Function('rec','checkedPosition','exitOpen','blocked','observe','near',
+    "let authorized=true,stepping=false,invalidMotion=false,goal={x:1,z:0},axis='x',end='hi',scope={to:'q'},solids=[],movement={arrived:false};const close=()=>{};"+source.slice(start,end)+";return stepExit;");
+   const step=factory(rec,observe,()=>true,collision,observe,(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<1e-9);
+   assert.equal(!!step(.08,2,()=>true),!firstBlocked);
+   const previous=p.x;
+   denied=false;
+   if(replacement==='removed')delete collision.segment;else collision.segment=()=>{other++;return false;};
+   assert.equal(step(.08,2,()=>true),null);
+   assert.equal(p.x,previous);assert.equal(endpoint,0);assert.equal(other,0);
+   collision.segment=retained;
+   assert.ok(step(.08,2,()=>true));assert.ok(Math.abs(p.x-previous-.1)<1e-9);
+  }
+ }
+});

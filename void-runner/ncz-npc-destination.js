@@ -508,14 +508,17 @@
     }
     function stepExit(dt,speed,movementCurrent){
      const mayStep=()=>{try{return movementCurrent===undefined||typeof movementCurrent==='function'&&movementCurrent()===true;}catch{return false;}};
-     if(rec.owner||!authorized||stepping||invalidMotion||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
+     if(rec.owner||!authorized||stepping||invalidMotion||!movement||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
      stepping=true;
      try{
+      // Retain the exact collision mode/provider for this movement lifecycle,
+      // including blocked frames. Never downgrade to endpoints between ticks.
+      if(!Object.prototype.hasOwnProperty.call(movement,'collisionSweep'))movement.collisionSweep=blocked.segment;
+      const sweep=movement.collisionSweep;
+      if((sweep!==undefined&&typeof sweep!=='function')||blocked.segment!==sweep)return null;
       if(!mayStep())return null;
       const p=checkedPosition();if(!p||movement.arrived)return null;
-      if(!exitOpen())return null;
-      const sweep=blocked.segment;
-      if(sweep!==undefined&&typeof sweep!=='function')return null;
+      if(!exitOpen()||blocked.segment!==sweep)return null;
       const dx=goal.x-p.x,dz=goal.z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,Math.min(speed,2)*Math.min(dt,.08),sweep===undefined?.12:.1);
       if(!(step>0))return null;
       const next={x:p.x+dx/dist*step,z:p.z+dz/dist*step};
