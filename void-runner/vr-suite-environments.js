@@ -21,7 +21,7 @@
  const studioFurniture={
   camera:{x:2.75,y:1.49,z:-2.25},
   stools:studioCast.map(({name,x,z})=>({name,x,z:z+.35,seatY:.51,hipY:.595,furniture:'stool'})),
-  bed:{x:0,z:3.2,edgeZ:2.29,seatY:.81,hipY:.81,furniture:'bed'},
+  bed:{x:0,z:3.2,mattressZ:3.42,edgeZ:2.29,seatY:.81,hipY:.81,furniture:'bed'},
   couch:{x:-4.72,z:-.64,seatY:.58,hipY:.66,furniture:'couch'}
  };
  // The viewfinder is offset from the tripod's geometric center.

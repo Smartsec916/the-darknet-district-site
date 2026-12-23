@@ -149,6 +149,19 @@ test('between-filming walks stay in bounds and avoid the player, partner and fur
  assert.ok(Idle.spots[2].some(s=>s.id==='operator'));
 });
 
+test('seated idle destinations sit on the rehearsal stools',()=>{
+ const env=require('../void-runner/vr-suite-environments.js');
+ for(const i of [1,2]){
+  const spot=Idle.spots[i].find(s=>s.id==='stool'),stool=env.studioFurniture.stools[i-1];
+  assert.equal(spot.sit,true);
+  assert.ok(Math.abs(spot.x-stool.x)<1e-9);
+  assert.ok(Math.abs(spot.z-stool.z)<1e-9);
+  assert.ok(Math.abs(Idle.stools[i].z-stool.z)<1e-9);
+  assert.equal(Idle.blocked(spot.x,spot.z,{player:{x:0,z:-3},other:null},{sit:false,target:spot}),false);
+  assert.equal(Idle.blocked(spot.x,spot.z,{player:{x:0,z:-3},other:null},{sit:true,x:spot.x,z:spot.z}),false);
+ }
+});
+
 test('scripted filming pauses idle motion and resume picks a new independent state',()=>{
  const g=pair(4);
  for(let i=0;i<40;i++)g.tick(.1,{player:{x:-2,z:-3}});

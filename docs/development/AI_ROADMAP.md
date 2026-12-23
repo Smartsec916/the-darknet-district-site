@@ -1,10 +1,16 @@
 # The Darknet District — Active AI Roadmap
 
-## 22 Dec 2026 · Agnes of Southwark · local branch codex/agnes-southwark
+## 22 Dec 2026 · Agnes of Southwark · release branch codex/agnes-southwark
 
 Implemented direct chamber visits with Agnes of Southwark, optional original parties, ten player choices, 97 recorded cues, room ambience and the optional medieval instrumental. Local Babylon and simulated controller checks passed. The static Londoner Female source uses procedural motion. See the matching handoff entry for the private pack and test setup.
 
-Remaining before release — verify tracked headset input, spatial voice and room mix on hardware, review garment movement through intermediate poses, retain the owner's RigModels permission record and verify sealed pack delivery with the private asset branch. No deployment requested for this work.
+Follow-up — verify tracked headset input, spatial voice and room mix on hardware, review garment movement through intermediate poses, retain the owner's RigModels permission record and verify sealed pack delivery with the private asset branch. Owner authorized production release.
+
+## 23 Dec 2026 · Movie Studio animation alignment · local
+
+- The newly supplied `AnimationsMF(3).zip` matches the private archive already packed for the studio. No new GLBs.
+- All 20 compatible pairs are directed scenes. Watch and the M role are available for each one.
+- Bed performances now centre on the mattress. Seated idle now uses the rehearsal stools. The single success and fail lines can play. See AI_HANDOFF.md.
 
 ## 22 Dec 2026 · Temporary studio actress cover removed · local
 
@@ -63,7 +69,7 @@ Classroom audio revision tested locally against Alpha 1.853. Keep classroom dial
 ## 2026-12-20 · University classroom (local)
 
 - Implemented the four seated personalities, hand selection, response branches, peer and ambient dialogue, lip and gaze motion, local settings, hub relay and 490 recorded lines. See AI_HANDOFF.md.
-- Remaining work includes a full-body standing rig, additional seated gestures, a mixed-gender cohort if more actors are cast, and native headset and multi-client QA. Check the Japanese phrases and scene timing with a fluent reviewer before publication. The 45,000-credit approval applies only to this classroom batch.
+- Remaining work includes a full-body standing rig, additional seated gestures, a mixed-gender cohort if more actors are cast, and native headset and multi-client QA. Check the Japanese phrases and scene timing with a fluent reviewer in the private records. The 45,000-credit approval applies only to this classroom batch.
 
 ## 2026-12-20 · Interactive movie studio (local)
 
