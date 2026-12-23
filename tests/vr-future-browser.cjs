@@ -131,8 +131,8 @@ const {unscramble}=require('../tools/assets/build-pages.cjs');
   const context=new AudioContext(),bus=context.createGain();bus.gain.value=0;bus.connect(context.destination);
   await context.resume();
   const peaks=[];
-  for(const w of ['l','n']){
-   const {node:actor,mesh,speaker:characterId}=f.actors[w],text=[...VoidFuture.lines.values()].find(l=>l.who===w).text;
+  for(const id of ['l000','n178','n299','l300']){
+   const {who,text}=VoidFuture.lines.get(id),{node:actor,mesh,speaker:characterId}=f.actors[who];
    if(!VoidVoiceClips.has(characterId,text))throw Error('Missing recording');
    let peak=0;
    const sample=setInterval(()=>{actor.getScene().onAfterAnimationsObservable.notifyObservers();peak=Math.max(peak,mesh.morphTargetManager.getTarget(0).influence)},20);
@@ -149,10 +149,28 @@ const {unscramble}=require('../tools/assets/build-pages.cjs');
  await snap('face');
  await page.evaluate(async()=>{choose('Holographic overlay');advance(4);const q=f.actors.n.node.position;await shot(q.x,1.17,q.z-2.5,q.x,.9,q.z)});
  await snap('overlay');
+ await page.evaluate(async()=>{
+  const q=f.actors.n.node.position;
+  Object.assign(walker,{x:q.x-1.1,z:q.z-1.8});advance(1.5);
+  await shot(walker.x,1.64,walker.z,q.x,1.13,q.z);
+ });
+ await snap('tight');
+
  console.log('Software ms per frame',await page.evaluate(()=>[bench(false),bench(true)]));
  assert.ok(await page.evaluate(()=>f.state.mix>.98&&f.actors.n.mesh.material.alpha===1));
  await page.evaluate(async()=>{choose('Watch synchronized movement');advance(1.1);await shot(0,1.3,-4.3,2,.9,-1.4)});
  await snap('walking');
+ const maxGap=await page.evaluate(()=>{
+  const {l,n}=f.actors;let gap=0,turn=0;
+  for(let i=0;i<300;i++){
+   advance(1/30);
+   gap=Math.max(gap,BABYLON.Vector3.Distance(l.node.position,n.node.position));
+   turn=Math.max(turn,Math.abs(VoidVRCompanions.wrap(l.node.rotation.y-n.node.rotation.y)));
+  }
+  return {gap,turn};
+ });
+ console.log('Overlay separation (m, rad)',maxGap);
+ assert.ok(maxGap.gap<.022&&maxGap.turn<.014);
  await page.evaluate(async()=>{choose('Dance together');advance(1.8);const p=f.actors.n.node.position;await shot(p.x,1.2,p.z-2.6,p.x,.9,p.z)});
  await snap('dance');
  await page.evaluate(()=>{choose('Recalibrate');advance(1);choose('End overlay');advance(5);choose('Dismiss Cleo','cleo');advance(14);choose('Deactivate');advance(2)});
@@ -164,7 +182,31 @@ const {unscramble}=require('../tools/assets/build-pages.cjs');
   if(f.actors.n.node.isEnabled())throw Error('Cancelled arrival');
   for(let i=0;i<160&&!f.state.offer;i++)advance(1);
   if(!f.state.offer)throw Error('Missing spontaneous invitation');
-  choose('Just us');advance(10);world.dispose()});
- await page.evaluate(()=>revisit());assert.ok(clips.size>=2);assert.deepEqual(errors,[]);
+  choose('Just us');advance(10)});
+ // Isolate a full walking cycle after the visit tests. Measure the actual boot vertices.
+ const gait=await page.evaluate(()=>{
+  const actor=f.actors.n,{node,mesh}=actor,scene=node.getScene(),B=BABYLON;
+  node.setEnabled(true);node.position.set(0,0,-.4);node.rotation.y=0;
+  const joints=Object.fromEntries(node.getChildTransformNodes().map(n=>[n.name.split(':').pop(),n]));
+  let error=0,clearance=Infinity;
+  const v=new B.Vector3();
+  for(let i=0;i<24;i++){
+   actor.pose(1/24,1+i/24,i/24,1,0,{x:0,z:4},0,false,false,0);
+   scene.render();
+   const positions=mesh.getPositionData(true,true),m=mesh.computeWorldMatrix(true);
+   let low=Infinity;
+   for(let j=0;j<positions.length;j+=3){
+    B.Vector3.TransformCoordinatesFromFloatsToRef(positions[j],positions[j+1],positions[j+2],m,v);
+    low=Math.min(low,v.y);
+   }
+   error=Math.max(error,Math.abs(low));
+   const a=joints.LeftFoot.absolutePosition,b=joints.RightFoot.absolutePosition;
+   if(Math.abs(a.z-b.z)<.13)clearance=Math.min(clearance,Math.abs(a.x-b.x));
+  }
+  world.dispose();return {error,clearance};
+ });
+ console.log('Walking sole deviation and passing ankle separation in meters',gait);
+ assert.ok(gait.error<.008&&gait.clearance>.095&&Number.isFinite(gait.clearance));
+ await page.evaluate(()=>revisit());assert.ok(clips.size>=4);assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

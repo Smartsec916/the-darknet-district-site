@@ -1,5 +1,21 @@
 # The Darknet District — current AI handoff
 
+## 22 Dec 2026 · Futuristic Bedroom American recast · release branch codex/chamber-dusk
+
+The owner requested new voices and new dialogue for both bedroom characters. This supersedes the British casting in the Alpha 1.912 entry below. LUMA uses Chloe (1RgOAZT1cscKjTFOVVW6), a warm contemporary American delivery. Cleo uses Jenna (qFjcP4hHD9WIdODvuJOJ), a more casual, dry American voice. Both are ElevenLabs V3. The existing Nyx character and shared NPC voice registry remain untouched.
+
+Cleo uses a shorter gait with a 1.16 m cycle at 1.14 m/s, reduced shoulder and arm swing, hip weight transfer and boot clearance. LUMA shares this motion in overlay mode. After alignment, her position tracks Cleo with a nominal 9 mm lateral and 10 mm rear offset. The browser test measures separation and yaw through ten seconds of synchronized movement. The original model assets are unchanged. The 24-phase Babylon browser check measured under 5 mm of supporting sole deviation and over 10 cm between passing ankles.
+
+All 305 cues have new wording and recordings. Speaker assignments, triggers, shuffle groups, 21 exchanges and four overlay exchanges retain their IDs and order. The recast uses the existing R2 path with fresh content hashes. Release the script, recordings, manifest and cache version together. For rollback, the original files are in commit 1bf24069bc0ffaa834f137d3ed71ed55f97b5865. This branch also includes the Medieval Bedroom changes below.
+
+## 22 Dec 2026 · Medieval Bedroom at dusk · codex/chamber-dusk
+
+The previous Futuristic Bedroom release #900 went live as Alpha 1.912. Both character packs and all 305 voice hashes were verified. The owner authorized both bedroom updates for the next deployment.
+
+The Medieval Bedroom now defaults to Dusk by the Hearth, a quiet 40-second instrumental loop. Off and Siege March remain available. The existing music bus lowers the score under dialogue. The recorded mono-positioned fly pass starts after 20–46 seconds and repeats at randomized 48–112 second intervals. Passes last 1.6–2.28 seconds. Speech or a hidden tab suppresses them. A quiet synthesized fallback covers unavailable audio. The two windows share separate halves of a single original 1448 × 1086 view of a bleak, smoke-filled town in assets/vr/scenery/chamber-dusk.jpg. The south-wall plank door between the desk and bookcase calls the existing Exit VR action. The exterior remains scenery. Other locations keep their music.
+
+Chrome tests checked HRTF direction with reversed yaw, voice ducking and recovery, stopping music, cleanup, both views and Agnes's interactions. Physical headset listening remains open.
+
 ## 22 Dec 2026 · Futuristic Bedroom · release branch codex/luma-nyx
 
 Direct visits start with LUMA at floor level. Both meshes measure 1.700 m from sole to crown at rest. Keep both at native scale without a platform or vertical hover. Explicit party selections still use the suite picker. Ask LUMA to invite a friend and interact again to accept or decline, or wait for an offer. Cleo is a new adult guest. The existing Nyx bartender keeps her name, voice and content. The visit is local to the player and resets on exit.

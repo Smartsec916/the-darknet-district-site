@@ -45,8 +45,8 @@
    if(!target)return 0;
    const dx=target[0]-a.x,dz=target[1]-a.z,d=Math.hypot(dx,dz);
    if(d<.035){r.shift();return 0;}
-   const stride=Math.min(dt*(w==='n'?1.24:1.08),d);
-   a.x+=stride*dx/d;a.z+=stride*dz/d;steps[w]+=stride/1.21;
+   const stride=Math.min(dt*(w==='n'?1.14:1.08),d);
+   a.x+=stride*dx/d;a.z+=stride*dz/d;steps[w]+=stride/(w==='n'?1.16:1.21);
    return stride;
   }
   function silence(){
@@ -191,13 +191,8 @@
    l.node.setEnabled(state.level>0);
    const fx=l.fx;fx.t=t;fx.color=state.color;fx.level=state.level;
    fx.glitch=glitch>0?Math.min(1,glitch*6):0;
-   spill.update(p,state.level,state.color);
    if(state.overlay&&available()&&state.active){
     if((lag-=dt)<-8){lag=.21;glitch=.35;}
-    const q=positions.n;
-    const speed=lag>0?3:distance(p,q)>.3?2.2:17;
-    p.x+=(q.x+.052+.016*Math.sin(t*2)-p.x)*Math.min(1,dt*speed);
-    p.z+=(q.z-.054+.012*Math.cos(t*2.5)-p.z)*Math.min(1,dt*speed);
     state.mix+=(1-state.mix)*ease;
     if(showcase>0){
      showcase-=dt;
@@ -214,19 +209,33 @@
    for(const w of ['n','l']){
     const actor=actors[w];if(!actor?.node.isEnabled())continue;
     const pos=positions[w],route=routes[w],sync=w==='l'&&state.overlay&&available();
+    // Cleo has already moved and turned this frame. Follow in her local axes
+    // so a turn or low frame rate cannot add a full stride of trailing error.
+    if(sync){
+     const q=positions.n,a=n.node.rotation.y;
+     const side=.009+.003*Math.sin(t*2),forward=-.010+.002*Math.cos(t*2.5);
+     const dx=q.x+side*Math.cos(a)+forward*Math.sin(a)-p.x;
+     const dz=q.z-side*Math.sin(a)+forward*Math.cos(a)-p.z;
+     const gap=Math.hypot(dx,dz);
+     const follow=Math.min(1,dt*Math.max(2.2,1.8/Math.max(.001,gap)));
+     const delay=lag>0 ? .005*moving.n*Math.min(1,lag*12) : 0;
+     p.x+=dx*follow-delay*Math.sin(a);
+     p.z+=dz*follow-delay*Math.cos(a);
+    }
     const stride=sync?0:advance(w,dt);
     if(w==='n')pos.y=.024*Math.min(1,Math.max(0,(pos.x-6.04)*5));
     moving[w]+=((stride>0?1:0)-moving[w])*ease;
     const pair=available()&&state.active&&cue&&!state.overlay&&
      (data.banter.some(group=>group.includes(cue.id))||data.pools.tease.includes(cue.id)||data.pools.jealous.includes(cue.id));
     const focus=pair?positions[w==='l'?'n':'l']:walker;
-    const target=route[0],yaw=sync?n.node.rotation.y+.055*Math.cos(t*1.68):
+    const target=route[0],yaw=sync?n.node.rotation.y+.012*Math.cos(t*1.68):
      target?Math.atan2(target[0]-pos.x,target[1]-pos.z):Math.atan2(focus.x-pos.x,focus.z-pos.z);
-    actor.node.rotation.y+=C.wrap(yaw-actor.node.rotation.y)*ease;
+    actor.node.rotation.y+=C.wrap(yaw-actor.node.rotation.y)*(sync?ease+(1-ease)*state.mix:ease);
     const speaking=cue?.who===w;
     actor.pose(dt,t,sync?steps.n:steps[w],sync?moving.n:moving[w],beat,focus,
-     sync||state.overlay?+(!!cue):+speaking,!!cue&&!speaking,!!cue&&/darling|laugh|chuckl|sweet|lovely|playful/i.test(cue.prompt),state.mix);
+     sync||state.overlay?+(!!cue):+speaking,!!cue&&!speaking,!!cue&&/laugh|chuckl|warmly|giggles|cute|playful|gorgeous|smile/i.test(cue.prompt),state.mix);
    }
+   spill.update(p,state.level,state.color);
    if(n?.node.isEnabled()&&mode==='walking'){
     const q=positions.n,d=distance(walker,q);
     if(d<.5&&d>.001){const x=q.x+(walker.x-q.x)*.5/d,z=q.z+(walker.z-q.z)*.5/d;if(!blocked(x,z)){walker.x=x;walker.z=z;}}
