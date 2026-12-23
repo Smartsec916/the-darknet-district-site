@@ -283,3 +283,50 @@ test('committed renderer sweep rejects route, door and mount changes during eval
   assert.equal(f.options().readCompletedMountGeneration(),null);
  }
 });
+
+// Compose the real cursor and retained renderer sweep. The height provider
+// here is deliberately synthetic; this does not certify physical ground,
+// traffic reservation, actor publication or ordinary travel authorization.
+for(const reverse of [false,true]){
+ test('bounded cursor waits for a reopened clipped corner '+(reverse?'reverse geometry':'forward geometry'),()=>{
+  const f=groundFixture(),E=f.root.VoidExplorer;
+  const a=reverse?{x:.49,z:.43}:{x:.43,z:.49},b=reverse?{x:.43,z:.49}:{x:.49,z:.43};
+  const entry={...b,yaw:0},area=Object.freeze({quarter:'avenue'});
+  const lane={key:f.scope.lane,kind:'foot',gate:'test',mid:[a.x,a.z],rect:[-1,1,-1,1],doors:{hi:{id:'exit',x:5,z:5}}};
+  const gate={axis:'x',shut:false},Q={valid:q=>['oldtown','avenue'].includes(q),
+   lane:id=>id===lane.key?lane:null,gate:id=>id==='test'?gate:null,
+   endOf:(g,q)=>q==='oldtown'?'lo':'hi',beyond:()=>({quarter:'avenue'})};
+  const areas={get:()=>area,check:()=>({ok:true,area:'street'}),areaOf:()=> 'street',groundY:()=>.035};
+  const escort={areaOfQuarter:()=> 'street',linkById:id=>id===f.scope.link?{kind:'gate',ends:{street:{ahead:entry}}}:null};
+  f.root.VoidQuarters=Q;f.root.VoidNPCAreas=areas;f.root.VoidNPCEscort=escort;
+  const corner={id:'corner',position:[0,1,0],size:[.2,2,.2],open:true};
+  f.def.solids.push({id:'exit',position:[5,1,5],size:[.3,2,1],open:true},corner);
+  f.commit();
+  const plan=D.createDestinationApproach({Q,areas,escort,blocked:(x,z)=>E.blocked(x,z,f.def),groundAt:()=>.035})(f.scope,f.def.solids);
+  assert.ok(plan);assert.equal(plan.samples.length,2);
+  const actor={};let position={...a,y:.035},writes=0;
+  const cursor=D.createDestinationApproachCursor({scope:f.scope,plan,actor,
+   observe:()=>({identity:actor,...position}),isCurrent:(s,p)=>s===f.scope&&p===actor,
+   validateStep:r=>f.probeCommittedStreetSegmentCollision(r.scope,r.from,r.point) ? .035 : null,
+   move:r=>{position={...r.target};writes++;return true;}
+  });
+  assert.ok(cursor);
+  assert.ok(cursor.advance(.004,2));assert.equal(writes,1);
+  const held=position;
+  corner.open=false;
+  assert.equal(E.blocked(held.x,held.z,f.def),false);
+  assert.equal(E.blocked(b.x,b.z,f.def),false);
+  // Both endpoints remain free. Closing the solid between them must stop the
+  // cursor without writing, invalidating its ownership, or consuming a sample.
+  for(let i=0;i<3;i++){
+   assert.equal(cursor.advance(.08,2),null);
+   assert.equal(writes,1);assert.equal(position,held);
+   assert.equal(cursor.status(),'moving');assert.equal(cursor.arrived(),false);
+  }
+  corner.open=true;
+  assert.ok(cursor.advance(.08,2));assert.equal(writes,2);
+  assert.equal(position.x,b.x);assert.equal(position.z,b.z);
+  assert.equal(cursor.arrived(),true);
+  assert.equal(f.options().readCompletedMountGeneration(),null);
+ });
+}
