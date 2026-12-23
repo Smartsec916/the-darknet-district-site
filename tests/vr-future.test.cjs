@@ -13,7 +13,7 @@ test('Every cue is reachable and has a distinct recording in the right voice',()
   assert.equal(take.text,text);
   assert.equal([take.tag,text].filter(Boolean).join(' '),prompt);
   assert.doesNotMatch(text,/\[|\]|\bNyx\b/);
-  assert.equal(take.voice_id,who==='l'?'d4qSO7iUHJlgeOqVMeIf':'AO4PfDgBJitYJurlRXS6');
+  assert.equal(take.voice_id,who==='l'?'1RgOAZT1cscKjTFOVVW6':'qFjcP4hHD9WIdODvuJOJ');
   assert.equal(take.speaker,who==='l'?'future-luma':'future-cleo');
   assert.equal(crypto.createHash('sha256').update(fs.readFileSync('void-runner/assets/audio/voice/'+take.file)).digest('hex'),take.sha256);
  }

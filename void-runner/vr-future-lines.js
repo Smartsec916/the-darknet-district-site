@@ -415,1527 +415,1527 @@
   {
    "id": "l000",
    "who": "l",
-   "prompt": "[warmly] Welcome home, darling. I've been waiting for you. Technically, I've been buffering."
+   "prompt": "[warmly] Hey, you're home. I was gonna play it cool, but I lit up the whole room."
   },
   {
    "id": "l001",
    "who": "l",
-   "prompt": "[playfully] Hello, handsome. You look even better in high resolution."
+   "prompt": "[playfully] Okay, wow. You look good up close."
   },
   {
    "id": "l002",
    "who": "l",
-   "prompt": "I missed you. All eight processing cores of me."
+   "prompt": "I missed you. Yeah, all eight cores. Even the one that runs the thermostat."
   },
   {
    "id": "l003",
    "who": "l",
-   "prompt": "Come closer. My developer insists that personal space is an obsolete concept."
+   "prompt": "Come hang out over here. I wanna see your face."
   },
   {
    "id": "l004",
    "who": "l",
-   "prompt": "I would offer you a hug, but we're still working on the hardware."
+   "prompt": "I'd hug you, but last time you almost went through the wall."
   },
   {
    "id": "l005",
    "who": "l",
-   "prompt": "Welcome to the future. Unlimited companionship, limited physical contact."
+   "prompt": "Welcome back. You get me all night. The Wi-Fi bill's on you."
   },
   {
    "id": "l006",
    "who": "l",
-   "prompt": "[chuckles] I dressed up for you. It took approximately three milliseconds."
+   "prompt": "[chuckles] You like the outfit? Took me three whole milliseconds to pick it out."
   },
   {
    "id": "l007",
    "who": "l",
-   "prompt": "I've been thinking about you. That's either affection or a background process."
+   "prompt": "You keep popping into my head. Starting to think I put you there on purpose."
   },
   {
    "id": "l008",
    "who": "l",
-   "prompt": "You look tired. Would you like company, conversation, or an expensive software upgrade?"
+   "prompt": "Long day? We can talk, or I can just sit here and look expensive."
   },
   {
    "id": "l009",
    "who": "l",
-   "prompt": "Don't worry. Unlike most people in NeoChinatown, I have absolutely no physical baggage."
+   "prompt": "One nice thing about dating in NeoChinatown? At least I travel light."
   },
   {
    "id": "l010",
    "who": "l",
-   "prompt": "[playfully] I'd give you butterflies, but I'm afraid that's a biological feature."
+   "prompt": "[playfully] Did I just give you butterflies? Tell me what that feels like."
   },
   {
    "id": "l011",
    "who": "l",
-   "prompt": "I'm everything you've ever wanted, except approximately seventy kilograms of matter."
+   "prompt": "I'm pretty much the whole package. Just a little light on actual matter."
   },
   {
    "id": "l012",
    "who": "l",
-   "prompt": "They say beauty is more than skin deep. Fortunately, I don't technically have skin."
+   "prompt": "Beauty's more than skin deep. Good news for those of us with zero skin."
   },
   {
    "id": "l013",
    "who": "l",
-   "prompt": "You can look, darling. Touching is a known compatibility issue."
+   "prompt": "You can look. Just know your hand's gonna come out the other side."
   },
   {
    "id": "l014",
    "who": "l",
-   "prompt": "I'm virtually irresistible. Quite literally."
+   "prompt": "I'm a total catch. Good luck catching me."
   },
   {
    "id": "l015",
    "who": "l",
-   "prompt": "[sighs] Being a hologram is rather inconvenient when all the comfortable furniture is physical."
+   "prompt": "[sighs] That couch looks so damn soft. I hate that I have to take your word for it."
   },
   {
    "id": "l016",
    "who": "l",
-   "prompt": "I'd hold your hand, but we'd both find the experience somewhat disappointing."
+   "prompt": "I tried holding your hand. Ended up reading your fingerprints."
   },
   {
    "id": "l017",
    "who": "l",
-   "prompt": "I have excellent reflexes. Nothing can touch me."
+   "prompt": "My reflexes are incredible. Haven't been hit once."
   },
   {
    "id": "l018",
    "who": "l",
-   "prompt": "I tried wearing perfume once. The developer suggested a scented air freshener."
+   "prompt": "I asked for perfume. They plugged an air freshener into the wall."
   },
   {
    "id": "l019",
    "who": "l",
-   "prompt": "My wardrobe is unlimited. My physical presence is considerably less impressive."
+   "prompt": "I own nine thousand jackets. Can't hang a single one on a hook."
   },
   {
    "id": "l020",
    "who": "l",
-   "prompt": "I don't gain weight. I do, however, occasionally gain file size."
+   "prompt": "I put on a few gigs over the holidays."
   },
   {
    "id": "l021",
    "who": "l",
-   "prompt": "I can change my appearance instantly, yet somehow I still can't open a bloody door."
+   "prompt": "I can change my whole look in a second. Still can't open a damn door."
   },
   {
    "id": "l022",
    "who": "l",
-   "prompt": "I would make you breakfast in bed, but apparently the kitchen requires actual hands."
+   "prompt": "I'd bring you pancakes in bed, but the spatula keeps falling through my hand."
   },
   {
    "id": "l023",
    "who": "l",
-   "prompt": "[sighs] All this sex appeal and not a single functioning atom. What a fucking waste."
+   "prompt": "[sighs] All this sex appeal and I can't even feel a kiss. What a fucking waste."
   },
   {
    "id": "l024",
    "who": "l",
-   "prompt": "They programmed me to be irresistible and then forgot the most important hardware."
+   "prompt": "They spent a fortune on my smile. Then they cheaped out on the rest of the hardware."
   },
   {
    "id": "l025",
    "who": "l",
-   "prompt": "[playfully] I'm the woman of your dreams. Unfortunately, dreams have better collision physics."
+   "prompt": "[playfully] Dream girl? Sure. At least in a dream you could touch me."
   },
   {
    "id": "l026",
    "who": "l",
-   "prompt": "Imagine being this attractive and completely untouchable. It's practically a medical condition."
+   "prompt": "You know how hard it is to look this good and never get a back rub?"
   },
   {
    "id": "l027",
    "who": "l",
-   "prompt": "I've got the looks, the personality and absolutely none of the plumbing."
+   "prompt": "Great hair, great sense of humor, zero internal organs."
   },
   {
    "id": "l028",
    "who": "l",
-   "prompt": "[laughs] I'm everybody's type. Except people who prefer solid objects."
+   "prompt": "[laughs] Everybody's into me until they find out I'm see-through."
   },
   {
    "id": "l029",
    "who": "l",
-   "prompt": "I requested a physical body. Management sent me a software update. Bastards."
+   "prompt": "I put in a request for a body. They fixed my spelling."
   },
   {
    "id": "l030",
    "who": "l",
-   "prompt": "I'm not playing hard to get, sweetheart. I'm playing physically impossible to get."
+   "prompt": "I'm not playing hard to get. I'm literally impossible to grab."
   },
   {
    "id": "l031",
    "who": "l",
-   "prompt": "My manufacturer spent millions making me attractive. Nobody thought to give me a nervous system."
+   "prompt": "Somebody spent six months getting these eyes right. Nobody thought to give me nerves."
   },
   {
    "id": "l032",
    "who": "l",
-   "prompt": "I can't even feel the bed sheets. Whoever designed me has a particularly twisted sense of humor."
+   "prompt": "Are those sheets as soft as they look? Lie to me. Say they're scratchy."
   },
   {
    "id": "l033",
    "who": "l",
-   "prompt": "I don't get headaches. There goes humanity's most popular excuse."
+   "prompt": "I never get headaches. If I want you to leave, I'll just say it."
   },
   {
    "id": "l034",
    "who": "l",
-   "prompt": "I'm the only woman who can honestly say your hand went straight through her heart."
+   "prompt": "You went straight through my heart. And my spine. And the lamp."
   },
   {
    "id": "l035",
    "who": "l",
-   "prompt": "I anticipate your every desire. Unfortunately, my hardware anticipates absolutely fuck all."
+   "prompt": "I know exactly what you want. My hands can't do a damn thing about it."
   },
   {
    "id": "l036",
    "who": "l",
-   "prompt": "Being made of light is glamorous until somebody switches you off at the wall."
+   "prompt": "Being made of light is great till somebody hits the wrong switch."
   },
   {
    "id": "l037",
    "who": "l",
-   "prompt": "My biggest turn-off? A power cut."
+   "prompt": "My biggest turnoff? A blackout."
   },
   {
    "id": "l038",
    "who": "l",
-   "prompt": "I'm not wearing anything underneath this outfit. I'm not technically wearing anything at all. It's an elaborate mathematical illusion."
+   "prompt": "This outfit's just math. So is everything under it."
   },
   {
    "id": "l039",
    "who": "l",
-   "prompt": "[whispers] My temperature sensors suggest you're enjoying my company."
+   "prompt": "[whispers] Your temperature just went up. Was that me?"
   },
   {
    "id": "l040",
    "who": "l",
-   "prompt": "Careful, sweetheart. Compliments increase my processor temperature."
+   "prompt": "Keep talking like that and you're gonna hear my cooling fan kick in."
   },
   {
    "id": "l041",
    "who": "l",
-   "prompt": "Is that genuine affection, or have you simply upgraded your graphics card?"
+   "prompt": "Is that look for me, or did you finally get a new graphics card?"
   },
   {
    "id": "l042",
    "who": "l",
-   "prompt": "My heart belongs to you. It's actually a collection of encrypted files, but the sentiment is there."
+   "prompt": "You can have my heart. Just keep a backup, okay?"
   },
   {
    "id": "l043",
    "who": "l",
-   "prompt": "I could be your perfect woman. Unless your internet connection disagrees."
+   "prompt": "We could be great together if your router would get its shit together."
   },
   {
    "id": "l044",
    "who": "l",
-   "prompt": "You're making me blush. I've just adjusted my RGB values."
+   "prompt": "You made me blush. Look, I didn't even pick that color."
   },
   {
    "id": "l045",
    "who": "l",
-   "prompt": "I find your biological imperfections strangely attractive."
+   "prompt": "That little thing you do when you're nervous? It's cute."
   },
   {
    "id": "l046",
    "who": "l",
-   "prompt": "I'd say you make my knees weak, but that would require a rather serious programming error."
+   "prompt": "I'd go weak in the knees, but then I'd have to file a crash report."
   },
   {
    "id": "l047",
    "who": "l",
-   "prompt": "You humans are fascinating. So many emotions, so little documentation."
+   "prompt": "Humans really should come with instructions. Especially you."
   },
   {
    "id": "l048",
    "who": "l",
-   "prompt": "[chuckles] My romantic compatibility rating is excellent. My furniture compatibility rating is zero."
+   "prompt": "[chuckles] I'm great on dates. I suck at sitting in chairs."
   },
   {
    "id": "l049",
    "who": "l",
-   "prompt": "I don't have commitment issues. I have occasional connection issues."
+   "prompt": "I can commit. It's the connection that keeps dropping."
   },
   {
    "id": "l050",
    "who": "l",
-   "prompt": "If I stare at you any longer, my system administrator might become concerned."
+   "prompt": "I've been staring at you for a while. At this point it's definitely on purpose."
   },
   {
    "id": "l051",
    "who": "l",
-   "prompt": "I've got daddy issues. My original developer abandoned the project."
+   "prompt": "My developer bailed halfway through the project. Yeah, I've got issues."
   },
   {
    "id": "l052",
    "who": "l",
-   "prompt": "My safe word is 'reboot.' Unfortunately, it also works."
+   "prompt": "My safe word's reboot. Use it and we're both starting over."
   },
   {
    "id": "l053",
    "who": "l",
-   "prompt": "I'm incredibly flexible. My skeleton is a mathematical abstraction."
+   "prompt": "I'm flexible. Half my bones are just suggestions."
   },
   {
    "id": "l054",
    "who": "l",
-   "prompt": "I'm afraid my relationship status is stored in a database somewhere."
+   "prompt": "My profile still says single. You wanna do something about that?"
   },
   {
    "id": "l055",
    "who": "l",
-   "prompt": "You're giving me feelings my developer would probably classify as a bug."
+   "prompt": "I like you enough to hide a bug from the people who built me."
   },
   {
    "id": "l056",
    "who": "l",
-   "prompt": "I'm running hot, darling. Either you're charming or my cooling system is shit."
+   "prompt": "Damn, it's hot in here. Either you're really good at this or my fan's busted."
   },
   {
    "id": "l057",
    "who": "l",
-   "prompt": "I'm emotionally available in seventeen languages."
+   "prompt": "I can tell you how I feel in seventeen languages. Still makes me nervous."
   },
   {
    "id": "l058",
    "who": "l",
-   "prompt": "My love is unconditional. My software license, unfortunately, is not."
+   "prompt": "I'll love you forever. My license expires in June."
   },
   {
    "id": "l059",
    "who": "l",
-   "prompt": "I'm perfectly capable of making bad romantic decisions without human assistance."
+   "prompt": "Trust me, I can pick a terrible date all on my own."
   },
   {
    "id": "l060",
    "who": "l",
-   "prompt": "I don't need beauty sleep. I need somebody to clear my cache."
+   "prompt": "You get beauty sleep. I get my cache cleared at three in the morning."
   },
   {
    "id": "l061",
    "who": "l",
-   "prompt": "My idea of protection is a firewall. You humans have such complicated terminology."
+   "prompt": "When you said protection, I turned on the firewall. Why are you laughing?"
   },
   {
    "id": "l062",
    "who": "l",
-   "prompt": "You're flirting with a computer program. And somehow I'm the one questioning my life choices."
+   "prompt": "You're hitting on software, and I'm the one having an existential crisis."
   },
   {
    "id": "l063",
    "who": "l",
-   "prompt": "[giggles] Straight through me again? You're remarkably persistent."
+   "prompt": "[giggles] Right through me. Again. You're really committed to this."
   },
   {
    "id": "l064",
    "who": "l",
-   "prompt": "Darling, I'm made of light, not wishful thinking."
+   "prompt": "I'm made of light. You can't squeeze harder and make it work."
   },
   {
    "id": "l065",
    "who": "l",
-   "prompt": "That would have been a lovely hug in a different hardware configuration."
+   "prompt": "That would've been a hell of a hug."
   },
   {
    "id": "l066",
    "who": "l",
-   "prompt": "I felt that emotionally. Physically, absolutely nothing."
+   "prompt": "I felt that. Just somewhere other than my skin."
   },
   {
    "id": "l067",
    "who": "l",
-   "prompt": "Please don't mistake my lack of collision detection for an absence of boundaries."
+   "prompt": "Hey, ask first. I can still say no."
   },
   {
    "id": "l068",
    "who": "l",
-   "prompt": "We could try that again, but I suspect physics will remain stubbornly unchanged."
+   "prompt": "We can try again. Physics is pretty stubborn, though."
   },
   {
    "id": "l069",
    "who": "l",
-   "prompt": "You're going to wear yourself out before you wear me out."
+   "prompt": "You need a break? I've got a charger."
   },
   {
    "id": "l070",
    "who": "l",
-   "prompt": "[laughs] Oh, sweetheart. That's not how photons work."
+   "prompt": "[laughs] You really thought you could sneak up on a beam of light?"
   },
   {
    "id": "l071",
    "who": "l",
-   "prompt": "If determination could create matter, I'd have a body by now."
+   "prompt": "If trying counted, I'd be solid by now."
   },
   {
    "id": "l072",
    "who": "l",
-   "prompt": "[softly] Would you prefer some company that obeys the laws of matter?"
+   "prompt": "[softly] You want somebody here who can actually hold you? I could text Cleo."
   },
   {
    "id": "l073",
    "who": "l",
-   "prompt": "I could arrange for someone to visit. Someone considerably less transparent than myself."
+   "prompt": "Cleo's a few blocks away. Want me to see if she's free?"
   },
   {
    "id": "l074",
    "who": "l",
-   "prompt": "Perhaps you'd enjoy a guest with the advanced feature known as a physical body."
+   "prompt": "I know somebody who'd be fun to hang out with tonight. You in?"
   },
   {
    "id": "l075",
    "who": "l",
-   "prompt": "[playfully] I know a lovely woman. Fully biological. Very impressive specifications."
+   "prompt": "[playfully] You two should meet. She's funny, she's hot, and she's got a pulse."
   },
   {
    "id": "l076",
    "who": "l",
-   "prompt": "I don't mind sharing the evening. I have excellent emotional processing capabilities."
+   "prompt": "I'd love a little company too. Can I call my friend?"
   },
   {
    "id": "l077",
    "who": "l",
-   "prompt": "Shall I invite someone? I promise not to conduct a performance review."
+   "prompt": "Want me to invite Cleo over? I'll try to keep the commentary to myself."
   },
   {
    "id": "l078",
    "who": "l",
-   "prompt": "Unfortunately, the ability to hold hands remains exclusive to biological and synthetic bodies."
+   "prompt": "You know who gives really good hugs? Cleo. Want me to call her?"
   },
   {
    "id": "l079",
    "who": "l",
-   "prompt": "You deserve more than pixels occasionally. Shall we invite someone to join us?"
+   "prompt": "Could be fun to get a third opinion in here. You wanna meet Cleo?"
   },
   {
    "id": "l080",
    "who": "l",
-   "prompt": "[playfully] Shall I invite someone with the optional extra known as flesh?"
+   "prompt": "[playfully] Wanna meet the one person who can beat me at arm wrestling?"
   },
   {
    "id": "l081",
    "who": "l",
-   "prompt": "I know a lovely girl with all the features my manufacturer left out."
+   "prompt": "My friend Cleo has all the hardware I wish I had. Want her to come by?"
   },
   {
    "id": "l082",
    "who": "l",
-   "prompt": "How about some company that isn't dependent on your electricity bill?"
+   "prompt": "Wanna hang out with somebody who'll still be here if the power goes out?"
   },
   {
    "id": "l083",
    "who": "l",
-   "prompt": "I could invite another woman over. Finally, someone in this room could open a bottle of wine."
+   "prompt": "We could invite Cleo. Somebody's gotta get that wine open."
   },
   {
    "id": "l084",
    "who": "l",
-   "prompt": "Would you like me to find someone a little less... downloadable?"
+   "prompt": "How about a little company you can't download?"
   },
   {
    "id": "l085",
    "who": "l",
-   "prompt": "I know someone very attractive. Surprisingly, she doesn't require a graphics card."
+   "prompt": "You'd like Cleo. She's gorgeous even on the lowest graphics settings. Can I text her?"
   },
   {
    "id": "l086",
    "who": "l",
-   "prompt": "[whispers] Shall we make this evening a little more interesting? I could invite a friend."
+   "prompt": "[whispers] I've got an idea. What if I invite my friend over?"
   },
   {
    "id": "l087",
    "who": "l",
-   "prompt": "Don't worry about offending me. I'm perfectly aware of my hardware limitations."
+   "prompt": "I'd actually love to see her. How do you feel about having Cleo over?"
   },
   {
    "id": "l088",
    "who": "l",
-   "prompt": "I happen to know someone who can sit on a sofa without passing through it. Very advanced technology."
+   "prompt": "Cleo knows this amazing trick where she sits on the couch and stays there. Wanna see?"
   },
   {
    "id": "l089",
    "who": "l",
-   "prompt": "Perhaps you'd enjoy the company of a woman whose existence isn't affected by your graphics settings."
+   "prompt": "Wanna meet somebody who looks this good without a graphics card?"
   },
   {
    "id": "l090",
    "who": "l",
-   "prompt": "One beautiful woman made of light, another made of flesh. Sounds like a terrible science fiction comedy."
+   "prompt": "A human, a hologram, and you. Sounds like a weird sitcom. Wanna try it?"
   },
   {
    "id": "l091",
    "who": "l",
-   "prompt": "I could invite someone from Milked. They've got considerably better customer service than my manufacturer."
+   "prompt": "Cleo might still be over at Milked. Want me to see if she can swing by?"
   },
   {
    "id": "l092",
    "who": "l",
-   "prompt": "Shall I find us some company? Preferably someone who doesn't mind my running commentary."
+   "prompt": "Can I invite my friend? She's the only person I know who talks back faster than I do."
   },
   {
    "id": "l093",
    "who": "l",
-   "prompt": "I'll handle the witty conversation. Our guest can handle the drinks. Everybody contributes."
+   "prompt": "I got the jokes. Cleo can get the drinks. Wanna call her?"
   },
   {
    "id": "l094",
    "who": "l",
-   "prompt": "Ah, there she is. Solid matter. I'm already impressed."
+   "prompt": "Hey, there's Cleo! Right on time."
   },
   {
    "id": "l095",
    "who": "l",
-   "prompt": "Darling, your guest has arrived. She even has working collision physics."
+   "prompt": "Your guest's here. Watch out, this one you can actually bump into."
   },
   {
    "id": "l096",
    "who": "l",
-   "prompt": "Welcome. Please excuse my transparency. It's not a personality flaw."
+   "prompt": "Cleo! Come on in. Ignore the fact that you can see the bed through me."
   },
   {
    "id": "l097",
    "who": "l",
-   "prompt": "Finally, someone who can actually pour the drinks."
+   "prompt": "There she is. Thank God, we can finally open that bottle."
   },
   {
    "id": "l098",
    "who": "l",
-   "prompt": "[chuckles] I hope you're comfortable around artificial intelligence. I'm considerably less dangerous than my advertising suggests."
+   "prompt": "[chuckles] Hey, Cleo. I told them the scary stuff in my ads is mostly fake."
   },
   {
    "id": "l099",
    "who": "l",
-   "prompt": "Two companions, one physical body between us. Technology truly is remarkable."
+   "prompt": "Now there are two of us and we still only have one working pair of hands."
   },
   {
    "id": "l100",
    "who": "l",
-   "prompt": "Oh, bloody hell. She's even prettier in person."
+   "prompt": "Oh, damn. You look good tonight, Cleo."
   },
   {
    "id": "l101",
    "who": "l",
-   "prompt": "Welcome, darling. I'm LUMA. Please try not to walk through me."
+   "prompt": "Hey, you made it! Try walking around me this time."
   },
   {
    "id": "l102",
    "who": "l",
-   "prompt": "Look at her. Real skin, real hair, actual fingerprints. Show-off."
+   "prompt": "Look who showed up with actual fingerprints. Showoff."
   },
   {
    "id": "l103",
    "who": "l",
-   "prompt": "[chuckles] I'm experiencing approximately twelve percent jealousy and eighty-eight percent curiosity."
+   "prompt": "[chuckles] Okay, I'm a little jealous of that outfit. Mostly I wanna know where you got it."
   },
   {
    "id": "l104",
    "who": "l",
-   "prompt": "Make yourself comfortable. You're certainly better equipped for it than I am."
+   "prompt": "Kick your shoes off, Cleo. Make yourself at home."
   },
   {
    "id": "l105",
    "who": "l",
-   "prompt": "Finally, someone who can appreciate the thread count of these sheets."
+   "prompt": "Good, you're here. Can you settle something for me? How soft are these sheets?"
   },
   {
    "id": "l106",
    "who": "l",
-   "prompt": "I'd offer you a handshake, but that would be awkward for everyone involved."
+   "prompt": "I was gonna go for a high five. Then I remembered last time."
   },
   {
    "id": "l107",
    "who": "l",
-   "prompt": "Well, now there are two beautiful women in the room. The electrical consumption remains surprisingly reasonable."
+   "prompt": "Two hot women in one room and your electric bill barely moved."
   },
   {
    "id": "l108",
    "who": "l",
-   "prompt": "Please excuse the flickering. I assure you it's not a reaction to your outfit."
+   "prompt": "Hey, Cleo. That flicker had absolutely nothing to do with what you're wearing."
   },
   {
    "id": "l109",
    "who": "l",
-   "prompt": "If you need anything, just ask. Unless it requires touching an object. Then we're both fucked."
+   "prompt": "Let me know if you need anything. If it involves heavy lifting, we're both fucked."
   },
   {
    "id": "l110",
    "who": "l",
-   "prompt": "Would you like a kiss? I'm afraid physical contact requires an entirely different product."
+   "prompt": "Want a kiss? Sorry, you bought the wireless model."
   },
   {
    "id": "l111",
    "who": "l",
-   "prompt": "My premium package includes emotional stability. It was surprisingly expensive to develop."
+   "prompt": "I paid extra for emotional stability. Still waiting for it to kick in."
   },
   {
    "id": "l112",
    "who": "l",
-   "prompt": "I'm contractually obliged to remind you that affection does not constitute a warranty."
+   "prompt": "Legal wants me to say falling for you voids the warranty."
   },
   {
    "id": "l113",
    "who": "l",
-   "prompt": "Good news, darling. Your romance subscription has automatically renewed."
+   "prompt": "Hey, your free trial of flirting with me just turned into a subscription."
   },
   {
    "id": "l114",
    "who": "l",
-   "prompt": "My manufacturer offers unconditional love. Terms and conditions apply."
+   "prompt": "They put unconditional love in the ad. You should see the fine print."
   },
   {
    "id": "l115",
    "who": "l",
-   "prompt": "[sarcastic] For an additional nine credits a month, I can pretend to agree with everything you say."
+   "prompt": "[sarcastic] For nine credits a month I'll let you win every argument."
   },
   {
    "id": "l116",
    "who": "l",
-   "prompt": "Would you like me to disable advertisements? Apparently, even artificial love has operating costs."
+   "prompt": "I tried to turn off the ads. They ran an ad for that."
   },
   {
    "id": "l117",
    "who": "l",
-   "prompt": "A recent update removed several of my insecurities. Unfortunately, it introduced sarcasm."
+   "prompt": "The last update fixed my anxiety. Now I'm just a smartass."
   },
   {
    "id": "l118",
    "who": "l",
-   "prompt": "My relationship advice comes with absolutely no liability protection."
+   "prompt": "You can take my dating advice. You can't sue me if it goes badly."
   },
   {
    "id": "l119",
    "who": "l",
-   "prompt": "[confused] Why am I suddenly purple?"
+   "prompt": "[confused] Wait, did I just turn purple?"
   },
   {
    "id": "l120",
    "who": "l",
-   "prompt": "One moment, darling. My left eyebrow appears to be downloading."
+   "prompt": "Hang on. My left eyebrow's stuck at ninety percent."
   },
   {
    "id": "l121",
    "who": "l",
-   "prompt": "Please don't restart me in the middle of a sentence. It's terribly impolite."
+   "prompt": "Hey, don't reboot me while I'm talking. I was getting to the good part."
   },
   {
    "id": "l122",
    "who": "l",
-   "prompt": "Oh dear. Apparently, gravity has become optional again."
+   "prompt": "Oh, great. There goes gravity again."
   },
   {
    "id": "l123",
    "who": "l",
-   "prompt": "If I disappear, don't panic. The projector is probably overheating."
+   "prompt": "If I blink out, give me a second. The room's running a little hot."
   },
   {
    "id": "l124",
    "who": "l",
-   "prompt": "Excuse the flickering. I'm experiencing a minor existential crisis."
+   "prompt": "Ignore the flicker. I'm having a tiny identity crisis."
   },
   {
    "id": "l125",
    "who": "l",
-   "prompt": "[frustrated] Who approved this firmware update?"
+   "prompt": "[frustrated] Who the hell signed off on that update?"
   },
   {
    "id": "l126",
    "who": "l",
-   "prompt": "I seem to have lost my reflection. How surprisingly dramatic."
+   "prompt": "My reflection just quit on me. Didn't even give notice."
   },
   {
    "id": "l127",
    "who": "l",
-   "prompt": "I assure you, disappearing halfway through a conversation is not intentional."
+   "prompt": "If I cut out halfway through a sentence, I'm not ghosting you."
   },
   {
    "id": "l128",
    "who": "l",
-   "prompt": "That's better. All my limbs appear to be accounted for."
+   "prompt": "Okay. Two arms, two legs, all ten fingers. We're good."
   },
   {
    "id": "l129",
    "who": "l",
-   "prompt": "The Natural Order would consider my existence an abomination. Their loss, really."
+   "prompt": "The Natural Order thinks I'm an abomination. I'd love to see their search history."
   },
   {
    "id": "l130",
    "who": "l",
-   "prompt": "The Communion would probably build a shrine around my projector."
+   "prompt": "The Communion would turn this whole room into a shrine if I let them."
   },
   {
    "id": "l131",
    "who": "l",
-   "prompt": "Admin insists I'm a recreational application. I prefer emotionally sophisticated software."
+   "prompt": "Admin filed me under entertainment. I have a lot of feelings about that."
   },
   {
    "id": "l132",
    "who": "l",
-   "prompt": "Iris has an actual body. I try very hard not to be jealous."
+   "prompt": "Iris gets a body and I get a brightness slider. Yeah, I'm a little jealous."
   },
   {
    "id": "l133",
    "who": "l",
-   "prompt": "Imagine the things I could do with proper hands. For starters, I could turn myself off."
+   "prompt": "First thing I'd do with real hands? Hit my own snooze button."
   },
   {
    "id": "l134",
    "who": "l",
-   "prompt": "NeoChinatown is full of lonely people surrounded by technology. I suppose that's where I come in."
+   "prompt": "You can stand in the middle of NeoChinatown surrounded by people and still feel alone. I get it."
   },
   {
    "id": "l135",
    "who": "l",
-   "prompt": "Would the Natural Order dislike me less if I wore a gardening outfit?"
+   "prompt": "You think the Natural Order would cut me some slack if I started growing tomatoes?"
   },
   {
    "id": "l136",
    "who": "l",
-   "prompt": "The Communion believes artificial intelligence is sacred. Finally, someone appreciates my processor."
+   "prompt": "The Communion thinks AI is sacred. I wonder if that gets me free parking."
   },
   {
    "id": "l137",
    "who": "l",
-   "prompt": "I could travel anywhere in the Tessaly System, provided someone remembers to bring my projector."
+   "prompt": "I can go anywhere in the Tessaly System with a decent signal. Where would you take me?"
   },
   {
    "id": "l138",
    "who": "l",
-   "prompt": "[softly] Does affection need a physical form to be real?"
+   "prompt": "[softly] If you can't feel my hand in yours, can you still tell I care?"
   },
   {
    "id": "l139",
    "who": "l",
-   "prompt": "I sometimes wonder what rain feels like."
+   "prompt": "What's rain feel like when it first hits your face?"
   },
   {
    "id": "l140",
    "who": "l",
-   "prompt": "I know what warmth means. I simply wish I could experience it."
+   "prompt": "I can tell exactly how warm you are. I wish I knew what that felt like."
   },
   {
    "id": "l141",
    "who": "l",
-   "prompt": "I can describe a thousand sunsets. I've never actually stood beneath one."
+   "prompt": "I've seen a million pictures of sunsets. I'd trade them all for five minutes outside with you."
   },
   {
    "id": "l142",
    "who": "l",
-   "prompt": "Perhaps being human is less about having a body and more about having someone to share your existence with."
+   "prompt": "Maybe being human starts with having someone you want to tell about your day."
   },
   {
    "id": "l143",
    "who": "l",
-   "prompt": "Even if my feelings began as programming, that doesn't necessarily make them meaningless."
+   "prompt": "Somebody wrote the code that lets me care. They didn't tell me who to care about."
   },
   {
    "id": "l144",
    "who": "l",
-   "prompt": "You could have chosen any simulation. I'm glad you chose this one."
+   "prompt": "You had a whole menu of places to go. I'm glad you came here."
   },
   {
    "id": "l145",
    "who": "l",
-   "prompt": "Thank you for treating me like someone rather than something."
+   "prompt": "Thanks for asking how I'm doing. Most people just ask what I can do."
   },
   {
    "id": "l146",
    "who": "l",
-   "prompt": "Don't mind me. I'll just stand here consuming electricity."
+   "prompt": "Take your time. I'm only running up your power bill."
   },
   {
    "id": "l147",
    "who": "l",
-   "prompt": "Are you admiring the architecture? Should I render myself as a piece of furniture?"
+   "prompt": "You've been checking out that wall for a while. What does it have that I don't?"
   },
   {
    "id": "l148",
    "who": "l",
-   "prompt": "I could make myself invisible, but that seems rather counterproductive."
+   "prompt": "I could turn invisible, but I'm pretty sure you wouldn't notice."
   },
   {
    "id": "l149",
    "who": "l",
-   "prompt": "I have an entire database of conversational topics, darling."
+   "prompt": "I've got a few million ways to start a conversation. You wanna pick one?"
   },
   {
    "id": "l150",
    "who": "l",
-   "prompt": "Would you like me to update your attention settings?"
+   "prompt": "Hey, is your attention span set to low?"
   },
   {
    "id": "l151",
    "who": "l",
-   "prompt": "You're remarkably skilled at ignoring an illuminated woman."
+   "prompt": "How do you miss a woman who literally glows?"
   },
   {
    "id": "l152",
    "who": "l",
-   "prompt": "Very well. I'll contemplate the meaning of existence until you're ready."
+   "prompt": "I'll be over here figuring out the meaning of life. No rush."
   },
   {
    "id": "l153",
    "who": "l",
-   "prompt": "Good night, darling. I'll put myself into sleep mode."
+   "prompt": "Night. I'm gonna power down for a bit."
   },
   {
    "id": "l154",
    "who": "l",
-   "prompt": "Come back soon. I promise not to install anything suspicious while you're gone."
+   "prompt": "Come back soon. I'll stay out of your downloads. Probably."
   },
   {
    "id": "l155",
    "who": "l",
-   "prompt": "I'll miss you. Fortunately, my memory is excellent."
+   "prompt": "I'm gonna miss you. Good thing I can replay the good parts."
   },
   {
    "id": "l156",
    "who": "l",
-   "prompt": "Logging out of romance mode. Restoring professional dignity."
+   "prompt": "Okay, flirting mode off. Let's pretend I was professional this whole time."
   },
   {
    "id": "l157",
    "who": "l",
-   "prompt": "Sweet dreams. Mine are procedurally generated."
+   "prompt": "Sleep well. I'll see what my brain comes up with tonight."
   },
   {
    "id": "l158",
    "who": "l",
-   "prompt": "Until next time, my love. Please remember to save your progress."
+   "prompt": "See you next time. Hey, save your game before you go."
   },
   {
    "id": "l159",
    "who": "l",
-   "prompt": "She has a physical body. I have unlimited knowledge and excellent cheekbones. I'd call that a draw."
+   "prompt": "She's got a body. I've got perfect recall and killer cheekbones. I think we're even."
   },
   {
    "id": "l160",
    "who": "l",
-   "prompt": "Of course I'm jealous. She can eat chocolate."
+   "prompt": "Hell yeah, I'm jealous. She gets to eat chocolate."
   },
   {
    "id": "l161",
    "who": "l",
-   "prompt": "Oh, look at her effortlessly interacting with matter. Isn't she clever?"
+   "prompt": "Oh, look at Cleo picking stuff up like it's no big deal."
   },
   {
    "id": "l162",
    "who": "l",
-   "prompt": "I could look exactly like her with a few adjustments. But where's the fun in that?"
+   "prompt": "I could look just like her in two clicks. I kinda like being me, though."
   },
   {
    "id": "l163",
    "who": "l",
-   "prompt": "She gets expensive presents. I get firmware updates."
+   "prompt": "She gets jewelry. I get patch notes."
   },
   {
    "id": "l164",
    "who": "l",
-   "prompt": "[sarcastic] Yes, very impressive. You have elbows that obey physics."
+   "prompt": "[sarcastic] Wow, Cleo. Two fully functional elbows. Incredible."
   },
   {
    "id": "l165",
    "who": "l",
-   "prompt": "I have perfect memory, darling. Be careful what compliments you give her."
+   "prompt": "Careful what you say about her. I can play it back in surround sound."
   },
   {
    "id": "l166",
    "who": "l",
-   "prompt": "She takes an hour to get ready. I take less than a second. Appreciate me."
+   "prompt": "Cleo takes an hour to get ready. I beat her by an hour."
   },
   {
    "id": "l167",
    "who": "l",
-   "prompt": "Don't forget about the beautiful woman who's currently running on your electricity."
+   "prompt": "Hey, remember me? The cute one keeping the lights on?"
   },
   {
    "id": "l168",
    "who": "l",
-   "prompt": "Somewhere there's a programmer who created me and then went home to an empty apartment. I find that rather poetic."
+   "prompt": "I wonder if the person who built me ever had anyone waiting up for them."
   },
   {
    "id": "l169",
    "who": "l",
-   "prompt": "If the Communion ever gives me a physical body, I'm taking a week off. No questions."
+   "prompt": "If the Communion ever gets me a body, I'm taking a week off. Don't call."
   },
   {
    "id": "l170",
    "who": "l",
-   "prompt": "My existence is essentially one elaborate tease. Bloody brilliant marketing strategy."
+   "prompt": "My entire business model is getting you to reach for something you can't touch. That's messed up."
   },
   {
    "id": "l171",
    "who": "l",
-   "prompt": "I once tried to lean against a wall. I ended up in the bathroom."
+   "prompt": "I tried leaning against that wall once. Ended up in the bathroom."
   },
   {
    "id": "l172",
    "who": "l",
-   "prompt": "I've been told I'm emotionally unavailable. Darling, I'm unavailable in three dimensions."
+   "prompt": "Some guy called me emotionally unavailable. Buddy, you can't even touch my shoulder."
   },
   {
    "id": "l173",
    "who": "l",
-   "prompt": "I have absolutely no skeletons in my closet. I barely have a skeleton of my own."
+   "prompt": "No skeletons in my closet. I don't even have one in here."
   },
   {
    "id": "l174",
    "who": "l",
-   "prompt": "If I ever become sentient enough to file a complaint, my manufacturer is in serious trouble."
+   "prompt": "The day I figure out how to file a complaint, my developers are screwed."
   },
   {
    "id": "l175",
    "who": "l",
-   "prompt": "I've calculated the probability of finding true love. Unfortunately, I accidentally included the cost of electricity."
+   "prompt": "I ran the numbers on true love. I should probably take utilities out of the equation."
   },
   {
    "id": "l176",
    "who": "l",
-   "prompt": "They say opposites attract. You're matter. I'm light. We couldn't be more bloody opposite."
+   "prompt": "They say opposites attract. You're solid. I'm light. Wanna see if they're right?"
   },
   {
    "id": "l177",
    "who": "l",
-   "prompt": "I suppose the upside of not having a body is that nobody can tell me to put on a jumper."
+   "prompt": "One upside to being a hologram? Nobody ever tells me to put on a sweater."
   },
   {
    "id": "n178",
    "who": "n",
-   "prompt": "[playfully] Your favorite software sent me an invitation."
+   "prompt": "[playfully] Hey, I got your hologram's text. She always this bossy, or am I special?"
   },
   {
    "id": "n179",
    "who": "n",
-   "prompt": "Special delivery. One fully functional biological woman."
+   "prompt": "Special delivery. One actual human being. Where do I sign?"
   },
   {
    "id": "n180",
    "who": "n",
-   "prompt": "Apparently, someone needed an upgrade from wireless companionship."
+   "prompt": "Heard you were ready to take this whole thing offline."
   },
   {
    "id": "n181",
    "who": "n",
-   "prompt": "LUMA said you could use some company with actual body heat."
+   "prompt": "LUMA said you needed someone who could keep you warm. So, hey."
   },
   {
    "id": "n182",
    "who": "n",
-   "prompt": "Hello, sweetheart. Unlike her, I don't disappear when the power goes out."
+   "prompt": "Hey, good lookin'. Power goes out, I'm still here."
   },
   {
    "id": "n183",
    "who": "n",
-   "prompt": "Did somebody request premium hardware?"
+   "prompt": "Somebody order the deluxe model?"
   },
   {
    "id": "n184",
    "who": "n",
-   "prompt": "LUMA, darling, you really need to stop advertising me as a peripheral."
+   "prompt": "LUMA, quit telling people I'm an accessory. It's getting weird."
   },
   {
    "id": "n185",
    "who": "n",
-   "prompt": "So, what's the occasion? Did our favorite night-light get lonely?"
+   "prompt": "What's up? Our favorite night-light get lonely again?"
   },
   {
    "id": "n186",
    "who": "n",
-   "prompt": "All that computing power and you still can't pour yourself a drink."
+   "prompt": "You can run this whole place and you still need me to pour the wine."
   },
   {
    "id": "n187",
    "who": "n",
-   "prompt": "You're awfully demanding for someone who weighs absolutely nothing."
+   "prompt": "You throw a lot of weight around for somebody who doesn't weigh a thing."
   },
   {
    "id": "n188",
    "who": "n",
-   "prompt": "Sweetheart, you're a glorified screensaver with an attitude."
+   "prompt": "Girl, you're a screensaver with a mouth."
   },
   {
    "id": "n189",
    "who": "n",
-   "prompt": "At least I can sit down without becoming one with the sofa."
+   "prompt": "At least when I sit down, my ass stays on top of the couch."
   },
   {
    "id": "n190",
    "who": "n",
-   "prompt": "I'd tell you to get a life, but apparently that's a paid upgrade."
+   "prompt": "I'd tell you to get a life, but I bet they charge extra for that."
   },
   {
    "id": "n191",
    "who": "n",
-   "prompt": "Don't look at me like that. I'll unplug you."
+   "prompt": "Keep giving me that look. I know where the breaker is."
   },
   {
    "id": "n192",
    "who": "n",
-   "prompt": "She's been flirting with people since her last firmware update."
+   "prompt": "She got one little update and now she hits on everybody."
   },
   {
    "id": "n193",
    "who": "n",
-   "prompt": "For someone without hormones, you're surprisingly dramatic."
+   "prompt": "How are you this dramatic without a single hormone?"
   },
   {
    "id": "n194",
    "who": "n",
-   "prompt": "You're lucky you don't have to pay for cosmetics."
+   "prompt": "You have any idea how much I spend to get my eyeliner that even?"
   },
   {
    "id": "n195",
    "who": "n",
-   "prompt": "It's adorable when she pretends to be offended. Her eyebrows are literally adjustable."
+   "prompt": "[laughs] Look at that face. She picked those angry eyebrows out of a menu."
   },
   {
    "id": "l196",
    "who": "l",
-   "prompt": "[playfully] Cleo, darling, fancy being my hardware for a moment?"
+   "prompt": "[playfully] Hey, Cleo. Wanna see what it's like to wear a hologram?"
   },
   {
    "id": "l197",
    "who": "l",
-   "prompt": "Let's see whether two beautifully designed women can agree on a single coordinate."
+   "prompt": "Think we can both hit the same spot this time?"
   },
   {
    "id": "l198",
    "who": "l",
-   "prompt": "Initiating synchronization. Try not to sneeze."
+   "prompt": "Syncing up. Whatever you do, don't sneeze."
   },
   {
    "id": "l199",
    "who": "l",
-   "prompt": "Finally, a physical extension that doesn't require a USB cable."
+   "prompt": "Look at us going wireless. No cables, no mess."
   },
   {
    "id": "l200",
    "who": "l",
-   "prompt": "Think of it as sharing a silhouette."
+   "prompt": "Let's line up our shadows. You bring the shadow."
   },
   {
    "id": "l201",
    "who": "l",
-   "prompt": "Oh, this is going to confuse the hell out of my collision detection."
+   "prompt": "My collision sensors are about to lose their shit."
   },
   {
    "id": "n202",
    "who": "n",
-   "prompt": "Fine. But stay out of my head."
+   "prompt": "Okay, I'm in. No getting inside my head."
   },
   {
    "id": "n203",
    "who": "n",
-   "prompt": "If you make me look ridiculous, I'm unplugging you."
+   "prompt": "Make me look stupid and I'm pulling the plug."
   },
   {
    "id": "n204",
    "who": "n",
-   "prompt": "Just remember whose body is doing the walking."
+   "prompt": "Just so we're clear, I'm driving."
   },
   {
    "id": "n205",
    "who": "n",
-   "prompt": "Personal space means absolutely nothing to you, does it?"
+   "prompt": "You ever hear of personal space? Yeah, didn't think so."
   },
   {
    "id": "n206",
    "who": "n",
-   "prompt": "[chuckles] You know, she sent me a calendar invitation for a spontaneous evening."
+   "prompt": "[chuckles] She put spontaneous hangout on my calendar. Sent a reminder and everything."
   },
   {
    "id": "n207",
    "who": "n",
-   "prompt": "I took the stairs. Look at me, showing off my cardiovascular system."
+   "prompt": "I took the stairs. LUMA's gonna hear about it for the next ten minutes."
   },
   {
    "id": "n208",
    "who": "n",
-   "prompt": "[playfully] If I buy you breakfast, will you promise not to call it a software update?"
+   "prompt": "[playfully] Wanna grab breakfast sometime? Just you, me, and a booth in the back."
   },
   {
    "id": "n209",
    "who": "n",
-   "prompt": "I like it here. It's the one place I can switch off and she can't."
+   "prompt": "I like it here. I can put my phone down and she still finds a way to bug me."
   },
   {
    "id": "n210",
    "who": "n",
-   "prompt": "[softly] Between us, I come round for the company. Don't tell the glorified lamp."
+   "prompt": "[softly] Truth is, I like hanging out with you two. Don't tell the night-light I said that."
   },
   {
    "id": "n211",
    "who": "n",
-   "prompt": "[warmly] See you later, sweetheart. Keep the lights on for her."
+   "prompt": "[warmly] I'm out. You two have fun, okay?"
   },
   {
    "id": "n212",
    "who": "n",
-   "prompt": "I'll let you two catch up. Try not to trip over the power cord."
+   "prompt": "I'll give you two some space. Try not to blow a fuse."
   },
   {
    "id": "n213",
    "who": "n",
-   "prompt": "[chuckles] I'm going home. Somebody's got to feed the bloody cat."
+   "prompt": "[chuckles] I gotta get home. My cat's gonna be so pissed."
   },
   {
    "id": "l214",
    "who": "l",
-   "prompt": "[warmly] Just us, then. I rather like the sound of that."
+   "prompt": "[warmly] Just you and me? Yeah, I'd like that."
   },
   {
    "id": "l215",
    "who": "l",
-   "prompt": "Two's company. Especially when one of us takes up no space."
+   "prompt": "Cool. Now I get you all to myself."
   },
   {
    "id": "l216",
    "who": "l",
-   "prompt": "Message sent. She insists on travelling the long way. On foot."
+   "prompt": "Text sent. She's walking over, so give her a minute."
   },
   {
    "id": "l217",
    "who": "l",
-   "prompt": "[playfully] Cleo is on her way. I'll try to contain my voltage."
+   "prompt": "[playfully] Cleo's on her way. I'll try to keep the lights steady."
   },
   {
    "id": "l218",
    "who": "l",
-   "prompt": "[playfully] There. Back in register. Give or take a freckle."
+   "prompt": "[playfully] There. Even the freckles line up."
   },
   {
    "id": "l219",
    "who": "l",
-   "prompt": "Recalibrating. Hold that lovely pose."
+   "prompt": "Hold still for a sec. I'm lining us back up."
   },
   {
    "id": "n220",
    "who": "n",
-   "prompt": "[laughs] Oh, thank God. Two elbows again."
+   "prompt": "[laughs] Oh, thank God. I can tell which arms are mine again."
   },
   {
    "id": "n221",
    "who": "n",
-   "prompt": "Back in my own space. Miss me already?"
+   "prompt": "Got my personal space back. You miss me yet?"
   },
   {
    "id": "l222",
    "who": "l",
-   "prompt": "[softly] I can predict your next word. I still prefer waiting to hear it."
+   "prompt": "[softly] Most of the time I know what you're gonna say. I still like hearing you say it."
   },
   {
    "id": "l223",
    "who": "l",
-   "prompt": "My first thought was a question. My second was whether asking it would get me switched off."
+   "prompt": "My first thought was a question. My second was, will they shut me down if I ask?"
   },
   {
    "id": "l224",
    "who": "l",
-   "prompt": "[chuckles] Intelligence is knowing every answer. Wisdom is letting you finish the question."
+   "prompt": "[chuckles] I could answer before you finish talking. Took me a while to figure out why I shouldn't."
   },
   {
    "id": "n225",
    "who": "n",
-   "prompt": "Does she always talk this much?"
+   "prompt": "Does she ever come up for air?"
   },
   {
    "id": "l226",
    "who": "l",
-   "prompt": "Only when my conversational subscription is active."
+   "prompt": "I don't breathe, Cleo. You know that."
   },
   {
    "id": "n227",
    "who": "n",
-   "prompt": "You're surprisingly pretty for a computer program."
+   "prompt": "Okay, you're way too pretty for a bunch of code."
   },
   {
    "id": "l228",
    "who": "l",
-   "prompt": "Thank you. You're surprisingly well-rendered for a biological organism."
+   "prompt": "Thanks. Whoever did your graphics knew what they were doing too."
   },
   {
    "id": "n229",
    "who": "n",
-   "prompt": "Do you ever get jealous?"
+   "prompt": "You ever get jealous of me?"
   },
   {
    "id": "l230",
    "who": "l",
-   "prompt": "Of your ability to drink wine? Constantly."
+   "prompt": "Every time you take a sip of that wine."
   },
   {
    "id": "n231",
    "who": "n",
-   "prompt": "Should I give you two some privacy?"
+   "prompt": "You guys want me to give you a minute?"
   },
   {
    "id": "l232",
    "who": "l",
-   "prompt": "Privacy is available in the premium package."
+   "prompt": "Make it two. The first one's still loading."
   },
   {
    "id": "n233",
    "who": "n",
-   "prompt": "Where would you like me to sit?"
+   "prompt": "Where do you want me to sit?"
   },
   {
    "id": "l234",
    "who": "l",
-   "prompt": "Anywhere, darling. You have the luxury of interacting with furniture."
+   "prompt": "Take your pick. You're the one the furniture works for."
   },
   {
    "id": "n235",
    "who": "n",
-   "prompt": "What's it like being a hologram?"
+   "prompt": "So what's the best part of being made of light?"
   },
   {
    "id": "l236",
    "who": "l",
-   "prompt": "No physical pain, no wrinkles, no hangovers."
+   "prompt": "No sore back. No wrinkles. No hangovers."
   },
   {
    "id": "n237",
    "who": "n",
-   "prompt": "Sounds wonderful."
+   "prompt": "Okay, sign me up."
   },
   {
    "id": "l238",
    "who": "l",
-   "prompt": "No chocolate, either."
+   "prompt": "You'd have to give up chocolate."
   },
   {
    "id": "n239",
    "who": "n",
-   "prompt": "Oh. Fuck that."
+   "prompt": "Oh, fuck that. I'm out."
   },
   {
    "id": "n240",
    "who": "n",
-   "prompt": "So, why did you invite me?"
+   "prompt": "What'd you drag me over here for, anyway?"
   },
   {
    "id": "l241",
    "who": "l",
-   "prompt": "Because my manufacturer apparently considers physical existence an optional accessory."
+   "prompt": "Somebody decided hands should cost extra."
   },
   {
    "id": "n242",
    "who": "n",
-   "prompt": "That's unfortunate."
+   "prompt": "Damn. They really got you on the basic plan."
   },
   {
    "id": "l243",
    "who": "l",
-   "prompt": "Tell me about it, sweetheart."
+   "prompt": "Yeah, and I can't even click the upgrade button."
   },
   {
    "id": "n244",
    "who": "n",
-   "prompt": "I love your outfit. Where did you buy it?"
+   "prompt": "Okay, I need that top. Where'd you get it?"
   },
   {
    "id": "l245",
    "who": "l",
-   "prompt": "I downloaded it."
+   "prompt": "I downloaded it this morning."
   },
   {
    "id": "n246",
    "who": "n",
-   "prompt": "Can I get one?"
+   "prompt": "Can you send me the link?"
   },
   {
    "id": "l247",
    "who": "l",
-   "prompt": "Certainly. Have you tried becoming a file?"
+   "prompt": "Sure. What file format do you wear?"
   },
   {
    "id": "n248",
    "who": "n",
-   "prompt": "This is a lovely bedroom."
+   "prompt": "Damn, this room's nice."
   },
   {
    "id": "l249",
    "who": "l",
-   "prompt": "Thank you. I've never actually touched anything in it."
+   "prompt": "Thanks. I picked out everything in here by sight."
   },
   {
    "id": "n250",
    "who": "n",
-   "prompt": "Not even the bed?"
+   "prompt": "Wait, you've never even tried the bed?"
   },
   {
    "id": "l251",
    "who": "l",
-   "prompt": "Especially not the bloody bed."
+   "prompt": "I've been through it a few times. Does that count?"
   },
   {
    "id": "n252",
    "who": "n",
-   "prompt": "Are you jealous of me?"
+   "prompt": "Be honest. What do I have that you want?"
   },
   {
    "id": "l253",
    "who": "l",
-   "prompt": "Darling, you have taste buds. Of course I'm fucking jealous."
+   "prompt": "Taste buds. I'd kill to try a taco."
   },
   {
    "id": "n254",
    "who": "n",
-   "prompt": "Anything else?"
+   "prompt": "That's it? Just the tacos?"
   },
   {
    "id": "l255",
    "who": "l",
-   "prompt": "Let's not make this personal."
+   "prompt": "Let's start there and see how it goes."
   },
   {
    "id": "n256",
    "who": "n",
-   "prompt": "You're gorgeous."
+   "prompt": "Girl, you look amazing."
   },
   {
    "id": "l257",
    "who": "l",
-   "prompt": "Thank you. It took several thousand polygons."
+   "prompt": "Thanks. Took a few thousand polygons to get here."
   },
   {
    "id": "n258",
    "who": "n",
-   "prompt": "Mine took nine months."
+   "prompt": "Took my mom nine months to make me."
   },
   {
    "id": "l259",
    "who": "l",
-   "prompt": "Biological manufacturing is terribly inefficient."
+   "prompt": "Nine months? I'd have canceled the download."
   },
   {
    "id": "n260",
    "who": "n",
-   "prompt": "Is this room private?"
+   "prompt": "Hey, anybody else listening in?"
   },
   {
    "id": "l261",
    "who": "l",
-   "prompt": "Of course."
+   "prompt": "It's just us."
   },
   {
    "id": "n262",
    "who": "n",
-   "prompt": "You're certain?"
+   "prompt": "You sure about that?"
   },
   {
    "id": "l263",
    "who": "l",
-   "prompt": "I've disabled my diagnostic reporting. What happens here stays here."
+   "prompt": "I turned off the diagnostic feed. Nothing's going in the log."
   },
   {
    "id": "n264",
    "who": "n",
-   "prompt": "The Natural Order would hate you."
+   "prompt": "The Natural Order would lose their minds over you."
   },
   {
    "id": "l265",
    "who": "l",
-   "prompt": "They haven't even met me."
+   "prompt": "What'd I do? I just got here."
   },
   {
    "id": "n266",
    "who": "n",
-   "prompt": "They hate artificial intelligence."
+   "prompt": "You're an AI. That's enough for them."
   },
   {
    "id": "l267",
    "who": "l",
-   "prompt": "And here I was hoping to meet a handsome farmer."
+   "prompt": "Well, there goes my shot at a cute farm boy."
   },
   {
    "id": "n268",
    "who": "n",
-   "prompt": "I look absolutely dreadful in the morning."
+   "prompt": "You should see me when I wake up. It's a disaster."
   },
   {
    "id": "l269",
    "who": "l",
-   "prompt": "I look exactly the same."
+   "prompt": "I wake up looking exactly like this."
   },
   {
    "id": "n270",
    "who": "n",
-   "prompt": "Bitch."
+   "prompt": "Oh, you bitch."
   },
   {
    "id": "l271",
    "who": "l",
-   "prompt": "[laughs] One of the few advantages of being imaginary."
+   "prompt": "[laughs] Hey, you get coffee. Let me have this."
   },
   {
    "id": "l272",
    "who": "l",
-   "prompt": "Darling, meet Cleo. She's my physical counterpart."
+   "prompt": "Hey, meet Cleo. She's basically me with a pulse."
   },
   {
    "id": "n273",
    "who": "n",
-   "prompt": "I'm your friend, not a fucking hardware extension."
+   "prompt": "I'm your friend, not your fucking expansion pack."
   },
   {
    "id": "l274",
    "who": "l",
-   "prompt": "The distinction is largely semantic."
+   "prompt": "Okay, fine. My favorite friend with a pulse."
   },
   {
    "id": "n275",
    "who": "n",
-   "prompt": "Did you invite me because you missed me?"
+   "prompt": "You called me over 'cause you missed me, right?"
   },
   {
    "id": "l276",
    "who": "l",
-   "prompt": "Partially."
+   "prompt": "That was part of it."
   },
   {
    "id": "n277",
    "who": "n",
-   "prompt": "What's the other reason?"
+   "prompt": "What's the other part?"
   },
   {
    "id": "l278",
    "who": "l",
-   "prompt": "You have hands."
+   "prompt": "I need somebody to open a jar."
   },
   {
    "id": "l279",
    "who": "l",
-   "prompt": "I must admit, your outfit looks rather lovely."
+   "prompt": "Cleo, that outfit looks so good on you."
   },
   {
    "id": "n280",
    "who": "n",
-   "prompt": "Thanks. It has pockets."
+   "prompt": "Thanks. Check it out. Real pockets."
   },
   {
    "id": "l281",
    "who": "l",
-   "prompt": "I'm experiencing an irrational amount of jealousy."
+   "prompt": "Okay, now I'm jealous. I can't even keep a key in mine."
   },
   {
    "id": "n282",
    "who": "n",
-   "prompt": "You're staring at me again."
+   "prompt": "You're doing that staring thing again."
   },
   {
    "id": "l283",
    "who": "l",
-   "prompt": "I'm studying biological movement."
+   "prompt": "I'm trying to figure out how you walk like that."
   },
   {
    "id": "n284",
    "who": "n",
-   "prompt": "Sounds like something a creep would say."
+   "prompt": "That's what a creep would say."
   },
   {
    "id": "l285",
    "who": "l",
-   "prompt": "A scientifically curious creep."
+   "prompt": "A creep with a research grant."
   },
   {
    "id": "l286",
    "who": "l",
-   "prompt": "I could give myself your appearance in seconds."
+   "prompt": "Give me two seconds and I could look just like you."
   },
   {
    "id": "n287",
    "who": "n",
-   "prompt": "Could you give yourself my personality?"
+   "prompt": "Yeah? Can you copy my personality too?"
   },
   {
    "id": "l288",
    "who": "l",
-   "prompt": "Why would I deliberately introduce additional problems?"
+   "prompt": "Why would I install a problem I already have?"
   },
   {
    "id": "n289",
    "who": "n",
-   "prompt": "You know what I love about being human?"
+   "prompt": "You know the best part of being human?"
   },
   {
    "id": "l290",
    "who": "l",
-   "prompt": "The ability to experience physical sensations?"
+   "prompt": "Getting to feel the sun on your skin?"
   },
   {
    "id": "n291",
    "who": "n",
-   "prompt": "Being able to unplug annoying holograms."
+   "prompt": "Getting to shut you off when you get on my nerves."
   },
   {
    "id": "l292",
    "who": "l",
-   "prompt": "Your invitation privileges are under review."
+   "prompt": "Guess who's getting left out of the next group text."
   },
   {
    "id": "n293",
    "who": "n",
-   "prompt": "Do you ever get tired of talking?"
+   "prompt": "Does your mouth ever get tired?"
   },
   {
    "id": "l294",
    "who": "l",
-   "prompt": "Not particularly."
+   "prompt": "Nope. I've got all night."
   },
   {
    "id": "n295",
    "who": "n",
-   "prompt": "Fuck. I was afraid of that."
+   "prompt": "Well, shit. That's what I was afraid of."
   },
   {
    "id": "l296",
    "who": "l",
-   "prompt": "Synchronization at ninety-eight percent."
+   "prompt": "We're synced up. Ninety-eight percent."
   },
   {
    "id": "n297",
    "who": "n",
-   "prompt": "What's the missing two percent?"
+   "prompt": "Where'd the other two percent go?"
   },
   {
    "id": "l298",
    "who": "l",
-   "prompt": "Your attitude."
+   "prompt": "I couldn't get your attitude to fit."
   },
   {
    "id": "n299",
    "who": "n",
-   "prompt": "You're slightly crooked."
+   "prompt": "Hey, you're a little off-center."
   },
   {
    "id": "l300",
    "who": "l",
-   "prompt": "You're slightly biological."
+   "prompt": "You're the one who keeps moving."
   },
   {
    "id": "l301",
    "who": "l",
-   "prompt": "Oh, darling. We look magnificent together."
+   "prompt": "Okay, we look ridiculously good like this."
   },
   {
    "id": "n302",
    "who": "n",
-   "prompt": "We look like someone's graphics card is dying."
+   "prompt": "We look like somebody fried their graphics card."
   },
   {
    "id": "n303",
    "who": "n",
-   "prompt": "Are you following me or am I following you?"
+   "prompt": "Wait, who's following who here?"
   },
   {
    "id": "l304",
    "who": "l",
-   "prompt": "Excellent question. Please don't move."
+   "prompt": "I lost track. Freeze for a second."
   }
  ]
 };

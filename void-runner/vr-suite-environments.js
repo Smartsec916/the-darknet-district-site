@@ -172,7 +172,12 @@
     b(roomWall,x,.095,(start+5.25)/2,.22,.19,5.25-start);
    }
    b(id==='studio'?'dark':id==='college'?'cream':id==='future'?'shell':'plaster',mid,3.98,0,w,.18,10.5);
-   if(id!=='future')for(const z of [-5,5]){b(id==='college'?'maple':'wood',mid,.12,z,w,.24,.09);b('metal',mid,3.72,z,w,.07,.12);}
+   if(id!=='future')for(const z of [-5,5]){
+    if(id==='chamber'&&z<0){
+     for(const [a,end] of [[west,.73],[2.17,east]])b('wood',(a+end)/2,.12,z,end-a,.24,.09);
+    }else b(id==='college'?'maple':'wood',mid,.12,z,w,.24,.09);
+    b('metal',mid,3.72,z,w,.07,.12);
+   }
    if(!['future','college'].includes(id))for(const x of [-5.7,-3.4,-1.1,1.2,3.5,5.8]){
     b(historical(id)?'wood':'metal',x,3.76,0,.12,.24,10.3,.018);
     if(!historical(id))b('lamp',x,3.61,-.25,.045,.028,3.2);
@@ -295,10 +300,33 @@
    for(const z of [-4,-2,0,2,4]){b('wood',-6.02,1.97,z,.18,3.88,.18);b('wood',6.02,1.97,z,.18,3.88,.18);}
    for(const x of [-4.1,4.1]){
     for(const y of [.45,2.9])b('wood',x,y,4.92,1.82,.16,.24,.025);
-    pic('siege',x,1.7,4.985,1.55,2.31);b('wood',x,1.7,4.9,.07,2.31,.13);
+    pic('chamber-dusk',x,1.7,4.985,1.55,2.31);b('wood',x,1.7,4.9,.07,2.31,.13);
     for(const dx of [-.8,.8])b('wood',x+dx,1.7,4.92,.13,2.45,.22,.03);
    }
    shelf(3.7,-4.8);desk(-1,-4.66,2);
+   // South wall, between the writing desk and shelves. Keep the wall as the exit boundary.
+   const doorX=1.45;
+   b('burrow',doorX,1.115,-5.07,1.43,2.23,.06);
+   for(let i=-3;i<=3;i++)b('plank',doorX+i*.192,1.105,-5.015,.188,2.17,.075,.009);
+   for(const sign of [-1,1]){
+    const x=doorX+sign*.79;
+    b('wood',x,1.16,-4.98,.19,2.32,.23,.018);
+    b('plank',x,.145,-4.97,.23,.29,.26,.012);
+    b('plank',x,2.19,-4.97,.23,.15,.26,.012);
+    b('plank',x+sign*.102,1.16,-4.98,.038,2.32,.18,.006);
+   }
+   b('wood',doorX,2.36,-4.97,1.98,.24,.265,.021);
+   b('plank',doorX,2.5,-4.97,2.04,.064,.29,.012);
+   b('stone',doorX,.024,-4.97,1.43,.048,.27,.012);
+   for(const y of [.36,1.82]){
+    b('iron',doorX-.205,y,-4.948,1.03,.092,.05,.008);
+    cylinder('iron',doorX-.69,y,-4.913,.068,.205);
+    b('iron',doorX+.32,y,-4.945,.115,.115,.042,.006,[0,0,Math.PI/4]);
+    for(const dx of [-.57,-.38,-.19,0,.19,.32])sphere('metal',doorX+dx,y,-4.919,.036,.036,.025);
+   }
+   b('iron',doorX+.465,1.135,-4.95,.131,.244,.045,.018);
+   sphere('metal',doorX+.465,1.18,-4.9,.062,.062,.10);
+   r.pull?.([doorX+.465,1.103,-4.876]);
   }
   if(id==='siege'){
    // A single courtyard with a timber gate, two low gate towers and a square keep.
@@ -1025,7 +1053,7 @@
    return textures.get(path);
   }
   const scans={stone:['ashlar',.48],carved:['oak',.4],panel:['ceramic',.44]};
-  const surfaces={burrow:['#040303'],wine:['#a03234','fabric'],ochre:['#da9c44'],pine:['#21595a'],clay:['#a55c44'],skin:['#dfac7a'],deck:['#667779'],shell:['#c5d4d1'],cream:['#e9e5d5'],maple:['#dbcaa5','wood-floor'],steel:['#a2adaa',null,.4],gasket:['#203338'],grass:['#717558','grass'],carved:['#ffebd0'],panel:['#e6eceb'],watercolor:['#ffffff'],paving:['#aa9780','kit_concrete'],
+  const surfaces={plank:['#806047','wood-floor'],iron:['#393430','kit_gunmetal',.46],burrow:['#040303'],wine:['#a03234','fabric'],ochre:['#da9c44'],pine:['#21595a'],clay:['#a55c44'],skin:['#dfac7a'],deck:['#667779'],shell:['#c5d4d1'],cream:['#e9e5d5'],maple:['#dbcaa5','wood-floor'],steel:['#a2adaa',null,.4],gasket:['#203338'],grass:['#717558','grass'],carved:['#ffebd0'],panel:['#e6eceb'],watercolor:['#ffffff'],paving:['#aa9780','kit_concrete'],
    wood:['#ab8770','wood-floor'],stone:['#a89982','kit_concrete'],plaster:['#9dabad'],
    marble:['#dfcdaa'],sand:['#d1b589','sand'],tile:['#96abab','kit_tile'],
    ceramic:['#d5dee1','kit_paint'],dark:['#35383b','kit_paint'],metal:['#697078','kit_gunmetal',.55],
@@ -1203,6 +1231,9 @@
    },
    box:(mat,p,size,rad,rot)=>{
     const d=room.box(size,rad,4,rad?(low?3:5):1);
+    if(mat==='plank')for(let i=0;i<d.uv.length;i+=2){
+     const u=d.uv[i];d.uv[i]=d.uv[i+1]*.48;d.uv[i+1]=u+p[0]*.8;
+    }
     // Continue the original wall UVs across the cut panels.
     if(id==='chamber'&&mat==='carved'&&Math.abs(p[0])===6.2){
      for(let j=0;j<d.uv.length;j+=2){d.uv[j]+=p[2];d.uv[j+1]+=p[1]-1.95;}
@@ -1234,9 +1265,16 @@
    },
    cylinder:(mat,p,d,h,top)=>batch.add(material(mat),primitive(B.MeshBuilder.CreateCylinder('lathe',{diameterBottom:d,diameterTop:top,height:h,tessellation:id==='arena'?10:low?16:32},k.scene)),p),
    sphere:(mat,p,s)=>batch.add(material(mat),primitive(B.MeshBuilder.CreateSphere('turned',{diameterX:s[0],diameterY:s[1],diameterZ:s[2],segments:low?8:16},k.scene)),p),
+   pull(p){
+    const ring=B.MeshBuilder.CreateTorus('door-pull',{diameter:.15,thickness:.021,tessellation:24},k.scene);
+    batch.add(material('iron'),primitive(ring),p,[Math.PI/2,0,0]);
+   },
    picture(name,p,w,h){const m=k.own(new B.StandardMaterial('art-'+name,k.scene));m.diffuseTexture=texture('scenery/'+name+'.jpg');m.specularColor=B.Color3.Black();
-    if(name==='skyline'||name==='siege'){m.emissiveTexture=m.diffuseTexture;m.disableLighting=true;}
-    batch.add(m,room.quad(p,[1,0,0],[0,1,0],w,h));}
+    if(name==='skyline'||name==='chamber-dusk'){m.emissiveTexture=m.diffuseTexture;m.disableLighting=true;}
+    if(name==='chamber-dusk')m.diffuseTexture=null;
+    // Each window sees its own half of the 4:3 landscape.
+    const uv=name==='chamber-dusk'?(p[0]<0?[0,0,.5,1]:[.5,0,1,1]):undefined;
+    batch.add(m,room.quad(p,[1,0,0],[0,1,0],w,h,uv));}
   });
   // Bake soft contact pools into one draw for grounded furniture at every quality setting.
   const shadow=k.own(new B.StandardMaterial('floor-occlusion',k.scene));

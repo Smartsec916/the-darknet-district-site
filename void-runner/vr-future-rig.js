@@ -78,7 +78,9 @@
     (a.animation.targetProperty==='position'&&bare(a.target)==='Hips')).map(({animation:a,target:n})=>{
      const prop=a.targetProperty,rest=n[prop].clone(),name=bare(n),upper=/Arm|Hand|Shoulder/.test(name);
      const idle=upper?B.Quaternion.Slerp(a.evaluate(walk.from),a.evaluate((walk.from+walk.to)/2),.5):rest;
-     return {a,n,prop,rest,idle,name};
+     // Reduce the stock clip's reach without changing the bind pose.
+     const trim=upper ? .55 : /Spine|Neck|Head/.test(name) ? .43 : name==='Hips' ? .12 : .24;
+     return {a,n,prop,rest,idle,trim};
     });
    const fx=guest?null:projection(B,material);
    if(guest){
@@ -97,13 +99,36 @@
    let blink=1+Math.random()*3,eye=0,gaze=0,head=0,nod=0,talk=0,smile=0;
    const rot=(name,yaw,pitch,roll)=>joints[name].rotationQuaternion.multiplyInPlace(B.Quaternion.RotationYawPitchRoll(yaw,pitch,roll));
    function pose(dt,t,step,moving,dance,focus,speaking,listening,happy,sync){
-    const frame=walk.from+(walk.to-walk.from)*(step%1);
-    for(const {n,a,rest,idle,prop} of tracks){
+    // Cleo leads during overlay. Keep the same footfall phase on both skeletons.
+    const cycle=step%1,frame=walk.from+(walk.to-walk.from)*cycle;
+    const style=guest?1:sync,walkWeight=style*moving*(1-dance);
+    const transfer=Math.cos(cycle*Math.PI*2),reach=Math.sin(cycle*Math.PI*2);
+    for(const {n,a,rest,idle,prop,trim} of tracks){
      const sample=a.evaluate(frame);
      if(prop==='position'){
-      n.position.copyFrom(rest);n.position.y+=(sample.y-rest.y)*moving;
+      n.position.copyFrom(rest);n.position.y+=(sample.y-rest.y)*moving*(1-.44*style);
       n.position.x+=(sample.x-rest.x)*moving*.5;
-     }else B.Quaternion.SlerpToRef(idle,sample,moving,n.rotationQuaternion);
+      // Measured sole height through the support phase of the shortened stride.
+      n.position.y-=walkWeight*(.015+.005*reach**8);
+      n.position.x-=walkWeight*(.012+.016*transfer);
+     }else{
+      // Shorter steps in boots, quiet shoulders and a smaller arm arc.
+      B.Quaternion.SlerpToRef(idle,sample,moving*(1-style*trim),n.rotationQuaternion);
+     }
+    }
+    if(walkWeight>0){
+     // Roll toward the supporting leg without pulling the planted ankle sideways.
+     const roll=.042*transfer*walkWeight;
+     rot('Hips',-.028*reach*walkWeight,0,roll);
+     rot('Spine',.036*reach*walkWeight,0,-roll*.88);
+     for(const side of ['Left','Right']){
+      const thigh=joints[side+'UpLeg'].rotationQuaternion;
+      // Narrow the landing but let the moving boot clear the planted one.
+      const sign=side==='Left'?1:-1;
+      const clearance=.045*Math.max(0,transfer*sign)**4;
+      const correction=B.Quaternion.RotationAxis(B.Axis.Z,-roll+walkWeight*(.018*transfer+sign*(clearance-.011)));
+      correction.multiplyToRef(thigh,thigh);
+     }
     }
     const personal=t+phase,beat=t*3.75,breath=Math.sin(personal*2.2),sway=Math.sin(beat),blend=Math.min(1,dt*6);
     const shared=guest?t:t+(1-sync)*phase;
@@ -122,9 +147,9 @@
     for(const side of ['Left','Right']){
      const sign=side==='Left'?1:-1;
      const lift=.5+.5*Math.sin(shared*3.4+sign*1.4);
-     rot(side+'Arm',0,.04*breath+.18*talk*lift+.28*dance,sign*(.08+.32*dance+.11*talk));
-     rot(side+'ForeArm',0,.07+talk*(.23+.69*lift)+dance*(.6+.47*Math.sin(beat+sign)),sign*.08*talk);
-     rot(side+'Hand',0,.18*talk*Math.sin(shared*4),.15*dance*sway);
+     rot(side+'Arm',0,.04*breath+.18*talk*lift+.28*dance,sign*(.08-.038*walkWeight+.32*dance+.11*talk));
+     rot(side+'ForeArm',0,.07+.08*walkWeight+talk*(.23+.69*lift)+dance*(.6+.47*Math.sin(beat+sign)),sign*.08*talk);
+     rot(side+'Hand',0,.18*talk*Math.sin(shared*4)+.06*walkWeight*Math.sin(cycle*2*Math.PI-.6)*sign,.15*dance*sway-.075*sign*walkWeight);
     }
     const desired=root.VoidVRCompanions.wrap(Math.atan2(focus.x-node.position.x,focus.z-node.position.z)-node.rotation.y);
     head+=(Math.min(.64,Math.max(-.64,-desired))-head)*blend;
