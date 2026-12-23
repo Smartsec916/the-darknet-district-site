@@ -104,7 +104,7 @@ test('licensed studio packages have normalized skin weights and every motion joi
 
 test('paired takes support both viewpoints, switching scenes and leaving without ambient dialogue',()=>{
  const list=[{title:'One'},{title:'Two'}],history=[];
- const duo={list,start(t,r){this.current=t;history.push([t.title,r]);},stop(){this.current=null;}};
+ const duo={adult:true,list,start(t,r){this.current=t;history.push([t.title,r]);},stop(){this.current=null;}};
  let options=[],lines=0;
  const g=S.create({duo,menu:(p,o)=>options=o,line(){lines++;},playing:()=>false,stop(){},reset(){}});
  const pick=name=>{const item=options.find(([label])=>label===name);assert.ok(item,name);options=[];item[1]();};
@@ -121,13 +121,32 @@ test('paired takes support both viewpoints, switching scenes and leaving without
 });
 test('installed paired library loads on demand, retries and remains available without a file picker',async()=>{
  let options=[],calls=0;
- const duo={list:[],async install(){if(++calls===1)throw Error('offline');this.list=[{title:'Wave'}];},stop(){}};
+ const duo={adult:true,list:[],async install(){if(++calls===1)throw Error('offline');this.list=[{title:'Wave'}];},stop(){}};
  const g=S.create({duo,menu:(p,o)=>options=o,line(){},playing:()=>false,stop(){},reset(){}});
  const pick=async name=>{const item=options.find(([label])=>label===name);assert.ok(item,name);options=[];item[1]();await new Promise(resolve=>setImmediate(resolve));};
  g.open();for(let i=0;i<24&&!options.length;i++)g.tick(5);
  await pick('Paired takes');await pick('Retry');await pick('Back to scripts');await pick('Paired takes');
  assert.equal(calls,2);await pick('Wave');assert.ok(options.some(([s])=>s==='Watch'));
  g.dispose();
+});
+test('paired takes and preview scenes open without an 18+ prompt or contact warning',()=>{
+ const list=[{title:'Preview',manual:true}];
+ let prompt='',options=[];
+ const duo={adult:true,list,start(){},stop(){}};
+ const g=S.create({duo,menu:(p,o)=>{prompt=p;options=o;},line(){},playing:()=>false,stop(){},reset(){}});
+ const pick=name=>{const item=options.find(([label])=>label===name);assert.ok(item,name+' in '+options.map(([s])=>s));options=[];item[1]();};
+ g.open();for(let i=0;i<24&&!options.length;i++)g.tick(5);
+ pick('Paired takes');
+ assert.equal(prompt,'Paired takes · choose a scene');
+ assert.ok(!options.some(([s])=>/18/.test(s)));
+ pick('Preview');
+ assert.equal(prompt,'Preview · F opens the set controls');
+ g.dispose();
+ const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../void-runner/vr-studio.js'),'utf8');
+ assert.doesNotMatch(source,/Adult studio · 18\+ only/);
+ assert.doesNotMatch(source,/I am 18 or older/);
+ assert.doesNotMatch(source,/Preview · contact unverified/);
+ assert.doesNotMatch(source,/adultConfirmed/);
 });
 test('paired motion importer rejects invalid local data',async()=>{
  await assert.rejects(S.pairedTakes({},new Blob(['invalid zip'])),/Invalid ZIP/);

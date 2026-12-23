@@ -10,7 +10,7 @@ const takes=[
 ];
 function visit(random=()=>0){
  let menu=[],history=[],lines=[];
- const duo={list:takes.map(t=>({...t})),start(t,r){this.current=t;this.role=r;history.push([t.title,r]);},stop(){this.current=null;this.role=null;}};
+ const duo={adult:true,list:takes.map(t=>({...t})),start(t,r){this.current=t;this.role=r;history.push([t.title,r]);},stop(){this.current=null;this.role=null;}};
  const g=S.create({duo,menu:(_,m)=>menu=m,stop(){},reset(){},playing:()=>false,line(l){lines.push(l);},exit(){}},random);
  function until(f){for(let i=0;i<140&&!f();i++)g.tick(20);assert.ok(f(),JSON.stringify({state:g.state,menu:menu.map(r=>r[0])}));}
  function select(label){until(()=>menu.length);const row=menu.find(r=>r[0]===label);assert.ok(row,label+' in '+menu.map(r=>r[0]));menu=[];row[1]();}
@@ -160,7 +160,7 @@ test('casting offers the five choices, repeats the same role, and finishes witho
 });
 test('the five casting labels are the first choices, and a second visit stays isolated',()=>{
  let menu=[];
- const duo={list:takes.map(t=>({...t})),start(t,r){this.current=t;this.role=r;},stop(){this.current=null;}};
+ const duo={adult:true,list:takes.map(t=>({...t})),start(t,r){this.current=t;this.role=r;},stop(){this.current=null;}};
  const g=S.create({duo,menu:(_,m)=>menu=m,stop(){},reset(){},playing:()=>false,line(){}},()=>0);
  const other=visit();
  function until(f){for(let i=0;i<140&&!f();i++)g.tick(20);assert.ok(f(),g.state.phase);}
