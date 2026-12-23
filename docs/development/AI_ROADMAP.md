@@ -1,5 +1,26 @@
 # The Darknet District — Active AI Roadmap
 
+## 22 Dec 2026 · Futuristic Bedroom · release branch codex/luma-nyx
+
+Direct visits start with LUMA at floor level. Both meshes measure 1.700 m from sole to crown at rest. Keep both at native scale without a platform or vertical hover. Explicit party selections still use the suite picker. Ask LUMA to invite a friend and interact again to accept or decline, or wait for an offer. Cleo is a new adult guest. The existing Nyx bartender keeps her name, voice and content. The visit is local to the player and resets on exit.
+
+Medieval Bedroom release #899 is live on Alpha 1.910. Production verification matched all eight chamber scripts, both sealed packs and all 97 voice hashes. The owner authorized a separate Futuristic Bedroom release. Preflight passed 106 game tests and 66 API and save tests. The live catalog responded with HTTP 200 for the production origin.
+
+- Implemented direct visits, invitation and departure, separate performances, 305 new voiced lines, independent idle behavior and the optional synchronized projection. Explicit companion visits and other bedrooms retain their existing casts.
+- Follow up on dialogue timing, the annex entrance, facial masks, projection edges at close range, spatial mix and frame pacing on a desktop GPU and in a physical headset. Check both sealed packs and all 305 recordings after publication.
+
+## 22 Dec 2026 · Agnes of Southwark · release branch codex/agnes-southwark
+
+Implemented direct chamber visits with Agnes of Southwark, optional original parties, ten player choices, 97 recorded cues, room ambience and the optional medieval instrumental. Local Babylon and simulated controller checks passed. The static Londoner Female source uses procedural motion. See the matching handoff entry for the private pack and test setup.
+
+Follow-up — verify tracked headset input, spatial voice and room mix on hardware, review garment movement through intermediate poses, retain the owner's RigModels permission record and verify sealed pack delivery with the private asset branch. Owner authorized production release.
+
+## 23 Dec 2026 · Movie Studio animation alignment · local
+
+- The newly supplied `AnimationsMF(3).zip` matches the private archive already packed for the studio. No new GLBs.
+- All 20 compatible pairs are directed scenes. Watch and the M role are available for each one.
+- Bed performances now centre on the mattress. Seated idle now uses the rehearsal stools. The single success and fail lines can play. See AI_HANDOFF.md.
+
 ## 22 Dec 2026 · Temporary studio actress cover removed · local
 
 - The temporary clothing and face-covering overlay is removed. Studio idle, dialogue, voices and private packs are unchanged. See AI_HANDOFF.md.
@@ -57,7 +78,7 @@ Classroom audio revision tested locally against Alpha 1.853. Keep classroom dial
 ## 2026-12-20 · University classroom (local)
 
 - Implemented the four seated personalities, hand selection, response branches, peer and ambient dialogue, lip and gaze motion, local settings, hub relay and 490 recorded lines. See AI_HANDOFF.md.
-- Remaining work includes a full-body standing rig, additional seated gestures, a mixed-gender cohort if more actors are cast, and native headset and multi-client QA. Check the Japanese phrases and scene timing with a fluent reviewer before publication. The 45,000-credit approval applies only to this classroom batch.
+- Remaining work includes a full-body standing rig, additional seated gestures, a mixed-gender cohort if more actors are cast, and native headset and multi-client QA. Check the Japanese phrases and scene timing with a fluent reviewer in the private records. The 45,000-credit approval applies only to this classroom batch.
 
 ## 2026-12-20 · Interactive movie studio (local)
 

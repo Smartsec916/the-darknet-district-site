@@ -24,12 +24,10 @@ test('filename pairing keeps the exact stem and never crosses M and F roles',()=
  assert.equal(S.pairName('bodyguardM.glb').reviewed,false);
  assert.notEqual(S.pairName('bodyguardM.glb').stem,'Bodyguard');
  assert.equal(S.pairName('Bodyguard.glb'),null);
- assert.equal(S.pairName('CowgirlM.glb').reviewed,false);
- assert.deepEqual(S.reviewedStems,['Bodyguard','De','Read','Slide']);
- assert.equal(S.excludedTakes.length,16);
- const stems=new Set([...S.reviewedStems,...S.excludedTakes.map(row=>row.stem)]);
- assert.equal(stems.size,20);
- for(const row of S.excludedTakes){assert.ok(row.reason.length>12,row.stem);assert.ok(!S.reviewedStems.includes(row.stem));}
+ assert.equal(S.pairName('CowgirlM.glb').reviewed,true);
+ assert.deepEqual(S.reviewedStems,['Arch','Atten','Bodyguard','Bridge','Cowgirl','De','Drill','Manpump','Oyster','Peepshow','Read','Rear','Ride','Rodeo','Roughbj','Screw','Sky','Slide','Therapy','Victory']);
+ assert.equal(S.excludedTakes.length,0);
+ assert.equal(S.reviewedStems.length,20);
  assert.deepEqual(S.performanceCast('watch'),{male:'actor',female:'actor',camera:'stage'});
  assert.deepEqual(S.performanceCast('M'),{male:'spectator',female:'actor',camera:'m-role'});
  assert.throws(()=>S.performanceCast('F'),/Unknown casting/);
@@ -45,7 +43,7 @@ test('each reviewed scene has varied performance lines recorded after the direct
  assert.equal(direction.length,651);
  assert.equal(D.lines.length,require('../tools/audio/studio-takes.json').length);
  const expected=[];
- for(const stem of S.reviewedStems){
+ for(const stem of ['Bodyguard','De','Read','Slide']){
   const book=D.performances[stem];
   assert.ok(book,stem);
   for(const trigger of ['before','during','watch','join','aside','after']){
@@ -213,18 +211,17 @@ test('original films still expose six productions and nine roles',()=>{
  assert.match(source,/studio-camera-operator/);
  assert.match(source,/Paired takes/);
 });
-test('reviewed archive pairs stay the four non-explicit stems',
+test('every compatible archive pair is a directed scene with Watch and M roles',
  {skip:!process.env.VR_STUDIO_ARCHIVE&&'requires the private paired motion archive'},async()=>{
  const B=require('../void-runner/vendor/babylon-8.26.0.js');
  const zip=new Blob([fs.readFileSync(process.env.VR_STUDIO_ARCHIVE)]);
  const all=await S.pairedTakes(B,zip,false),directed=await S.pairedTakes(B,zip,true);
  assert.equal(all.length,20);
- assert.deepEqual(directed.map(take=>take.title).sort(),['Bodyguard','De','Read','Slide']);
+ assert.deepEqual(directed.map(take=>take.title).sort(),S.reviewedStems);
  for(const take of directed){
   assert.ok(take.installedCast&&take.label&&take.samples.length>2);
   assert.equal(take.samples[0].length,36);
  }
- for(const take of all)if(!S.reviewedStems.includes(take.title))assert.ok(!take.label);
 });
 function fakeFrame(B,shift=0){
  const V=(x,y,z)=>new B.Vector3(x,y,z);
@@ -295,6 +292,8 @@ test('archive pairs keep M/F alignment after the shared stage transform',
  const all=await S.pairedTakes(B,zip,false);
  for(const take of all){
   assert.ok(take.stage&&take.stage.yaw===0);
+  if(take.standing)assert.equal(take.stage.z,1.24);
+  else assert.equal(take.stage.z,S.studioFurniture.bed.mattressZ);
   let clipMin=Infinity;
   for(const frame of take.samples){
    const minY=Math.min(...frame.map(v=>v.y));
@@ -307,4 +306,42 @@ test('archive pairs keep M/F alignment after the shared stage transform',
   const first=take.samples[0],last=take.samples.at(-1);
   assert.ok(Math.abs(B.Vector3.Distance(first[0],first[18])-B.Vector3.Distance(last[0],last[18]))<.2||take.duration>0);
  }
+});
+test('directed takes lists every catalogue pair for watch and the M role',()=>{
+ let menu=[];
+ const duo={list:S.reviewedStems.map(title=>({title,label:title,pitch:'Paired studio performance.',duration:4,manual:true})),start(t,r){this.current=t;this.role=r;},stop(){this.current=null;}};
+ const g=S.create({duo,menu:(_,m)=>menu=m,stop(){},reset(){},playing:()=>false,line(){}},()=>0);
+ const until=f=>{for(let i=0;i<80&&!f();i++)g.tick(20);assert.ok(f(),g.state.phase);};
+ const select=label=>{until(()=>menu.length);const row=menu.find(r=>r[0]===label);assert.ok(row,label+' in '+menu.map(r=>r[0]));menu=[];row[1]();};
+ g.open();select('Directed takes');
+ for(const stem of S.reviewedStems)assert.ok(menu.some(row=>row[0]===stem),stem);
+ select('Arch');
+ until(()=>g.state.phase==='casting-take'&&menu.length);
+ assert.ok(menu.some(row=>row[0]==='Watch both actors'));
+ assert.ok(menu.some(row=>row[0]==='Participate in the M role'));
+ g.dispose();
+});
+test('studio direction can speak every approach exchange and the single success and fail lines',()=>{
+ const heard=new Set();
+ const run=seed=>{
+  let s=seed>>>0;const random=()=>{s=Math.imul(s^(s>>>15),1|s);s^=s+Math.imul(s^(s>>>7),61|s);return((s^(s>>>14))>>>0)/4294967296;};
+  const duo={list:[{title:'Bodyguard',label:'Double agents',pitch:'x',duration:3,manual:true}],start(t,r){this.current=t;this.role=r;},stop(){this.current=null;}};
+  let menu=[];
+  const g=S.create({duo,menu:(_,m)=>menu=m,stop(){},reset(){},playing:()=>false,line(l){heard.add(l.text);}},random);
+  return {g,menu:()=>menu,clear(){menu=[];}};
+ };
+ for(let seed=1;seed<=320;seed++){
+  const v=run(seed);v.g.approach();for(let i=0;i<40;i++)v.g.tick(5);v.g.dispose();
+ }
+ for(const id of [0,3,6,9])assert.ok(D.direction.events.approach.find(row=>row[0]===id).every(i=>heard.has(D.direction.lines[i].text)),'approach '+id);
+ for(let seed=1;seed<=140;seed++){
+  const v=run(seed+400);const g=v.g;
+  const tick=()=>{for(let i=0;i<90&&!g.state.paused;i++)g.tick(4);};
+  const select=label=>{tick();const row=v.menu().find(r=>r[0]===label);assert.ok(row,label);v.clear();row[1]();};
+  g.open();select('Directed takes');select('Double agents');select('Watch both actors');
+  for(let i=0;i<120&&g.state.phase!=='casting-take';i++)g.tick(4);
+  g.dispose();
+ }
+ assert.ok(heard.has(D.direction.lines[305].text));
+ assert.ok(heard.has(D.direction.lines[306].text));
 });

@@ -79,7 +79,7 @@ for(let i=0;i<8;i++){
  console.log('idle',await p.evaluate(()=>{for(let j=0;j<60;j++)clock(1/60);return game.idle.actors.map(a=>[a.pose,a.walk.toFixed(1),a.gesture.toFixed(1),a.eyeX.toFixed(2),a.blink,a.sit])}));
  await save('idle'+i,[0,1.24,-2.8,0,.93,1.4]);
 }
-await p.evaluate(()=>{for(const a of game.idle.actors){a.target={x:a.index===1?-1.76:1.76,z:1.18,sit:true};a.until=200}});
+await p.evaluate(()=>{for(const a of game.idle.actors){a.target={x:a.index===1?-1.76:1.76,z:1.72,sit:true};a.until=200}});
 for(let i=0;i<4;i++){
  console.log('seat',await p.evaluate(()=>{for(let j=0;j<24;j++)clock(.016);return actors.map(n=>n.getDescendants().find(m=>m.name==='Set_Root').computeWorldMatrix(true).getTranslation().asArray())}));
  await save('seat'+i,[0,1.1,-2.85,0,.95,1.4]);
