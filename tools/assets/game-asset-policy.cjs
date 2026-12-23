@@ -8,7 +8,8 @@ const cherryVoice = /^void-runner\/assets\/audio\/voice\/extra\/cherry\/cherry-[
 const sableSocialVoice = /^void-runner\/assets\/audio\/voice\/extra\/sable-social-[a-z]+-\d+\.ogg$/;
 // Preserve the original 288 URLs for clients running the previous release.
 const studioVoice = /^void-runner\/assets\/audio\/voice\/extra\/studio\/(\d+)\.mp3$/;
-const stageVoice = file => Number(studioVoice.exec(file)?.[1]) >= 288 || cherryVoice.test(file) || sableSocialVoice.test(file);
+const futureVoice = /^void-runner\/assets\/audio\/voice\/extra\/future\/[ln]\d{3}\.mp3$/;
+const stageVoice = file => futureVoice.test(file) || Number(studioVoice.exec(file)?.[1]) >= 288 || cherryVoice.test(file) || sableSocialVoice.test(file);
 function isGameAsset(file) {
   return game.test(file) && media.test(file);
 }

@@ -6,13 +6,23 @@ const {unscramble}=require('../tools/assets/build-pages.cjs');
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  try{
  const page=await browser.newPage({viewport:{width:650,height:500}});
- const errors=[];
+ const errors=[],clips=new Set(),manifest={};
+ for(const {file,sha256} of require('../tools/audio/future-takes.json')){
+  manifest['assets/audio/voice/'+file]={key:'sha256/'+sha256+'/'+pathLib.basename(file)};
+ }
  fs.mkdirSync("work",{recursive:true});
  page.on('pageerror',e=>errors.push(e.message));
  page.on('console',m=>{if(['error','warning'].includes(m.type())||m.text().startsWith('QA'))console.log(m.text().slice(0,450))});
  await page.route('**/*',r=>{
   const path=new URL(r.request().url()).pathname;
   if(path==='/')return r.fulfill({contentType:'text/html',body:'<style>body{margin:0}#vr-companion-line:not(.show){display:none}</style><canvas width="650" height="500"></canvas><div id="screen"></div>'});
+  if(path==='/asset-manifest.json')return r.fulfill({json:manifest});
+  if(path.startsWith('/sha256/')){
+   const file='assets/audio/voice/extra/future/'+pathLib.basename(path);
+   assert.equal(path,'/'+manifest[file].key);
+   clips.add(file);
+   return r.fulfill({path:'void-runner/'+file,headers:{'Access-Control-Allow-Origin':'*'}});
+  }
   if(path.endsWith('.vrpak'))return r.fulfill({body:unscramble(fs.readFileSync(pathLib.join(process.env.VR_FUTURE_PACKS,pathLib.basename(path))))});
   if(/^\/[\w-]+\.json$/.test(path))return r.fulfill({json:[]});
   if(path.endsWith('/manifest.json'))return r.fulfill({json:{lines:{}}});
@@ -155,6 +165,6 @@ const {unscramble}=require('../tools/assets/build-pages.cjs');
   for(let i=0;i<160&&!f.state.offer;i++)advance(1);
   if(!f.state.offer)throw Error('Missing spontaneous invitation');
   choose('Just us');advance(10);world.dispose()});
- await page.evaluate(()=>revisit());assert.deepEqual(errors,[]);
+ await page.evaluate(()=>revisit());assert.ok(clips.size>=2);assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

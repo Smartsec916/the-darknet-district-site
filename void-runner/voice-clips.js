@@ -197,7 +197,7 @@
  function registerFuture(lines){
   for(const {id,who,text} of lines.values()){
    const speaker=who==='n'?'future-cleo':'future-luma';
-   lookup.set(key(speaker,text),{speaker,text,id:'future-'+id,file:'extra/future/'+id+'.mp3'});
+   lookup.set(key(speaker,text),{speaker,text,r2:true,id:'future-'+id,file:'extra/future/'+id+'.mp3'});
   }
  }
  function registerAgnes(groups,strip){

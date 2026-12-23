@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "ca3a3d636824aed9",
+  "revision": "0c8286324b79bbd2",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -120142,7 +120142,7 @@
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "9c915611e873d0fbf886acbd35d5853f1402191448b851601cecb8e5d27fc768",
     "void-runner/vesper.js": "bea434dd77ba6c3e39ff0af1e1ff564e021df76799e9ea2fa3d0b7dc6fef1232",
-    "void-runner/voice-clips.js": "6e94ada387478d5836460427f840561c571a1cbdbb442c7459bdf8adb57879d5",
+    "void-runner/voice-clips.js": "fe8d8f45340e3e828edefc8eaa2ef0786a6c3965dbaa34a965aa194bf7897987",
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
     "void-runner/vr-agnes-lines.js": "c3438e379a1f82e4c6f362cbeb8210e148b556443bee62bf390fd95aac6ff2a3",
     "void-runner/vr-agnes-rig.js": "0f4b4535cfbaf851ca053c53acbc844b63f4252cf47e3a75c8c75a7c3bfdf7ec",

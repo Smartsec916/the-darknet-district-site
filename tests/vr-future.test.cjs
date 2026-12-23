@@ -9,6 +9,7 @@ test('Every cue is reachable and has a distinct recording in the right voice',()
  assert.equal(new Set(manifest.map(t=>t.generation_id)).size,lines.size);
  for(const {id,who,text,prompt} of lines.values()){
   const take=manifest.find(t=>t.file==='extra/future/'+id+'.mp3');
+  assert.ok(require('../tools/assets/game-asset-policy.cjs').stageVoice('void-runner/assets/audio/voice/'+take.file));
   assert.equal(take.text,text);
   assert.equal([take.tag,text].filter(Boolean).join(' '),prompt);
   assert.doesNotMatch(text,/\[|\]|\bNyx\b/);
