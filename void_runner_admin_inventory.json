@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "b44df22c04ed44e1",
+  "revision": "0c8286324b79bbd2",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -80920,6 +80920,22 @@
       "id": "government-announcer",
       "name": "government-announcer",
       "sources": []
+    },
+    {
+      "id": "future-luma",
+      "name": "LUMA",
+      "sources": [
+        "void-runner/vr-future-lines.js"
+      ],
+      "role": "Futuristic Bedroom"
+    },
+    {
+      "id": "future-cleo",
+      "name": "Cleo",
+      "sources": [
+        "void-runner/vr-future-lines.js"
+      ],
+      "role": "Futuristic Bedroom"
     },
     {
       "id": "agnes-southwark",
@@ -88775,6 +88791,2446 @@
       "kind": "recorded-literal",
       "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
       "voiceProfile": "news-anchor"
+    },
+    {
+      "id": "future-l000",
+      "character": "future-luma",
+      "text": "Welcome home, darling. I've been waiting for you. Technically, I've been buffering.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l001",
+      "character": "future-luma",
+      "text": "Hello, handsome. You look even better in high resolution.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l002",
+      "character": "future-luma",
+      "text": "I missed you. All eight processing cores of me.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l003",
+      "character": "future-luma",
+      "text": "Come closer. My developer insists that personal space is an obsolete concept.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l004",
+      "character": "future-luma",
+      "text": "I would offer you a hug, but we're still working on the hardware.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l005",
+      "character": "future-luma",
+      "text": "Welcome to the future. Unlimited companionship, limited physical contact.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l006",
+      "character": "future-luma",
+      "text": "I dressed up for you. It took approximately three milliseconds.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l007",
+      "character": "future-luma",
+      "text": "I've been thinking about you. That's either affection or a background process.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l008",
+      "character": "future-luma",
+      "text": "You look tired. Would you like company, conversation, or an expensive software upgrade?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l009",
+      "character": "future-luma",
+      "text": "Don't worry. Unlike most people in NeoChinatown, I have absolutely no physical baggage.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l010",
+      "character": "future-luma",
+      "text": "I'd give you butterflies, but I'm afraid that's a biological feature.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l011",
+      "character": "future-luma",
+      "text": "I'm everything you've ever wanted, except approximately seventy kilograms of matter.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l012",
+      "character": "future-luma",
+      "text": "They say beauty is more than skin deep. Fortunately, I don't technically have skin.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l013",
+      "character": "future-luma",
+      "text": "You can look, darling. Touching is a known compatibility issue.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l014",
+      "character": "future-luma",
+      "text": "I'm virtually irresistible. Quite literally.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l015",
+      "character": "future-luma",
+      "text": "Being a hologram is rather inconvenient when all the comfortable furniture is physical.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l016",
+      "character": "future-luma",
+      "text": "I'd hold your hand, but we'd both find the experience somewhat disappointing.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l017",
+      "character": "future-luma",
+      "text": "I have excellent reflexes. Nothing can touch me.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l018",
+      "character": "future-luma",
+      "text": "I tried wearing perfume once. The developer suggested a scented air freshener.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l019",
+      "character": "future-luma",
+      "text": "My wardrobe is unlimited. My physical presence is considerably less impressive.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l020",
+      "character": "future-luma",
+      "text": "I don't gain weight. I do, however, occasionally gain file size.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l021",
+      "character": "future-luma",
+      "text": "I can change my appearance instantly, yet somehow I still can't open a bloody door.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l022",
+      "character": "future-luma",
+      "text": "I would make you breakfast in bed, but apparently the kitchen requires actual hands.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l023",
+      "character": "future-luma",
+      "text": "All this sex appeal and not a single functioning atom. What a fucking waste.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l024",
+      "character": "future-luma",
+      "text": "They programmed me to be irresistible and then forgot the most important hardware.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l025",
+      "character": "future-luma",
+      "text": "I'm the woman of your dreams. Unfortunately, dreams have better collision physics.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l026",
+      "character": "future-luma",
+      "text": "Imagine being this attractive and completely untouchable. It's practically a medical condition.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l027",
+      "character": "future-luma",
+      "text": "I've got the looks, the personality and absolutely none of the plumbing.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l028",
+      "character": "future-luma",
+      "text": "I'm everybody's type. Except people who prefer solid objects.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l029",
+      "character": "future-luma",
+      "text": "I requested a physical body. Management sent me a software update. Bastards.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l030",
+      "character": "future-luma",
+      "text": "I'm not playing hard to get, sweetheart. I'm playing physically impossible to get.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l031",
+      "character": "future-luma",
+      "text": "My manufacturer spent millions making me attractive. Nobody thought to give me a nervous system.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l032",
+      "character": "future-luma",
+      "text": "I can't even feel the bed sheets. Whoever designed me has a particularly twisted sense of humor.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l033",
+      "character": "future-luma",
+      "text": "I don't get headaches. There goes humanity's most popular excuse.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l034",
+      "character": "future-luma",
+      "text": "I'm the only woman who can honestly say your hand went straight through her heart.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l035",
+      "character": "future-luma",
+      "text": "I anticipate your every desire. Unfortunately, my hardware anticipates absolutely fuck all.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l036",
+      "character": "future-luma",
+      "text": "Being made of light is glamorous until somebody switches you off at the wall.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l037",
+      "character": "future-luma",
+      "text": "My biggest turn-off? A power cut.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l038",
+      "character": "future-luma",
+      "text": "I'm not wearing anything underneath this outfit. I'm not technically wearing anything at all. It's an elaborate mathematical illusion.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l039",
+      "character": "future-luma",
+      "text": "My temperature sensors suggest you're enjoying my company.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l040",
+      "character": "future-luma",
+      "text": "Careful, sweetheart. Compliments increase my processor temperature.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l041",
+      "character": "future-luma",
+      "text": "Is that genuine affection, or have you simply upgraded your graphics card?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l042",
+      "character": "future-luma",
+      "text": "My heart belongs to you. It's actually a collection of encrypted files, but the sentiment is there.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l043",
+      "character": "future-luma",
+      "text": "I could be your perfect woman. Unless your internet connection disagrees.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l044",
+      "character": "future-luma",
+      "text": "You're making me blush. I've just adjusted my RGB values.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l045",
+      "character": "future-luma",
+      "text": "I find your biological imperfections strangely attractive.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l046",
+      "character": "future-luma",
+      "text": "I'd say you make my knees weak, but that would require a rather serious programming error.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l047",
+      "character": "future-luma",
+      "text": "You humans are fascinating. So many emotions, so little documentation.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l048",
+      "character": "future-luma",
+      "text": "My romantic compatibility rating is excellent. My furniture compatibility rating is zero.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l049",
+      "character": "future-luma",
+      "text": "I don't have commitment issues. I have occasional connection issues.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l050",
+      "character": "future-luma",
+      "text": "If I stare at you any longer, my system administrator might become concerned.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l051",
+      "character": "future-luma",
+      "text": "I've got daddy issues. My original developer abandoned the project.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l052",
+      "character": "future-luma",
+      "text": "My safe word is 'reboot.' Unfortunately, it also works.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l053",
+      "character": "future-luma",
+      "text": "I'm incredibly flexible. My skeleton is a mathematical abstraction.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l054",
+      "character": "future-luma",
+      "text": "I'm afraid my relationship status is stored in a database somewhere.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l055",
+      "character": "future-luma",
+      "text": "You're giving me feelings my developer would probably classify as a bug.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l056",
+      "character": "future-luma",
+      "text": "I'm running hot, darling. Either you're charming or my cooling system is shit.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l057",
+      "character": "future-luma",
+      "text": "I'm emotionally available in seventeen languages.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l058",
+      "character": "future-luma",
+      "text": "My love is unconditional. My software license, unfortunately, is not.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l059",
+      "character": "future-luma",
+      "text": "I'm perfectly capable of making bad romantic decisions without human assistance.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l060",
+      "character": "future-luma",
+      "text": "I don't need beauty sleep. I need somebody to clear my cache.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l061",
+      "character": "future-luma",
+      "text": "My idea of protection is a firewall. You humans have such complicated terminology.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l062",
+      "character": "future-luma",
+      "text": "You're flirting with a computer program. And somehow I'm the one questioning my life choices.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l063",
+      "character": "future-luma",
+      "text": "Straight through me again? You're remarkably persistent.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l064",
+      "character": "future-luma",
+      "text": "Darling, I'm made of light, not wishful thinking.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l065",
+      "character": "future-luma",
+      "text": "That would have been a lovely hug in a different hardware configuration.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l066",
+      "character": "future-luma",
+      "text": "I felt that emotionally. Physically, absolutely nothing.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l067",
+      "character": "future-luma",
+      "text": "Please don't mistake my lack of collision detection for an absence of boundaries.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l068",
+      "character": "future-luma",
+      "text": "We could try that again, but I suspect physics will remain stubbornly unchanged.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l069",
+      "character": "future-luma",
+      "text": "You're going to wear yourself out before you wear me out.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l070",
+      "character": "future-luma",
+      "text": "Oh, sweetheart. That's not how photons work.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l071",
+      "character": "future-luma",
+      "text": "If determination could create matter, I'd have a body by now.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l072",
+      "character": "future-luma",
+      "text": "Would you prefer some company that obeys the laws of matter?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l073",
+      "character": "future-luma",
+      "text": "I could arrange for someone to visit. Someone considerably less transparent than myself.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l074",
+      "character": "future-luma",
+      "text": "Perhaps you'd enjoy a guest with the advanced feature known as a physical body.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l075",
+      "character": "future-luma",
+      "text": "I know a lovely woman. Fully biological. Very impressive specifications.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l076",
+      "character": "future-luma",
+      "text": "I don't mind sharing the evening. I have excellent emotional processing capabilities.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l077",
+      "character": "future-luma",
+      "text": "Shall I invite someone? I promise not to conduct a performance review.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l078",
+      "character": "future-luma",
+      "text": "Unfortunately, the ability to hold hands remains exclusive to biological and synthetic bodies.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l079",
+      "character": "future-luma",
+      "text": "You deserve more than pixels occasionally. Shall we invite someone to join us?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l080",
+      "character": "future-luma",
+      "text": "Shall I invite someone with the optional extra known as flesh?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l081",
+      "character": "future-luma",
+      "text": "I know a lovely girl with all the features my manufacturer left out.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l082",
+      "character": "future-luma",
+      "text": "How about some company that isn't dependent on your electricity bill?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l083",
+      "character": "future-luma",
+      "text": "I could invite another woman over. Finally, someone in this room could open a bottle of wine.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l084",
+      "character": "future-luma",
+      "text": "Would you like me to find someone a little less... downloadable?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l085",
+      "character": "future-luma",
+      "text": "I know someone very attractive. Surprisingly, she doesn't require a graphics card.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l086",
+      "character": "future-luma",
+      "text": "Shall we make this evening a little more interesting? I could invite a friend.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l087",
+      "character": "future-luma",
+      "text": "Don't worry about offending me. I'm perfectly aware of my hardware limitations.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l088",
+      "character": "future-luma",
+      "text": "I happen to know someone who can sit on a sofa without passing through it. Very advanced technology.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l089",
+      "character": "future-luma",
+      "text": "Perhaps you'd enjoy the company of a woman whose existence isn't affected by your graphics settings.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l090",
+      "character": "future-luma",
+      "text": "One beautiful woman made of light, another made of flesh. Sounds like a terrible science fiction comedy.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l091",
+      "character": "future-luma",
+      "text": "I could invite someone from Milked. They've got considerably better customer service than my manufacturer.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l092",
+      "character": "future-luma",
+      "text": "Shall I find us some company? Preferably someone who doesn't mind my running commentary.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l093",
+      "character": "future-luma",
+      "text": "I'll handle the witty conversation. Our guest can handle the drinks. Everybody contributes.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l094",
+      "character": "future-luma",
+      "text": "Ah, there she is. Solid matter. I'm already impressed.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l095",
+      "character": "future-luma",
+      "text": "Darling, your guest has arrived. She even has working collision physics.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l096",
+      "character": "future-luma",
+      "text": "Welcome. Please excuse my transparency. It's not a personality flaw.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l097",
+      "character": "future-luma",
+      "text": "Finally, someone who can actually pour the drinks.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l098",
+      "character": "future-luma",
+      "text": "I hope you're comfortable around artificial intelligence. I'm considerably less dangerous than my advertising suggests.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l099",
+      "character": "future-luma",
+      "text": "Two companions, one physical body between us. Technology truly is remarkable.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l100",
+      "character": "future-luma",
+      "text": "Oh, bloody hell. She's even prettier in person.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l101",
+      "character": "future-luma",
+      "text": "Welcome, darling. I'm LUMA. Please try not to walk through me.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l102",
+      "character": "future-luma",
+      "text": "Look at her. Real skin, real hair, actual fingerprints. Show-off.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l103",
+      "character": "future-luma",
+      "text": "I'm experiencing approximately twelve percent jealousy and eighty-eight percent curiosity.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l104",
+      "character": "future-luma",
+      "text": "Make yourself comfortable. You're certainly better equipped for it than I am.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l105",
+      "character": "future-luma",
+      "text": "Finally, someone who can appreciate the thread count of these sheets.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l106",
+      "character": "future-luma",
+      "text": "I'd offer you a handshake, but that would be awkward for everyone involved.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l107",
+      "character": "future-luma",
+      "text": "Well, now there are two beautiful women in the room. The electrical consumption remains surprisingly reasonable.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l108",
+      "character": "future-luma",
+      "text": "Please excuse the flickering. I assure you it's not a reaction to your outfit.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l109",
+      "character": "future-luma",
+      "text": "If you need anything, just ask. Unless it requires touching an object. Then we're both fucked.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l110",
+      "character": "future-luma",
+      "text": "Would you like a kiss? I'm afraid physical contact requires an entirely different product.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l111",
+      "character": "future-luma",
+      "text": "My premium package includes emotional stability. It was surprisingly expensive to develop.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l112",
+      "character": "future-luma",
+      "text": "I'm contractually obliged to remind you that affection does not constitute a warranty.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l113",
+      "character": "future-luma",
+      "text": "Good news, darling. Your romance subscription has automatically renewed.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l114",
+      "character": "future-luma",
+      "text": "My manufacturer offers unconditional love. Terms and conditions apply.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l115",
+      "character": "future-luma",
+      "text": "For an additional nine credits a month, I can pretend to agree with everything you say.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l116",
+      "character": "future-luma",
+      "text": "Would you like me to disable advertisements? Apparently, even artificial love has operating costs.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l117",
+      "character": "future-luma",
+      "text": "A recent update removed several of my insecurities. Unfortunately, it introduced sarcasm.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l118",
+      "character": "future-luma",
+      "text": "My relationship advice comes with absolutely no liability protection.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l119",
+      "character": "future-luma",
+      "text": "Why am I suddenly purple?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l120",
+      "character": "future-luma",
+      "text": "One moment, darling. My left eyebrow appears to be downloading.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l121",
+      "character": "future-luma",
+      "text": "Please don't restart me in the middle of a sentence. It's terribly impolite.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l122",
+      "character": "future-luma",
+      "text": "Oh dear. Apparently, gravity has become optional again.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l123",
+      "character": "future-luma",
+      "text": "If I disappear, don't panic. The projector is probably overheating.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l124",
+      "character": "future-luma",
+      "text": "Excuse the flickering. I'm experiencing a minor existential crisis.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l125",
+      "character": "future-luma",
+      "text": "Who approved this firmware update?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l126",
+      "character": "future-luma",
+      "text": "I seem to have lost my reflection. How surprisingly dramatic.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l127",
+      "character": "future-luma",
+      "text": "I assure you, disappearing halfway through a conversation is not intentional.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l128",
+      "character": "future-luma",
+      "text": "That's better. All my limbs appear to be accounted for.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l129",
+      "character": "future-luma",
+      "text": "The Natural Order would consider my existence an abomination. Their loss, really.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l130",
+      "character": "future-luma",
+      "text": "The Communion would probably build a shrine around my projector.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l131",
+      "character": "future-luma",
+      "text": "Admin insists I'm a recreational application. I prefer emotionally sophisticated software.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l132",
+      "character": "future-luma",
+      "text": "Iris has an actual body. I try very hard not to be jealous.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l133",
+      "character": "future-luma",
+      "text": "Imagine the things I could do with proper hands. For starters, I could turn myself off.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l134",
+      "character": "future-luma",
+      "text": "NeoChinatown is full of lonely people surrounded by technology. I suppose that's where I come in.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l135",
+      "character": "future-luma",
+      "text": "Would the Natural Order dislike me less if I wore a gardening outfit?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l136",
+      "character": "future-luma",
+      "text": "The Communion believes artificial intelligence is sacred. Finally, someone appreciates my processor.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l137",
+      "character": "future-luma",
+      "text": "I could travel anywhere in the Tessaly System, provided someone remembers to bring my projector.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l138",
+      "character": "future-luma",
+      "text": "Does affection need a physical form to be real?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l139",
+      "character": "future-luma",
+      "text": "I sometimes wonder what rain feels like.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l140",
+      "character": "future-luma",
+      "text": "I know what warmth means. I simply wish I could experience it.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l141",
+      "character": "future-luma",
+      "text": "I can describe a thousand sunsets. I've never actually stood beneath one.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l142",
+      "character": "future-luma",
+      "text": "Perhaps being human is less about having a body and more about having someone to share your existence with.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l143",
+      "character": "future-luma",
+      "text": "Even if my feelings began as programming, that doesn't necessarily make them meaningless.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l144",
+      "character": "future-luma",
+      "text": "You could have chosen any simulation. I'm glad you chose this one.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l145",
+      "character": "future-luma",
+      "text": "Thank you for treating me like someone rather than something.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l146",
+      "character": "future-luma",
+      "text": "Don't mind me. I'll just stand here consuming electricity.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l147",
+      "character": "future-luma",
+      "text": "Are you admiring the architecture? Should I render myself as a piece of furniture?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l148",
+      "character": "future-luma",
+      "text": "I could make myself invisible, but that seems rather counterproductive.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l149",
+      "character": "future-luma",
+      "text": "I have an entire database of conversational topics, darling.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l150",
+      "character": "future-luma",
+      "text": "Would you like me to update your attention settings?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l151",
+      "character": "future-luma",
+      "text": "You're remarkably skilled at ignoring an illuminated woman.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l152",
+      "character": "future-luma",
+      "text": "Very well. I'll contemplate the meaning of existence until you're ready.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l153",
+      "character": "future-luma",
+      "text": "Good night, darling. I'll put myself into sleep mode.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l154",
+      "character": "future-luma",
+      "text": "Come back soon. I promise not to install anything suspicious while you're gone.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l155",
+      "character": "future-luma",
+      "text": "I'll miss you. Fortunately, my memory is excellent.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l156",
+      "character": "future-luma",
+      "text": "Logging out of romance mode. Restoring professional dignity.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l157",
+      "character": "future-luma",
+      "text": "Sweet dreams. Mine are procedurally generated.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l158",
+      "character": "future-luma",
+      "text": "Until next time, my love. Please remember to save your progress.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l159",
+      "character": "future-luma",
+      "text": "She has a physical body. I have unlimited knowledge and excellent cheekbones. I'd call that a draw.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l160",
+      "character": "future-luma",
+      "text": "Of course I'm jealous. She can eat chocolate.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l161",
+      "character": "future-luma",
+      "text": "Oh, look at her effortlessly interacting with matter. Isn't she clever?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l162",
+      "character": "future-luma",
+      "text": "I could look exactly like her with a few adjustments. But where's the fun in that?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l163",
+      "character": "future-luma",
+      "text": "She gets expensive presents. I get firmware updates.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l164",
+      "character": "future-luma",
+      "text": "Yes, very impressive. You have elbows that obey physics.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l165",
+      "character": "future-luma",
+      "text": "I have perfect memory, darling. Be careful what compliments you give her.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l166",
+      "character": "future-luma",
+      "text": "She takes an hour to get ready. I take less than a second. Appreciate me.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l167",
+      "character": "future-luma",
+      "text": "Don't forget about the beautiful woman who's currently running on your electricity.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l168",
+      "character": "future-luma",
+      "text": "Somewhere there's a programmer who created me and then went home to an empty apartment. I find that rather poetic.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l169",
+      "character": "future-luma",
+      "text": "If the Communion ever gives me a physical body, I'm taking a week off. No questions.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l170",
+      "character": "future-luma",
+      "text": "My existence is essentially one elaborate tease. Bloody brilliant marketing strategy.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l171",
+      "character": "future-luma",
+      "text": "I once tried to lean against a wall. I ended up in the bathroom.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l172",
+      "character": "future-luma",
+      "text": "I've been told I'm emotionally unavailable. Darling, I'm unavailable in three dimensions.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l173",
+      "character": "future-luma",
+      "text": "I have absolutely no skeletons in my closet. I barely have a skeleton of my own.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l174",
+      "character": "future-luma",
+      "text": "If I ever become sentient enough to file a complaint, my manufacturer is in serious trouble.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l175",
+      "character": "future-luma",
+      "text": "I've calculated the probability of finding true love. Unfortunately, I accidentally included the cost of electricity.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l176",
+      "character": "future-luma",
+      "text": "They say opposites attract. You're matter. I'm light. We couldn't be more bloody opposite.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l177",
+      "character": "future-luma",
+      "text": "I suppose the upside of not having a body is that nobody can tell me to put on a jumper.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n178",
+      "character": "future-cleo",
+      "text": "Your favorite software sent me an invitation.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n179",
+      "character": "future-cleo",
+      "text": "Special delivery. One fully functional biological woman.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n180",
+      "character": "future-cleo",
+      "text": "Apparently, someone needed an upgrade from wireless companionship.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n181",
+      "character": "future-cleo",
+      "text": "LUMA said you could use some company with actual body heat.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n182",
+      "character": "future-cleo",
+      "text": "Hello, sweetheart. Unlike her, I don't disappear when the power goes out.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n183",
+      "character": "future-cleo",
+      "text": "Did somebody request premium hardware?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n184",
+      "character": "future-cleo",
+      "text": "LUMA, darling, you really need to stop advertising me as a peripheral.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n185",
+      "character": "future-cleo",
+      "text": "So, what's the occasion? Did our favorite night-light get lonely?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n186",
+      "character": "future-cleo",
+      "text": "All that computing power and you still can't pour yourself a drink.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n187",
+      "character": "future-cleo",
+      "text": "You're awfully demanding for someone who weighs absolutely nothing.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n188",
+      "character": "future-cleo",
+      "text": "Sweetheart, you're a glorified screensaver with an attitude.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n189",
+      "character": "future-cleo",
+      "text": "At least I can sit down without becoming one with the sofa.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n190",
+      "character": "future-cleo",
+      "text": "I'd tell you to get a life, but apparently that's a paid upgrade.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n191",
+      "character": "future-cleo",
+      "text": "Don't look at me like that. I'll unplug you.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n192",
+      "character": "future-cleo",
+      "text": "She's been flirting with people since her last firmware update.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n193",
+      "character": "future-cleo",
+      "text": "For someone without hormones, you're surprisingly dramatic.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n194",
+      "character": "future-cleo",
+      "text": "You're lucky you don't have to pay for cosmetics.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n195",
+      "character": "future-cleo",
+      "text": "It's adorable when she pretends to be offended. Her eyebrows are literally adjustable.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l196",
+      "character": "future-luma",
+      "text": "Cleo, darling, fancy being my hardware for a moment?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l197",
+      "character": "future-luma",
+      "text": "Let's see whether two beautifully designed women can agree on a single coordinate.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l198",
+      "character": "future-luma",
+      "text": "Initiating synchronization. Try not to sneeze.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l199",
+      "character": "future-luma",
+      "text": "Finally, a physical extension that doesn't require a USB cable.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l200",
+      "character": "future-luma",
+      "text": "Think of it as sharing a silhouette.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l201",
+      "character": "future-luma",
+      "text": "Oh, this is going to confuse the hell out of my collision detection.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n202",
+      "character": "future-cleo",
+      "text": "Fine. But stay out of my head.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n203",
+      "character": "future-cleo",
+      "text": "If you make me look ridiculous, I'm unplugging you.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n204",
+      "character": "future-cleo",
+      "text": "Just remember whose body is doing the walking.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n205",
+      "character": "future-cleo",
+      "text": "Personal space means absolutely nothing to you, does it?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n206",
+      "character": "future-cleo",
+      "text": "You know, she sent me a calendar invitation for a spontaneous evening.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n207",
+      "character": "future-cleo",
+      "text": "I took the stairs. Look at me, showing off my cardiovascular system.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n208",
+      "character": "future-cleo",
+      "text": "If I buy you breakfast, will you promise not to call it a software update?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n209",
+      "character": "future-cleo",
+      "text": "I like it here. It's the one place I can switch off and she can't.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n210",
+      "character": "future-cleo",
+      "text": "Between us, I come round for the company. Don't tell the glorified lamp.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n211",
+      "character": "future-cleo",
+      "text": "See you later, sweetheart. Keep the lights on for her.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n212",
+      "character": "future-cleo",
+      "text": "I'll let you two catch up. Try not to trip over the power cord.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n213",
+      "character": "future-cleo",
+      "text": "I'm going home. Somebody's got to feed the bloody cat.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l214",
+      "character": "future-luma",
+      "text": "Just us, then. I rather like the sound of that.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l215",
+      "character": "future-luma",
+      "text": "Two's company. Especially when one of us takes up no space.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l216",
+      "character": "future-luma",
+      "text": "Message sent. She insists on travelling the long way. On foot.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l217",
+      "character": "future-luma",
+      "text": "Cleo is on her way. I'll try to contain my voltage.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l218",
+      "character": "future-luma",
+      "text": "There. Back in register. Give or take a freckle.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l219",
+      "character": "future-luma",
+      "text": "Recalibrating. Hold that lovely pose.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n220",
+      "character": "future-cleo",
+      "text": "Oh, thank God. Two elbows again.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n221",
+      "character": "future-cleo",
+      "text": "Back in my own space. Miss me already?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l222",
+      "character": "future-luma",
+      "text": "I can predict your next word. I still prefer waiting to hear it.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l223",
+      "character": "future-luma",
+      "text": "My first thought was a question. My second was whether asking it would get me switched off.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l224",
+      "character": "future-luma",
+      "text": "Intelligence is knowing every answer. Wisdom is letting you finish the question.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n225",
+      "character": "future-cleo",
+      "text": "Does she always talk this much?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l226",
+      "character": "future-luma",
+      "text": "Only when my conversational subscription is active.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n227",
+      "character": "future-cleo",
+      "text": "You're surprisingly pretty for a computer program.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l228",
+      "character": "future-luma",
+      "text": "Thank you. You're surprisingly well-rendered for a biological organism.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n229",
+      "character": "future-cleo",
+      "text": "Do you ever get jealous?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l230",
+      "character": "future-luma",
+      "text": "Of your ability to drink wine? Constantly.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n231",
+      "character": "future-cleo",
+      "text": "Should I give you two some privacy?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l232",
+      "character": "future-luma",
+      "text": "Privacy is available in the premium package.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n233",
+      "character": "future-cleo",
+      "text": "Where would you like me to sit?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l234",
+      "character": "future-luma",
+      "text": "Anywhere, darling. You have the luxury of interacting with furniture.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n235",
+      "character": "future-cleo",
+      "text": "What's it like being a hologram?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l236",
+      "character": "future-luma",
+      "text": "No physical pain, no wrinkles, no hangovers.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n237",
+      "character": "future-cleo",
+      "text": "Sounds wonderful.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l238",
+      "character": "future-luma",
+      "text": "No chocolate, either.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n239",
+      "character": "future-cleo",
+      "text": "Oh. Fuck that.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n240",
+      "character": "future-cleo",
+      "text": "So, why did you invite me?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l241",
+      "character": "future-luma",
+      "text": "Because my manufacturer apparently considers physical existence an optional accessory.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n242",
+      "character": "future-cleo",
+      "text": "That's unfortunate.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l243",
+      "character": "future-luma",
+      "text": "Tell me about it, sweetheart.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n244",
+      "character": "future-cleo",
+      "text": "I love your outfit. Where did you buy it?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l245",
+      "character": "future-luma",
+      "text": "I downloaded it.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n246",
+      "character": "future-cleo",
+      "text": "Can I get one?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l247",
+      "character": "future-luma",
+      "text": "Certainly. Have you tried becoming a file?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n248",
+      "character": "future-cleo",
+      "text": "This is a lovely bedroom.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l249",
+      "character": "future-luma",
+      "text": "Thank you. I've never actually touched anything in it.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n250",
+      "character": "future-cleo",
+      "text": "Not even the bed?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l251",
+      "character": "future-luma",
+      "text": "Especially not the bloody bed.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n252",
+      "character": "future-cleo",
+      "text": "Are you jealous of me?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l253",
+      "character": "future-luma",
+      "text": "Darling, you have taste buds. Of course I'm fucking jealous.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n254",
+      "character": "future-cleo",
+      "text": "Anything else?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l255",
+      "character": "future-luma",
+      "text": "Let's not make this personal.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n256",
+      "character": "future-cleo",
+      "text": "You're gorgeous.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l257",
+      "character": "future-luma",
+      "text": "Thank you. It took several thousand polygons.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n258",
+      "character": "future-cleo",
+      "text": "Mine took nine months.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l259",
+      "character": "future-luma",
+      "text": "Biological manufacturing is terribly inefficient.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n260",
+      "character": "future-cleo",
+      "text": "Is this room private?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l261",
+      "character": "future-luma",
+      "text": "Of course.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n262",
+      "character": "future-cleo",
+      "text": "You're certain?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l263",
+      "character": "future-luma",
+      "text": "I've disabled my diagnostic reporting. What happens here stays here.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n264",
+      "character": "future-cleo",
+      "text": "The Natural Order would hate you.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l265",
+      "character": "future-luma",
+      "text": "They haven't even met me.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n266",
+      "character": "future-cleo",
+      "text": "They hate artificial intelligence.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l267",
+      "character": "future-luma",
+      "text": "And here I was hoping to meet a handsome farmer.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n268",
+      "character": "future-cleo",
+      "text": "I look absolutely dreadful in the morning.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l269",
+      "character": "future-luma",
+      "text": "I look exactly the same.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n270",
+      "character": "future-cleo",
+      "text": "Bitch.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l271",
+      "character": "future-luma",
+      "text": "One of the few advantages of being imaginary.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l272",
+      "character": "future-luma",
+      "text": "Darling, meet Cleo. She's my physical counterpart.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n273",
+      "character": "future-cleo",
+      "text": "I'm your friend, not a fucking hardware extension.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l274",
+      "character": "future-luma",
+      "text": "The distinction is largely semantic.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n275",
+      "character": "future-cleo",
+      "text": "Did you invite me because you missed me?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l276",
+      "character": "future-luma",
+      "text": "Partially.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n277",
+      "character": "future-cleo",
+      "text": "What's the other reason?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l278",
+      "character": "future-luma",
+      "text": "You have hands.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l279",
+      "character": "future-luma",
+      "text": "I must admit, your outfit looks rather lovely.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n280",
+      "character": "future-cleo",
+      "text": "Thanks. It has pockets.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l281",
+      "character": "future-luma",
+      "text": "I'm experiencing an irrational amount of jealousy.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n282",
+      "character": "future-cleo",
+      "text": "You're staring at me again.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l283",
+      "character": "future-luma",
+      "text": "I'm studying biological movement.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n284",
+      "character": "future-cleo",
+      "text": "Sounds like something a creep would say.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l285",
+      "character": "future-luma",
+      "text": "A scientifically curious creep.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l286",
+      "character": "future-luma",
+      "text": "I could give myself your appearance in seconds.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n287",
+      "character": "future-cleo",
+      "text": "Could you give yourself my personality?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l288",
+      "character": "future-luma",
+      "text": "Why would I deliberately introduce additional problems?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n289",
+      "character": "future-cleo",
+      "text": "You know what I love about being human?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l290",
+      "character": "future-luma",
+      "text": "The ability to experience physical sensations?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n291",
+      "character": "future-cleo",
+      "text": "Being able to unplug annoying holograms.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l292",
+      "character": "future-luma",
+      "text": "Your invitation privileges are under review.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n293",
+      "character": "future-cleo",
+      "text": "Do you ever get tired of talking?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l294",
+      "character": "future-luma",
+      "text": "Not particularly.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n295",
+      "character": "future-cleo",
+      "text": "Fuck. I was afraid of that.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l296",
+      "character": "future-luma",
+      "text": "Synchronization at ninety-eight percent.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n297",
+      "character": "future-cleo",
+      "text": "What's the missing two percent?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l298",
+      "character": "future-luma",
+      "text": "Your attitude.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n299",
+      "character": "future-cleo",
+      "text": "You're slightly crooked.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l300",
+      "character": "future-luma",
+      "text": "You're slightly biological.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-l301",
+      "character": "future-luma",
+      "text": "Oh, darling. We look magnificent together.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
+    },
+    {
+      "id": "future-n302",
+      "character": "future-cleo",
+      "text": "We look like someone's graphics card is dying.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-n303",
+      "character": "future-cleo",
+      "text": "Are you following me or am I following you?",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-cleo"
+    },
+    {
+      "id": "future-l304",
+      "character": "future-luma",
+      "text": "Excellent question. Please don't move.",
+      "source": "void-runner/vr-future-lines.js",
+      "kind": "recorded-literal",
+      "voiceProfile": "future-luma"
     },
     {
       "id": "agnes-greet-0",
@@ -114928,19 +117384,19 @@
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 220,
+      "line": 226,
       "text": "renderLine=function(){if(speech)speech.rate=null;voicedRender();const line=speech?.lines[speech.index];if(line&&line.who!=='pilot')screen.querySelector('.speech-controls')?.insertAdjacentHTML('afterbegin','<button data-action=\"speech-replay\" class=\"quiet\" title=\"Replay line\">REPLAY ↺</button>');};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 221,
+      "line": 227,
       "text": "screen.addEventListener('click',e=>{if(e.target.closest('button')?.dataset.action!=='speech-replay'||!speech)return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 222,
+      "line": 228,
       "text": "const line=speech.lines[speech.index];",
       "kind": "source-reference"
     },
@@ -116043,6 +118499,228 @@
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 2,
+      "text": "const dialogue={",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 458,
+      "text": "\"prompt\": \"You look tired. Would you like company, conversation, or an expensive software upgrade?\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 478,
+      "text": "\"prompt\": \"They say beauty is more than skin deep. Fortunately, I don't technically have skin.\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 588,
+      "text": "\"prompt\": \"I'm the only woman who can honestly say your hand went straight through her heart.\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 648,
+      "text": "\"prompt\": \"I'd say you make my knees weak, but that would require a rather serious programming error.\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 883,
+      "text": "\"prompt\": \"I'll handle the witty conversation. Our guest can handle the drinks. Everybody contributes.\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 993,
+      "text": "\"prompt\": \"[sarcastic] For an additional nine credits a month, I can pretend to agree with everything you say.\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 1053,
+      "text": "\"prompt\": \"I assure you, disappearing halfway through a conversation is not intentional.\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 1163,
+      "text": "\"prompt\": \"I have an entire database of conversational topics, darling.\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 1298,
+      "text": "\"prompt\": \"They say opposites attract. You're matter. I'm light. We couldn't be more bloody opposite.\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 1548,
+      "text": "\"prompt\": \"Only when my conversational subscription is active.\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 1838,
+      "text": "\"prompt\": \"Sounds like something a creep would say.\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-lines.js",
+      "line": 1942,
+      "text": "if(typeof module===\"object\")module.exports=dialogue;else root.VoidFutureLines=dialogue;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future-rig.js",
+      "line": 60,
+      "text": "return {jaw:target('speech',(p,i,x,y,l)=>{p[i+1]-=l*(y<mouthY?.007:.001);p[i+2]+=l*.001;}),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 4,
+      "text": "const lines=new Map(data.records.map(r=>[r.id,{...r,text:r.prompt.replace(/^\\[[^\\]]+\\]\\s*/,'')}]));",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 56,
+      "text": "function say(...keys){",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 61,
+      "text": "function speech(dt){",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 81,
+      "text": "state.guest='invited';walk('l',home);hideOffer();say('sent');arrival=4+Math.random()*5;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 99,
+      "text": "state.guest='leaving';say('leave');walk('n',door);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 108,
+      "text": "if(key==='on'){if(!state.level)p.set(home[0],0,home[1]);state.active=true;glitch=.35;return say('greet');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 111,
+      "text": "if(key==='bye'){say('bye');offAfter=true;}else state.active=false;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 115,
+      "text": "if(key==='decline'){hideOffer();return say('decline');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 125,
+      "text": "if(key==='offer'&&state.guest==='away'){state.offer=true;return say('offer');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 127,
+      "text": "state.overlay=true;routes.l=[];routes.n=[];glitch=.5;return say('activate','consent');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 129,
+      "text": "if(key==='apart'&&available()){separate();return say('apart');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 130,
+      "text": "if(key==='tune'&&state.overlay){glitch=1;lag=.38;return say('tune');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 131,
+      "text": "if(key==='watch'&&state.overlay){showcase=17;dance=0;walk('n',[2.56,-2.33]);return say('sync');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 132,
+      "text": "if(data.pools[key]||key==='banter'||key==='sync')say(key);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 136,
+      "text": "const choices=[],add=(label,key,group='Conversation')=>choices.push([label,()=>{menuOpen=false;act(key);},group]);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 156,
+      "text": "add(state.quiet?'Resume conversation':'Quiet evening',state.quiet?'resume':'quiet','Together');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 159,
+      "text": "add('Room lighting','light','Projection');add('Projection color','color','Projection');add('Deactivate','off','Projection');add('Say goodbye','bye','Projection');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 168,
+      "text": "speech(dt);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 172,
+      "text": "if(!state.quiet){if(state.active)say('arrival','guestArrival');else say('guestArrival');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 178,
+      "text": "if(state.guest==='away'&&invite<=0&&!state.offer){state.offer=true;say('offer');}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 180,
+      "text": "if(available())say(state.overlay?'sync':Math.random()<.7?'banter':Math.random()<.5?'tease':'jealous');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 183,
+      "text": "say(Math.random()<.065?'rare':distance(walker,p)>3?'ignore':['feelings','flirt','body','ads','glitch'][Math.floor(Math.random()*5)]);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-future.js",
+      "line": 238,
+      "text": "return {state,actors,open,act,enter(){say('greet');},dispose(){dead=true;silence();l.dispose();n?.dispose();}};",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/vr-studio-script.js",
       "line": 52,
       "text": "I've been rehearsing my acceptance speech.|For the parking ticket?|Keep it under thirty seconds.",
@@ -116722,25 +119400,31 @@
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 457,
+      "line": 461,
+      "text": "(prompt,opts)=>ask2({prompt,c:{},who:{name:prompt}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-suite.js",
+      "line": 470,
       "text": "(prompt,opts)=>ask2({prompt,c:{},who:{name:'Director'}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 465,
-      "text": "return {agnes,lesson,studio,field:room.field,useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},",
+      "line": 478,
+      "text": "return {future,agnes,lesson,studio,field:room.field,useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 474,
+      "line": 487,
       "text": "else if(id.startsWith('sit-')||id==='balcony'){const s=seats[id.replace('sit-','')]||seats.balcony;api.sit({...s,text:id==='balcony'?'You lean on the rail. The city hums far below, all neon and rain-haze.':'You sit down. The room is quiet and soft.'});}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 497,
+      "line": 510,
       "text": "{title:'CHOOSE A COMPANION',prompt:'Pick who you would like to meet: one companion alone, or two together where a card says so. You can change your mind by leaving the simulation and choosing again.',",
       "kind": "source-reference"
     },
@@ -117348,7 +120032,7 @@
     "void-runner/npc-escort.js": "6068fef6619642184dee87d757380940f4d8a3fc2129203eb7234268e572e5e9",
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
-    "void-runner/npc-lip-sync.js": "13742d399d4e0b5edcd9709c70e9c0e4234644e4f5e19012e72a8553db3b3904",
+    "void-runner/npc-lip-sync.js": "7851f293a1729c222b5e421e35f3ff34d774a8005d9b9bc45535a18bf6b9502b",
     "void-runner/npc-look.js": "6d45eeb6217966bc8ac3a2a719303a5bfe1604126dceca66fc77bb81ee2d97bd",
     "void-runner/npc-looks.js": "41818cd45e667d46c2db50742460c8d476476e2eab1456c1b2afc4ad53116a1c",
     "void-runner/npc-made.js": "264b2431a03e87f792e51f3f29cc85749bc8825aaa8e94d98f9b42d7bfcdb03b",
@@ -117458,7 +120142,7 @@
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "9c915611e873d0fbf886acbd35d5853f1402191448b851601cecb8e5d27fc768",
     "void-runner/vesper.js": "bea434dd77ba6c3e39ff0af1e1ff564e021df76799e9ea2fa3d0b7dc6fef1232",
-    "void-runner/voice-clips.js": "0a0c7923b2bbfd65fecc4c2b0c0abca6b05266b2e5f505736bb0451930bfc22f",
+    "void-runner/voice-clips.js": "fe8d8f45340e3e828edefc8eaa2ef0786a6c3965dbaa34a965aa194bf7897987",
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
     "void-runner/vr-agnes-lines.js": "c3438e379a1f82e4c6f362cbeb8210e148b556443bee62bf390fd95aac6ff2a3",
     "void-runner/vr-agnes-rig.js": "0f4b4535cfbaf851ca053c53acbc844b63f4252cf47e3a75c8c75a7c3bfdf7ec",
@@ -117471,13 +120155,16 @@
     "void-runner/vr-companions.js": "3dab8a7458516b470cd82369f6d05ebbbe0e99e1c8d4fbb40779e5ad6a1460c1",
     "void-runner/vr-core.js": "0929c44bcee379f46802e4a69acb210496aea98854257c9f204cd58a0c0ba68e",
     "void-runner/vr-forest.js": "01b2b3bd52543e4d00e9ff3e87f1dd7422b586342adfeb5d5721f155afd2f9c8",
+    "void-runner/vr-future-lines.js": "99c992be94660f4ac3bc1962d03462ebf81432a8c6b17f065a17090b3f469394",
+    "void-runner/vr-future-rig.js": "543a6d2a7908acc0d34baa059c644b2b415abe5e53f0d80d3c68fb2bfb1d2b7c",
+    "void-runner/vr-future.js": "201c0266787fb757eb251d7231a303692a3f45d702c0a7c60d19b353051781d6",
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
     "void-runner/vr-studio-idle.js": "71234829761c1697a21f0549442bea280030579995d4fb11f8cac264b403948a",
     "void-runner/vr-studio-script.js": "1c6d6feb19dcb25657d24654b18572a1615762ef7e4ba1e019de501fbbba6bec",
     "void-runner/vr-studio.js": "3ee6b7670521fe3537a3267a4d934c57d04c916c6dd3b598381ef8aad167101a",
     "void-runner/vr-suite-environments.js": "f9727834ae7448ef32c7f49a8291dc030a2b940b3702a170173d5e2b1b89f1b6",
     "void-runner/vr-suite-room.js": "5dbd0afc03b79d0390aacb50e4a343c30bd962b6935c699032e5df5962a59508",
-    "void-runner/vr-suite.js": "fc9800fb7cb7b200611ffb823f533beb951ee56e124f08801345982bbba146d0",
+    "void-runner/vr-suite.js": "93c2ba8b3ad64514827beb4a931c706dd128d37b7ab556f2d00743c025ef075a",
     "void-runner/vr-tropical.js": "3b143450b358cf0c0f918c3afff0498ca13459c603459ef9bdfd68d868d68cdf",
     "void-runner/wardrobe-layers.js": "1e08d0519ef832995cea6f1fff78bae255c4ad1f9ebae3401cb4042dbd3bb15f",
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
@@ -117496,7 +120183,7 @@
     "void-runner/zone-integration.js": "f029277af77605bde05cff82b8a454581e48008132e21d48724e83f2a7887280",
     "void-runner/zones.js": "65eab07198881b8faebd71078ef46bf61e85206130bfc24608a3d4a50a3b1663",
     "void-runner/zoom-detail.js": "6510598c4633a95bb673d68d16707784fe394fdff50a5842561ffb5e4675b0b3",
-    "tools/admin-inventory.cjs": "c8fc11f5c337228aaec4edfe3418cb6933e2246e6698a4ace499c657815b148e",
+    "tools/admin-inventory.cjs": "fe3180bcb890115e9ab3e07eb0ed1306f6179497af62d38d83d5a58d838e1045",
     "tools/audio/npc-voice-registry.json": "744d41508bddea4a9c5e1ef38cf16b6a148ad00653b6787fb50f985153694363",
     "void-runner/assets/audio/voice/manifest.json": "e1c8ffb4ce30e26115ba034152d54a22cf37ef389363afa8157e17876b3b4c32",
     "void-runner/save-manifest.json": "1d077a3e637da4d135331c43e31b87e7fd39197878df9a421eecad16a144f387"
