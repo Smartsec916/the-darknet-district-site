@@ -1,5 +1,15 @@
 # The Darknet District — current AI handoff
 
+## 23 Dec 2026 · Movie Studio animation alignment · local
+
+`AnimationsMF(3).zip` is byte-identical to the private `AnimationsMF.zip` already used for `paired-takes.vrpak` (SHA-256 `604e31516f00dd9af129f8d639d92f68c57b446f30658182d465c592e12ddfa1`). All 40 GLBs match the placement-guide hashes, durations and exact `StemM.glb` / `StemF.glb` names. `studio-cast-1` stays on the M track and `studio-cast-2` on the F track. No licensed-asset update is required.
+
+All 20 hash-matched pairs are now directed scenes. The original four keep their recorded titles and scene lines. The other sixteen use the archive stem and the existing directed, expansion and idle dialogue. Directed takes and Paired takes both offer Watch and the M role for every pair. Timing mismatches still hold or repeat from the take controls.
+
+Off-center playback came from two staging marks, not from the clip offsets. Claude’s guide is right that M/F already share one origin and must keep zero local offset. The player already parents both actresses to one anchor. Bed takes were then centered on the sheet mark `z=3.2`, while the mattress sits at `z=3.55`, so the pair read toward the foot of the bed. Seated idle walked to `z=1.18` in front of the marks, while the stools and the sit IK are at `z=1.72`, so the actresses sat in the air. Bed takes now use `z=3.42`, which centres them on the mattress without pushing reclining poses into the pillows. Idle sit destinations now use the stool coordinates, and walkers may approach their own stool. Standing Bodyguard stays on the floor mark at `z=1.24`. Chrome measurements of the skinned cast put the reviewed bed takes within a few centimetres of the mattress centre.
+
+Studio dialogue: all 288 original lines remain reachable through the film, role, action and idle paths. Directed lines 305 and 306, the single success and fail lines, were unreachable because those events only accepted multi-speaker exchanges. They can play now. Original cast meshes, scales, voices, cameras and independent idle are unchanged. BUILD `2026-12-23-studio-mf-align`.
+
 ## 22 Dec 2026 · Temporary studio actress cover removed · local
 
 The temporary clothing and face-covering overlay from PR #894 is gone. The overlay module, its unit test, the script tags, and the studio hooks were removed. Idle, dialogue, voices, lip-sync, the camera operator, paired takes and the private `.vrpak` packs are unchanged. BUILD `2026-12-22-studio-cover-remove`.

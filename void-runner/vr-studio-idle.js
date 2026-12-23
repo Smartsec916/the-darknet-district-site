@@ -16,8 +16,8 @@
  const stools={1:{x:-1.76,z:1.72,hipY:.595},2:{x:1.76,z:1.72,hipY:.595}};
  const furniture={camera:{x:2.75,z:-2.25},couch:{x:-4.72,z:-.64},bed:{x:0,z:3.2},director:{x:2.86,z:-3.1}};
  const spots={
-  1:[{id:'mark',x:-1.76,z:1.37},{id:'stool',x:-1.76,z:1.18,sit:true},{id:'partner',x:-.62,z:.42},{id:'operator',x:1.42,z:-1.18},{id:'couch',x:-3.18,z:-.58,lean:true},{id:'side',x:-2.48,z:.18},{id:'wait',x:-1.18,z:.62}],
-  2:[{id:'mark',x:1.76,z:1.37},{id:'stool',x:1.76,z:1.18,sit:true},{id:'partner',x:.62,z:.42},{id:'operator',x:1.88,z:-1.28},{id:'couch',x:-3.12,z:.22,lean:true},{id:'side',x:2.52,z:.12},{id:'wait',x:1.22,z:.58}]
+  1:[{id:'mark',x:-1.76,z:1.37},{id:'stool',x:-1.76,z:1.72,sit:true},{id:'partner',x:-.62,z:.42},{id:'operator',x:1.42,z:-1.18},{id:'couch',x:-3.18,z:-.58,lean:true},{id:'side',x:-2.48,z:.18},{id:'wait',x:-1.18,z:.62}],
+  2:[{id:'mark',x:1.76,z:1.37},{id:'stool',x:1.76,z:1.72,sit:true},{id:'partner',x:.62,z:.42},{id:'operator',x:1.88,z:-1.28},{id:'couch',x:-3.12,z:.22,lean:true},{id:'side',x:2.52,z:.12},{id:'wait',x:1.22,z:.58}]
  };
  const rooms=[{x:-2.4,z:-.4},{x:2.2,z:.2},{x:0,z:-1.4},{x:-.4,z:1.8},{x:3.1,z:.6}];
  const bound={x:3.28,z0:-1.72,z1:2.02};
@@ -40,7 +40,16 @@
   if(dist({x,z},furniture.director)<.9)return true;
   if(x<-3.85&&Math.abs(z+.64)<1.55)return true;
   if(Math.abs(x)<1.55&&z>2.12)return true;
-  for(const s of Object.values(stools))if(dist({x,z},s)<.3&&!(self&&self.sit&&dist(self,s)<.45))return true;
+  for(const s of Object.values(stools)){
+   const d=dist({x,z},s);
+   if(d>=.3)continue;
+   // The seat itself is a valid destination. Walkers may approach their own stool.
+   if(d<.06)continue;
+   if(self&&dist(self,s)<.3)continue;
+   if(self&&self.sit&&dist(self,s)<.45)continue;
+   if(self&&self.target&&self.target.sit&&dist(self.target,s)<.08)continue;
+   return true;
+  }
   return false;
  }
  function headingTo(from,to){return Math.atan2(to.x-from.x,to.z-from.z);}

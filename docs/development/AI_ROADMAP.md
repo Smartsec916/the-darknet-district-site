@@ -1,5 +1,11 @@
 # The Darknet District — Active AI Roadmap
 
+## 23 Dec 2026 · Movie Studio animation alignment · local
+
+- The newly supplied `AnimationsMF(3).zip` matches the private archive already packed for the studio. No new GLBs.
+- All 20 compatible pairs are directed scenes. Watch and the M role are available for each one.
+- Bed performances now centre on the mattress. Seated idle now uses the rehearsal stools. The single success and fail lines can play. See AI_HANDOFF.md.
+
 ## 22 Dec 2026 · Temporary studio actress cover removed · local
 
 - The temporary clothing and face-covering overlay is removed. Studio idle, dialogue, voices and private packs are unchanged. See AI_HANDOFF.md.

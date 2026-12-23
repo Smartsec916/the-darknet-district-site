@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "e58f3c4267c3b561",
+  "revision": "b789b2ae498d2bc6",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -116583,10 +116583,10 @@
     "void-runner/vr-core.js": "33f09994b63fc4027c1a2db9140c0f2848ee7116eabcdc780d3f78173c63f345",
     "void-runner/vr-forest.js": "01b2b3bd52543e4d00e9ff3e87f1dd7422b586342adfeb5d5721f155afd2f9c8",
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
-    "void-runner/vr-studio-idle.js": "d71ad25f47a058c25c18968e30af5f65964ec0651742234dcb13be2e38a304b5",
+    "void-runner/vr-studio-idle.js": "71234829761c1697a21f0549442bea280030579995d4fb11f8cac264b403948a",
     "void-runner/vr-studio-script.js": "1c6d6feb19dcb25657d24654b18572a1615762ef7e4ba1e019de501fbbba6bec",
-    "void-runner/vr-studio.js": "a9a014d5c62c3a4f0f4801fc0e629e3cf194a9d4bf63125ea405899fbc42c45e",
-    "void-runner/vr-suite-environments.js": "204b62614741275a4560a2306efef752fd387fd6170d38d72b7c87eb1a483640",
+    "void-runner/vr-studio.js": "3ee6b7670521fe3537a3267a4d934c57d04c916c6dd3b598381ef8aad167101a",
+    "void-runner/vr-suite-environments.js": "946b01a0bd01d473bb0599cc8d0fb3a4d69b75bb7dff25266245c31fdc11cb67",
     "void-runner/vr-suite-room.js": "5dbd0afc03b79d0390aacb50e4a343c30bd962b6935c699032e5df5962a59508",
     "void-runner/vr-suite.js": "286a4f082ddd630f0c44024f5454705def79f18c9ea0b96b8967d523ec177ca2",
     "void-runner/vr-tropical.js": "3b143450b358cf0c0f918c3afff0498ca13459c603459ef9bdfd68d868d68cdf",

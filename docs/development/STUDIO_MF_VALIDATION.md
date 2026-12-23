@@ -1,5 +1,9 @@
 # Studio M/F validation
 
+23 December 2026 · local branch cursor/studio-mf-alignment-173a
+
+`AnimationsMF(3).zip` matches the private archive byte for byte. Placement hashes and durations are unchanged. All 20 pairs are directed scenes with Watch and M-role playback. Bed takes now centre at `z=3.42` on the mattress rather than the sheet mark at `z=3.2`. Seated idle now walks to the stools at `z=1.72`. Chrome checked shared parents, zero local offsets, hip spacing against the placement guide, and skinned mesh centres on the set. The 22 December contact table below was measured on the earlier sheet mark and is retained as the previous contact record.
+
 22 December 2026 · local branch codex/studio-motion-review
 
 The Chrome and NullEngine notes below were recorded while a temporary clothing and face overlay was still attached. That overlay was later removed; the original cast packs are unchanged.

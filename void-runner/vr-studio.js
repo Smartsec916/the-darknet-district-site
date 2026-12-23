@@ -122,7 +122,7 @@
    }
   }
   function event(name,move,kind){
-   let pool=book.events[name].filter(row=>!kind||(kind==='single'?row.length===1:row.length>1));
+   let pool=book.events[name].filter(row=>kind==='single'?row.length===1:kind==='exchange'?row.length>1:true);
    if(name==='approach'&&pool.length>1)pool=pool.filter(row=>row!==lastIntro);
    if(name==='introduce'){
     const intro={Bodyguard:0,De:3,Read:2,Slide:1}[setup.title];
@@ -215,7 +215,7 @@
    phase='selecting';
    const list=ui.duo.list.filter(t=>t.label);
    if(!list.length){library('No compatible directed scenes installed');return;}
-   const fresh=list.filter(t=>!t.manual&&t!==setup);
+   const fresh=list.filter(t=>t!==setup);
    stageMenu('Director’s call · choose a scene',[
     ...(fresh.length?[['Surprise me',()=>selectScene(pickRow(fresh)),'Director']]:[]),
     ...list.map(t=>[sceneName(t),()=>selectScene(t),'Scenes'])
@@ -251,8 +251,8 @@
     event('cut','cut');
     if(mistake){
      event(random()<.5?'character':'mistake','facepalm');
-     event('failed','shake','exchange');
-    }else event('success','celebrate','exchange');
+     event('failed','shake');
+    }else event('success','celebrate');
     event('after','nod');
     sceneBeat('after','nod');
     cueExtra(random()<.5?extra.actor1:extra.actor2,'nod');
@@ -329,7 +329,7 @@
    if(!q.length){
     const performing=!!ui.duo?.current||['filming','rehearsal','paired','review-take','offering','casting-take','importing','returning'].includes(phase);
     if(performing)return;
-    const labeled=(ui.duo?.list||[]).filter(t=>!t.manual&&t.label&&t.duration>0);
+    const labeled=(ui.duo?.list||[]).filter(t=>t.label&&t.duration>0);
     if(rehearseHold)rehearseHold--;
     else if(phase==='idle'&&labeled.length&&random()<.16)rehearse(labeled);
     else if(ui.duo&&random()<.22){auto=true;event('ambient','nod');cueExtra(random()<.5?extra.actor1:extra.actor2,'nod');q.push(idle);}
@@ -644,32 +644,32 @@
   return tracks;
  }
  // Local motion archives contain joint transforms only. Never load external GLB resources.
- // Only reviewed, non-contact blocking goes into the director's rotation.
+ // Every hash-matched pair in the installed archive is a directed scene.
+ // The first four keep their recorded scene titles. The rest use the archive stem.
  const rolesByClip=new Map([
+  ['Arch',['Arch','Paired studio performance.']],
+  ['Atten',['Atten','Paired studio performance.']],
   ['Bodyguard',['Double agents','Two lookouts hear the same alarm.']],
+  ['Bridge',['Bridge','Paired studio performance.']],
+  ['Cowgirl',['Cowgirl','Paired studio performance.']],
   ['De',['The last train','Two strangers share a quiet moment.']],
+  ['Drill',['Drill','Paired studio performance.']],
+  ['Manpump',['Manpump','Paired studio performance.']],
+  ['Oyster',['Oyster','Paired studio performance.']],
+  ['Peepshow',['Peepshow','Paired studio performance.']],
   ['Read',['The alibi','Compare notes without looking suspicious.']],
-  ['Slide',['The argument','Two rivals pretend to ignore each other.']]
+  ['Rear',['Rear','Paired studio performance.']],
+  ['Ride',['Ride','Paired studio performance.']],
+  ['Rodeo',['Rodeo','Paired studio performance.']],
+  ['Roughbj',['Roughbj','Paired studio performance.']],
+  ['Screw',['Screw','Paired studio performance.']],
+  ['Sky',['Sky','Paired studio performance.']],
+  ['Slide',['The argument','Two rivals pretend to ignore each other.']],
+  ['Therapy',['Therapy','Paired studio performance.']],
+  ['Victory',['Victory','Paired studio performance.']]
  ]);
- // Equal-length pairs that still fail the non-explicit contact review, plus the timing mismatches.
- const excludedTakes=[
-  {stem:'Arch',reason:'Inverted supported pose with crossed limb paths.'},
-  {stem:'Atten',reason:'Kneeling head and standing pelvis in close contact.'},
-  {stem:'Bridge',reason:'Horizontal torso supported between the other performer\'s knees and hands.'},
-  {stem:'Cowgirl',reason:'Overlapping hip trajectories; fitted hips stay about 10 cm apart.'},
-  {stem:'Drill',reason:'Opposing horizontal bodies with close head and hip paths.'},
-  {stem:'Manpump',reason:'Inverted support with close head and hip paths.'},
-  {stem:'Oyster',reason:'Fitted hip centres stay about 10 cm apart.'},
-  {stem:'Peepshow',reason:'Offset prone poses with unequal cycle lengths (4.47 s and 1.47 s).'},
-  {stem:'Rear',reason:'Aligned low torsos with ambiguous contact and support.'},
-  {stem:'Ride',reason:'Stacked figures with a tenfold speed difference (1.30 s and 13.33 s).'},
-  {stem:'Rodeo',reason:'Overlapping hips, and 21 versus 19 channels with a 13.33 s / 20 s mismatch.'},
-  {stem:'Roughbj',reason:'Kneeling contact with different loop lengths (2.67 s and 3.00 s).'},
-  {stem:'Screw',reason:'Crossed legs and overlapping lower-body motion.'},
-  {stem:'Sky',reason:'Inverted torso and balancing support need a separate contact solve.'},
-  {stem:'Therapy',reason:'Reclining and upright figures with incompatible support heights and cycle lengths (7.47 s and 10.47 s).'},
-  {stem:'Victory',reason:'Raised legs and intersecting upper-body paths.'}
- ];
+ // Timing mismatches stay playable. Hold or repeat is chosen on the take.
+ const excludedTakes=[];
  function pairName(filename){
   const match=/^([\w -]+)([MF])\.glb$/.exec(String(filename).split('/').pop());
   if(!match)return null;
@@ -689,7 +689,7 @@
  const studioFurniture=furniture.studioFurniture||{
   camera:{x:2.75,y:1.49,z:-2.25},
   stools:[{name:'studio-cast-1',x:-1.76,z:1.72,seatY:.51,hipY:.595,furniture:'stool'},{name:'studio-cast-2',x:1.76,z:1.72,seatY:.51,hipY:.595,furniture:'stool'}],
-  bed:{x:0,z:3.2,edgeZ:2.29,seatY:.81,hipY:.81,furniture:'bed'},
+  bed:{x:0,z:3.2,mattressZ:3.42,edgeZ:2.29,seatY:.81,hipY:.81,furniture:'bed'},
   couch:{x:-4.72,z:-.64,seatY:.58,hipY:.66,furniture:'couch'}
  };
  function cameraYaw(x,z,camera=studioFurniture.camera){
@@ -812,7 +812,9 @@
   }
   // Support is a common translation. Never normalize the two pelvis paths separately.
   const standing=title==='Bodyguard'||title==='Atten',floor=standing?0:studioFurniture.bed.seatY;
-  const stage={x:0,y:floor-bottom,z:standing?1.24:studioFurniture.bed.z,yaw:0,floor};
+  // Bed takes sit on the mattress (3.42). The older 3.2 mark is the sheet, which parks the pair toward the foot.
+  // 3.55 is the geometric mattress centre, but that parks reclining takes into the pillows.
+  const stage={x:0,y:floor-bottom,z:standing?1.24:(studioFurniture.bed.mattressZ??studioFurniture.bed.z),yaw:0,floor};
   // Center the whole travel envelope, not either performer's first frame.
   let left=Infinity,right=-Infinity,near=Infinity,far=-Infinity;
   for(const frame of samples)for(const v of frame){
