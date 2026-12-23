@@ -330,3 +330,33 @@ for(const reverse of [false,true]){
   assert.equal(f.options().readCompletedMountGeneration(),null);
  });
 }
+
+test('street preparation capture rejects a detached engine scene',()=>{
+ const f=fixture();f.engine.scenes=[];
+ assert.equal(f.captureStreetPreparation(f.handle,f.def,f.task),null);
+ assert.equal(f.options().readCompletedMountGeneration(),null);
+});
+test('street preparation commit rejects engine scene detachment before or during scheduler validation',()=>{
+ for(const during of [false,true]){
+  const f=fixture(),receipt=f.captureStreetPreparation(f.handle,f.def,f.task);
+  assert.ok(receipt);
+  if(during)f.handle.pair.setHook(()=>{f.engine.scenes=[];});
+  else f.engine.scenes=[];
+  assert.equal(f.commitStreetPreparation(f.def,receipt),false);
+  f.engine.scenes=[f.scene];
+  assert.equal(f.commitStreetPreparation(f.def,receipt),false);
+  assert.equal(f.options().readCompletedMountGeneration(),null);
+ }
+});
+test('committed street sweep fails closed while the engine scene is detached',()=>{
+ const f=groundFixture(),a=Object.freeze({x:.43,z:.49}),b=Object.freeze({x:.49,z:.43});
+ f.commit();assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),true);
+ f.engine.scenes=[];assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),false);
+ f.engine.scenes=[f.scene];
+ const original=f.root.VoidExplorer;
+ f.root.VoidExplorer={...original,blockedSegment(from,to,def){const result=original.blockedSegment(from,to,def);f.engine.scenes=[];return result;}};
+ assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),false);
+ f.root.VoidExplorer=original;f.engine.scenes=[f.scene];
+ assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),true);
+ assert.equal(f.options().readCompletedMountGeneration(),null);
+});

@@ -1637,7 +1637,7 @@
       !!record.parent&&roomRoot===record.parent&&handle.streetPair===record.pair&&
       handle.quarter===record.quarter&&handle.streetFloors===record.floors&&
       record.pair.made===record.mount&&!!record.mount&&
-      record.task?.signal?.aborted===false;
+      record.task?.signal?.aborted===false&&Array.isArray(engine.scenes)&&engine.scenes.includes(scene);
   }
   // Check membership of the exact builder-owned post-merge surfaces. This is
   // not a triangle/height probe, walkability, collision or traffic clearance.
