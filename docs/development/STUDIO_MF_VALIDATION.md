@@ -2,6 +2,8 @@
 
 22 December 2026 · local branch codex/studio-motion-review
 
+The Chrome and NullEngine notes below were recorded while a temporary clothing and face overlay was still attached. That overlay was later removed; the original cast packs are unchanged.
+
 ## Scope
 
 All 40 source hashes match the JSON and measurements CSV. All 43 diagram PNGs decoded. The 600 printed coordinates on pages 34–53 agree with the quarter-point CSV to the guide’s 0.1-unit precision. The pasted JSON and the scratch file parse identically. The drawings supply no placement inputs.
