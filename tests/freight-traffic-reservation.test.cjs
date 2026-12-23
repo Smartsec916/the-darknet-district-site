@@ -41,3 +41,39 @@ test('reservation fails closed for an occupied crossing, stale feed, replaced ta
  T.stepWorld(w,.05,null,[],150);assert.equal(T.freightCrossingClear(w,token,o,150),false);
  assert.equal(T.reserveFreightCrossing(w,owner(),200),null);
 });
+
+test('invalidating live traffic retains ownership until safe release',()=>{
+ const {w}=fixture(35,0),o=owner();
+ T.stepWorld(w,.05,null,[],100);
+ const token=T.reserveFreightCrossing(w,o,100);assert.ok(token);
+ T.stepWorld(w,.05,null,[],150);assert.equal(T.freightCrossingClear(w,token,o,150),true);
+ T.invalidateFreightTrafficFeed(w);
+ assert.equal(T.freightCrossingClear(w,token,o,150),false);
+ assert.equal(T.reserveFreightCrossing(w,owner(),150),null);
+ T.stepWorld(w,.05,null,[],200);
+ assert.equal(T.reserveFreightCrossing(w,owner(),200),null);
+ assert.equal(T.freightCrossingClear(w,token,o,200),true);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:14.2,z:-118.5}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
+ assert.ok(T.reserveFreightCrossing(w,owner(),200));
+});
+test('live taxi clock requires current scene-owned roots',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),src=fs.readFileSync(require.resolve('../void-runner/road-taxi.js'),'utf8');
+ const start=src.indexOf(' function freightTickTime(){'),end=src.indexOf(' const taxiUpdate=update;',start);
+ assert.ok(start>=0&&end>start);
+ const engine={scenes:[]},sc={isDisposed:false,getEngine:()=>engine},other={};engine.scenes.push(sc);
+ const root={isDisposed:()=>false,getScene:()=>sc},w={quarter:'oldtown',taxis:[{mesh:{root}}]};
+ const c={world:w,crossing:false,inCity:()=>true,quarterNow:()=> 'oldtown',scene:()=>sc,performance:{now:()=>123}};
+ vm.createContext(c);vm.runInContext(src.slice(start,end),c);
+ const tick=()=>vm.runInContext('freightTickTime()',c);
+ assert.equal(tick(),123);
+ root.getScene=()=>other;assert.equal(tick(),undefined);
+ root.getScene=()=>sc;engine.scenes.length=0;assert.equal(tick(),undefined);
+ engine.scenes.push(sc);root.isDisposed=()=>true;assert.equal(tick(),undefined);
+ root.isDisposed=()=>false;c.crossing=true;assert.equal(tick(),undefined);
+ c.crossing=false;c.quarterNow=()=> 'avenue';assert.equal(tick(),undefined);
+ c.quarterNow=()=> 'oldtown';c.inCity=()=>false;assert.equal(tick(),undefined);
+ c.inCity=()=>true;assert.equal(tick(),123);
+ assert.ok(src.includes('R.stepWorld(world,dt,player,globalThis.VoidCrosswalks?.peds?.()||[],freightTickTime())'));
+ assert.ok(src.includes('function teardown(){\n  R.invalidateFreightTrafficFeed(world);'));
+});
