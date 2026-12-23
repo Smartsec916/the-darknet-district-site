@@ -12,6 +12,11 @@ function build(){
  for(const [id,v]of Object.entries(voices))register(id,{name:v.displayName,voice:{voice:v.voice,status:v.status,profile:v.profile},sources:['tools/audio/npc-voice-registry.json']});
  for(const [id,c]of Object.entries(story.characters))register(id,{name:c.name,role:c.role,voiceProfile:c.voiceProfile,sources:['void-runner/story-content.js']});
  for(const [id,l]of Object.entries(manifest.lines||{})){register(l.speaker);lines.push({id,character:l.speaker,text:l.text,source:'void-runner/'+l.source,kind:'recorded-literal',provenance:'Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.',voiceProfile:l.speaker});}
+ for(const {id,who,text} of require('../void-runner/vr-future.js').lines.values()){
+  const speaker=who==='n'?'future-cleo':'future-luma',source='void-runner/vr-future-lines.js';
+  register(speaker,{name:who==='n'?'Cleo':'LUMA',role:'Futuristic Bedroom',sources:[source]});
+  lines.push({id:'future-'+id,character:speaker,text,source,kind:'recorded-literal',voiceProfile:speaker});
+ }
  const agnes='agnes-southwark',agnesSource='void-runner/vr-agnes-lines.js';
  register(agnes,{name:'Agnes of Southwark',role:'Medieval Bedroom companion',sources:[agnesSource]});
  for(const [topic,pool] of Object.entries(require('../'+agnesSource)))pool.forEach((line,i)=>

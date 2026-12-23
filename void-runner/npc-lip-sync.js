@@ -199,7 +199,7 @@ function resolve(id,explicit){if(explicit?.getScene)return explicit;const nodes=
  const distinct=candidates.filter(n=>!candidates.some(p=>p!==n&&n.isDescendantOf(p)));
  return distinct.length===1?distinct[0]:null;}
 function bank(id){
- if(id==='agnes-southwark'||/^classroom-[0-3]$/.test(id)||!/^[a-z0-9-]+$/.test(id))return Promise.resolve({});
+ if(id==='future-luma'||id==='future-cleo'||id==='agnes-southwark'||/^classroom-[0-3]$/.test(id)||!/^[a-z0-9-]+$/.test(id))return Promise.resolve({});
  if(!banks.has(id)){
   const entry=fetch(new URL(id+'.json',base)).then(r=>r.ok?r.json():{}).catch(()=>{banks.delete(id);return {};});
   banks.set(id,entry);if(banks.size>24)banks.delete(banks.keys().next().value);

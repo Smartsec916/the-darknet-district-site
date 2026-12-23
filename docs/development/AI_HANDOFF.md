@@ -1,5 +1,17 @@
 # The Darknet District — current AI handoff
 
+## 22 Dec 2026 · Futuristic Bedroom · release branch codex/luma-nyx
+
+Direct visits start with LUMA at floor level. Both meshes measure 1.700 m from sole to crown at rest. Keep both at native scale without a platform or vertical hover. Explicit party selections still use the suite picker. Ask LUMA to invite a friend and interact again to accept or decline, or wait for an offer. Cleo is a new adult guest. The existing Nyx bartender keeps her name, voice and content. The visit is local to the player and resets on exit.
+
+Medieval Bedroom release #899 is live on Alpha 1.910. Production verification matched all eight chamber scripts, both sealed packs and all 97 voice hashes. The owner authorized a separate Futuristic Bedroom release. Preflight passed 106 game tests and 66 API and save tests. The live catalog responded with HTTP 200 for the production origin.
+
+Runtime files are vr-future.js (visit state, speech, movement), vr-future-rig.js (rendering and pose layers) and vr-future-lines.js (dialogue pools). The matching private licensed-assets branch holds future-luma.vrpak and future-nyx.vrpak. The second filename predates the Cleo rename. Keep them private and publish through the sealed asset build before releasing the game. Neither source GLB was edited. LUMA uses a depth prepass, world-space bands and animated tint. Cleo wears two separate wrist cuffs. Each rig samples its own walk keys. Overlay shares stride, gestures and dance timing. Gaze, blink, smile and mouth use temporary soft morphs because these assets lack dedicated face controls. The only existing interior doorway is the bathroom annex. Cleo starts behind its privacy screen and takes a collision-checked path through that opening. No walls were changed.
+
+ElevenLabs V3 generated two takes of each line. tools/audio/future-takes.json records 234 LUMA (Penelope) and 71 Cleo (Elsie J) selections including voice and generation IDs, text, direction, duration and hash. The project voice registry and older clips are unchanged. All 610 takes decoded in Chrome. Selection used level, clipping, pace and pause checks plus spot listening. Some clips include a long end pause, particularly l053 and l216. Review all delivery before voice signoff.
+
+Run node --test tests/vr-future.test.cjs and node tests/vr-future-browser.cjs with VR_FUTURE_PACKS set to the private crowd directory and VR_TEST_GAME_ROOT to a hydrated game folder. Chrome exercised the real Babylon suite and both packs with a simulated dialogue shell and local asset adapter. Both sampled recordings produced a 0.90 jaw peak. Checked invitation, refusal, cancellation, collision bounds, quiet mode, independent gaze, automatic conversation, overlay, walking, dance, recalibration, separation, dismissal, color, lighting, reactivation and a second visit. The 650 × 500 low-quality software render probe submits 12 frames for one view and two views spaced 64 mm apart. It cannot establish headset frame rate, headset input, comfort or final spatial mix.
+
 ## 22 Dec 2026 · Agnes of Southwark · release branch codex/agnes-southwark
 
 Direct VR Play Area entry to the Medieval bedroom now hosts Agnes of Southwark. Explicit single and paired visits keep the suite picker. Music starts off. The existing Siege March instrumental is available through Music. Chamber-specific Web Audio supplies wind, a quiet hearth, settling timber and distant bells. The room layout, furnishings and global music player are unchanged.

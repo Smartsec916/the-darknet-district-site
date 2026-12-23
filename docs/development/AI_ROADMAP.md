@@ -1,5 +1,14 @@
 # The Darknet District — Active AI Roadmap
 
+## 22 Dec 2026 · Futuristic Bedroom · release branch codex/luma-nyx
+
+Direct visits start with LUMA at floor level. Both meshes measure 1.700 m from sole to crown at rest. Keep both at native scale without a platform or vertical hover. Explicit party selections still use the suite picker. Ask LUMA to invite a friend and interact again to accept or decline, or wait for an offer. Cleo is a new adult guest. The existing Nyx bartender keeps her name, voice and content. The visit is local to the player and resets on exit.
+
+Medieval Bedroom release #899 is live on Alpha 1.910. Production verification matched all eight chamber scripts, both sealed packs and all 97 voice hashes. The owner authorized a separate Futuristic Bedroom release. Preflight passed 106 game tests and 66 API and save tests. The live catalog responded with HTTP 200 for the production origin.
+
+- Implemented direct visits, invitation and departure, separate performances, 305 new voiced lines, independent idle behavior and the optional synchronized projection. Explicit companion visits and other bedrooms retain their existing casts.
+- Follow up on dialogue timing, the annex entrance, facial masks, projection edges at close range, spatial mix and frame pacing on a desktop GPU and in a physical headset. Check both sealed packs and all 305 recordings after publication.
+
 ## 22 Dec 2026 · Agnes of Southwark · release branch codex/agnes-southwark
 
 Implemented direct chamber visits with Agnes of Southwark, optional original parties, ten player choices, 97 recorded cues, room ambience and the optional medieval instrumental. Local Babylon and simulated controller checks passed. The static Londoner Female source uses procedural motion. See the matching handoff entry for the private pack and test setup.
