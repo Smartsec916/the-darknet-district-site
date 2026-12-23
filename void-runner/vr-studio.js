@@ -2,9 +2,6 @@
  'use strict';
  const D=root.VoidStudioScript||require('./vr-studio-script.js');
  const Idle=root.VoidStudioIdle||(typeof require==='function'?require('./vr-studio-idle.js'):null);
- // TEMPORARY: studio-cover start
- const Cover=root.VoidStudioCover||(typeof require==='function'?require('./vr-studio-cover.js'):null);
- // TEMPORARY: studio-cover end
  const actions=['Follow the script','Improvise','Cheesy pickup line','Dramatic pose','Act nervous','Act overly confident','Flirt with a co-star'];
  const castingLabels=['Watch both actors','Participate in the M role','Select a different performance','Repeat the previous performance','Finish filming'];
  const controls=['Change angle','Close-up','Wide shot','More dramatic','More romantic','More ridiculous','Improvise'];
@@ -95,8 +92,13 @@
     ui.pairCaption?.(t.title,slot);
    }
    const options=[['Watch',()=>begin('watch'),'View'],['Play M',()=>begin('M'),'View']];
+   if(duo.current===t&&t.manual)options.push(['Restart take',()=>{duo.stop();begin('watch');},'Stage']);
    if(duo.current)options.push(['Change scene',()=>library(),'Stage']);
    else options.push(['Back to takes',()=>library(),'Stage']);
+   if(t.manual){
+    options.push([t.loop?'Cycle · repeat':'Cycle · hold end',()=>{t.loop=!t.loop;choose(t);},'Timing']);
+    if(t.mismatch)options.push([t.repeatShort?'Short clip · repeat':'Short clip · hold',()=>{t.repeatShort=!t.repeatShort;choose(t);},'Timing']);
+   }
    menu(t.title+' · F opens the set controls',options);
   }
   // One queue owns speech, stage motion and casting for this visit.
@@ -213,9 +215,9 @@
    phase='selecting';
    const list=ui.duo.list.filter(t=>t.label);
    if(!list.length){library('No compatible directed scenes installed');return;}
-   const fresh=list.filter(t=>t!==setup);
+   const fresh=list.filter(t=>!t.manual&&t!==setup);
    stageMenu('Director’s call · choose a scene',[
-    ['Surprise me',()=>selectScene(pickRow(fresh.length?fresh:list)),'Director'],
+    ...(fresh.length?[['Surprise me',()=>selectScene(pickRow(fresh)),'Director']]:[]),
     ...list.map(t=>[sceneName(t),()=>selectScene(t),'Scenes'])
    ]);
   }
@@ -327,7 +329,7 @@
    if(!q.length){
     const performing=!!ui.duo?.current||['filming','rehearsal','paired','review-take','offering','casting-take','importing','returning'].includes(phase);
     if(performing)return;
-    const labeled=(ui.duo?.list||[]).filter(t=>t.label&&t.duration>0);
+    const labeled=(ui.duo?.list||[]).filter(t=>!t.manual&&t.label&&t.duration>0);
     if(rehearseHold)rehearseHold--;
     else if(phase==='idle'&&labeled.length&&random()<.16)rehearse(labeled);
     else if(ui.duo&&random()<.22){auto=true;event('ambient','nod');cueExtra(random()<.5?extra.actor1:extra.actor2,'nod');q.push(idle);}
@@ -390,7 +392,9 @@
   function perform(p,room,stage){
    // Both actors share one stage anchor and yaw. Root offsets stay in each
    // rig's bind space, so the 0.667 / 0.695 cast scales cannot pull the pair apart.
-   if(stage){
+   if(stage?.anchored){
+    node.position.setAll(0);node.rotation.setAll(0);
+   }else if(stage){
     node.position.x=stage.x;node.position.z=stage.z;node.position.y=origin.y;
     node.rotation.y=stage.yaw;
    }else node.position.copyFrom(p[0]);
@@ -398,6 +402,14 @@
    const inv=joints.Root.parent.computeWorldMatrix(true).clone().invert();
    const toLocal=room.computeWorldMatrix(true).multiply(inv);
    const local=p.map(pt=>V.TransformCoordinates(pt,toLocal));
+   if(stage?.standing){
+    // The source has no soles. Hold the two ankles at their own bind clearance.
+    for(const j of [9,16]){
+     const foot=p[j].clone();
+     foot.y=origin.y+limbs[j===9?0:1].leg.rest.y*scale;
+     local[j]=V.TransformCoordinates(foot,toLocal);
+    }
+   }
    const up=local[2].subtract(local[0]).normalize();
    const across=local[4].subtract(local[11]).normalize();
    const front=V.Cross(across,up).normalize();
@@ -412,30 +424,44 @@
     const j=i?11:4;
     const forearm=pt[j+2].subtract(pt[j+1]);
     arm.solve(pt[j+2],pt[j+1].subtract(pt[j]),between(dir,forearm));
-    leg.solve(pt[j+5],pt[j+4].subtract(pt[j+3]),between(v(0,0,1),pt[j+6].subtract(pt[j+5])));
+    leg.solve(pt[j+5],pt[j+4].subtract(pt[j+3]),stage?.standing?body.conjugate():between(v(0,0,1),pt[j+6].subtract(pt[j+5])));
     for(const name of ['Grip','Index','Thumb'])rotate(joints[side+name],Q.Identity());
    });
-   const forward=V.Cross(p[3].subtract(p[2]),p[4].subtract(p[11])).normalize();
+   const forward=V.Cross(p[2].subtract(p[0]),p[4].subtract(p[11])).normalize();
    return {eye:p[3].add(forward.scale(.107)),forward};
   }
   const phase=Math.random()*6.28,rate=.86+Math.random()*.26;
-  let sway=0,breath=0;
-  function tick({dt,move,t,walk,step,low,gaze,sit,partner,bed=false,seatY,lookPitch=0,lean=0,weight=0,amp=1,still=false,idle=false}){
+  let sway=0,breath=0,balance=0;
+  function tick({dt,move,t,walk,step,low,gaze,sit,partner,bed=false,seatY,lookPitch=0,lean=0,weight=0,amp=1,still=false,idle=false,gesture=0}){
    const ease=1-Math.exp(-dt*9),beat=Math.sin(7*t);
    seated+=((sit?1:0)-seated)*(1-Math.exp(-dt*4));
    const quiet=director||partner?0:1-walk;
    const cycle=t*rate+phase;
    const hush=still?.28:1;
-   sway+=((.065*Math.sin(cycle*.87)+.032*Math.sin(cycle*1.54))*quiet*hush-sway)*ease;
+   sway+=((.034*Math.sin(cycle*.87)+.014*Math.sin(cycle*1.54))*quiet*hush-sway)*ease;
    breath+=(.014*Math.sin(cycle*1.91)*quiet-breath)*ease;
    const hip=seatY??(bed?.81:.595);
    const drop=director?low*.22+walk*.035:seated*(1.265-hip/scale)+walk*.065;
    const stance=director||partner||!idle?0:quiet*(1-seated);
-   const hipShift=weight*(still?.07:.12)*stance;
+   balance+=(weight-balance)*(1-Math.exp(-dt*3));
+   weight=balance;
+   const hipShift=weight*(still?.038:.062)*stance;
    const shift=v(sway+hipShift,-drop+breath-quiet*.038-stance*.012,director?-low*.068:-seated*.35/scale);
+   if(!director&&idle&&sit&&seated>0){
+    // Solve the seat in room space. Turning toward a speaker must not move
+    // the pelvis off the stool. Leave the foot targets in their floor space.
+    const seat=idleSeat(index);
+    if(seat){
+     const inv=joints.Root.parent.computeWorldMatrix(true).clone().invert();
+     const target=V.TransformCoordinates(v(seat.x,seat.hipY,seat.z),node.parent.computeWorldMatrix(true).multiply(inv));
+     shift.x=shift.x*(1-seated)+target.x*seated;
+     shift.z=target.z*seated;
+     shift.y=shift.y*(1-seated)+target.y*seated;
+    }
+   }
    joints.Root.position.copyFrom(shift);
    // Contrapposto: pelvis shifts onto one leg, spine and shoulders counter-tilt, torso turns a little off the camera.
-   const torso=Q.RotationYawPitchRoll(.085*Math.sin(cycle*.72)*quiet*hush+lean*.11+(index===1?.09:-.07)*stance,-.028*quiet-lean*.04-stance*.025,-sway*.69-weight*.16*stance);
+   const torso=Q.RotationYawPitchRoll(.085*Math.sin(cycle*.72)*quiet*hush+lean*.11+(index===1?.09:-.07)*stance,-.028*quiet-lean*.04-stance*.025,-sway*.52-weight*.067*stance);
    rotate(joints.Root,torso);
    const unturn=B.Matrix.Compose(v(1,1,1),torso.conjugate(),v(0,0,0));
    look+=(Math.min(.66,Math.max(-.66,gaze))-look)*ease;
@@ -515,6 +541,12 @@
      p.x=s*Math.min(.40,Math.max(.26,Math.abs(p.x)));
      p.z=Math.min(.12,Math.max(.02,p.z));
     }
+    // A short open-hand beat, always outside the torso and below the shoulder.
+    if(!director&&!partner&&walk<.05&&gesture*s>0){
+     const emphasis=Math.abs(gesture);
+     p=V.Lerp(p,v(.42*s,.55+.07*amp,.39),emphasis);
+     aim=V.Lerp(aim,v(-.18*s,.15,.85),emphasis);
+    }
     V.LerpToRef(limb.hand,p,ease,limb.hand);
     // Align the palm plane as well as the fingers at the shared contact mark.
     const wrist=meeting?Q.RotationYawPitchRoll(.94*s,0,0).multiply(between(v(.105*s,-.083,-.009),aim)):between(dir,aim);
@@ -547,7 +579,16 @@
    const lips={jawOpen:1,visemeE:.52,visemeO:.55,visemeU:.32};
    if(articulated)poses.length=1;
    poses.push('visemeE','visemeO','visemeU');
-   if(!director)poses.push('blink');
+   if(!director){
+    poses.push('blink');
+    // One export shares the eye material with the entire face and mouth.
+    // Only compact eye surfaces inside the sockets can follow a fixation.
+    const box=mesh.getBoundingInfo().boundingBox;
+    const center=B.Vector3.TransformCoordinates(box.center,toLocal);
+    const eye=/eyeballs|_eyes_/i.test(mesh.material?.name)&&center.y>1&&center.y<1.09&&center.z>.065&&box.extendSize.length()<.095;
+    if(eye)poses.push('gazeX','gazeY');
+    else if(/face|head_eyeballs|skin/i.test(mesh.material?.name))poses.push('smile','brow');
+   }
    for(const pose of poses){
     const a=new Float32Array(rest);let changed=false;
     for(let i=0;i<a.length;i+=3){
@@ -571,6 +612,14 @@
       if(pose==='visemeE')dx=x*.18*lip;
       if(pose==='visemeO'||pose==='visemeU'){dx=-x*.26*lip;dz=.008*lip;}
      }
+     // Additive expression channels on the existing face. No base buffer edits.
+     if(pose==='gazeX')dx=.0035;
+     if(pose==='gazeY')dy=.0026;
+     if(pose==='smile'){
+      const corner=ramp(1-Math.abs(h-1.51)/.025)*ramp(1-Math.abs(Math.abs(x)-.042)/.03)*ramp((z-.025)*22);
+      dy=.007*corner*(x>0?1:.6);dx=.003*Math.sign(x)*corner;
+     }
+     if(pose==='brow')dy=.005*ramp(1-Math.abs(h-1.574)/.022)*ramp(1-Math.abs(x-.036)/.04)*ramp((z-.02)*18);
      if(pose==='blink'){
       const lid=ramp(1-Math.abs(h-1.545)/.028)*ramp(1-Math.abs(Math.abs(x)-.032)/.028)*ramp((z-.02)*18);
       dy=-.011*lid;dz=-.004*lid;
@@ -717,6 +766,77 @@
   const face=pairFacing(B,samples[0]);
   return {stage:{x:0,z:anchorZ,yaw:0,floor},standing,fit,unit,floor,facing:face};
  }
+ // mf-placement.json v1. Bind timing to exact bytes, never to a guessed filename.
+ // M seconds, F seconds, M SHA-256, F SHA-256, proposed sync rule.
+ const references={
+  Arch:[13.3333,13.3333,"df911419d9935bdc31f8ea3cd4b37a0c5b2d26fe1c52aed7ac3c52e88ce54d32","2414c54c01f258a4e28b3f1da3294990d5be4c25bdcc60ad04cd68acca9d1839","loop both on the shared clock"],
+  Atten:[4.4667,4.4667,"a94c7a082cde9561796c9961c139ee778d1b5156a8e1cbd31897f64f910bba72","ea3a4be7dbbbb71a9a02752adcefec226c30b9e459de6175e8268c86f09eb4bd","loop both on the shared clock"],
+  Bodyguard:[13.3333,13.3333,"3a952436e1f6d7d2bb473a137787dd5e5a260c45a1ad2277c1351ea5345ac160","a271c55a61a85de69c132c930c1d0accaa0364b3ffc9b6b533f3a36bea80d1b7","loop both on the shared clock"],
+  Bridge:[16,16,"5f334bd01822c7bffc7fe55ee7b431af2d373e63d6ea05f2efdce60da44b226f","1f597f69534d96a4f0912152de9402a803d12b6e48d42ba083b209d54b5b17cb","loop both on the shared clock"],
+  Cowgirl:[30,30,"8d0d2ada64e1a1b037b768117f2d32c492aefbe255cd15641522d47c39267de2","8a6d25cdebe967c06ede88579995741cdd3f6ae893cd2366c181c86f7c0778f9","loop both on the shared clock"],
+  De:[4.2333,4.2333,"8f490484c5d014b0ba6207e80cc23c153ff75d39a91f6a4905eea7e20fb541f2","ba6ffb9914cc0c7802e557b6d989312f48f31d62ba3e4bf364fd64a00c08666e","play once and hold the last frame"],
+  Drill:[13.3333,13.3333,"0756478f507306c81600a50dcc10c34949ab7411adb7bd41900a62a958b1e08c","5e9bbd06fd121bd9bf00be1230c04d392a8707d1fe8ba977700c87751e3b69ef","loop both on the shared clock"],
+  Manpump:[8.9,8.9,"8563215ca83d8786fe984adaf1ec04a54b8df7cdf6ab8170519403ff531fe29d","a55f891ae670a38f599d0499a4d456f9f66c889c289a08cc4d0901bd51f53f22","loop both on the shared clock"],
+  Oyster:[16,16,"4276b41c014df304ca5ba1da35588400a7b59e4425acf5f4ad84f9b371dc835f","18a7d0241aa5c03536344f48b6173b86a18e5e6312d471cc1547d02ea7638922","loop both on the shared clock"],
+  Peepshow:[4.4667,1.4667,"80c0b9f25baf418b4404a614c43a9111033511e1b1ff1a9b820788e9b6599e03","daae429bb6d3b2f640178a14b1ef1acd7f0ad3772df7f1e20f4328f11a6e0053","shorter clip repeats on the shared clock"],
+  Read:[10,10,"d02f706c763e3a1a0cbaf64f6c49f3d9df587d4fae4dbb68ad92f855c5e520fd","eb28d5cfb02ab0eb48d646d71619f28da1ef463ec415c2cd829b45bfbc3ef0bb","loop both on the shared clock"],
+  Rear:[13.3333,13.3333,"c5cb0bda43c127552ec441e8f13b319ae03bba5731df26b7d05444441ca5d7a3","9c0b2dd3696875cb5c262312c7ec38d8f702b39fc52d496741498849e7060f08","loop both on the shared clock"],
+  Ride:[1.3,13.3333,"381deac2f6507cc6d79221810eb7b05c0faa99d2733a9dd07aeefae50a80a81e","dd3897c52bd8bb7067ad586ea6e0582ebc7a2a2f5b90a3866923abcb3359a739","shorter clip repeats on the shared clock"],
+  Rodeo:[13.3333,20,"4195d6271c5e3d5e90c425fb732f79617fc39b04aa06bb3ac460e05d0d16c607","aa730ea9ddb960f01989278980d0be5803cf689356ef94b46cbf39c59a9b024d","shorter clip repeats on the shared clock"],
+  Roughbj:[2.6667,3,"140117617f1ac13bb20b32e7edf2cc1c1e2bebde73786d1e66f856d30edac1bb","d9a4712658e5aeeef6995eddf516c6a2bb982614b7c54a1250f9748286b6b718","shorter clip repeats on the shared clock"],
+  Screw:[13.3333,13.3333,"ae20865f623082e72ab7e7ca456bb0679d98feb915b4f330fa3fa8ce5451c996","ec8642e4b2ef64add4d5bc7ff750f86d4627e1e4ea4bc0140bd9e256a8e4cbc9","loop both on the shared clock"],
+  Sky:[1.9667,1.9667,"07bdd09f45c83c0d521dc20b9f87b20193a2285c42f5b16e3244443caeba871e","049bcdd65d882284e122e824ae340cd771492895f551c5ef5c6f409e1cc090e1","loop both on the shared clock"],
+  Slide:[10,10,"218857af200735d1393024641a619451cc110925024c831a35808651bf04902b","fc26f7e1f5b78ea89cf76fff014f3b7899fb49a4ad2542c69f59214ea090df5f","loop both on the shared clock"],
+  Therapy:[7.4667,10.4667,"f8038e3a8dc337a802c974db35d3d27949eb4eec10ee1fc8548f79f55b37087b","708f0f166abbc084c6c939751280ba713c837ce00f4e738f8d4d15cbc29b27c4","shorter clip repeats on the shared clock"],
+  Victory:[13.3333,13.3333,"54c5b612561345bd35b13130420a7a237feb63626ad4a27029c668d361c36c7c","abd08938ddfbec0236026d9d431f8a8477ad331c924d905d40d8deeffa5cedba","loop both on the shared clock"],
+ };
+ const restHeight=133.44;
+ async function matches(data,hash){
+  const digest=await crypto.subtle.digest('SHA-256',data);
+  return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')===hash;
+ }
+ function preparePair(B,title,M,F,ref){
+  const [m,f,,,rule]=ref,duration=Math.max(m,f),mismatch=m!==f;
+  const unit=(castScale.m+castScale.f)*1.25/2/restHeight;
+  const count=Math.ceil(duration*60);
+  const samples=[];
+  let bottom=Infinity;
+  for(let i=0;i<=count;i++){
+   const t=duration*i/count;
+   const frame=[...M.at(Math.min(1,t/m)),...F.at(Math.min(1,t/f))];
+   for(const v of frame){
+    v.set(-v.x*unit,v.y*unit,v.z*unit);
+    bottom=Math.min(bottom,v.y);
+   }
+   samples.push(frame);
+  }
+  // Support is a common translation. Never normalize the two pelvis paths separately.
+  const standing=title==='Bodyguard'||title==='Atten',floor=standing?0:studioFurniture.bed.seatY;
+  const stage={x:0,y:floor-bottom,z:standing?1.24:studioFurniture.bed.z,yaw:0,floor};
+  // Center the whole travel envelope, not either performer's first frame.
+  let left=Infinity,right=-Infinity,near=Infinity,far=-Infinity;
+  for(const frame of samples)for(const v of frame){
+   left=Math.min(left,v.x);right=Math.max(right,v.x);near=Math.min(near,v.z);far=Math.max(far,v.z);
+  }
+  const yaw=title==='Bodyguard'?cameraYaw(0,stage.z):title==='Atten'||far-near>right-left?Math.PI/2:0;
+  const cx=(left+right)/2,cz=(near+far)/2;
+  const mark={x:stage.x-cx*Math.cos(yaw)-cz*Math.sin(yaw),z:stage.z+cx*Math.sin(yaw)-cz*Math.cos(yaw),yaw};
+  const support=new B.Vector3(stage.x,stage.y,stage.z);
+  for(const frame of samples)for(const v of frame)v.addInPlace(support);
+  const take={title,mark,stage,standing,unit,fit:1,samples,duration,installedCast:true,manual:true,
+   mismatch,rule,loop:!mismatch&&rule.startsWith('loop'),repeatShort:false};
+  // Sample both independently from one elapsed time. Never interpolate across a short wrap.
+  const wrap=(t,d)=>{const r=t%d;return d-r<1e-9?0:r;};
+  take.poseAt=seconds=>{
+   const t=take.loop?wrap(seconds,duration):Math.min(duration,seconds);
+   return [m,f].flatMap((length,k)=>{
+    const local=take.repeatShort&&length<duration?wrap(t,length):Math.min(t,length);
+    const frame=local/duration*count,i=Math.min(count-1,Math.floor(frame));
+    return samples[i].slice(k*18,k*18+18).map((v,j)=>B.Vector3.Lerp(v,samples[i+1][k*18+j],frame-i).subtractInPlace(support));
+   });
+  };
+  return take;
+ }
  async function pairedTakes(B,file,reviewedOnly=false){
   if(file.size>16e6)throw Error('Archive exceeds 16 MB');
   const bytes=new Uint8Array(await file.arrayBuffer()),zip=new DataView(bytes.buffer);
@@ -750,6 +870,8 @@
    }
    const {stem:title,role:slot}=parsed,pair=pairs.get(title)||{title};
    if(pair[slot])throw Error('Duplicate '+name);
+   const ref=Object.hasOwn(references,title)&&references[title];
+   if(ref&&!await matches(data,ref[slot==='M'?2:3]))throw Error('Unrecognized revision of '+name);
    pair[slot]=motionTrack(B,data.slice().buffer);
    pairs.set(title,pair);
   }
@@ -757,6 +879,11 @@
   const library=[];
   for(const {title,M,F} of pairs.values()){
    if(!M||!F)throw Error('Missing partner for '+title);
+   if(Object.hasOwn(references,title)){
+    const [label,pitch]=rolesByClip.get(title)||[];
+    library.push(Object.assign(preparePair(B,title,M,F,references[title]),{label,pitch}));
+    continue;
+   }
    const duration=Math.max(M.duration,F.duration),count=Math.ceil(duration*30);
    if(!Number.isFinite(count)||count<1||(frames+=count)>18000)throw Error('Invalid take length');
    const samples=[];
@@ -1041,16 +1168,117 @@
   const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
   if(!response.ok)throw Error('Studio archive HTTP '+response.status);
   const archive=await root.VoidAssets.open(await response.arrayBuffer());
-  const takes=await pairedTakes(B,new Blob([archive]),true);
+  const takes=await pairedTakes(B,new Blob([archive]),false);
   if(!localTakes.length)localTakes=takes;
+ }
+ // Build a height field from the actual batched linen, pillows and folded sheet.
+ // The room batches are in suite-local metres, even when the whole suite moves.
+ function bedSurface(room){
+  const step=.01,width=301,depth=271,top=new Float32Array(width*depth);
+  let found=false;
+  for(const mesh of room.getChildMeshes()){
+   if(!['suite-linen','suite-ivory'].includes(mesh.material?.name))continue;
+   const p=mesh.getVerticesData('position'),indices=mesh.getIndices();
+   for(let i=0;i<indices.length;i+=3){
+    const a=3*indices[i],b=3*indices[i+1],c=3*indices[i+2];
+    if(p[a+1]>.92||p[a+1]<.4||Math.abs(p[a])>1.6||p[a+2]<2.1)continue;
+    const x0=p[a],z0=p[a+2],dx=p[b]-x0,dz=p[b+2]-z0,ex=p[c]-x0,ez=p[c+2]-z0;
+    const det=dx*ez-dz*ex;
+    if(Math.abs(det)<1e-9)continue;
+    const endX=Math.min(width-1,Math.floor((Math.max(x0,p[b],p[c])+1.5)/step));
+    const endZ=Math.min(depth-1,Math.floor((Math.max(z0,p[b+2],p[c+2])-2.2)/step));
+    for(let j=Math.max(0,Math.ceil((Math.min(z0,p[b+2],p[c+2])-2.2)/step));j<=endZ;j++){
+     for(let k=Math.max(0,Math.ceil((Math.min(x0,p[b],p[c])+1.5)/step));k<=endX;k++){
+      const x=k*step-1.5-x0,z=j*step+2.2-z0,u=(x*ez-z*ex)/det,v=(z*dx-x*dz)/det;
+      if(u<0||v<0||u+v>1)continue;
+      const index=j*width+k;
+      top[index]=Math.max(top[index],p[a+1]*(1-u-v)+p[b+1]*u+p[c+1]*v);
+      found=true;
+     }
+    }
+   }
+  }
+  return found?(x,z)=>{
+   const i=Math.round((x+1.5)/step),j=Math.round((z-2.2)/step);
+   return i<0||i>=width||j<0||j>=depth?0:top[j*width+i];
+  }:null;
+ }
+
+ // Sample the real bind meshes once per visit. Skin only the retained points
+ // against Babylon's current palette. No GPU readback or vertex-buffer edits.
+ function contactProbe(B,node){
+  const parts=[],skins=new Set(),point=B.Vector3.Zero();
+  for(const mesh of node.getChildMeshes()){
+   const skin=mesh.skeleton;
+   if(!skin||mesh.name.includes("-cover-"))continue;
+   const p=mesh.getVerticesData('position'),bones=mesh.getVerticesData('matricesIndices'),weights=mesh.getVerticesData('matricesWeights');
+   if(!p||!bones||!weights)continue;
+   const seen=new Set(),ids=[],effector=[];
+   const ends=[];
+   for(const bone of skin.bones){
+    const m=/Set_([LR])(Hand|Index|Grip|Thumb|Foot)$/.exec(bone.name);
+    if(m)ends[bone.getIndex()]=(m[1]==='L'?0:7)+(m[2]==='Foot'?9:6);
+   }
+   for(let j=0;j<p.length;j+=3){
+    let best=j/3*4;
+    for(let i=best+1;i<j/3*4+4;i++)if(weights[i]>weights[best])best=i;
+    const end=ends[bones[best]];
+    const rate=end?105:40;
+    const cell=Math.round(p[j]*rate)*1048576+Math.round(p[j+1]*rate)*1024+Math.round(p[j+2]*rate);
+    if(seen.has(cell))continue;
+    seen.add(cell);ids.push(j/3);effector.push(end||0);
+   }
+   parts.push({mesh,p,bones,weights,ids,effector});skins.add(skin);
+  }
+  return (inverse,height,contacts)=>{
+   let lift=-Infinity;
+   for(const skin of skins)skin.prepare(true);
+   for(const {mesh,p,bones,weights,ids,effector} of parts){
+    const world=mesh.computeWorldMatrix(true).multiply(inverse);
+    const palette=mesh.skeleton.getTransformMatrices(mesh);
+    for(let row=0;row<ids.length;row++){
+     const id=ids[row];
+     const x=p[id*3],y=p[id*3+1],z=p[id*3+2];
+     let X=0,Y=0,Z=0;
+     for(let i=id*4;i<id*4+4;i++){
+      const w=weights[i];if(!w)continue;
+      const k=bones[i]*16;
+      X+=w*(x*palette[k]+y*palette[k+4]+z*palette[k+8]+palette[k+12]);
+      Y+=w*(x*palette[k+1]+y*palette[k+5]+z*palette[k+9]+palette[k+13]);
+      Z+=w*(x*palette[k+2]+y*palette[k+6]+z*palette[k+10]+palette[k+14]);
+     }
+     B.Vector3.TransformCoordinatesFromFloatsToRef(X,Y,Z,world,point);
+     if(point.y<1.2){
+      const offset=height(point.x,point.z)-point.y;
+      lift=Math.max(lift,offset);
+      if(contacts&&effector[row])contacts[effector[row]]=Math.max(contacts[effector[row]],offset);
+     }
+    }
+   }
+   // The owner's detachable cover is rigid and follows the joints. Include it
+   // while present, without keeping disposed pieces alive across toggles.
+   for(const mesh of node.getChildMeshes(false,m=>m.name.includes('-cover-'))){
+    const world=mesh.computeWorldMatrix(true).multiply(inverse);
+    const p=mesh.getVerticesData('position');
+    for(let j=0;p&&j<p.length;j+=3){
+     B.Vector3.TransformCoordinatesFromFloatsToRef(p[j],p[j+1],p[j+2],world,point);
+     lift=Math.max(lift,height(point.x,point.z)-point.y);
+    }
+   }
+   return lift;
+  };
  }
  function stagePlayer(k,nodes,bodies){
   const {B,scene}=k,V=B.Vector3;
+  let anchor,surface,probes;
+  const contacts=[new Float32Array(18),new Float32Array(18)];
+  const ground=()=>0;
   let stage,actors,active,native,suspended,role,time,previous,pose,blend,saved,hidden,priorLook;
   const blendPos=(a,b,f)=>a.map((v,i)=>V.Lerp(v,b[i],f));
   function showCast(paused){
    stage?.setEnabled(!paused&&!native);
-   hidden.forEach(({n,on,position,rotation,wall,x,z},i)=>{
+   hidden.forEach(({n,on,position,rotation,wall,x,z,parent},i)=>{
+    n.parent=parent;
     const aside=native&&role==='M'&&i===0;
     n.setEnabled(on&&(paused||native));
     if(aside&&!paused){
@@ -1058,7 +1286,7 @@
      n.position.x=mark.x;n.position.z=mark.z;n.position.y=position.y;n.rotation.y=mark.yaw;
      if(wall){wall.position[0]=mark.x;wall.position[2]=mark.z;}
     }else if(!paused&&native&&active?.stage){
-     n.position.x=active.stage.x;n.position.z=active.stage.z;n.position.y=position.y;n.rotation.y=active.stage.yaw;
+     n.parent=anchor;n.position.setAll(0);n.rotation.setAll(0);
      if(wall){wall.position[0]=active.stage.x;wall.position[2]=active.stage.z;}
     }else{
      n.position.copyFrom(position);n.rotation.y=rotation;
@@ -1068,7 +1296,7 @@
   }
   function stop(){
    if(!active)return;
-   active=null;showCast(true);
+   active=null;showCast(true);anchor?.dispose();anchor=null;
    if(saved)Object.assign(walker,saved);
    Object.assign(walker,priorLook);
    saved=null;pose=previous=null;
@@ -1086,19 +1314,30 @@
     walker.pitch=Math.atan2(walker.y-1.45,Math.hypot(walker.x,3.26-walker.z));
     hidden=nodes.slice(1).filter(Boolean).map(n=>{
      const wall=walkingLocation.solids.find(w=>w.id===n.name);
-     return {n,on:n.isEnabled(),position:n.position.clone(),rotation:n.rotation.y,wall,x:wall?.position[0],z:wall?.position[2]};
+     return {n,parent:n.parent,on:n.isEnabled(),position:n.position.clone(),rotation:n.rotation.y,wall,x:wall?.position[0],z:wall?.position[2]};
     });
    }
-   const switchView=role!==slot||!active;
+   const switchView=role!==slot||active!==take;
    if(active!==take){
-    previous=pose;time=blend=0;
+    // A change of blocking cannot be interpolated through the furniture.
+    previous=take.manual?null:pose;time=blend=0;
     // Enter on the closest shared pose, keeping both performers on one phase.
-    if(previous){
+    if(previous&&!take.manual){
      let best=Infinity;
      take.samples.forEach((sample,i)=>{
       const cost=sample.reduce((sum,v,j)=>sum+V.DistanceSquared(v,previous[j]),0);
       if(cost<best){best=cost;time=take.duration*i/(take.samples.length-1);}
      });
+    }
+   }
+   if(native||take.poseAt){
+    if(!anchor){anchor=new B.TransformNode('cast-pair',scene);anchor.parent=k.parent;}
+    const mark=take.mark||take.stage;
+    anchor.position.set(mark.x,take.stage.y||0,mark.z);
+    anchor.rotation.y=mark.yaw;
+    if(native&&take.manual&&surface===undefined){
+     surface=bedSurface(k.parent);
+     if(surface)probes=nodes.slice(1).map(n=>contactProbe(B,n));
     }
    }
    active=take;role=slot;showCast(false);
@@ -1108,13 +1347,24 @@
   }
   function tick(dt,reset=false){
    if(!active||suspended)return;
+   if(!reset&&dt===0&&pose&&active.manual)return;
    const {duration,samples}=active,last=samples.length-1;
-   time=(time+dt)%duration;
-   const frame=time/duration*last,i=Math.min(last-1,Math.floor(frame));
-   pose=blendPos(samples[i],samples[i+1],frame-i);
-   // Ease through the wrap on non-cyclic exports without separating the partners.
-   const tail=Math.min(.16,duration*.17),u=Math.max(0,1-(duration-time)/tail);
-   if(u)pose=blendPos(pose,samples[0],u*u*(3-2*u));
+   time+=dt;
+   if(active.poseAt){
+    // The blend and participant camera use room coordinates. Only the shared
+    // parent defines the transform from source space to the room.
+    anchor.position.y=active.stage.y;
+    const transform=anchor.computeWorldMatrix(true).multiply(k.parent.computeWorldMatrix(true).clone().invert());
+    pose=active.poseAt(time);
+    for(const v of pose)V.TransformCoordinatesToRef(v,transform,v);
+   }else{
+    time%=duration;
+    const frame=time/duration*last,i=Math.min(last-1,Math.floor(frame));
+    pose=blendPos(samples[i],samples[i+1],frame-i);
+    // Ease through the wrap on non-cyclic exports without separating the partners.
+    const tail=Math.min(.16,duration*.17),u=Math.max(0,1-(duration-time)/tail);
+    if(u)pose=blendPos(pose,samples[0],u*u*(3-2*u));
+   }
    if(previous){
     blend=Math.min(1,blend+dt/1.1);
     const f=blend*blend*(3-2*blend),target=pose;
@@ -1130,7 +1380,7 @@
    }
    const aside=performanceCast(role).male==='spectator'&&native;
    const viewFrom=p=>{
-    const forward=V.Cross(p[3].subtract(p[2]),p[4].subtract(p[11]));
+    const forward=V.Cross(p[2].subtract(p[0]),p[4].subtract(p[11]));
     if(forward.lengthSquared()<1e-8)forward.copyFrom(V.Forward());
     else forward.normalize();
     return {eye:p[3].add(forward.scale(.107)),forward};
@@ -1138,10 +1388,46 @@
    const drive=i=>{
     const slice=pose.slice(i*18,i*18+18);
     if(aside&&i===0)return viewFrom(slice);
-    return native?bodies[i+1].perform(slice,k.parent,active.stage):actors[i](slice,!i&&role==='M');
+    return native?bodies[i+1].perform(slice,k.parent,{anchored:true,standing:active.standing&&(active.title!=='Atten'||i===0)}):actors[i](slice,!i&&role==='M');
    };
    const {eye,forward}=drive(0);
    drive(1);
+   if(native&&surface&&active.manual&&active.title!=='Bodyguard'&&!previous){
+    const inv=k.parent.computeWorldMatrix(true).clone().invert();
+    const height=active.standing?ground:surface;
+    for(const c of contacts)c.fill(-Infinity);
+    const lifts=[aside?-Infinity:probes[0](inv,height,contacts[0]),probes[1](inv,height,contacts[1])];
+    let lift=Math.max(...lifts);
+    if(!active.standing&&Number.isFinite(lift)){
+     // Settle a nearby support hand or foot using the existing length-limited
+     // limb solver. A raised gesture falls outside this band. Keep hips fixed.
+     // Read and Slide have low, extended supports. Allow a longer reach on
+     // those two takes while retaining the authored hand and foot angles.
+     const low=active.title==='Read'||active.title==='Slide';
+     const band=low?.34:.18;
+     for(let i=aside?1:0;i<2;i++){
+      let settle=false;
+      for(const j of [6,9,13,16]){
+       const gap=lift-contacts[i][j];
+       if(gap<.004||gap>=band)continue;
+       const u=Math.min(1,(band-gap)/(low?.105:.075));
+       const drop=(gap-.003)*u*u*(3-2*u);
+       pose[i*18+j].y-=drop;
+       if(low&&(j===6||j===13))pose[i*18+j-1].y-=drop;
+       if(j===9||j===16)pose[i*18+j+1].y-=drop;
+       settle=true;
+      }
+      if(settle){drive(i);lifts[i]=probes[i](inv,height);}
+     }
+     lift=Math.max(...lifts);
+    }
+    if(Number.isFinite(lift)){
+     anchor.position.y+=lift;
+     eye.y+=lift;
+     for(const v of pose)v.y+=lift;
+     if(active.standing&&!aside)drive(0);
+    }
+   }
    if(aside){
     const mark=spectatorMark(),male=nodes[1];
     if(male){
@@ -1152,9 +1438,8 @@
    }else if(native&&active.stage){
     for(const n of nodes.slice(1)){
      if(!n)continue;
-     n.position.x=active.stage.x;n.position.z=active.stage.z;n.rotation.y=active.stage.yaw;
      const wall=walkingLocation.solids.find(w=>w.id===n.name);
-     if(wall){wall.position[0]=active.stage.x;wall.position[2]=active.stage.z;}
+     if(wall){const hip=pose[n===nodes[1]?0:18];wall.position[0]=hip.x;wall.position[2]=hip.z;}
     }
    }
    if(role==='M'){
@@ -1162,7 +1447,7 @@
     if(reset){walker.yaw=Math.atan2(forward.x,forward.z);walker.pitch=-Math.asin(Math.min(.9,Math.max(-.9,forward.y)));}
    }
   }
-  return {start,stop,tick,suspend(on){if(active){suspended=on;showCast(on);if(!on)tick(0);}},get meshes(){return stage?.getChildMeshes()||[];},get suspended(){return suspended;},get list(){return localTakes;},get current(){return active;},get role(){return role;},get spectating(){return !!(active&&role==='M'&&native&&!suspended);},
+  return {start,stop,tick,suspend(on){if(active){suspended=on;showCast(on);if(!on)tick(0,true);}},get meshes(){return stage?.getChildMeshes()||[];},get suspended(){return suspended;},get list(){return localTakes;},get current(){return active;},get role(){return role;},get spectating(){return !!(active&&role==='M'&&native&&!suspended);},
    install:installed?()=>installTakes(B):null,
    async load(file){localTakes=await pairedTakes(B,file);}
   };
@@ -1172,9 +1457,6 @@
   root.VoidVoiceClips?.registerStudio?.(D.lines.concat(D.direction.lines));
   const B=k.B,find=name=>k.scene.getTransformNodeByName(name);
   const nodes=['studio-camera-operator','studio-cast-1','studio-cast-2'].map(find);
-  // TEMPORARY: studio-cover start
-  const cover=Cover?Cover.attach(k,nodes.slice(1)):null;
-  // TEMPORARY: studio-cover end
   const bodies=nodes.map((n,i)=>skeleton(B,n,i));
   const tracks=nodes.map((n,i)=>rig(B,n,!i,bodies[i])),base=nodes.map(n=>n?.rotation.y);
   const camera=find('studio-tripod'),home=camera?.rotation.y;
@@ -1264,6 +1546,20 @@
   let movies=D.movies;
   try{movies=productions(localStorage.getItem(key));}catch{}
   const duo=stagePlayer(k,nodes,bodies);
+  // A short dip between incompatible marks keeps the whole camera and cast
+  // together, including in the headset. Never change an actor's opacity.
+  let curtain,cutTime=0,cut;
+  const startTake=duo.start,stopTake=duo.stop;
+  duo.start=(take,slot)=>{
+   if(!take.manual||!duo.current||duo.current===take||!B.Layer||!B.RawTexture)return startTake(take,slot);
+   if(!curtain){
+    curtain=k.own(new B.Layer('studio-cut',null,k.scene,false,new B.Color4(0,0,0,0)));
+    curtain.texture=B.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,k.scene,false,false);
+    curtain.renderOnlyInRenderTargetTextures=false;
+   }
+   curtain.isEnabled=true;cutTime=0;cut=()=>startTake(take,slot);
+  };
+  duo.stop=()=>{cut=null;cutTime=0;if(curtain)curtain.isEnabled=false;stopTake();};
   let xrMenu=null;
   function offer(prompt,options){
    if(!root.VoidHeadset?.immersive)return ask(prompt,options);
@@ -1297,11 +1593,8 @@
    }
   },Math.random,movies);
   const open=game.open;
-  game.open=()=>{arrival=opening=false;open();};
+  game.open=()=>{if(cut)return;arrival=opening=false;open();};
   k.every(dt=>{
-   // TEMPORARY: studio-cover start
-   cover?.update();
-   // TEMPORARY: studio-cover end
    if(arrival&&mode==='walking'&&nodes[0]){
     if(!invited&&(contact()<1.95||elapsed>6)){
      invited=true;game.approach();
@@ -1313,8 +1606,14 @@
     if(elapsed>14){arrival=false;opening=false;}
    }else if(!nodes[0]||mode==='vr-seated'){arrival=opening=false;}
    if((mode==='walking'||mode==='vr-seated')&&(!arrival||invited))game.tick(dt);
+   if(curtain?.isEnabled){
+    cutTime+=dt;
+    if(cut&&cutTime>=.16){cut();cut=null;cutTime=.16;}
+    curtain.color.a=Math.max(0,1-Math.abs(cutTime/.16-1));
+    if(cutTime>=.32)curtain.isEnabled=false;
+   }
    if(duo.current){
-    duo.tick(mode==='walking'&&!game.state.paused&&!game.state.held?dt:0);
+    duo.tick((mode==='walking'||mode==='vr-seated')&&!game.state.paused&&!game.state.held?dt:0);
     if(!stageAdded&&duo.meshes.length){feed.renderList.push(...duo.meshes);stageAdded=true;}
    }
    elapsed+=dt;age+=dt;
@@ -1395,9 +1694,11 @@
      if(i&&pose==='drama')pose='point';
      if(i&&pose==='romance')pose='wave';
      if(duo.spectating&&i===1)pose='idle';
-     if(live&&i===who)pose=live.pose;
+     const speaking=i&&i===who&&age<2.3;
+     const accent=speaking?Math.sin(Math.PI*age/2.3)**2:0;
+     const gesture=live?.gesture||0;
      const look=gaze-n.rotation.y;
-     bodies[i].tick({dt,move:pose,t:live?live.clock:elapsed+actor.offset,walk:i?Math.max(gait,actor.walk):pace,step:i?pair*13+(actor.distance||0)*Math.PI/.32:step,low:i?0:crouch,
+     bodies[i].tick({dt,gesture:live&&speaking?accent*(i===1?1:-.65):gesture,move:pose,t:live?live.clock:elapsed+actor.offset,walk:i?Math.max(gait,actor.walk):pace,step:i?pair*13+(actor.distance||0)*Math.PI/.32:step,low:i?0:crouch,
       gaze:Math.atan2(Math.sin(look),Math.cos(look)),bed:false,seatY:live?.sit?idle?.hipY:idle?.hipY,sit:duo.spectating&&i===1?false:!!live?.sit,partner:!!i&&pair>.91&&!(duo.spectating&&i===1),
       lookPitch:live?live.lookPitch:0,lean:live?.lean?1:0,weight:live?live.weight:0,amp:live?live.amp:1,still:!!live?.still,idle:!!live});
     }
@@ -1414,12 +1715,16 @@
      if(live&&t.name==='laugh'&&(live.react==='laugh'||live.react==='amused'))weight=.35+.25*pulse;
      if(live&&t.name==='shake'&&(live.react==='shake'||live.pose==='tilt'))weight=.28;
      if(live&&t.name==='shrug'&&(live.react==='shrug'||live.pose==='shrug'))weight=.55;
-     if(t.name==='blink')weight=live?.blink?1:0;
+     if(t.name==='blink')weight=idlePair?.actors[i-1]?.blink||0;
+     if(t.name==='gazeX')weight=live?.eyeX||0;
+     if(t.name==='gazeY')weight=live?.eyeY||0;
+     if(t.name==='smile')weight=live?.pose==='smirk'||['smile','laugh','amused','knowing','smirk'].includes(live?.react)?.76:0;
+     if(t.name==='brow')weight=['brow','knowing','eyeroll'].includes(live?.react)?.85:0;
      if(t.name==='stride')weight=Math.sin(step)*pace;
      if(t.name==='liftLeft')weight=Math.max(0,Math.cos(step))*pace;
      if(t.name==='liftRight')weight=Math.max(0,-Math.cos(step))*pace;
      if(t.name==='crouch')weight=low&&recording?1:0;
-     t.influence+=(weight-t.influence)*(t.name==='blink'?1-Math.exp(-dt*22):ease);
+     t.influence+=(weight-t.influence)*(t.name==='blink'||t.name.startsWith('gaze')?1-Math.exp(-dt*28):ease);
     }
    });
   });
@@ -1438,11 +1743,8 @@
    }
   };
   game.idle=idlePair;
-  // TEMPORARY: studio-cover start
-  if(cover){const disposeGame=game.dispose.bind(game);game.dispose=()=>{cover.dispose();disposeGame();};}
-  // TEMPORARY: studio-cover end
   return game;
  }
- const api={pairedTakes,create,mount,editor,productions,pairName,performanceCast,spectatorMark,castingLabels,reviewedStems:[...rolesByClip.keys()],excludedTakes,alignPairedSamples,scaleNormalizedRoot,castScale,idlePresets,currentIdle,setIdlePreset,idleSeat,cameraYaw,studioFurniture,idle:Idle};
- if(typeof module==='object')module.exports=api;else root.VoidMovieStudio=api;
+ const api={bedSurface,pairedTakes,create,mount,editor,productions,pairName,performanceCast,spectatorMark,castingLabels,reviewedStems:[...rolesByClip.keys()],excludedTakes,alignPairedSamples,scaleNormalizedRoot,castScale,idlePresets,currentIdle,setIdlePreset,idleSeat,cameraYaw,studioFurniture,idle:Idle};
+ if(typeof module==='object')module.exports={...api,skeleton,rig,stagePlayer};else root.VoidMovieStudio=api;
 })(globalThis);

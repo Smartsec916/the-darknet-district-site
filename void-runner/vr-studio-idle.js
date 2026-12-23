@@ -44,13 +44,13 @@
   return false;
  }
  function headingTo(from,to){return Math.atan2(to.x-from.x,to.z-from.z);}
- function actress(index,random){
+ function actress(index,random,seed){
   const p=personalities[index],home=marks[index];
   return {
    index,personality:p,random,x:home.x,z:home.z,yaw:index===1?Math.PI-.44:Math.PI+.32,
    pose:'idle',hold:0,until:0,still:false,sit:false,lean:false,walk:0,travel:0,heading:0,target:null,
    look:'camera',lookYaw:0,lookPitch:0,wantYaw:0,wantPitch:0,lookUntil:0,lookAge:0,
-   blink:0,blinkUntil:.8+random()*2.4,breath:random()*6.28,rate:.93+random()*.14,phase:random()*6.28,
+   detail:rng(seed+index*107),eyeX:0,eyeY:0,fixation:0,drift:0,gesture:0,beatAt:index*.92,beatStart:-10,blinkEnd:0,blink:0,blinkUntil:.8+random()*2.4,breath:random()*6.28,rate:.93+random()*.14,phase:random()*6.28,
    weight:random()<.5?-1:1,amp:p.amp,react:null,reactAt:0,reactUntil:0,paused:false,clock:random()*9,
    lastPose:'',history:[],sync:0,step:0,heard:-1
   };
@@ -127,8 +127,8 @@
  }
  function tickActress(a,other,dt,world){
   a.clock+=dt*a.rate;a.breath+=dt*(1.7+a.index*.13)*a.rate;
-  a.blink=0;
-  if(a.clock>a.blinkUntil){a.blink=1;a.blinkUntil=a.clock+1.8+a.random()*3.4;}
+  if(a.clock>a.blinkUntil){a.blinkEnd=a.clock+.11;a.blinkUntil=a.clock+1.8+a.random()*3.4;}
+  a.blink=a.clock<a.blinkEnd?1:0;
   if(a.paused){a.walk=0;a.target=null;return;}
   if(world.now>=a.until){
    a.lastPose=a.pose;
@@ -154,19 +154,32 @@
   scheduleReaction(a,world);
   if(world.allowWalk)stepWalk(a,dt,world);else{a.target=null;a.walk+=(0-a.walk)*(1-Math.exp(-dt*8));}
   applyLook(a,dt,world);
+  if(a.clock>=a.fixation){
+   a.drift=(a.detail()-.5)*.42;
+   a.fixation=a.clock+.48+a.detail()*1.42;
+  }
+  a.eyeX=clamp((a.lookYaw-a.wantYaw)*1.7+a.drift,-1,1);
+  a.eyeY=a.react==='eyeroll'?.95:clamp(-a.wantPitch*2+a.drift*.4,-.55,.55);
+  if(a.clock>=a.beatAt){
+   a.beatStart=a.clock;
+   a.beatAt=a.clock+(a.index===1?3.4:5.2)+a.detail()*5;
+   a.hand=a.detail()<.65?1:-1;
+  }
+  const u=(a.clock-a.beatStart)/1.34;
+  a.gesture=a.walk>.05||a.still||u>=1?0:a.hand*Math.sin(Math.PI*u)**2*(a.index===1?.94:.58);
   if(other&&a.pose===other.pose&&a.pose!=='idle'&&a.pose!=='still')a.sync+=dt;else a.sync=Math.max(0,a.sync-dt*1.6);
   if(a.sync>1.15){a.pose=choosePose(a,other);a.until=world.now+holdFor(a);a.sync=0;}
  }
  function snapshot(a){
   return {index:a.index,x:a.x,z:a.z,yaw:a.yaw,pose:a.pose,sit:a.sit,lean:a.lean,walk:a.walk,heading:a.heading,
-   look:a.look,lookYaw:a.lookYaw,lookPitch:a.lookPitch,blink:a.blink,breath:a.breath,rate:a.rate,phase:a.phase,
+   gesture:a.gesture,eyeX:a.eyeX,eyeY:a.eyeY,look:a.look,lookYaw:a.lookYaw,lookPitch:a.lookPitch,blink:a.blink,breath:a.breath,rate:a.rate,phase:a.phase,
    weight:a.weight,amp:a.amp,still:a.still,react:a.react,paused:a.paused,clock:a.clock,personality:a.personality.name};
  }
  function createPair(opt={}){
   const seed=opt.seed??((Math.random()*1e9)|0);
   const random=opt.random||Math.random;
-  const a1=actress(1,opt.rng1|| (opt.seed!=null?rng(seed+17):random));
-  const a2=actress(2,opt.rng2|| (opt.seed!=null?rng(seed+91):random));
+  const a1=actress(1,opt.rng1|| (opt.seed!=null?rng(seed+17):random),seed);
+  const a2=actress(2,opt.rng2|| (opt.seed!=null?rng(seed+91):random),seed);
   a1.until=holdFor(a1)*.35;a2.until=holdFor(a2)*.8+1.1;
   a1.lookUntil=.4+a1.random()*1.2;a2.lookUntil=1.1+a2.random()*1.8;
   a1.pose=choosePose(a1);a2.pose=choosePose(a2,a1);
