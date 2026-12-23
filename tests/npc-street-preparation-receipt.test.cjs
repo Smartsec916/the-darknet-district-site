@@ -22,7 +22,7 @@ function fixture(){
  }};
  const api=new Function('root','state','VoidNeoChinatown','performance','engine','scene','B',
   'let districtHandle=null,room=null,roomRoot=null,walkingLocation=null;'+source.slice(a,b)+
-  'return {open(def,parent){room=def;roomRoot=parent;districtHandle=buildDistrictWithStreetOwnership(def,{state,parent});return districtHandle;},captureStreetPreparation,commitStreetPreparation,probeCommittedStreetArrivalGround,probeCommittedStreetArrivalCollision:typeof probeCommittedStreetArrivalCollision==="function"?probeCommittedStreetArrivalCollision:null,setWalking:value=>{walkingLocation=value;},revokeStreetAdmission,replaceScene:value=>{scene=value;},replaceRoot:value=>{roomRoot=value;}};'
+  'return {open(def,parent){room=def;roomRoot=parent;districtHandle=buildDistrictWithStreetOwnership(def,{state,parent});return districtHandle;},captureStreetPreparation,commitStreetPreparation,probeCommittedStreetArrivalGround,probeCommittedStreetArrivalCollision:typeof probeCommittedStreetArrivalCollision==="function"?probeCommittedStreetArrivalCollision:null,probeCommittedStreetSegmentCollision:typeof probeCommittedStreetSegmentCollision==="function"?probeCommittedStreetSegmentCollision:null,setWalking:value=>{walkingLocation=value;},revokeStreetAdmission,replaceScene:value=>{scene=value;},replaceRoot:value=>{roomRoot=value;}};'
  )(root,state,builder,{now:()=>0},engine,scene,()=>babylon);
  const def={id:'avenue',area:'street',quarter:'avenue',bounds:[50,50],solids:[{id:'remote',position:[20,1,20],size:[1,2,1]}]},parent={isDisposed:()=>false,getScene:()=>scene},task={signal:{aborted:false}};
  const handle=api.open(def,parent);
@@ -236,6 +236,50 @@ test('committed collision rejects lost or changed ground during collision evalua
   assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
   f.root.VoidExplorer=original;f.floor.hit=ray;
   assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),true);
+  assert.equal(f.options().readCompletedMountGeneration(),null);
+ }
+});
+
+test('swept collision denies a corner clipped between free bounded endpoints',()=>{
+ const E=require('../void-runner/exploration-controller.js');
+ const def={bounds:[10,10],solids:[{id:'corner',position:[0,1,0],size:[.2,2,.2]}]};
+ const a={x:.43,z:.49},b={x:.49,z:.43};
+ assert.equal(E.blocked(a.x,a.z,def),false);assert.equal(E.blocked(b.x,b.z,def),false);
+ assert.equal(E.blockedSegment(a,b,def),true);assert.equal(E.blockedSegment(b,a,def),true);
+ def.solids[0].open=true;assert.equal(E.blockedSegment(a,b,def),false);
+});
+test('swept collision rejects malformed, duplicate, out-of-bounds and oversized steps',()=>{
+ const E=require('../void-runner/exploration-controller.js');
+ const a={x:1,z:1},b={x:1.05,z:1.02},solid={id:'far',position:[5,1,5],size:[1,2,1]};
+ const def={bounds:[10,10],solids:[solid]};
+ assert.equal(E.blockedSegment(a,b,def),false);
+ assert.equal(E.blockedSegment(a,{x:1.2,z:1},def),true);
+ assert.equal(E.blockedSegment(a,{x:NaN,z:1},def),true);
+ assert.equal(E.blockedSegment(a,b,{...def,solids:[solid,solid]}),true);
+ assert.equal(E.blockedSegment(a,b,{...def,solids:[]}),true);
+ assert.equal(E.blockedSegment(a,b,{...def,solids:[{...solid,open:'yes'}]}),true);
+ assert.equal(E.blockedSegment({x:10,z:0},{x:10.05,z:0},{...def,walkable:()=>true}),true);
+});
+test('committed renderer sweep requires the exact current mount and refuses a clipped corner',()=>{
+ const f=groundFixture(),a=Object.freeze({x:.43,z:.49}),b=Object.freeze({x:.49,z:.43});
+ assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),false);
+ f.commit();assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),true);
+ const door={id:'corner',position:[0,1,0],size:[.2,2,.2],open:false};f.def.solids.push(door);
+ assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),false);
+ door.open=true;assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),true);
+ f.setWalking({...f.def});assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),false);
+ assert.equal(f.options().readCompletedMountGeneration(),null);
+});
+test('committed renderer sweep rejects route, door and mount changes during evaluation',()=>{
+ const a=Object.freeze({x:.43,z:.49}),b=Object.freeze({x:.49,z:.43});
+ for(const change of [f=>f.root.VoidQuarters.gate('test').shut=true,
+                      f=>f.def.solids[0].open=false,
+                      f=>f.revokeStreetAdmission(f.handle),
+                      f=>f.setWalking({...f.def})]){
+  const f=groundFixture();f.commit();const original=f.root.VoidExplorer;
+  f.def.solids[0].open=true;
+  f.root.VoidExplorer={...original,blockedSegment(from,to,def){const result=original.blockedSegment(from,to,def);change(f);return result;}};
+  assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),false);
   assert.equal(f.options().readCompletedMountGeneration(),null);
  }
 });

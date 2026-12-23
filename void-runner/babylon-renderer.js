@@ -1728,6 +1728,45 @@
         current()&&layoutCurrent()&&walkingLocation===def;
     }catch{return false;}
   }
+  // Read-only swept geometry for a bounded cursor segment on the exact
+  // committed walking mount. This is not ground, traffic, route-plan,
+  // actor-ownership or movement authorization. Ordinary travel stays off.
+  function probeCommittedStreetSegmentCollision(scope,from,point){
+    const handle=districtHandle,def=room,record=districtMountPreparations.get(handle);
+    try{
+      if(!scope||!Object.isFrozen(scope)||!from||!point||
+         !Object.isFrozen(from)||!Object.isFrozen(point))return false;
+      const Q=root.VoidQuarters,l=Q?.lane(scope.lane),g=l&&Q.gate(l.gate);
+      const routeCurrent=()=>!!(l&&g&&root.VoidQuarters===Q&&Q.lane(scope.lane)===l&&
+        Q.gate(l.gate)===g&&l.kind==='foot'&&!g.shut&&scope.from!==scope.to&&
+        Q.valid(scope.from)&&Q.valid(scope.to)&&scope.link==='gate:'+l.key&&
+        Q.endOf(g,scope.from)&&Q.beyond(g,scope.from)?.quarter===scope.to);
+      const current=()=>typeof walkingLocation!=='undefined'&&walkingLocation===def&&
+        record?.committed===true&&scope.to===record.quarter&&routeCurrent()&&
+        streetPreparationLive(record,handle,def)&&record.committed===true&&
+        walkingLocation===def&&routeCurrent();
+      const start=Object.freeze({x:from.x,z:from.z}),end=Object.freeze({x:point.x,z:point.z});
+      if(![start.x,start.z,end.x,end.z].every(Number.isFinite)||
+         Math.hypot(end.x-start.x,end.z-start.z)>.100001||!current())return false;
+      const bounds=def.bounds,solids=def.solids;
+      const shape=s=>s&&typeof s.id==='string'&&!!s.id&&
+        Array.isArray(s.position)&&s.position.length===3&&s.position.every(Number.isFinite)&&
+        Array.isArray(s.size)&&s.size.length===3&&s.size.every(Number.isFinite)&&
+        s.size[0]>0&&s.size[2]>0&&(s.open===undefined||typeof s.open==='boolean');
+      if(!Array.isArray(bounds)||bounds.length!==2||!bounds.every(v=>Number.isFinite(v)&&v>0)||
+         !Array.isArray(solids)||!solids.length||!solids.every(shape))return false;
+      const limits=bounds.slice(),snapshot=solids.map(s=>({solid:s,id:s.id,position:s.position.slice(),size:s.size.slice(),open:s.open}));
+      const layoutCurrent=()=>def.bounds===bounds&&def.solids===solids&&bounds.length===2&&
+        bounds.every((v,i)=>v===limits[i])&&solids.length===snapshot.length&&
+        snapshot.every((prior,i)=>{const s=solids[i];return s===prior.solid&&shape(s)&&
+          s.id===prior.id&&s.open===prior.open&&s.position.every((v,j)=>v===prior.position[j])&&
+          s.size.every((v,j)=>v===prior.size[j]);});
+      const explorer=root.VoidExplorer,sweep=explorer?.blockedSegment;
+      if(typeof sweep!=='function'||!current()||!layoutCurrent())return false;
+      return sweep(start,end,def)===false&&current()&&layoutCurrent()&&
+        root.VoidExplorer===explorer&&explorer.blockedSegment===sweep&&walkingLocation===def;
+    }catch{return false;}
+  }
   async function prepareRoom(def, task) {
     if(!task)return VoidPreparation.run(t=>prepareRoom(def,t));
     if(def.kind==='station')return prepareStation(def,task);
@@ -2083,6 +2122,7 @@
     commitStreetPreparation,
     probeCommittedStreetArrivalGround,
     probeCommittedStreetArrivalCollision,
+    probeCommittedStreetSegmentCollision,
     revokeStreetAdmission:()=>revokeStreetAdmission(),
     renderFlight,
     renderRoom,
