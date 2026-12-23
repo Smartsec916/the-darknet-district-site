@@ -1744,7 +1744,9 @@
       const current=()=>typeof walkingLocation!=='undefined'&&walkingLocation===def&&
         record?.committed===true&&scope.to===record.quarter&&routeCurrent()&&
         streetPreparationLive(record,handle,def)&&record.committed===true&&
-        walkingLocation===def&&routeCurrent();
+        walkingLocation===def&&routeCurrent()&&
+        streetPreparationScope(record,handle,def)&&streetPreparationFloors(record)&&
+        streetPreparationScope(record,handle,def)&&record.committed===true&&walkingLocation===def;
       const start=Object.freeze({x:from.x,z:from.z}),end=Object.freeze({x:point.x,z:point.z});
       if(![start.x,start.z,end.x,end.z].every(Number.isFinite)||
          Math.hypot(end.x-start.x,end.z-start.z)>.100001||!current())return false;

@@ -360,3 +360,23 @@ test('committed street sweep fails closed while the engine scene is detached',()
  assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),true);
  assert.equal(f.options().readCompletedMountGeneration(),null);
 });
+
+test('committed sweep rejects scope or floor loss during its last route callback',()=>{
+ const a=Object.freeze({x:.43,z:.49}),b=Object.freeze({x:.49,z:.43});
+ for(const invalidate of [
+  f=>{f.engine.scenes=[];},
+  f=>{f.scene.meshes=[];},
+  f=>{f.root.VoidAccount.user={uid:'pilot'};},
+  f=>{f.revokeStreetAdmission(f.handle);},
+  f=>{f.setWalking({...f.def});}
+ ]){
+  const f=groundFixture(),E=f.root.VoidExplorer,Q=f.root.VoidQuarters,beyond=Q.beyond;
+  f.commit();assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),true);
+  let swept=false,calls=0;
+  f.root.VoidExplorer={...E,blockedSegment(...args){const result=E.blockedSegment(...args);swept=true;return result;}};
+  Q.beyond=(...args)=>{if(swept&&++calls===2)invalidate(f);return beyond(...args);};
+  assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),false);
+  assert.equal(calls,2);
+  assert.equal(f.options().readCompletedMountGeneration(),null);
+ }
+});
