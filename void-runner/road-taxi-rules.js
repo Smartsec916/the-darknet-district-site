@@ -191,8 +191,42 @@
  }
  const park=(world,t)=>{const r=world.net.rank;Object.assign(t,{x:r.x,z:r.z,yaw:r.yaw,speed:0,s:0,phase:'parked',loop:false,path:[{x:r.x,z:r.z},{x:r.x+Math.sin(r.yaw)*.2,z:r.z+Math.cos(r.yaw)*.2}],pathLen:.2,wait:0,blockedFor:0});};
  // The cabs of one quarter. A quarter with a circuit has `count` cabs driving it; one without (the Port) keeps a single cab at its rank.
+ // Opt-in, transient Freight foot-lane reservation; never a travel or actor-ownership grant.
+ // The renderer must supply its exact live world and monotonic tick time and attest actor position.
+ const freightWorlds=new WeakMap(),FREIGHT_OBSTACLE=Object.freeze({x:13.6,z:-118.5,r:1.2});
+ const taxiFields=t=>[t.x,t.z,t.yaw,t.speed];
+ function freightSnapshot(world,now){
+  const s=freightWorlds.get(world),f=s?.feed;
+  if(!f||world.quarter!=='oldtown'||world.net!==s.net||world.taxis!==f.list||
+   !Number.isFinite(now)||now<f.now||now-f.now>250||world.taxis.length!==f.rows.length)return null;
+  return f.rows.every(([t,...values],i)=>world.taxis[i]===t&&taxiFields(t).every((v,j)=>Number.isFinite(v)&&v===values[j]))?f:null;
+ }
+ function reserveFreightCrossing(world,owner,now){
+  const s=freightWorlds.get(world);
+  if(!s||s.claim||!owner||typeof owner!=='object'||!freightSnapshot(world,now))return null;
+  const token=Object.freeze({});s.claim={token,owner,after:s.serial};return token;
+ }
+ function freightCrossingClear(world,token,owner,now){
+  const s=freightWorlds.get(world),c=s?.claim,f=freightSnapshot(world,now);
+  if(!c||c.token!==token||c.owner!==owner||!f||f.serial<=c.after)return false;
+  // Occupancy always denies, even at zero speed; moving nearby taxis must yield first.
+  return f.rows.every(([t,x,z,yaw,speed])=>{
+   const d=Math.hypot(x-FREIGHT_OBSTACLE.x,z-FREIGHT_OBSTACLE.z);
+   return d>SPEC.taxiR+FREIGHT_OBSTACLE.r+.5&&(d>18||speed<.05);
+  });
+ }
+ function releaseFreightCrossing(world,token,owner,point){
+  const s=freightWorlds.get(world),c=s?.claim;
+  if(!c||c.token!==token||c.owner!==owner||!point||!Number.isFinite(point.x)||!Number.isFinite(point.z))return false;
+  // No automatic expiration while the actor may occupy the road. A future renderer must
+  // attest the retained actor at a safe point, not merely pass a planned destination.
+  const safe=(point.x>=9&&point.x<=12.5&&Math.abs(point.z+118.5)<=.5)||
+   (point.x>=13&&point.x<=16&&point.z>=-121&&point.z<=-119.9);
+  if(!safe)return false;s.claim=null;return true;
+ }
  function createTraffic(count,seed,quarter){
   const net=network(quarter),taxis=[],world={net,quarter:net.quarter,taxis,job:null,seed:seed||1};
+  freightWorlds.set(world,{net,serial:0,lastTick:-Infinity,feed:null,claim:null});
   if(net.none)return world;
   if(!net.loop.length){const t={id:'cab-1'};park(world,t);taxis.push(t);return world;}
   const L=pathLength(net.loop),n=Math.max(1,count|0);
@@ -210,9 +244,10 @@
  /* Crosswalks (crosswalks.js, 20 Nov 2026): a cab slows and stops short of a crossing ahead with somebody on it: the player on foot, or anyone in `peds` ({x, z}: the street's
     walkers and mission characters, crosswalks.js peds()). */
  const XW=()=>node?require('./crosswalks.js'):root.VoidCrosswalks;
- function stepWorld(world,dt,player,peds){
+ function stepTrafficWorld(world,dt,player,peds){
   dt=Math.max(0,Math.min(.1,dt||0));const riding=!!player?.riding,X=XW(),walkers=[...(player&&!riding?[{x:player.x,z:player.z}]:[]),...(peds||[])];
   for(const t of world.taxis){const obs=[];if(player&&!riding)obs.push({x:player.x,z:player.z,r:SPEC.playerR});if(X&&walkers.length&&t.phase!=='waiting')obs.push(...X.yieldTo(t,walkers,world.quarter,SPEC));
+   if(world.quarter==='oldtown'&&freightWorlds.get(world)?.claim)obs.push(FREIGHT_OBSTACLE);
    for(const o of world.taxis)if(o!==t)obs.push({x:o.x,z:o.z,r:SPEC.taxiR});follow(t,dt,obs);}
   for(const t of world.taxis)if(t.phase==='rejoin'&&t.pathLen-t.s<=0.45){if(!world.net.loop.length)park(world,t);else{const back=projectPath(world.net.loop,t);enterCruise(world,t,back.s);}}
   const job=world.job;if(!job||job.released)return world;const cab=job.cab;
@@ -221,6 +256,17 @@
   else if(cab.phase==='waiting'){if(cab.wait>=SPEC.hold)release(world,cab);}
   else if(cab.phase==='to-dest'&&cab.pathLen-cab.s<=0.45){cab.speed=0;cab.phase=job.phase=job.via?'in-bay':'arrived';}
   return world;
+ }
+ function stepWorld(world,dt,player,peds,now){
+  const s=freightWorlds.get(world);
+  if(s)s.feed=null;
+  const result=stepTrafficWorld(world,dt,player,peds);
+  if(s&&world.quarter==='oldtown'&&world.net===s.net&&Number.isFinite(now)&&
+   now>s.lastTick&&Number.isFinite(dt)&&dt>0&&
+   Array.isArray(world.taxis)&&world.taxis.length>0&&world.taxis.every(t=>t&&taxiFields(t).every(Number.isFinite)&&t.speed>=0)){
+   s.lastTick=now;s.feed={now,serial:++s.serial,list:world.taxis,rows:world.taxis.map(t=>[t,...taxiFields(t)])};
+  }
+  return result;
  }
  const PICKUP_REACH=80;
  function hail(world,s,player,destId,ctx){
@@ -297,6 +343,6 @@
   return DRIVE.some(id=>{const r=S[id];return r&&x>=r[0]-m&&x<=r[1]+m&&z>=r[2]-m&&z<=r[3]+m;});
  }
 
- const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,onRoad,snap};
+ const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,onRoad,snap};
  if(node)module.exports=api;else root.VoidRoadTaxiRules=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
