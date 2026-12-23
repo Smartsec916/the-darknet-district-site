@@ -26,7 +26,8 @@ test('Agnes only hosts direct chamber visits including shared visits',()=>{
  const opts={environment:'chamber'},has=o=>suite.layout(o).interactions.some(i=>i.id==='vr-agnes');
  assert.ok(has(opts)&&has(suite.fromShare(suite.shareOpts(opts))));
  for(const selection of [{companion:'ava'},{companions:['ava','eva']},{choice:'f'},{environment:'future'}])assert.ok(!has({...opts,...selection}));
- assert.equal(suite.visitDefaults(opts).music,'off');
+ assert.equal(suite.visitDefaults(opts).music,'dusk');
+ assert.deepEqual(suite.settings(opts).find(o=>o.key==='music').values.map(([key])=>key),['off','dusk','medieval']);
  assert.ok(suite.ambience(opts).chamber);
 });
 test('Agnes cues react to the content and acting directions',()=>{

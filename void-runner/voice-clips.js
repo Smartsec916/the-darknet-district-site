@@ -174,6 +174,11 @@
   if(typeof speech!=='undefined'&&speech&&speech.lines[speech.index]?.text===text)speech.rate=Math.max(20,text.length/Math.max(.5,data.duration-.15));
   const ends=[new Promise(resolve=>{playing.onended=resolve;})];if(second)ends.push(new Promise(resolve=>{second.onended=resolve;}));
   const t0=ctx.currentTime+.02,wall=performance.now()+20;playing.start(t0);
+  // Some bedroom takes end immediately after a voiced consonant. Taper just the last 12 ms.
+  if(!line.imported&&(characterId==='future-luma'||characterId==='future-cleo')){
+   input.gain.setValueAtTime(input.gain.value,t0+Math.max(0,data.duration-.012));
+   input.gain.linearRampToValueAtTime(0,t0+data.duration);
+  }
   if(now)now.expectedEnd=wall+total*1000;
   if(actor||faceToFace){
    // Only the original Fish recording owns her face. A V1 dub never drives it.

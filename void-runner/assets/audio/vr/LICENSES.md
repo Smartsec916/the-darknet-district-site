@@ -32,3 +32,9 @@ Both sides default to the repeating bard playlist. These six songs intentionally
 ## Video Production Studio
 
 Wink on Two (vr-wink.ogg) is an original 32-bar instrumental composed and synthesized for Void Runner at 108 BPM. All instruments are generated from oscillators and filtered noise, with no third-party recordings or samples.
+
+## Medieval Bedroom at dusk
+
+- Dusk by the Hearth (chamber-dusk.mp3) is an original instrumental created for Void Runner with ElevenLabs Music v2, generation IWkWjVtilZXfQXYvYpbG.
+- The single housefly (chamber-fly.mp3) was created for Void Runner with ElevenLabs Sound Effects v2, generation TsR4ej3DIBRUEujppl8d.
+- The ElevenLabs project is “Void Runner • Medieval bedroom at dusk”. Retain the generation account's applicable plan and usage terms with the asset records.

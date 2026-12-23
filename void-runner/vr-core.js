@@ -19,11 +19,19 @@
  function snapshot(){return {ground:{...groundState},power:{...weaponBank}};}
  function restore(runtime){state=VoidSimulationEffects.end()||state;Object.assign(groundState,runtime.ground);Object.assign(weaponBank,runtime.power);}
  const baseSave=save;save=function(...a){if(saveBlocked)return false;return baseSave.apply(this,a);};
- // ---- Procedural ambience: wind, water, waves, birds, gulls and soft pads. No audio files. ----
+ // ---- Room ambience and recorded sound layers. ----
  const audio={ctx:null,master:null,layers:[],timers:new Set(),nodes:new Set(),generation:0};
  function later(fn,ms){const generation=audio.generation,t=setTimeout(()=>{audio.timers.delete(t);if(generation===audio.generation&&audio.master)fn();},ms);audio.timers.add(t);return t;}
  function audioNode(ctx,name){const n=ctx[name]();audio.nodes.add(n);if(name==='createOscillator'||name==='createBufferSource')n.addEventListener('ended',()=>{audio.nodes.delete(n);n.disconnect();},{once:true});return n;}
  function endAudio(source,...nodes){source.addEventListener('ended',()=>{for(const n of nodes){n.disconnect();audio.nodes.delete(n);}},{once:true});}
+ let flySample=null;
+ async function loadChamberFly(c){
+  if(flySample)return;
+  try{
+   const response=await fetch(MUSIC_DIR+'chamber-fly.mp3');
+   if(response.ok)flySample=await c.decodeAudioData(await response.arrayBuffer());
+  }catch{} // Keep the quiet synthesized fallback offline.
+ }
  // A short, world-space pass. Keep the VR audio context's listener at its default
  // origin and transform the fly into the current camera frame (Web Audio faces -Z).
  function chamberFly(c){
@@ -31,24 +39,24 @@
   if(!origin||document.hidden||globalThis.VoidAudio?.voiceStatus?.active)return;
   const x=origin.x,y=origin.y,z=origin.z,angle=Math.random()*Math.PI*2;
   const cos=Math.cos(angle),sin=Math.sin(angle),side=Math.random()<.5?-1:1;
-  const length=1.6+Math.random()*1.7,t=c.currentTime,hz=183+Math.random()*49;
-  const wings=audioNode(c,'createOscillator'),gain=audioNode(c,'createGain'),pan=audioNode(c,'createPanner');
-  const harmonics=new Float32Array([0,.52,.84,.44,.3,.15,.08,.035]);
-  wings.setPeriodicWave(c.createPeriodicWave(new Float32Array(harmonics.length),harmonics));
+  const sample=flySample,length=1.6+Math.random()*.68,t=c.currentTime,hz=176+Math.random()*33;
+  const wings=audioNode(c,sample?'createBufferSource':'createOscillator'),gain=audioNode(c,'createGain'),pan=audioNode(c,'createPanner');
+  if(sample){wings.buffer=sample;wings.playbackRate.value=.92+Math.random()*.15;}
+  else wings.type='triangle';
   pan.panningModel='HRTF';pan.distanceModel='inverse';pan.refDistance=.48;pan.rolloffFactor=1.2;
   wings.connect(gain);gain.connect(pan);pan.connect(audio.master);
   gain.gain.setValueAtTime(0,t);
   for(let i=1;i<=48;i++){
    const u=i/48,at=t+length*u;
-   wings.frequency.linearRampToValueAtTime(hz*(1.07-.14*u+.044*Math.sin(17*u)+.033*Math.random()),at);
-   gain.gain.linearRampToValueAtTime(.062*Math.sin(Math.PI*u)*(.8+.2*Math.sin(u*33)),at);
+   if(!sample)wings.frequency.linearRampToValueAtTime(hz*(1.07-.14*u+.044*Math.sin(17*u)+.033*Math.random()),at);
+   gain.gain.linearRampToValueAtTime((sample ? .11 : .009)*Math.sin(Math.PI*u),at);
   }
   function move(){
    const u=(c.currentTime-t)/length,view=scene.activeCamera?.getViewMatrix()?.m;
-   if(!view||u>=1||globalThis.VoidAudio?.voiceStatus?.active){
+   if(!view||u>=1||document.hidden||globalThis.VoidAudio?.voiceStatus?.active){
     gain.gain.cancelScheduledValues(c.currentTime);gain.gain.setTargetAtTime(0,c.currentTime,.025);return;
    }
-   const along=4.6*(u-.5),across=side*(.48+.19*Math.sin(12*u));
+   const along=4.6*(u-.5),across=side*(.56+.095*Math.sin(12*u));
    const px=x+cos*along-sin*across,py=y-.14+.21*Math.sin(u*9),pz=z+sin*along+cos*across;
    for(let i=0;i<3;i++){
     const value=px*view[i]+py*view[i+4]+pz*view[i+8]+view[i+12];
@@ -90,11 +98,12 @@
    const chirp=(base,len)=>{const o=audioNode(c,'createOscillator'),g=audioNode(c,'createGain'),t=c.currentTime;o.type='sine';o.frequency.setValueAtTime(base,t);o.frequency.exponentialRampToValueAtTime(base*(1.3+Math.random()*.6),t+len*.5);o.frequency.exponentialRampToValueAtTime(base*.9,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05*(named.birdLevel??1),t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+len);o.connect(g);g.connect(audio.master);o.start(t);o.stop(t+len+.05);endAudio(o,g);};
    const schedule=(fn,min,max)=>{const tick=()=>{fn();later(tick,min+Math.random()*(max-min));};later(tick,min);};
    if(spec.chamber){
+    loadChamberFly(c);
     function flyVisit(){
      chamberFly(c);
-     later(flyVisit,24000+Math.random()*46000);
+     later(flyVisit,48000+Math.random()*64000);
     }
-    later(flyVisit,9000+Math.random()*20000);
+    later(flyVisit,20000+Math.random()*26000);
     // Low hearth noise, irregular pops, settling beams and a distant parish bell.
     const fire=filtered('lowpass',680,.55,.018);
     lfo(fire.gain,.39,.006,.018);
@@ -115,13 +124,13 @@
  // A slow chord pad: the suite's music presets.
  const padChords={lounge:[220,277.2,329.6,415.3],velvet:[196,246.9,293.7,369.9],midnight:[174.6,220,261.6,329.6]};
  function pad(preset){const c=audio.ctx,g=audioNode(c,'createGain'),f=audioNode(c,'createBiquadFilter');f.type='lowpass';f.frequency.value=900;g.gain.value=.05;f.connect(g);g.connect(audio.musicBus||audio.master);const osc=(padChords[preset]||padChords.lounge).flatMap(fr=>[0,4].map(d=>{const o=audioNode(c,'createOscillator');o.type='triangle';o.frequency.value=fr;o.detune.value=d;o.connect(f);o.start();return o;}));audio.layers.push({stop:()=>{osc.forEach(o=>o.stop());for(const n of [g,f]){n.disconnect();audio.nodes.delete(n);}},pad:true});return {gain:g,osc};}
- /* Recorded music for a simulation (the owner, 16 Nov 2026): one looped recording under the generated ambience, void-runner/assets/audio/vr/<id>.ogg (LICENSES.md there).
+ /* Recorded music for a simulation (the owner, 16 Nov 2026): one looped recording under the generated ambience, void-runner/assets/audio/vr/<id>.ogg or .mp3 (LICENSES.md there).
     Fetched when the simulation starts, faded in, faded over when it changes, gone with the rest of the simulation's sound. */
- const MUSIC_DIR='void-runner/assets/audio/vr/',PAD_MUSIC={wink:'vr-wink',lounge:'vr-lounge',velvet:'vr-sensual',medieval:'vr-siege',bard:'vr-kings-bard'},musicBuffers=new Map();let musicNow=null;
+ const MUSIC_DIR='void-runner/assets/audio/vr/',PAD_MUSIC={dusk:'chamber-dusk',wink:'vr-wink',lounge:'vr-lounge',velvet:'vr-sensual',medieval:'vr-siege',bard:'vr-kings-bard'},musicBuffers=new Map();let musicNow=null;
  const siegeSongs=['vr-kings-bard','vr-well','vr-ladder','vr-armor','vr-truce','vr-prayer'];
  let lastBardSong=null;
  async function fetchRoomMusic(id){
-  const file=MUSIC_DIR+id+'.ogg';
+  const file=MUSIC_DIR+id+(id===PAD_MUSIC.dusk?'.mp3':'.ogg');
   if(id!==PAD_MUSIC.medieval&&!siegeSongs.includes(id))return fetch(file);
   const {assetUrl}=await import(new URL('void-runner/asset-url.js',document.baseURI).href);
   return fetch(await assetUrl(file));
@@ -162,7 +171,7 @@
   const key=id,have=musicBuffers.get(key);if(have&&have.ctx===c){start(have.buffer);return;}
   fetchRoomMusic(id).then(r=>r.ok?r.arrayBuffer():Promise.reject(Error(String(r.status)))).then(b=>c.decodeAudioData(b)).then(buffer=>{musicBuffers.set(key,{ctx:c,buffer});start(buffer);}).catch(e=>console.warn('[VOID VR music]',id,e.message));}
  // The suite's music setting: Lounge and Velvet are recordings; Midnight is the generated chord pad it always was; Off is silence.
- function setPad(preset){if(!audio.ctx)return;for(const l of audio.layers.filter(l=>l.pad)){l.stop();l.dead=true;}audio.layers=audio.layers.filter(l=>!l.dead);const rec=PAD_MUSIC[preset];setMusic(rec||null,.4);if(preset&&preset!=='off'&&!rec)audio.named.pad=pad(preset);}
+ function setPad(preset){if(!audio.ctx)return;for(const l of audio.layers.filter(l=>l.pad)){l.stop();l.dead=true;}audio.layers=audio.layers.filter(l=>!l.dead);const rec=PAD_MUSIC[preset];setMusic(rec||null,preset==='dusk' ? .58 : .4);if(preset&&preset!=='off'&&!rec)audio.named.pad=pad(preset);}
  function audioLevel(name,v,ramp=.4){const g=audio.named?.[name],node=g?.gain instanceof AudioParam?g:g?.gain;if(node&&audio.ctx)node.gain.linearRampToValueAtTime(v,audio.ctx.currentTime+ramp);}
  // Short, cached, mono Foley clips. Each layer has a start, decay, pitch sweep and gain.
  // Negative frequencies select filtered noise (air, wood, stone).

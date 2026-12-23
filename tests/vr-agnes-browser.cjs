@@ -17,6 +17,7 @@ const {unscramble}=require('../tools/assets/build-pages.cjs');
   if(path.endsWith('npc-agnes.vrpak'))return r.fulfill({body:unscramble(fs.readFileSync(process.env.VR_AGNES_PACK))});
   if(/^\/[\w-]+\.json$/.test(path))return r.fulfill({json:[]});
   if(path.endsWith('/manifest.json'))return r.fulfill({json:{lines:{}}});
+  if(path==='/assets/vr/scenery/chamber-dusk.jpg')return r.fulfill({path:'void-runner'+path});
   if(path.startsWith('/assets/audio/voice/extra/agnes/'))return r.fulfill({path:'void-runner'+path});
   if(path.startsWith('/assets/')&&fs.existsSync(assets+path))return r.fulfill({path:assets+path});
   if(/^\/[\w.-]+\.js$/.test(path))return r.fulfill({path:'void-runner'+path});
@@ -38,7 +39,7 @@ const {unscramble}=require('../tools/assets/build-pages.cjs');
   window.VoidAssets={loadContainer:async({src})=>B.SceneLoader.LoadAssetContainerAsync('',new Uint8Array(await (await fetch('/'+src)).arrayBuffer()),scene,null,'.glb')};
   const opts={environment:'chamber'};
   window.walker={x:-3,y:1.7,z:-3.9,yaw:.5,pitch:0};window.mode='walking';window.walkingLocation=suite.layout(opts);
-  const api={session:{},sit(seat){mode='vr-seated';Object.assign(walker,seat)}};
+  const api={exit(){window.exited=true},session:{},sit(seat){mode='vr-seated';Object.assign(walker,seat)}};
   const world=window.world=await suite.build({scene,parent,opts,api,settings:{music:'off'},quality:'low'});
   if(!world.agnes)throw Error('Agnes unavailable');
   window.a=world.agnes;
@@ -57,6 +58,21 @@ const {unscramble}=require('../tools/assets/build-pages.cjs');
  });
  const shot=async id=>page.screenshot({path:'work/agnes-'+id+'.jpg'});
  await shot('hello');
+ await page.evaluate(()=>{
+  const scene=a.node.getScene(),cam=scene.activeCamera;
+  cam.position.set(1.45,1.58,-1.5);cam.setTarget(new BABYLON.Vector3(1.45,1.27,-5));scene.render();
+  for(let z=-1.5;z>=-4.55;z-=.1)if(VoidExplorer.blocked(1.45,z,walkingLocation))throw Error('Exit approach blocked');
+ });
+ await shot('door');
+ for(const x of [-4.1,4.1]){
+  await page.evaluate(x=>{
+   const scene=a.node.getScene(),cam=scene.activeCamera;
+   const views=scene.materials.filter(m=>m.name==='art-chamber-dusk');
+   if(views.length!==2||views.some(m=>!m.emissiveTexture?.isReady()))throw Error('Missing window texture');
+   cam.position.set(x,1.6,1.65);cam.setTarget(new BABYLON.Vector3(x,1.7,5));scene.render();
+  },x);
+  await shot(x<0?'west':'east');
+ }
  await page.evaluate(()=>{
   const cam=a.node.getScene().activeCamera;
   if(!VoidExplorer.blocked(-2.34,2.66,walkingLocation))throw Error('Missing pot collision');
@@ -172,7 +188,7 @@ const {unscramble}=require('../tools/assets/build-pages.cjs');
  });
  console.log('Rat hidden seconds',hidden);
  assert.ok(hidden>=10&&hidden<=36.04);
- assert.ok(await page.evaluate(()=>{world.dispose();return rat.isDisposed()&&a.node.isDisposed()}));
+ assert.ok(await page.evaluate(()=>{world.interact(walkingLocation.interactions.find(i=>i.id==='vr-chamber-exit'));world.dispose();return window.exited&&rat.isDisposed()&&a.node.isDisposed()}));
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
