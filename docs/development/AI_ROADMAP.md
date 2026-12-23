@@ -1,5 +1,11 @@
 # The Darknet District — Active AI Roadmap
 
+## 22 Dec 2026 · Agnes of Southwark · local branch codex/agnes-southwark
+
+Implemented direct chamber visits with Agnes of Southwark, optional original parties, ten player choices, 97 recorded cues, room ambience and the optional medieval instrumental. Local Babylon and simulated controller checks passed. The static Londoner Female source uses procedural motion. See the matching handoff entry for the private pack and test setup.
+
+Remaining before release — verify tracked headset input, spatial voice and room mix on hardware, review garment movement through intermediate poses, retain the owner's RigModels permission record and verify sealed pack delivery with the private asset branch. No deployment requested for this work.
+
 ## 22 Dec 2026 · Temporary studio actress cover removed · local
 
 - The temporary clothing and face-covering overlay is removed. Studio idle, dialogue, voices and private packs are unchanged. See AI_HANDOFF.md.

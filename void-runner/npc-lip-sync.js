@@ -199,7 +199,7 @@ function resolve(id,explicit){if(explicit?.getScene)return explicit;const nodes=
  const distinct=candidates.filter(n=>!candidates.some(p=>p!==n&&n.isDescendantOf(p)));
  return distinct.length===1?distinct[0]:null;}
 function bank(id){
- if(/^classroom-[0-3]$/.test(id)||!/^[a-z0-9-]+$/.test(id))return Promise.resolve({});
+ if(id==='agnes-southwark'||/^classroom-[0-3]$/.test(id)||!/^[a-z0-9-]+$/.test(id))return Promise.resolve({});
  if(!banks.has(id)){
   const entry=fetch(new URL(id+'.json',base)).then(r=>r.ok?r.json():{}).catch(()=>{banks.delete(id);return {};});
   banks.set(id,entry);if(banks.size>24)banks.delete(banks.keys().next().value);
@@ -207,6 +207,18 @@ function bank(id){
  return banks.get(id);
 }
 function animate(node,track,elapsed,settings={}){
+ // The unskinned chamber model exposes a procedural jaw in place of morph targets.
+ const drive=node.metadata?.setMouth;
+ if(typeof drive==='function'){
+  const events=node.getScene().onAfterAnimationsObservable;
+  const observer=events.add(()=>{
+   const t=elapsed();
+   if(settings.enabled===false||t<0||t>=track.duration)return drive(0);
+   const [a,b,m]=pose(track.cues,t+Math.max(-.3,Math.min(.3,(settings.offsetMs||0)/1000)));
+   drive(((open[a]||0)*(1-m)+(open[b]||0)*m)*Math.min(1.5,Math.max(0,settings.intensity??1)));
+  });
+  return ()=>{events.remove(observer);drive(0);};
+ }
  const r=inspect(node),scene=node.getScene(),B=root.BABYLON;
  if(!r.face||r.kind==='unrigged')return ()=>{};
  const jaw=r.jaw,rest=B.Quaternion.Identity(),delta=B.Quaternion.Identity();

@@ -89,6 +89,7 @@
   }
  }
 
+ const chamberPot=[-2.34,0,2.66];
  const historical=id=>['arena','siege','chamber'].includes(id);
  function plan(id,r={}){
   if(isCastle(id))id='siege';
@@ -154,8 +155,22 @@
     b('cream',-6.16,1.02,0,.48,.075,8.7,.015);
     b('cream',-6.16,3.06,0,.36,.075,8.7);
     for(const z of [-4.31,4.31])b('cream',-6.16,2.04,z,.36,2.05,.07);
-   }else wall(roomWall,west,0,.22,10.5,3.9);
-   wall(roomWall,east,0,.22,10.5,3.9);
+   }else if(id!=='chamber')wall(roomWall,west,0,.22,10.5,3.9);
+   if(id!=='chamber')wall(roomWall,east,0,.22,10.5,3.9);
+   else for(const side of [-1,1]){
+    const x=6.2*side;
+    solid(x,0,.22,10.5);
+    b(roomWall,x,2.045,0,.22,3.71,10.5);
+    let start=-5.25;
+    for(const [,z] of ratHoles.filter(([s])=>s===side)){
+     const end=z-.128;
+     b(roomWall,x,.095,(start+end)/2,.22,.19,end-start);
+     start=z+.128;
+     b('burrow',side*6.16,.097,z,.018,.194,.258);
+     for(const sign of [-1,1])b(roomWall,x,.19,z+sign*.128,.22,.079,.079,0,[Math.PI/4,0,0]);
+    }
+    b(roomWall,x,.095,(start+5.25)/2,.22,.19,5.25-start);
+   }
    b(id==='studio'?'dark':id==='college'?'cream':id==='future'?'shell':'plaster',mid,3.98,0,w,.18,10.5);
    if(id!=='future')for(const z of [-5,5]){b(id==='college'?'maple':'wood',mid,.12,z,w,.24,.09);b('metal',mid,3.72,z,w,.07,.12);}
    if(!['future','college'].includes(id))for(const x of [-5.7,-3.4,-1.1,1.2,3.5,5.8]){
@@ -270,6 +285,7 @@
    for(let i=0;i<8;i++)b('metal',8.45,.033,-4.3+i*.055,.54,.016,.02,.007);
   }
   if(id==='chamber'){
+   solids.push({id:'vr-chamber-pot',position:[chamberPot[0]-.035,.14,chamberPot[2]],size:[.49,.28,.42]});
    pic('hart',0,2.35,5.04,3.35,2.3);
    for(const x of [-1.58,1.58])for(const z of [2.15,4.9]){
     cylinder('wood',x,1.44,z,.14,2.88);for(const y of [.18,1,2.64])cylinder('brass',x,y,z,.19,.065);
@@ -835,6 +851,169 @@
    }
   });
  }
+ // The collision walls stay intact. Only the render geometry has rat-sized passages.
+ const ratHoles=[[-1,-3.18],[1,-3.18],[-1,3.18],[1,3.18]];
+ function ratRoute(from,to,rnd=Math.random){
+  const [a,z]=ratHoles[from],[b,w]=ratHoles[to];
+  const passage=(side,depth)=>[[6.39*side,depth],[5.42*side,depth],[3.66*side,depth],
+   [3.25*side,depth>0?1.18:-2.35]];
+  const points=[...passage(a,z),[a===b?a*(1.4+rnd()):rnd()*2-1,rnd()*1.45-1.3],...passage(b,w).reverse()];
+  // Corner cutting keeps the run continuous while preserving both straight tunnel approaches.
+  let path=points;
+  for(let n=0;n<3;n++){
+   const rounded=[path[0]];
+   for(let i=1;i<path.length;i++){
+    const [x,y]=path[i-1],[u,v]=path[i];
+    rounded.push([.75*x+.25*u,.75*y+.25*v],[.25*x+.75*u,.25*y+.75*v]);
+   }
+   rounded.push(path.at(-1));path=rounded;
+  }
+  return path;
+ }
+ async function chamberRat(k,ctx,shadow){
+  const {B,scene}=k,scale=.156;
+  let pack;
+  try{pack=await VoidAssets.loadContainer({src:'assets/models/crowd/chamber-rat.vrpak'},scene,ctx.task,'vr:chamber-rat');}
+  catch(e){ctx.task?.check?.();console.warn('[Chamber] Rat unavailable',e);return;}
+  k.own(pack);
+  const body=pack.meshes.find(m=>m.getTotalVertices()===1140);
+  if(!body){console.warn('[Chamber] Unexpected rat model');return;}
+  const rat=k.own(new B.TransformNode('chamber-rat',scene));
+  rat.parent=k.parent;rat.setEnabled(false);
+  pack.addAllToScene();
+  for(const node of pack.rootNodes)node.parent=rat;
+  rat.scaling.setAll(scale);body.isPickable=false;
+  const shade=k.own(B.MeshBuilder.CreateGround('rat-contact',{width:1.95,height:.88},scene));
+  shade.parent=rat;shade.material=shadow;shade.isPickable=false;shade.position.set(-.4,-.42,0);
+  const rest=body.getVerticesData('position').slice(),pose=rest.slice();
+  body.setVerticesData('position',pose,true);
+  // The original mesh faces +X. The loader's handedness node mirrors that axis.
+  let source=Math.floor(Math.random()*4),path,index,travel=0,speed,hold=1.5+Math.random()*2,phase=0,stops;
+  function run(){
+   const end=(source+1+Math.floor(Math.random()*3))%4;
+   path=ratRoute(source,end);source=end;index=1;travel=0;
+   speed=1.85+Math.random()*1.25;
+   stops=Math.random()<.7?Math.floor(path.length*(.35+.3*Math.random())):-1;
+   rat.setEnabled(true);
+  }
+  k.every(dt=>{
+   if((hold-=dt)>0&&!path)return;
+   if(!path)run();
+   const stride=hold>0?0:dt*speed;
+   phase+=stride*24;travel+=stride;
+   let dx,dz,len;
+   while(index<path.length){
+    dx=path[index][0]-path[index-1][0];dz=path[index][1]-path[index-1][1];len=Math.hypot(dx,dz);
+    if(travel<len)break;
+    travel-=len;index++;
+    if(index===stops){hold=.24+Math.random()*.6;travel=0;break;}
+   }
+   if(index===path.length){rat.setEnabled(false);path=null;hold=10+Math.random()*26;return;}
+   const x=path[index-1][0]+dx*travel/len,z=path[index-1][1]+dz*travel/len;
+   const onRug=Math.max(Math.abs(x)-2.405,Math.abs(z+.58)-1.96);
+   const floor=.031*Math.max(0,Math.min(1,.5-onRug*7));
+   rat.position.set(x,floor+.436*scale,z);
+   rat.rotation.y=Math.atan2(dz,-dx);
+   const sniff=hold>0 ? .5+.5*Math.sin(hold*26):0;
+   for(let i=0;i<rest.length;i+=3){
+    const u=rest[i],v=rest[i+1],side=rest[i+2];
+    if(u<-.24){
+     pose[i+2]=side+.14*(-u-.24)*Math.sin(phase*.42+u*3);
+     continue;
+    }
+    const front=u>.47,foot=Math.min(1,Math.max(0,(-v-.11)*3.75));
+    const step=phase+(front?Math.PI:0)+(side<0?Math.PI:0);
+    pose[i]=u+(stride ? .17*foot*Math.sin(step):0);
+    pose[i+1]=v+(stride ? .094*foot*Math.max(0,Math.cos(step))+.022*(1-foot)*Math.sin(phase*2):sniff*Math.max(0,u-.6)*.105);
+   }
+   body.updateVerticesData('position',pose);
+  });
+ }
+
+ // Wheel-thrown stoneware on the bare boards just beyond the bedside rug.
+ function bedsidePot(k){
+  const {B,scene}=k,V=B.Vector3,M=B.MeshBuilder;
+  function glaze(name,hex,shine){
+   const m=k.own(new B.PBRMaterial(name,scene));
+   m.albedoColor=B.Color3.FromHexString(hex).toLinearSpace();m.metallic=0;
+   m.roughness=.72-shine;m.backFaceCulling=false;m.twoSidedLighting=true;return m;
+  }
+  const clay=glaze('worn-white-glaze','#dfdfda',.28),band=glaze('worn-foot-ring','#a29a86',.13);
+  // The lathe's U coordinate follows the profile from the foot over the lip to the bowl.
+  // Fix the wear pattern in place across visits, with overlapping tide marks and drips.
+  clay.albedoTexture=k.paint('worn-glaze',512,1024,(g,w,h)=>{
+   let seed=8349;
+   const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+   g.fillStyle='#f8f8f6';g.fillRect(0,0,w,h);
+   const patina=g.createLinearGradient(0,0,w,0);
+   for(const [u,color] of [[0,'#766149'],[.14,'#ac9678'],[.22,'#efede6'],[.41,'#faf9f6'],[.47,'#d8cbb2'],[.51,'#faf9f6'],[.58,'#eee9de'],[.67,'#b59b70'],[.75,'#978260'],[1,'#67533b']])patina.addColorStop(u,color);
+   g.fillStyle=patina;g.fillRect(0,0,w,h);
+   function mark(u,v,rx,ry,opacity){
+    g.save();g.translate(u*w,v*h);g.scale(rx,ry);
+    const ink=g.createRadialGradient(0,0,0,0,0,1);
+    ink.addColorStop(0,'#593314');ink.addColorStop(.54,'#91622e');ink.addColorStop(1,'rgba(125,80,30,0)');
+    g.globalAlpha=opacity;g.fillStyle=ink;g.fillRect(-1,-1,2,2);g.restore();
+   }
+   for(let i=0;i<26;i++){
+    const v=.05+rnd()*.9,u=.51+rnd()*.11;
+    mark(u,v,12+rnd()*28,10+rnd()*37,.25+rnd()*.6);
+    if(i%3===0)mark(.39,v,48+rnd()*48,4+rnd()*9,.49);
+    for(let j=0;j<13;j++)mark(u+(rnd()-.5)*.09,v+(rnd()-.5)*.065,1+rnd()*5,1+rnd()*5,.65);
+   }
+   for(let i=0;i<700;i++)mark(.14+.66*rnd(),rnd(),1+rnd()*2,1+rnd()*3,.38);
+  });
+  const add=(mesh,mat)=>k.own(k.mesh(mesh,mat,chamberPot));
+  const profile=[[.001,0],[.122,0],[.127,.018],[.119,.028],[.153,.059],[.181,.12],[.184,.165],[.17,.208],
+   [.158,.23],[.164,.245],[.201,.255],[.207,.265],[.201,.277],[.18,.28],[.15,.268],[.141,.244],[.145,.222],[.163,.184],[.16,.128],[.12,.055],[.001,.05]];
+  add(M.CreateLathe('chamber-pot',{shape:profile.map(([r,y])=>new V(r,y,0)),tessellation:48},scene),clay);
+  function tube(name,points,radius,mat){
+   const path=B.Curve3.CreateCatmullRomSpline(points.map(p=>new V(...p)),6).getPoints();
+   add(M.CreateTube(name,{path,radius,tessellation:12,cap:B.Mesh.CAP_ALL},scene),mat);
+  }
+  tube('pot-handle',[[-.157,.226,0],[-.24,.232,0],[-.267,.178,0],[-.235,.11,0],[-.154,.084,0]],.019,glaze('ivory-handle','#d4d0c6',.24));
+  for(const y of [.142,.16]){
+   const ring=M.CreateTorus('pot-slip',{diameter:.368,thickness:.005,tessellation:48},scene);
+   add(ring,band);ring.position.y=y;
+  }
+  // One surface so the amber tint blends only once over the submerged contents.
+  const liquid=glaze('urine','#bc8109',.51);
+  liquid.alpha=.44;liquid.transparencyMode=B.PBRMaterial.PBRMATERIAL_ALPHABLEND;
+  const pool=M.CreateDisc('pot-liquid',{radius:.162,tessellation:48},scene);
+  add(pool,liquid);pool.rotation.x=Math.PI/2;pool.position.y=.188;
+  const waste=glaze('droppings','#492515',.045);
+  tube('pot-contents',[[-.11,.156,.028],[-.083,.196,.058],[-.025,.21,.06],[.038,.199,.034],[.089,.192,.04],[.106,.168,.072]],.03,waste);
+  tube('pot-contents',[[-.092,.167,-.036],[-.06,.193,-.067],[.005,.203,-.055],[.04,.183,-.026],[.032,.164,.019]],.026,waste);
+  // Partially embed the kernels in both exposed curves above the liquid.
+  const corn=glaze('sweetcorn','#ffffff',.31);
+  const kernels=[[-.078,.222,.049,.45],[-.025,.237,.065,-.62],[.038,.225,.023,1.1],
+    [.087,.219,.042,-.25],[-.058,.215,-.059,.77],[.005,.226,-.061,-.38]];
+  const pieces=kernels.map(([x,y,z,yaw],i)=>{
+   // A rounded wedge with an inset germ, shallow central crease and pale crown.
+   const kernel=M.CreateSphere('kernel',{segments:12,diameter:2},scene);
+   const points=kernel.getVerticesData('position'),colors=[],normals=[];
+   const round=v=>Math.sign(v)*Math.pow(Math.abs(v),.72);
+   const size=[1.04,.96,1.08,.9,1,.98][i];
+   for(let j=0;j<points.length;j+=3){
+    const u=round(points[j]),v=round(points[j+1]),w=round(points[j+2]);
+    const germ=Math.exp(-10*(u+.1)**2-4*(w+.36)**2)*Math.max(0,v);
+    const crease=Math.exp(-65*(u-.09*w)**2-3*(w-.24)**2)*Math.max(0,v);
+    const dent=Math.exp(-7*u*u-5*v*v)*Math.max(0,w);
+    points[j]=.007*size*(u*(.87+.23*w)+.052*w*w);
+    points[j+1]=.0047*size*(v-.18*germ-.13*crease+.09*w);
+    points[j+2]=.0086*size*(w-.13*dent+.035*u);
+    const crown=Math.max(0,w)**4,light=.9+.06*(i%3);
+    colors.push(light*(.56+.17*crown+.29*germ-.18*crease),
+     light*(.224+.065*w+.11*crown+.25*germ-.12*crease),.012+.045*crown+.14*germ,1);
+   }
+   B.VertexData.ComputeNormals(points,kernel.getIndices(),normals);
+   kernel.setVerticesData('position',points);kernel.setVerticesData('normal',normals);
+   kernel.setVerticesData('color',colors);
+   kernel.position.set(x,y+.0025,z);kernel.rotation.set(.21*(i%3-1),yaw,i%2?.19:-.24);
+   return kernel;
+  });
+  const cluster=B.Mesh.MergeMeshes(pieces,true);
+  cluster.name='pot-corn';add(cluster,corn);
+ }
  async function build(k,ctx,id){
   const role=id;
   if(isCastle(id))id='siege';
@@ -846,7 +1025,7 @@
    return textures.get(path);
   }
   const scans={stone:['ashlar',.48],carved:['oak',.4],panel:['ceramic',.44]};
-  const surfaces={wine:['#a03234','fabric'],ochre:['#da9c44'],pine:['#21595a'],clay:['#a55c44'],skin:['#dfac7a'],deck:['#667779'],shell:['#c5d4d1'],cream:['#e9e5d5'],maple:['#dbcaa5','wood-floor'],steel:['#a2adaa',null,.4],gasket:['#203338'],grass:['#717558','grass'],carved:['#ffebd0'],panel:['#e6eceb'],watercolor:['#ffffff'],paving:['#aa9780','kit_concrete'],
+  const surfaces={burrow:['#040303'],wine:['#a03234','fabric'],ochre:['#da9c44'],pine:['#21595a'],clay:['#a55c44'],skin:['#dfac7a'],deck:['#667779'],shell:['#c5d4d1'],cream:['#e9e5d5'],maple:['#dbcaa5','wood-floor'],steel:['#a2adaa',null,.4],gasket:['#203338'],grass:['#717558','grass'],carved:['#ffebd0'],panel:['#e6eceb'],watercolor:['#ffffff'],paving:['#aa9780','kit_concrete'],
    wood:['#ab8770','wood-floor'],stone:['#a89982','kit_concrete'],plaster:['#9dabad'],
    marble:['#dfcdaa'],sand:['#d1b589','sand'],tile:['#96abab','kit_tile'],
    ceramic:['#d5dee1','kit_paint'],dark:['#35383b','kit_paint'],metal:['#697078','kit_gunmetal',.55],
@@ -884,6 +1063,7 @@
      for(let i=0;i<14;i++){g.fillStyle=i%3?'#5a7579':'#bd9a72';g.fillRect(373,51+i*14,36+48*Math.abs(Math.sin(i)),3);}
     });m.albedoColor=B.Color3.Black();
    }
+   if(name==='burrow')m.unlit=true;
    if(name==='screen')m.emissiveColor=B.Color3.White();
    if(name==='lamp'||name==='fire')m.emissiveColor=m.albedoColor.scale(1.5);
    if(name==='glass'){m.alpha=.24;m.roughness=.1;}
@@ -1023,6 +1203,10 @@
    },
    box:(mat,p,size,rad,rot)=>{
     const d=room.box(size,rad,4,rad?(low?3:5):1);
+    // Continue the original wall UVs across the cut panels.
+    if(id==='chamber'&&mat==='carved'&&Math.abs(p[0])===6.2){
+     for(let j=0;j<d.uv.length;j+=2){d.uv[j]+=p[2];d.uv[j+1]+=p[1]-1.95;}
+    }
     if(mat==='watercolor'){
      const start=p[2]<0?0:p[0]>0?12.18:p[2]>0?22.36:34.54;
      const direction=p[2]<0||p[0]>0?1:-1;
@@ -1062,6 +1246,7 @@
   for(const s of set.solids){const [w,,d]=s.size;if(w>4||d>4||id==='arena'&&w===1.5)continue;
    batch.add(shadow,room.quad([s.position[0],.028,s.position[2]],[1,0,0],[0,0,1],w*1.5,d*1.5));}
   batch.build(id);
+  if(id==='chamber'){bedsidePot(k);await chamberRat(k,ctx,shadow);}
   const daylight=id==='arena'||id==='college',candle=id==='siege'||id==='chamber';
   k.light({clear:daylight?[.47,.62,.73]:[.075,.095,.15],fog:daylight?[.58,.6,.58]:[.14,.13,.16],fogDensity:.002,
    sunColor:candle?[1,.77,.55]:[1,.93,.84],sunIntensity:daylight?1.5:.82,ambient:daylight?.87:candle||id==="office"?1.18:.65,env:.76,exposure:candle?1.45:id==='office'?1.26:1.18});
@@ -1203,6 +1388,6 @@
   return {field,students,lessonTexture,tick(dt){field?.tick(dt);},music(){},follow(node){if(shadows)for(const m of node.getChildMeshes())shadows.addShadowCaster(m,false);},mood(name){fill.diffuse=B.Color3.FromHexString(({rose:'#e0ccda',warm:'#ffdbaf',night:'#96b5e8',candle:'#ffd199'})[name]||'#e0ccda');}};
  }
 
- const api={choices,known,isCastle,hasBed,plan,build,studioNormals,shadeCast,studioCast,studioFurniture,cameraStation};
+ const api={choices,known,isCastle,hasBed,plan,build,ratRoute,studioNormals,shadeCast,studioCast,studioFurniture,cameraStation};
  globalThis.VoidVRSuiteEnvironments=api;if(typeof module==='object')module.exports=api;
 })();

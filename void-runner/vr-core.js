@@ -24,10 +24,44 @@
  function later(fn,ms){const generation=audio.generation,t=setTimeout(()=>{audio.timers.delete(t);if(generation===audio.generation&&audio.master)fn();},ms);audio.timers.add(t);return t;}
  function audioNode(ctx,name){const n=ctx[name]();audio.nodes.add(n);if(name==='createOscillator'||name==='createBufferSource')n.addEventListener('ended',()=>{audio.nodes.delete(n);n.disconnect();},{once:true});return n;}
  function endAudio(source,...nodes){source.addEventListener('ended',()=>{for(const n of nodes){n.disconnect();audio.nodes.delete(n);}},{once:true});}
+ // A short, world-space pass. Keep the VR audio context's listener at its default
+ // origin and transform the fly into the current camera frame (Web Audio faces -Z).
+ function chamberFly(c){
+  const scene=globalThis.VoidBabylon?.scene,cam=scene?.activeCamera,origin=cam?.globalPosition;
+  if(!origin||document.hidden||globalThis.VoidAudio?.voiceStatus?.active)return;
+  const x=origin.x,y=origin.y,z=origin.z,angle=Math.random()*Math.PI*2;
+  const cos=Math.cos(angle),sin=Math.sin(angle),side=Math.random()<.5?-1:1;
+  const length=1.6+Math.random()*1.7,t=c.currentTime,hz=183+Math.random()*49;
+  const wings=audioNode(c,'createOscillator'),gain=audioNode(c,'createGain'),pan=audioNode(c,'createPanner');
+  const harmonics=new Float32Array([0,.52,.84,.44,.3,.15,.08,.035]);
+  wings.setPeriodicWave(c.createPeriodicWave(new Float32Array(harmonics.length),harmonics));
+  pan.panningModel='HRTF';pan.distanceModel='inverse';pan.refDistance=.48;pan.rolloffFactor=1.2;
+  wings.connect(gain);gain.connect(pan);pan.connect(audio.master);
+  gain.gain.setValueAtTime(0,t);
+  for(let i=1;i<=48;i++){
+   const u=i/48,at=t+length*u;
+   wings.frequency.linearRampToValueAtTime(hz*(1.07-.14*u+.044*Math.sin(17*u)+.033*Math.random()),at);
+   gain.gain.linearRampToValueAtTime(.062*Math.sin(Math.PI*u)*(.8+.2*Math.sin(u*33)),at);
+  }
+  function move(){
+   const u=(c.currentTime-t)/length,view=scene.activeCamera?.getViewMatrix()?.m;
+   if(!view||u>=1||globalThis.VoidAudio?.voiceStatus?.active){
+    gain.gain.cancelScheduledValues(c.currentTime);gain.gain.setTargetAtTime(0,c.currentTime,.025);return;
+   }
+   const along=4.6*(u-.5),across=side*(.48+.19*Math.sin(12*u));
+   const px=x+cos*along-sin*across,py=y-.14+.21*Math.sin(u*9),pz=z+sin*along+cos*across;
+   for(let i=0;i<3;i++){
+    const value=px*view[i]+py*view[i+4]+pz*view[i+8]+view[i+12];
+    [pan.positionX,pan.positionY,pan.positionZ][i].setTargetAtTime(i===2?-value:value,c.currentTime,.014);
+   }
+   later(move,25);
+  }
+  move();endAudio(wings,gain,pan);wings.start(t);wings.stop(t+length);
+ }
  function audioStart(spec){audioStop();if(globalThis.VoidAudio?.settings?.enabled===false)return;
   try{const A=globalThis.AudioContext||globalThis.webkitAudioContext;audio.ctx=audio.ctx||new A();const c=audio.ctx;c.resume?.();
    audio.master=audioNode(c,'createGain');audio.master.gain.value=0;audio.master.connect(c.destination);audio.master.gain.linearRampToValueAtTime(.55*(globalThis.VoidAudio?.settings?.volume??1),c.currentTime+2.5);
-   if(spec.studio||spec.classroom){
+   if(spec.studio||spec.classroom||spec.chamber){
     // Keep the score below the cast. Route only music through this gain, including the synth pad.
     const bus=audio.musicBus=audioNode(c,'createGain');bus.connect(audio.master);
     const bed=spec.classroom ? .12 : .115,underVoice=spec.classroom ? .025 : .032;
@@ -55,6 +89,25 @@
    if(spec.pad)named.pad=pad(spec.pad);
    const chirp=(base,len)=>{const o=audioNode(c,'createOscillator'),g=audioNode(c,'createGain'),t=c.currentTime;o.type='sine';o.frequency.setValueAtTime(base,t);o.frequency.exponentialRampToValueAtTime(base*(1.3+Math.random()*.6),t+len*.5);o.frequency.exponentialRampToValueAtTime(base*.9,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05*(named.birdLevel??1),t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+len);o.connect(g);g.connect(audio.master);o.start(t);o.stop(t+len+.05);endAudio(o,g);};
    const schedule=(fn,min,max)=>{const tick=()=>{fn();later(tick,min+Math.random()*(max-min));};later(tick,min);};
+   if(spec.chamber){
+    function flyVisit(){
+     chamberFly(c);
+     later(flyVisit,24000+Math.random()*46000);
+    }
+    later(flyVisit,9000+Math.random()*20000);
+    // Low hearth noise, irregular pops, settling beams and a distant parish bell.
+    const fire=filtered('lowpass',680,.55,.018);
+    lfo(fire.gain,.39,.006,.018);
+    function sound(hz,end,level,length,type='sine'){
+     const tone=audioNode(c,'createOscillator'),gain=audioNode(c,'createGain'),t=c.currentTime;
+     tone.type=type;tone.frequency.setValueAtTime(hz,t);tone.frequency.exponentialRampToValueAtTime(end,t+length);
+     gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(level,t+.009);gain.gain.exponentialRampToValueAtTime(.00001,t+length);
+     tone.connect(gain);gain.connect(audio.master);tone.start();tone.stop(t+length);endAudio(tone,gain);
+    }
+    schedule(()=>sound(800+Math.random()*1500,180,.013,.045,'triangle'),340,1550);
+    schedule(()=>sound(175+Math.random()*60,115,.014,.64,'triangle'),10500,24600);
+    schedule(()=>{for(const f of [392,784,1181])sound(f,f,.006,3.6);},29000,63000);
+   }
    if(spec.birds)schedule(()=>{const n=2+Math.floor(Math.random()*4),base=2400+Math.random()*2200;for(let i=0;i<n;i++)later(()=>chirp(base*(1+Math.random()*.15),.09+Math.random()*.08),i*120);},1500,5200);
    if(spec.gulls)schedule(()=>{for(let i=0;i<3;i++)later(()=>chirp(1100+Math.random()*300,.35),i*260);},6000,14000);
    audio.named=named;if(spec.music)setMusic(spec.music,spec.musicLevel);

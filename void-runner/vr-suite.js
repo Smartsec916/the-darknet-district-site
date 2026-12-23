@@ -29,7 +29,7 @@
    const id=opts.environment,{solids,bounds}=sets.plan(id);
    const field=sets.isCastle(id)?castle.layout(id,spot):{solids:[],interactions:[]};
    return {id:'vr-suite',name:sets.choices.find(c=>c.id===id).label,bounds,...field.floors,solids:solids.concat(field.solids),spawn:sets.isCastle(id)?castle.start(id,globalThis.VoidRemotePlayers?.vrSession?.siege?.slots.indexOf(globalThis.VoidRemotePlayers.me)):[-3,1.7,-3.9],yaw:id==='siege-attacker'?2.55:id==='siege'?Math.PI:.5,music:null,signs:[],
-    interactions:[...field.interactions,...(id==='office'?[spot('office-exit','EXIT VR',4.95,-4.48,1.8)]:[]),...(id==='studio'&&standaloneVisit(opts)?[{...spot('studio-director','TALK TO DIRECTOR',3.37,-2.84,2.6),targetSolid:'studio-director'}]:[]),...(id==='college'?[...(globalThis.VoidClassroom?.spots(spot)||[]),spot('chalkboard','DRAW ON THE CHALKBOARD',0,4.45,2)]:[]),...(standaloneVisit(opts)?[]:[spot('companion','TALK',0,0,6)]),...(C.party(opts).length>1?[spot('companion-2','TALK',0,0,6)]:[]),
+    interactions:[...field.interactions,...(id==='office'?[spot('office-exit','EXIT VR',4.95,-4.48,1.8)]:[]),...(id==='studio'&&standaloneVisit(opts)?[{...spot('studio-director','TALK TO DIRECTOR',3.37,-2.84,2.6),targetSolid:'studio-director'}]:[]),...(id==='college'?[...(globalThis.VoidClassroom?.spots(spot)||[]),spot('chalkboard','DRAW ON THE CHALKBOARD',0,4.45,2)]:[]),...(id==='chamber'&&standaloneVisit(opts)?[spot('agnes','TALK TO AGNES',-.65,-.6,2.65)]:[]),...(standaloneVisit(opts)?[]:[spot('companion','TALK',0,0,6)]),...(C.party(opts).length>1?[spot('companion-2','TALK',0,0,6)]:[]),
      ...(sets.isCastle(id)?[]:[spot('sit-sofa','TAKE A SEAT',-3.8,-1.2,1.8)]),...(sets.hasBed(id)?[spot('sit-bed','SIT ON THE BED',1.9,3.2,1.8)]:[])]};
   }
   return {id:'vr-suite',name:'VR · PLAY IN A BEDROOM',bounds:[11,7],spawn:[-3,1.7,-3.9],yaw:.5,music:null,signs:[],
@@ -441,6 +441,18 @@
 
   const lesson=environment==='college'&&room.students?.length?VoidClassroom.mount(k,room.students,showLine,
    (prompt,opts,answer,replay)=>ask2({prompt,replay,c:{},who:{name:'Sensei'}},'',opts.map((label,i)=>[label,()=>{resumeWalking();answer(i);},'Respond']))):null;
+  let agnes=null;
+  if(environment==='chamber'&&standaloneVisit(ctx.opts)){
+   try{
+    agnes=await VoidAgnes.mount(k,ctx,room,
+     (prompt,opts)=>ask2({prompt,c:{},who:{name:prompt}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),
+     (name,text,hold)=>{if(hold)lineTime=Math.max(lineTime,.35);else showLine(name,text);},blockedAt,seats.sofa);
+   }catch(e){
+    console.warn('[VR] Agnes unavailable',e);
+    const spots=walkingLocation?.interactions,index=spots?.findIndex(i=>i.id==='vr-agnes');
+    if(index>=0)spots.splice(index,1);
+   }
+  }
   const studio=environment==='studio'&&!comps.length?VoidMovieStudio.mount(k,
    (prompt,opts)=>ask2({prompt,c:{},who:{name:'Director'}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),
    (name,text)=>showLine(name+(studio.state.auto||studio.state.phase==='idle'?'':' · F / SET'),text),()=>{lineTime=0;line.classList.remove('show');}):null;
@@ -449,12 +461,12 @@
    e.preventDefault();e.stopImmediatePropagation();studio.open();
   };
   if(studio)window.addEventListener('keydown',studioKey,true);
-  const dispose=()=>{window.removeEventListener('keydown',studioKey,true);lesson?.dispose();studio?.dispose();boardDialog?.remove();boardDialog=null;screen.removeEventListener('click',onChoice);window.removeEventListener('keydown',onMenuKey,true);line.remove();for(const x of comps)x.dispose();for(const c2 of k._containers||[])c2.dispose();k.dispose();};
-  return {lesson,studio,field:room.field,useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},
+  const dispose=()=>{window.removeEventListener('keydown',studioKey,true);agnes?.dispose();lesson?.dispose();studio?.dispose();boardDialog?.remove();boardDialog=null;screen.removeEventListener('click',onChoice);window.removeEventListener('keydown',onMenuKey,true);line.remove();for(const x of comps)x.dispose();for(const c2 of k._containers||[])c2.dispose();k.dispose();};
+  return {agnes,lesson,studio,field:room.field,useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},
    // The first companion greets you; a second one waves a moment later.
-   onEnter(){lesson?.enter();if(!comps.length)return;k.after(()=>{if(api.session&&mode==='walking')first.greet();},1200);if(comps[1])k.after(()=>{if(api.session&&mode==='walking')comps[1].gesture('greet');},2600);},
-   onStand(){for(const x of comps)x.onStand();},
-   interact(item){const id=item.id.slice(3);if(item.classSeat!=null){lesson?.call(item.classSeat);return;}if(id==='office-exit'){api.exit();return;}if(id==='studio-director'){studio?.open();return;}if(id==='chalkboard'){openBoard();return;}if(room.field?.interact(id))return;
+   onEnter(){agnes?.enter();lesson?.enter();if(!comps.length)return;k.after(()=>{if(api.session&&mode==='walking')first.greet();},1200);if(comps[1])k.after(()=>{if(api.session&&mode==='walking')comps[1].gesture('greet');},2600);},
+   onStand(){agnes?.stand();for(const x of comps)x.onStand();},
+   interact(item){const id=item.id.slice(3);if(id==='agnes'){agnes?.open();return;}if(item.classSeat!=null){lesson?.call(item.classSeat);return;}if(id==='office-exit'){api.exit();return;}if(id==='studio-director'){studio?.open();return;}if(id==='chalkboard'){openBoard();return;}if(room.field?.interact(id))return;
     if(id.startsWith('companion')){comps[id==='companion'?0:+id.slice(10)-1]?.open();}
     else if(id==='lamp'){const order=Object.keys(moods),next=order[(order.indexOf(k.mood)+1)%order.length];mood(next);api.session.settings.mood=next;announce('Lighting: '+moods[next].label+'.');}
     else if(id==='music'){const order=environment==='studio'?['off','wink','lounge','velvet','midnight']:['off','lounge','velvet','midnight'],next=order[(order.indexOf(api.session.settings.music||'off')+1)%order.length];api.setPad(next);room.music(next);api.session.settings.music=next;announce('Music: '+(next==='off'?'off':next)+'.');}
@@ -498,13 +510,13 @@
   shareOpts:opts=>standaloneVisit(opts)?roomOpts(opts.environment):({party:C.party(opts).map(e=>e.id).join(':').slice(0,40),...roomOpts(opts?.environment)}),
   fromShare:o=>{if(sets.known(o?.environment)&&o.party==null)return roomOpts(o.environment);const ids=String(o?.party||'').split(':').filter(id=>/^[a-z0-9-]{1,24}$/.test(id)).slice(0,2);return {...(ids.length>1?{companions:ids}:{companion:ids[0]||''}),...roomOpts(o?.environment)};},
   validate:opts=>{if(standaloneVisit(opts))return true;const all=C.list({has:m=>(globalThis.VoidCrowd?.clips[m]||[]),installed:suitePicker().installed}),party=C.party(opts);return party.length>0&&party.every(e=>C.offered(e)&&all.find(x=>x.id===e.id)?.usable);},
-  visitDefaults:opts=>sets.isCastle(opts?.environment)?{music:'bard'}:opts?.environment==='studio'?{music:'wink'}:{},
+  visitDefaults:opts=>opts?.environment==='chamber'?{music:'off'}:sets.isCastle(opts?.environment)?{music:'bard'}:opts?.environment==='studio'?{music:'wink'}:{},
   defaults:{mood:'rose',music:'velvet'},   // The owner, 16 Nov 2026: the companion rooms' music is sensual and electronic (the Velvet recording) unless the player picks another
   // The VR menu's settings: mood and music, then each companion's looks (outfit, hairstyle, glasses, colours) that
   // have a choice, named for the companion when two are in the room.
-  settings(opts){const party=C.party(opts);return [{key:'mood',label:'Mood lighting',values:[['warm','Warm'],['rose','Rose'],['night','Night'],['candle','Candlelight']]},{key:'music',label:'Music',values:[['off','Off'],...(sets.isCastle(opts?.environment)?[['medieval','Medieval'],['bard','Bard playlist']]:[...(opts?.environment==='studio'?[['wink','Wink on Two']]:[]),['velvet','Velvet (sensual)'],['lounge','Lounge'],['midnight','Midnight']])]},
+  settings(opts){const party=C.party(opts);return [{key:'mood',label:'Mood lighting',values:[['warm','Warm'],['rose','Rose'],['night','Night'],['candle','Candlelight']]},{key:'music',label:'Music',values:[['off','Off'],...(opts?.environment==='chamber'?[['medieval','Siege March (instrumental)']]:sets.isCastle(opts?.environment)?[['medieval','Medieval'],['bard','Bard playlist']]:[...(opts?.environment==='studio'?[['wink','Wink on Two']]:[]),['velvet','Velvet (sensual)'],['lounge','Lounge'],['midnight','Midnight']])]},
    ...party.flatMap(e=>C.looks(e).filter(g=>g.options.length>1).map(g=>({key:'look-'+e.id+'-'+g.key,label:(party.length>1?e.name+': ':'')+g.label,values:g.options.map(o=>[o.id,o.label])})))];},
-  ambience:opts=>sets.isCastle(opts?.environment)?{}:opts?.environment==='studio'?{waves:.018,studio:true}:opts?.environment==='college'?{waves:.018,classroom:true}:{waves:.018},layout,build};   // the music comes from the Music setting (setOption -> api.setPad), applied as the simulation starts
+  ambience:opts=>opts?.environment==='chamber'?{wind:.024,chamber:true}:sets.isCastle(opts?.environment)?{}:opts?.environment==='studio'?{waves:.018,studio:true}:opts?.environment==='college'?{waves:.018,classroom:true}:{waves:.018},layout,build};   // the music comes from the Music setting (setOption -> api.setPad), applied as the simulation starts
  VoidVR.register(registered);
  function suitePicker(){return VoidVR.registry?.get?.('suite')?.picker||registered.picker;}
  // Who you last chose at the terminal, kept per browser like other preferences.
