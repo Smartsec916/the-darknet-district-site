@@ -53,7 +53,7 @@ for(const quarter of new Set(routes.map(r=>r.g.ends[r.end].quarter))){
 test('Freight to Old Town uses the merged lane, access road and south sidewalk in their own scenes',()=>{
  const city=require('../void-runner/neochinatown.js'),areas=require('../void-runner/npc-areas.js'),escort=require('../void-runner/npc-escort.js');
  const {createDestinationGround,createDestinationStreetArrivalGround,createDestinationApproach,createDestinationApproachCursor,createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
- const {blocked:collision}=require('../void-runner/exploration-controller.js');
+ const {blocked:collision,blockedSegment:sweep}=require('../void-runner/exploration-controller.js');
  const src=fs.readFileSync(require.resolve('../void-runner/neochinatown.js'),'utf8');
  const line=part=>{const s=src.split('\n').find(l=>l.includes(part));assert.ok(s,part);return s;};
  // Use the game's road dimensions, ground and sidewalk builders and south
@@ -82,8 +82,9 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
   assert.equal(streetFloors.length,2);
   assert.ok(slabs.length>1&&slabs.every(m=>m.isDisposed()));
   const solids=Q.solids(scope.to);
-  solids.find(s=>s.id===Q.lane(scope.lane).doors.hi.id).open=true;
-  const blocked=createDestinationCollision({Q,layoutFor:q=>city.layout('street',q),collision});
+  const exitDoor=solids.find(s=>s.id===Q.lane(scope.lane).doors.hi.id);
+  exitDoor.open=true;
+  const blocked=createDestinationCollision({Q,layoutFor:q=>city.layout('street',q),collision,sweep});
   let current=true;
   const args={B,scope,gateScene,streetScene,gate:{quarter:scope.to,laneFloor},street:{quarter:scope.to,streetFloors},isCurrent:()=>current};
   const groundAt=createDestinationGround(args);
@@ -105,7 +106,9 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
     const crossing=r.fromSample.kind==='crossing'||r.toSample.kind==='crossing';
     if(crossing){crossingAttempt=true;if(!traffic)return null;}
     const context={quarter:scope.to,solids};
-    if(blocked(r.from.x,r.from.z,context)||blocked(r.point.x,r.point.z,context))return null;
+    // Native ground and the actual isolated swept adapter must agree on every
+    // bounded request; endpoint-only collision cannot certify this crossing.
+    if(blocked.segment(r.from,r.point,context)!==false)return null;
     const fromY=groundAt({scope,point:r.from,kind:r.fromSample.kind});
     if(fromY===null||Math.abs(fromY-r.from.y)>1e-5)return null;
     return groundAt({scope,point:r.point,kind:r.toSample.kind});
@@ -129,6 +132,21 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
   // Start with a genuinely partial lane segment; then stop exactly before
   // the first crossing segment when the simulated clearance is unavailable.
   assert.ok(advance(.016));
+  // Revoke the actual private gate exit before the actor reaches it. The
+  // actor may approach the closed door, but must stop short without skipping
+  // a sample. Reopen the same door, not the player's global door state.
+  exitDoor.open=false;
+  let stoppedAtDoor=false;
+  for(let i=0;i<160;i++){
+   const next=advance(.08);
+   assert.equal(crossingAttempt,false,'closed exit must stop before road crossing');
+   if(!next){stoppedAtDoor=true;break;}
+  }
+  assert.equal(stoppedAtDoor,true);
+  assert.equal(cursor.status(),'moving');
+  assert.equal(advance(.08),null);
+  exitDoor.open=true;
+  assert.ok(advance(.08),'restored private door permits the same bounded step');
   for(let i=0;i<160&&!crossingAttempt;i++){
    const next=advance(.08);
    if(!crossingAttempt)assert.ok(next);
