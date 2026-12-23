@@ -77,3 +77,37 @@ test('live taxi clock requires current scene-owned roots',()=>{
  assert.ok(src.includes('R.stepWorld(world,dt,player,globalThis.VoidCrosswalks?.peds?.()||[],freightTickTime())'));
  assert.ok(src.includes('function teardown(){\n  R.invalidateFreightTrafficFeed(world);'));
 });
+
+test('Freight reservation waits for all three taxis and survives an occupied crossing',()=>{
+ const w=T.createTraffic(3,1,'oldtown'),[westbound,eastbound,parked]=w.taxis,o=owner();
+ const moving=(t,x,to)=>{
+  const path=[{x,z:-118.5},{x:to,z:-118.5}];
+  Object.assign(t,{x,z:-118.5,yaw:Math.sign(to-x)*Math.PI/2,speed:8,phase:'to-dest',loop:false,path,pathLen:T.pathLength(path),s:0});
+ };
+ // Synthetic opposing approaches: the authored network does not reach this crossing.
+ moving(westbound,33,8);moving(eastbound,-6,25);
+ Object.assign(parked,{x:14.2,z:-118.5,speed:0,phase:'parked'});
+ T.stepWorld(w,.05,null,[],100);
+ const token=T.reserveFreightCrossing(w,o,100);assert.ok(token);
+ const tick=(now)=>{T.stepWorld(w,.05,null,[],now);
+  assert.ok(westbound.x>14.2+T.SPEC.taxiR);
+  assert.ok(eastbound.x<14.2-T.SPEC.taxiR);
+ };
+ for(let i=1;i<=120;i++){tick(100+i*50);assert.equal(T.freightCrossingClear(w,token,o,100+i*50),false);}
+ assert.ok(westbound.speed<.05&&eastbound.speed<.05);
+ assert.equal(T.reserveFreightCrossing(w,owner(),6100),null);
+ // Move the fixture's stationary obstruction off the crossing: the old observation is invalid.
+ Object.assign(parked,{x:60,z:-90});
+ assert.equal(T.freightCrossingClear(w,token,o,6100),false);
+ tick(6150);assert.equal(T.freightCrossingClear(w,token,o,6150),false);
+ for(let i=1;i<=120;i++)tick(6150+i*50);
+ assert.ok(westbound.speed<.05&&eastbound.speed<.05);
+ assert.equal(T.freightCrossingClear(w,token,o,12150),true);
+ T.invalidateFreightTrafficFeed(w);
+ assert.equal(T.freightCrossingClear(w,token,o,12150),false);
+ assert.equal(T.reserveFreightCrossing(w,owner(),12150),null);
+ tick(12200);assert.equal(T.freightCrossingClear(w,token,o,12200),true);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:14.2,z:-118.5}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
+ assert.ok(T.reserveFreightCrossing(w,owner(),12200));
+});
