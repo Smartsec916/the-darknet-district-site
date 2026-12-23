@@ -123,8 +123,7 @@ test('cursor refuses to publish arrival if the final write replaces the observed
 
 // Controlled dual-scene geometry fixtures: validate exact physical membership
 // and stable query identity, not a Babylon or live traffic integration test.
-function dualGroundFixture(){
- const scope=Object.freeze({from:'a',to:'b',lane:'gate:foot',link:'gate:gate:foot'});
+function dualGroundFixture(scope=Object.freeze({from:'a',to:'b',lane:'gate:foot',link:'gate:gate:foot'})){
  const engine={scenes:[]};
  const makeScene=()=>({isDisposed:false,getEngine:()=>engine,meshes:[]});
  const gateScene=makeScene(),streetScene=makeScene();engine.scenes.push(gateScene,streetScene);
@@ -176,3 +175,51 @@ test('dual-scene ground preserves exact lane and street hits and rejects invalid
  assert.equal(ground({...f.probe,scope:{...f.probe.scope}}),null);
  assert.equal(ground({...f.probe,point:{x:NaN,z:2}}),null);
 });
+
+ // Compose the issued bounded cursor with exact dual-scene ground evidence.
+ // Synthetic ray geometry only; no live traffic or renderer authorization.
+ for(const detached of ['gateScene','streetScene'])test('cursor pauses on late '+detached+' detachment during a physical boundary step',()=>{
+  const f=fixture(),g=dualGroundFixture(f.scope);
+  const ground=g.ground(g.args),surface=p=>p.x>1?'walk':'lane';
+  const originalLane=g.laneFloor.hit,originalStreet=g.streetFloor.hit;
+  g.laneFloor.hit=p=>p.x<=1?originalLane():{hit:false};
+  g.streetFloor.hit=p=>p.x>1?originalStreet():{hit:false};
+  let inject=false,detachedOnce=false,deniedRequest=null,lastRequest=null;
+  const streetHit=g.streetFloor.hit;
+  g.streetFloor.hit=p=>{
+   const hit=streetHit(p);
+   if(inject&&hit.hit&&!detachedOnce){
+    detachedOnce=true;g.engine.scenes=g.engine.scenes.filter(s=>s!==g[detached]);
+   }
+   return hit;
+  };
+  const c=createDestinationApproachCursor({...f.args,validateStep:r=>{
+   lastRequest=r;
+   const start=ground({scope:r.scope,point:r.from,kind:surface(r.from)});
+   if(start===null||Math.abs(start-r.from.y)>1e-6)return null;
+   return ground({scope:r.scope,point:r.point,kind:surface(r.point)});
+  }});
+  assert.ok(c);
+  for(let i=0;i<200&&f.state.position.x<=1;i++){
+   const before={...f.state.position},count=f.state.writes;
+   inject=true;
+   const result=c.advance(.016,2);
+   if(detachedOnce){
+    deniedRequest=lastRequest;
+    assert.equal(result,null);assert.equal(f.state.writes,count);
+    assert.deepEqual(f.state.position,before);break;
+   }
+   assert.ok(result);
+  }
+  assert.equal(detachedOnce,true);
+  assert.ok(deniedRequest&&deniedRequest.from.x<=1&&deniedRequest.point.x>1);
+  assert.equal(c.status(),'moving');assert.equal(c.arrived(),false);
+  const count=f.state.writes;
+  assert.equal(c.advance(.016,2),null);assert.equal(f.state.writes,count);
+  g.engine.scenes.push(g[detached]);inject=false;
+  assert.ok(c.advance(.016,2));assert.equal(f.state.writes,count+1);
+  assert.deepEqual(lastRequest.point,deniedRequest.point);
+  assert.equal(lastRequest.from,deniedRequest.from);
+  for(let i=0;i<200&&!c.arrived();i++)assert.ok(c.advance(.016,2));
+  assert.equal(c.arrived(),true);assert.equal(f.state.position.x,f.entry.x);
+ });
