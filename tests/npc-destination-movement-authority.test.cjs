@@ -175,3 +175,36 @@ test('physical destination step rechecks permission after collision, position an
   assert.equal(f.step(),null);assert.equal(f.p.x,0);assert.equal(f.m.read(),null);
   f.m.pair.dispose();
  });
+
+test('physical destination step uses a supplied swept adapter and pauses at an intermediate corner',()=>{
+ const {createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
+ const {blocked,blockedSegment}=require('../void-runner/exploration-controller.js');
+ const door={id:'gate',door:true,open:true,position:[1,1,0],size:[.3,2,2]};
+ const prop={id:'corner',position:[3,1,3],size:[.24,2,.24]};
+ const layout={area:'street',quarter:'q',bounds:[10,10],solids:[{...door,open:false},prop]};
+ const solids=[{...door}],Q={valid:q=>q==='q',inQuarter:(q,x,z)=>q==='q'&&Math.abs(x)<8&&Math.abs(z)<8,solids:()=>[{...door,open:false}]};
+ const collision=createDestinationCollision({Q,layoutFor:()=>layout,collision:blocked,sweep:blockedSegment});
+ const p={x:2.48,z:2.54},rec={node:{position:p}};
+ const start=source.indexOf('    function stepExit('),end=source.indexOf('    // The trusted scheduler must arm',start);
+ const factory=new Function('rec','checkedPosition','exitOpen','blocked','observe','near','solids',
+  "let authorized=true,stepping=false,invalidMotion=false,goal={x:2.54,z:2.48},axis='x',end='hi',scope={to:'q'},movement={arrived:false};const close=()=>{};"+source.slice(start,end)+";return stepExit;");
+ const observe=()=>({...p}),step=factory(rec,observe,()=>true,collision,observe,(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<1e-9,solids);
+ assert.equal(collision(p.x,p.z,{quarter:'q',solids}),false);
+ assert.equal(collision(2.54,2.48,{quarter:'q',solids}),false);
+ assert.equal(step(.08,2,()=>true),null);assert.deepEqual(p,{x:2.48,z:2.54});
+ layout.solids.pop();assert.ok(step(.08,2,()=>true));assert.deepEqual(p,{x:2.54,z:2.48});
+});
+test('supplied sweep is bounded and cannot degrade to endpoint validation during the same step',()=>{
+ for(const mode of ['valid','invalid','removed','denied']){
+  const p={x:0,z:0},rec={node:{position:p}},observe=()=>({...p});
+  let calls=0,endpoint=0;
+  const collision=()=>{endpoint++;return false;};
+  collision.segment=mode==='invalid'?null:(a,b)=>{calls++;assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<=.100001);if(mode==='removed')delete collision.segment;return mode==='denied';};
+  const start=source.indexOf('    function stepExit('),end=source.indexOf('    // The trusted scheduler must arm',start);
+  const factory=new Function('rec','checkedPosition','exitOpen','blocked','observe','near',
+   "let authorized=true,stepping=false,invalidMotion=false,goal={x:1,z:0},axis='x',end='hi',scope={to:'q'},solids=[],movement={arrived:false};const close=()=>{};"+source.slice(start,end)+";return stepExit;");
+  const step=factory(rec,observe,()=>true,collision,observe,(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<1e-9);
+  assert.equal(!!step(.08,2,()=>true),mode==='valid',mode);
+  assert.equal(p.x,mode==='valid'?.1:0,mode);assert.equal(endpoint,0,mode);assert.equal(calls,mode==='invalid'?0:1,mode);
+ }
+});

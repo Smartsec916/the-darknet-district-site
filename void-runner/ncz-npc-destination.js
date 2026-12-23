@@ -514,13 +514,17 @@
       if(!mayStep())return null;
       const p=checkedPosition();if(!p||movement.arrived)return null;
       if(!exitOpen())return null;
-      const dx=goal.x-p.x,dz=goal.z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,Math.min(speed,2)*Math.min(dt,.08),.12);
+      const sweep=blocked.segment;
+      if(sweep!==undefined&&typeof sweep!=='function')return null;
+      const dx=goal.x-p.x,dz=goal.z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,Math.min(speed,2)*Math.min(dt,.08),sweep===undefined?.12:.1);
       if(!(step>0))return null;
       const next={x:p.x+dx/dist*step,z:p.z+dz/dist*step};
       // Check the local collision map, then recheck identity, scope and door
       // before committing a bounded step. No caller-supplied target position.
-      if(blocked(next.x,next.z,{quarter:scope.to,solids})!==false)return null;
-      const before=checkedPosition();if(!before||!exitOpen()||!mayStep())return null;
+      const context={quarter:scope.to,solids};
+      // Opt-in swept providers must never silently fall back to endpoints.
+      if((sweep===undefined?blocked(next.x,next.z,context):sweep(Object.freeze({x:p.x,z:p.z}),Object.freeze({...next}),context))!==false)return null;
+      const before=checkedPosition();if(!before||!exitOpen()||!mayStep()||blocked.segment!==sweep)return null;
       rec.node.position.x=next.x;rec.node.position.z=next.z;
       const after=observe();if(!after||!near(after,next)){invalidMotion=true;return null;}
       movement.last=after;movement.arrived=near(after,goal);
