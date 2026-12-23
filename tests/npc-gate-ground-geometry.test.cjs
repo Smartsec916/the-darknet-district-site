@@ -141,6 +141,31 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
   // Losing the actual destination pavement must still block a permitted road crossing.
   streetFloors[1].setEnabled(false);assert.equal(advance(.08),null);
   streetFloors[1].setEnabled(true);
+  // Native Babylon scene membership must remain valid across the actual
+  // street-floor ray. Exercise both engine registry detachments without
+  // disposing either scene, then restore the exact membership and retry.
+  // This is a controlled fault injection, not production mount activation.
+  for(const detachedScene of [gateScene,streetScene]){
+   const mesh=streetFloors[0],compute=mesh.computeWorldMatrix;
+   const scenes=engine.scenes,index=scenes.indexOf(detachedScene);
+   assert.ok(index>=0);
+   let removed=false;
+   mesh.computeWorldMatrix=function(...args){
+    if(!removed){scenes.splice(index,1);removed=true;}
+    return compute.apply(this,args);
+   };
+   try{
+    assert.equal(advance(.08),null);
+    assert.equal(removed,true,'expected actual street floor ray');
+    assert.equal(scenes.includes(detachedScene),false);
+    assert.equal(cursor.status(),'moving');
+    assert.equal(advance(.08),null);
+   }finally{
+    mesh.computeWorldMatrix=compute;
+    if(!scenes.includes(detachedScene))scenes.splice(index,0,detachedScene);
+   }
+   assert.equal(scenes[index],detachedScene);
+  }
   assert.ok(advance(.08));
   for(let i=0;i<200&&cursor.status()==='moving';i++)assert.ok(advance(.08));
   assert.equal(cursor.arrived(),true);
