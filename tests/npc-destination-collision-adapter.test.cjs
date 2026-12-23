@@ -56,6 +56,35 @@ test('throwing or non-boolean collision result never allows a step',()=>{
  assert.equal(f.check(NaN,0,f.scope),true);
 });
 
+
+test('isolated bounded sweep detects corner clipping between free endpoints and rechecks private doors',()=>{
+ const f=fixture(),{blockedSegment}=require('../void-runner/exploration-controller.js');
+ f.live[0].open=true;
+ // Expanded prop corner at (2.5,2.5): both endpoints outside, midpoint inside.
+ f.layout.solids.push({id:'corner-prop',position:[3,1,3],size:[.24,2,.24]});
+ const check=createDestinationCollision({Q:f.Q,layoutFor:()=>f.layout,collision:blocked,sweep:blockedSegment});
+ const a={x:2.48,z:2.54},b={x:2.54,z:2.48};
+ assert.equal(check(a.x,a.z,f.scope),false);assert.equal(check(b.x,b.z,f.scope),false);
+ assert.equal(check.segment(a,b,f.scope),true);
+ assert.equal(check.segment({x:.97,z:0},{x:1.03,z:0},f.scope),false);
+ f.live[0].open=false;
+ assert.equal(check.segment({x:.97,z:0},{x:1.03,z:0},f.scope),true);
+});
+test('isolated sweep denies a door or geometry change during validation and missing sweep',()=>{
+ const f=fixture(),{blockedSegment}=require('../void-runner/exploration-controller.js');
+ f.live[0].open=true;
+ const a={x:.97,z:0},b={x:1.03,z:0};
+ assert.equal(f.check.segment(a,b,f.scope),true);
+ const check=createDestinationCollision({Q:f.Q,layoutFor:()=>f.layout,collision:blocked,
+  sweep:(from,to,loc)=>{const result=blockedSegment(from,to,loc);f.live[0].open=false;return result;}});
+ assert.equal(check.segment(a,b,f.scope),true);
+ f.live[0].open=true;
+ const safe=createDestinationCollision({Q:f.Q,layoutFor:()=>f.layout,collision:blocked,sweep:blockedSegment});
+ assert.equal(safe.segment(a,b,f.scope),false);
+ assert.equal(safe.segment(a,{x:1.3,z:0},f.scope),true);
+ assert.equal(safe.segment(a,{x:NaN,z:0},f.scope),true);
+});
+
  // Exercise the real authored quarter layouts, not just the small synthetic fixture.
  const Q=require('../void-runner/ncz-quarters.js');
  const city=require('../void-runner/neochinatown.js');

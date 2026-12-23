@@ -6,40 +6,59 @@
  // door solids. The caller must supply a destination-specific layout resolver,
  // not the player's current walking location. This is collision only: it is
  // not ground, scene ownership, arrival publication or travel authorization.
- function createDestinationCollision({Q,layoutFor,collision}={}){
+ function createDestinationCollision({Q,layoutFor,collision,sweep}={}){
   const finite=Number.isFinite;
   const shape=s=>!!s&&typeof s.id==='string'&&s.id.length>0&&
    Array.isArray(s.position)&&s.position.length===3&&s.position.every(finite)&&
    Array.isArray(s.size)&&s.size.length===3&&s.size.every(finite)&&s.size[0]>0&&s.size[2]>0;
   const same=(a,b)=>shape(a)&&shape(b)&&a.id===b.id&&a.gate===b.gate&&a.door===b.door&&
    a.position.every((v,i)=>v===b.position[i])&&a.size.every((v,i)=>v===b.size[i]);
-  return (x,z,context)=>{
+  function resolve(x,z,context){
    try{
     const q=context?.quarter,live=context?.solids;
     if(!finite(x)||!finite(z)||!Q?.valid?.(q)||Q.inQuarter(q,x,z)!==true||
-     typeof layoutFor!=='function'||typeof collision!=='function'||!Array.isArray(live))return true;
+     typeof layoutFor!=='function'||typeof collision!=='function'||!Array.isArray(live))return null;
     const layout=layoutFor(q),authored=Q.solids(q);
     if(layout?.area!=='street'||layout.quarter!==q||!Array.isArray(layout.bounds)||
      layout.bounds.length!==2||!layout.bounds.every(v=>finite(v)&&v>0)||
      !Array.isArray(layout.solids)||!layout.solids.every(shape)||
      !Array.isArray(authored)||!authored.length||!authored.every(shape)||
-     live.length!==authored.length||!live.every(shape))return true;
+     live.length!==authored.length||!live.every(shape))return null;
     const ids=new Set(authored.map(s=>s.id)),actual=new Map(live.map(s=>[s.id,s]));
-    if(ids.size!==authored.length||actual.size!==live.length)return true;
+    if(ids.size!==authored.length||actual.size!==live.length)return null;
     const layoutGates=layout.solids.filter(s=>ids.has(s.id));
-    if(layoutGates.length!==authored.length||new Set(layoutGates.map(s=>s.id)).size!==authored.length)return true;
+    if(layoutGates.length!==authored.length||new Set(layoutGates.map(s=>s.id)).size!==authored.length)return null;
     const layoutById=new Map(layoutGates.map(s=>[s.id,s]));
     for(const s of authored){
      const v=actual.get(s.id);
      if(!same(s,v)||!same(s,layoutById.get(s.id))||
-      (s.door===true?typeof v.open!=='boolean':v.open===true))return true;
+      (s.door===true?typeof v.open!=='boolean':v.open===true))return null;
     }
     // Only exact gate copies are replaced; every other authored collision
     // remains, and the private door state is read anew for each bounded step.
     const location={bounds:layout.bounds,solids:[...layout.solids.filter(s=>!ids.has(s.id)),...live]};
-    return collision(x,z,location)!==false;
+    return location;
+   }catch{return null;}
+  }
+  const check=(x,z,context)=>{try{const loc=resolve(x,z,context);return !loc||collision(x,z,loc)!==false;}catch{return true;}};
+  // The isolated gate must use its own live doors for the complete bounded
+  // sweep, never the player's walking layout or endpoint-only checks.
+  check.segment=(from,to,context)=>{
+   try{
+    if(typeof sweep!=='function'||!from||!to||![from.x,from.z,to.x,to.z].every(finite))return true;
+    const a=Object.freeze({x:from.x,z:from.z}),b=Object.freeze({x:to.x,z:to.z});
+    const q=context?.quarter,live=context?.solids;
+    const sameRequest=()=>context?.quarter===q&&context.solids===live&&from.x===a.x&&from.z===a.z&&to.x===b.x&&to.z===b.z;
+    if(Math.hypot(b.x-a.x,b.z-a.z)>.100001||!Q.inQuarter(q,b.x,b.z))return true;
+    const loc=resolve(a.x,a.z,context);
+    if(!loc||!sameRequest())return true;
+    const snapshot=JSON.stringify(loc);
+    if(sweep(a,b,loc)!==false||!sameRequest()||JSON.stringify(loc)!==snapshot)return true;
+    const after=resolve(a.x,a.z,context);
+    return !after||!Q.inQuarter(q,b.x,b.z)||!sameRequest()||JSON.stringify(after)!==snapshot;
    }catch{return true;}
   };
+  return check;
  }
  // The gate and street can belong to different scenes. Capture the exact
  // builder-owned meshes once. Picking by name or material could hit a decoy.
