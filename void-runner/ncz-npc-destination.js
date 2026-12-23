@@ -43,35 +43,44 @@
  }
  // The gate and street can belong to different scenes. Capture the exact
  // builder-owned meshes once. Picking by name or material could hit a decoy.
- function createDestinationGround({B,scope,gateScene,streetScene,gate,street,isCurrent}){
-  const {from,to,lane,link}=scope,engine=gateScene.getEngine();
-  const laneFloor=gate.laneFloor,floors=street.streetFloors;
-  if(!laneFloor||!Array.isArray(floors)||!Object.isFrozen(floors))return ()=>null;
-  const live=(mesh,scene)=>mesh.getScene()===scene&&mesh.isDisposed()===false&&
-   mesh.isEnabled()===true&&scene.meshes.includes(mesh);
-  const valid=()=>isCurrent(scope)===true&&gate.quarter===to&&street.quarter===to&&
-   gate.laneFloor===laneFloor&&street.streetFloors===floors&&scope.from===from&&scope.to===to&&scope.lane===lane&&
-   scope.link===link&&gateScene.isDisposed===false&&streetScene.isDisposed===false&&
-   gateScene.getEngine()===engine&&streetScene.getEngine()===engine&&live(laneFloor,gateScene)&&
-   floors.length>0&&floors.every(m=>m!==laneFloor&&live(m,streetScene));
-  return probe=>{
-   try{
-    if(probe.scope!==scope||!['lane','walk','connector','crossing'].includes(probe.kind)||!valid())return null;
-    const {x,z}=probe.point;
-    if(!Number.isFinite(x)||!Number.isFinite(z))return null;
-    const ray=new B.Ray(new B.Vector3(x,1,z),new B.Vector3(0,-1,0),2);
-    let y=null;
-    for(const mesh of probe.kind==='lane'?[laneFloor]:floors){
-     mesh.computeWorldMatrix(true);
-     const hit=ray.intersectsMesh(mesh);
-     if(!hit.hit)continue;
-     const h=hit.pickedPoint?.y;
-     if(hit.pickedMesh!==mesh||!Number.isFinite(h))return null;
-     if(y===null||h>y)y=h;
-    }
-    return valid()?y:null;
-   }catch{return null;}
-  };
+ function createDestinationGround({B,scope,gateScene,streetScene,gate,street,isCurrent}={}){
+  const deny=()=>null;
+  try{
+   if(!scope||!Object.isFrozen(scope)||typeof isCurrent!=='function'||gateScene===streetScene)return deny;
+   const {from,to,lane,link}=scope,engine=gateScene.getEngine();
+   const laneFloor=gate.laneFloor,floors=street.streetFloors;
+   if(!laneFloor||!Array.isArray(floors)||!Object.isFrozen(floors)||!floors.length||
+    new Set(floors).size!==floors.length||floors.includes(laneFloor))return deny;
+   const live=(mesh,scene)=>mesh.getScene()===scene&&mesh.isDisposed()===false&&
+    mesh.isEnabled()===true&&Array.isArray(scene.meshes)&&scene.meshes.includes(mesh);
+   const valid=()=>isCurrent(scope)===true&&gate.quarter===to&&street.quarter===to&&
+    gate.laneFloor===laneFloor&&street.streetFloors===floors&&scope.from===from&&scope.to===to&&scope.lane===lane&&
+    scope.link===link&&gateScene.isDisposed===false&&streetScene.isDisposed===false&&
+    gateScene.getEngine()===engine&&streetScene.getEngine()===engine&&
+    Array.isArray(engine.scenes)&&engine.scenes.includes(gateScene)&&engine.scenes.includes(streetScene)&&
+    live(laneFloor,gateScene)&&floors.every(m=>live(m,streetScene));
+   return probe=>{
+    try{
+     const point=probe?.point,kind=probe?.kind,x=point?.x,z=point?.z;
+     const sameProbe=()=>probe?.scope===scope&&probe.kind===kind&&probe.point===point&&point.x===x&&point.z===z;
+     if(probe?.scope!==scope||!['lane','walk','connector','crossing'].includes(kind)||
+      !Number.isFinite(x)||!Number.isFinite(z)||!valid()||!sameProbe())return null;
+     const ray=new B.Ray(new B.Vector3(x,1,z),new B.Vector3(0,-1,0),2);
+     let y=null;
+     for(const mesh of kind==='lane'?[laneFloor]:floors){
+      mesh.computeWorldMatrix(true);
+      const hit=ray.intersectsMesh(mesh);
+      if(!hit.hit)continue;
+      const h=hit.pickedPoint?.y;
+      if(hit.pickedMesh!==mesh||!Number.isFinite(h))return null;
+      if(y===null||h>y)y=h;
+     }
+     // A ray or final ownership callback may replace the request or retire
+     // either scene. The measured height belongs only to the original point.
+     return valid()&&sameProbe()?y:null;
+    }catch{return null;}
+   };
+  }catch{return deny;}
  }
  // Street-only evidence for the exact authored arrival point. Unlike the
  // dual-scene preflight, this remains usable after private gate disposal.

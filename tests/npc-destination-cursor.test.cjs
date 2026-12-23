@@ -119,3 +119,60 @@ test('cursor refuses to publish arrival if the final write replaces the observed
  const count=f.state.writes;
  assert.equal(c.advance(.016,2),null);assert.equal(f.state.writes,count);
 });
+
+
+// Controlled dual-scene geometry fixtures: validate exact physical membership
+// and stable query identity, not a Babylon or live traffic integration test.
+function dualGroundFixture(){
+ const scope=Object.freeze({from:'a',to:'b',lane:'gate:foot',link:'gate:gate:foot'});
+ const engine={scenes:[]};
+ const makeScene=()=>({isDisposed:false,getEngine:()=>engine,meshes:[]});
+ const gateScene=makeScene(),streetScene=makeScene();engine.scenes.push(gateScene,streetScene);
+ const makeFloor=(scene,y)=>{
+  const mesh={getScene:()=>scene,isDisposed:()=>false,isEnabled:()=>true,
+   computeWorldMatrix(){},hit:()=>({hit:true,pickedMesh:mesh,pickedPoint:{y}})};
+  scene.meshes.push(mesh);return mesh;
+ };
+ const laneFloor=makeFloor(gateScene,.035),streetFloor=makeFloor(streetScene,.18);
+ const B={Vector3:class{constructor(x,y,z){Object.assign(this,{x,y,z});}},
+  Ray:class{constructor(origin){this.origin=origin;}intersectsMesh(mesh){return mesh.hit(this.origin);}}};
+ const gate={quarter:'b',laneFloor},street={quarter:'b',streetFloors:Object.freeze([streetFloor])};
+ const args={B,scope,gateScene,streetScene,gate,street,isCurrent:()=>true};
+ const ground=require('../void-runner/ncz-npc-destination.js').createDestinationGround;
+ const probe={scope,point:{x:1,z:2},kind:'walk'};
+ return {args,ground,probe,engine,gateScene,streetScene,streetFloor,laneFloor,street};
+}
+test('dual-scene ground refuses an engine-detached gate or street before and during the ray',()=>{
+ for(const which of ['gateScene','streetScene']){
+  const f=dualGroundFixture(),ground=f.ground(f.args),remove=()=>{f.engine.scenes=f.engine.scenes.filter(s=>s!==f[which]);};
+  assert.equal(ground(f.probe),.18);
+  remove();assert.equal(ground(f.probe),null);
+  f.engine.scenes.push(f[which]);assert.equal(ground(f.probe),.18);
+  const original=f.streetFloor.hit;f.streetFloor.hit=()=>{remove();return original();};
+  assert.equal(ground(f.probe),null);
+ }
+});
+test('dual-scene ground refuses duplicate physical floor membership',()=>{
+ const f=dualGroundFixture();
+ f.street.streetFloors=Object.freeze([f.streetFloor,f.streetFloor]);
+ assert.equal(f.ground(f.args)(f.probe),null);
+});
+test('dual-scene ground refuses a query replaced during ownership check or ray',()=>{
+ for(const mutate of [p=>{p.point.x+=.1;},p=>{p.point={...p.point};},p=>{p.kind='lane';}]){
+  const f=dualGroundFixture(),original=f.streetFloor.hit,ground=f.ground(f.args);
+  assert.equal(ground(f.probe),.18);
+  f.streetFloor.hit=()=>{mutate(f.probe);return original();};
+  assert.equal(ground(f.probe),null);
+  const next=dualGroundFixture();
+  let checks=0;
+  const check=next.ground({...next.args,isCurrent:()=>{if(++checks===1)mutate(next.probe);return true;}});
+  assert.equal(check(next.probe),null);
+ }
+});
+test('dual-scene ground preserves exact lane and street hits and rejects invalid scope',()=>{
+ const f=dualGroundFixture(),ground=f.ground(f.args);
+ assert.equal(ground(f.probe),.18);
+ assert.equal(ground({...f.probe,kind:'lane'}),.035);
+ assert.equal(ground({...f.probe,scope:{...f.probe.scope}}),null);
+ assert.equal(ground({...f.probe,point:{x:NaN,z:2}}),null);
+});
