@@ -232,3 +232,30 @@ test('isolated physical movement retains its exact collision provider between fr
   }
  }
 });
+
+test('physical destination step refuses stale actor or position after final movement permission callback',()=>{
+ for(const mode of ['normal','displace','replace-position','replace-node','closed','owner']){
+  const p={x:0,z:0},node={position:p},rec={node},observe=()=>({...rec.node.position});
+  let calls=0;
+  const policy=()=>{
+   if(++calls===2){
+    if(mode==='displace')p.x=.05;
+    else if(mode==='replace-position')node.position={x:0,z:0};
+    else if(mode==='replace-node')rec.node={position:{x:0,z:0}};
+    else if(mode==='closed')rec.closed=true;
+    else if(mode==='owner')rec.owner={};
+   }
+   return true;
+  };
+  const start=source.indexOf('    function stepExit('),end=source.indexOf('    // The trusted scheduler must arm',start);
+  assert.ok(start>=0&&end>start);
+  const factory=new Function('rec','checkedPosition','exitOpen','blocked','observe','near',
+   "let authorized=true,stepping=false,invalidMotion=false,goal={x:1,z:0},axis='x',end='hi',scope={to:'q'},solids=[],movement={arrived:false};const close=()=>{};"+source.slice(start,end)+";return stepExit;");
+  const step=factory(rec,observe,()=>true,()=>false,observe,(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<1e-9);
+  assert.equal(!!step(.08,2,policy),mode==='normal',mode);
+  const expected=mode==='normal'?.12:mode==='displace'?.05:0;
+  assert.equal(rec.node.position.x,expected,mode);
+  assert.equal(rec.node.position.z,0,mode);
+  assert.equal(p.x,expected,mode);
+ }
+});

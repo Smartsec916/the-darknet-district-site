@@ -518,7 +518,8 @@
       if((sweep!==undefined&&typeof sweep!=='function')||blocked.segment!==sweep)return null;
       if(!mayStep())return null;
       const p=checkedPosition();if(!p||movement.arrived)return null;
-      if(!exitOpen()||blocked.segment!==sweep)return null;
+      const node=rec.node,position=node?.position;
+      if(!position||!near(position,p)||!exitOpen()||blocked.segment!==sweep)return null;
       const dx=goal.x-p.x,dz=goal.z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,Math.min(speed,2)*Math.min(dt,.08),sweep===undefined?.12:.1);
       if(!(step>0))return null;
       const next={x:p.x+dx/dist*step,z:p.z+dz/dist*step};
@@ -527,8 +528,10 @@
       const context={quarter:scope.to,solids};
       // Opt-in swept providers must never silently fall back to endpoints.
       if((sweep===undefined?blocked(next.x,next.z,context):sweep(Object.freeze({x:p.x,z:p.z}),Object.freeze({...next}),context))!==false)return null;
-      const before=checkedPosition();if(!before||!exitOpen()||!mayStep()||blocked.segment!==sweep)return null;
-      rec.node.position.x=next.x;rec.node.position.z=next.z;
+      const before=checkedPosition();if(!before||!exitOpen()||!mayStep()||blocked.segment!==sweep||
+       rec.closed||rec.owner||rec.retirement||invalidMotion||rec.node!==node||node.position!==position||
+       !near(before,p)||!near(position,p))return null;
+      position.x=next.x;position.z=next.z;
       const after=observe();if(!after||!near(after,next)){invalidMotion=true;return null;}
       movement.last=after;movement.arrived=near(after,goal);
       return after;
