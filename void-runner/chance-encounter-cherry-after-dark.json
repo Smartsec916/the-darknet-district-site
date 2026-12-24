@@ -1,0 +1,75 @@
+{
+  "id": "cherry-after-dark",
+  "name": "Cherry After Dark",
+  "enabled": true,
+  "conditions": {
+    "quarter": "oldtown",
+    "radius": 30,
+    "chance": 50,
+    "repeatable": true,
+    "intervalSeconds": 1,
+    "cooldownSeconds": 0,
+    "betweenSeconds": 0,
+    "oncePerEntry": true,
+    "club": "west",
+    "dwellSeconds": 10,
+    "blockNia": false,
+    "walkSpeed": 1.55,
+    "stopDistance": 1.8
+  },
+  "playtest": {
+    "scene": "planet-low-quay",
+    "quarter": "oldtown",
+    "x": -36.4,
+    "z": 375,
+    "yaw": 1.5707963267948966,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "cast": [
+    {
+      "id": "cherry-byte",
+      "name": "Cherry Byte",
+      "model": "npc-cherry-byte",
+      "x": -30.4,
+      "y": 0,
+      "z": 379,
+      "yaw": -1.5707963267948966,
+      "scale": 1,
+      "idle": "Idle"
+    }
+  ],
+  "start": "opening",
+  "dialogue": [
+    {
+      "id": "cherry_after_dark_hello",
+      "speaker": "cherry-byte",
+      "text": "Hey, you!"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "opening",
+      "name": "Greet the player",
+      "kind": "cast",
+      "speaker": "cherry-byte",
+      "approach": true,
+      "exchanges": [
+        [
+          "cherry_after_dark_hello"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "end"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "name": "Leave Hardwired",
+      "kind": "end",
+      "edges": []
+    }
+  ]
+}

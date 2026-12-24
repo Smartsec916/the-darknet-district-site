@@ -156,7 +156,7 @@
     if(!state.position||pending||Date.now()<requestAt)return;
     pending=true;requestAt=Date.now()+15000;
     try{
-     const result=await tools.request('developer/chance-encounters/diagnose',{id:live.id,position:state.position,startEvent:state.startEvent,adminSession:state.adminSession});
+     const result=await tools.request('developer/chance-encounters/diagnose',{id:live.id,position:state.position,clubVisit:state.clubVisit,startEvent:state.startEvent,adminSession:state.adminSession});
      deadline=(result.next||0)*1000;account.textContent=(state.adminSession?'Play As Admin session check · ':'Published account check · ')+result.reason;
     }catch(e){deadline=0;account.textContent='Published account check unavailable · '+e.message;}
     finally{pending=false;}
@@ -382,7 +382,16 @@
    for(const [key,label] of [['afterEncounter','Previous encounter ID (optional)'],['afterOutcome','Required ending ID']])
     field(props,label,input(g.conditions[key]||'',v=>{g.conditions[key]=v.trim();mark();}));
    const repeat=element('input');repeat.type='checkbox';repeat.checked=!!g.conditions.repeatable;repeat.onchange=()=>{g.conditions.repeatable=repeat.checked;mark();};field(props,'Allow repeat visits',repeat);
-   if(g.id==='street-tacos'){
+   if(g.conditions.club){
+    props.append(element('strong',g.conditions.club==='east'?'Plug & Play':'Hardwired'));
+    for(const [key,label,min,max,step] of [['dwellSeconds','Continuous time inside (seconds)',0,86400,1],['walkSpeed','Walking speed (m/s)',.6,2.5,.05],['stopDistance','Conversation distance (metres)',1,2.7,.05]]){
+     Object.assign(field(props,label,input(g.conditions[key],v=>{g.conditions[key]=v;mark();},'number')),{min,max,step});
+    }
+    const nia=element('input');nia.type='checkbox';nia.checked=g.conditions.blockNia;
+    nia.onchange=()=>{g.conditions.blockNia=nia.checked;mark();};field(props,'Block while Mission 014 requires a visit to Nia',nia);
+    props.append(element('small','Cherry uses her cast position as her entrance and exit. Active encounters always exclude one another.'));
+   }
+   if(['street-tacos','street-meat'].includes(g.id)){
     const intro=element('input');intro.type='checkbox';intro.checked=!!g.conditions.guaranteedFirst;
     intro.onchange=()=>{g.conditions.guaranteedFirst=intro.checked;mark();};field(props,'Guarantee the first eligible visit',intro);
    }

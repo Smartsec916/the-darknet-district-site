@@ -235,6 +235,49 @@ class ChanceTests(unittest.TestCase):
         self.graph['conditions']['chance'] = 100
         self.uid = 'owner'
 
+    def test_nightclub_graphs_publish_independently(self):
+        for identity in encounters.CLUBS:
+            self.graph = encounters.cast_seed(identity)
+            self.graph['conditions']['dwellSeconds'] += 1
+            self.graph['dialogue'][0]['text'] = identity
+            self.assertEqual(self.edit('save', 0)['live']['conditions']['dwellSeconds'], 10)
+            self.assertEqual(self.edit('publish', 1)['liveRevision'], 2)
+        live = {key: encounters._publication(encounters.refs(self.db).document(key).get())['live'] for key in encounters.CLUBS}
+        for identity in encounters.CLUBS:
+            self.assertEqual(live[identity]['dialogue'][0]['text'], identity)
+            self.assertEqual(live[identity]['conditions']['dwellSeconds'], 11)
+        self.assertFalse(encounters.refs(self.db).document('cherry-byte').get().exists)
+
+    def test_nightclub_visits(self):
+        account = self.db.collection('vr_players').document(items._tag(self.uid))
+        mission = dict(acquired=True, objectives={})
+        self.db.data[account.key] = dict(save=dict(universe=dict(missions={'m014-two-deliveries': mission})))
+        for identity in encounters.CLUBS:
+            self.uid = 'visitor-' + identity
+            self.db.data[self.db.collection('vr_players').document(items._tag(self.uid)).key] = self.db.data[account.key]
+            body = dict(id=identity, position=encounters.cast_seed(identity)['playtest'], clubVisit=dict(id='first', seconds=9.99))
+            def check(**kwargs):
+                return encounters.opportunity(self.db, self.uid, {**body, **kwargs})
+            if identity == 'cherry-on-top':
+                self.assertIn('Nia', check()['reason'])
+                mission['objectives']['nia'] = True
+            else:
+                mission['objectives'].clear()
+            self.assertIn('continuous', check()['reason'])
+            self.assertIn('Outside', check(position=dict(body['position'], z=362))['reason'])
+            body['clubVisit']['seconds'] = 10
+            with patch.object(encounters.secrets, 'randbelow', return_value=500000):
+                miss = check()
+                self.assertTrue(miss.get('rolled'), miss)
+                self.assertFalse(miss['active'])
+            with patch.object(encounters.time, 'time', return_value=miss['next'] + 5), patch.object(encounters.secrets, 'randbelow', return_value=499999):
+                self.assertIn('Already rolled', check()['reason'])
+                event = check(clubVisit=dict(id='second', seconds=10))
+                self.assertTrue(event['active'])
+                other = 'street-tacos'
+                self.assertTrue(encounters.opportunity(self.db, self.uid, dict(id=other, position=encounters.cast_seed(other)['playtest']))['busy'])
+                encounters.outcome(self.db, self.uid, dict(id=identity, run=event['run'], outcome='end'))
+
     def test_city_graphs_and_earned_followup(self):
         for identity in encounters.STREETS:
             with self.subTest(identity=identity):
@@ -352,11 +395,8 @@ class ChanceTests(unittest.TestCase):
             ref = self.db.collection('vr_encounter_runs').document(items._tag(self.uid+'/'+identity))
             self.db.data[ref.key] = {'finished': True}
             repeat = self.client.post(endpoint, headers=self.header, json=body).json
-            if identity == 'street-tacos':
-                self.assertTrue(repeat['eligible'])
-                self.assertEqual(repeat['chance'], 50)
-            else:
-                self.assertIn('Already completed', repeat['reason'])
+            self.assertTrue(repeat['eligible'])
+            self.assertEqual(repeat['chance'], 50)
             self.db.data[ref.key] = {'next': 9999999999}
             self.assertEqual(self.client.post(endpoint, headers=self.header, json=body).json['next'], 9999999999)
 

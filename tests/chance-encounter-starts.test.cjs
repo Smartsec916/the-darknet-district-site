@@ -99,3 +99,27 @@ test('place and moving NPC visits arm one roll on arrival and stay private to th
   enter();await tick();
   assert.equal(requests.filter(r=>r.startEvent).length,3);
 });
+
+test('nightclubs track continuous visits between polls and exclude busy Cherry, dialogue and Nia',async()=>{
+ const graphs=['cherry-on-top','cherry-after-dark'].map(id=>require('../void-runner/chance-encounter-'+id+'.json'));
+ let tick,time=1e6,available=true;
+ const posts=[],nia={acquired:true,objectives:{}};
+ const world={mode:'walking',walker:{x:0,z:375},walkingLocation:{id:'planet-low-quay'},VoidAccount:{user:{uid:'owner'}},
+  state:{story:{flags:{}},universe:{missions:{'m014-two-deliveries':nia}}},VoidChanceEncounter:engine,crypto:{randomUUID},
+  VoidLowQuayClub:require('../void-runner/low-quay-club.js'),VoidCherryByte:{configure(){},live:{available:()=>available}},
+  Date:{now:()=>time},performance:{now:()=>time},console,addEventListener(){},setInterval(fn,ms){if(ms===2000)tick=fn;},
+  VoidNetwork:{request:async()=>({encounters:graphs})},VoidConsumableGame:{request:async(path,body)=>{posts.push(body);return {rolled:true,active:false};}}};
+ vm.runInNewContext(source,world);
+ for(const g of graphs){
+  const n=posts.length;
+  world.walker.x=g.playtest.x;await tick();time+=9999;await tick();assert.equal(posts.length,n);
+  world.VoidEncounterGame.playerStep({x:0,z:375});world.VoidEncounterGame.playerStep(world.walker);
+  time+=9999;await tick();assert.equal(posts.length,n);time++;
+  if(g.conditions.blockNia){await tick();assert.equal(posts.length,n);nia.objectives.nia=true;}
+  else nia.objectives.nia=false;
+  available=false;await tick();available=true;world.speech={};await tick();world.speech=null;assert.equal(posts.length,n);
+  await tick();time+=70000;await tick();assert.equal(posts.length,n+1);assert.equal(posts[n].clubVisit.seconds,10);
+  world.walker.x=0;await tick();world.walker.x=g.playtest.x;await tick();time+=10000;await tick();
+  assert.equal(posts.length,n+2);assert.notEqual(posts[n].clubVisit.id,posts[n+1].clubVisit.id);
+ }
+});

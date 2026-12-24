@@ -1579,7 +1579,7 @@
   const actor=(node.speaker&&run.cast.get(node.speaker))||run.cast.values().next().value;
   if(!actor)throw Error('Add a cast member in the editor.');
   if(node.exchanges){
-   if(node.approach){
+   if(node.approach&&!run.club){
     const meeting=run.graph.playtest;
     // a cast that walked in from home goes to the player wherever they are now: it does not wait for the player to come back
     if(!run.fromHome)await until(()=>typeof walker!=='undefined'&&walker&&
@@ -1719,6 +1719,10 @@
      root.dispatchEvent(new Event('void-encounter-journal'));
      await until(()=>false,run.signal);
     }
+    if(run.club){
+     run.club.leave();
+     await until(()=>run.club.phase==='done',run.signal,60000);
+    }
     await finishOutcome(run,node.id);
     break;
    }
@@ -1792,7 +1796,19 @@
      const s=location.spawn,p=root.VoidNPCEscort.freeSpot({x:s[0]+(i-(graph.cast.length-1)/2)*1.1,z:s[2]+2.8},location.solids,.4);
      return {...p,yaw:Math.atan2(s[0]-p.x,s[2]-p.z)};
     }):undefined;
-    await spawnCast(run,spots);
+    if(graph.conditions.club){
+     await until(()=>root.VoidCherryByte?.live?.available(),run.signal,15000);
+     const resident=root.VoidCherryByte.live;
+     run.club=resident.club(run);
+     await spawnCast(run,spots,resident.node);
+     await until(()=>['talk','lost'].includes(run.club.phase)||walkingLocation!==location,run.signal,95000);
+     if(run.club.phase!=='talk'||walkingLocation!==location||speech||mode!=='walking'||root.VoidCinematicPresentation?.active||
+        root.VoidConversationUI?.isOpen||root.VoidPersonalDevice?.isOpen||niaPending(graph.conditions)){
+      if(walkingLocation===location){run.club.leave();await until(()=>run.club.phase==='done',run.signal,60000);}
+      return;
+     }
+     play(run.cast.get('cherry-byte'),graph.cast.find(a=>a.id==='cherry-byte').idle||'Idle');
+    }else await spawnCast(run,spots);
    }
    if(run.departureDoor)await leaveHome(run,run.departureDoor);
    const playback=preview?runTimeline(run,preview):runGraph(run,start);
@@ -1862,6 +1878,7 @@
   const story=state.story?.flags||{};
   for(const key of ['gameMin',...(c.requiredFlags||[]),t.target,t.target&&'gc_'+t.target.slice(0,60)])if(key&&Object.hasOwn(story,key))flags[key]=story[key];
   for(const id of c.blockedMissions||[]){const m=state.universe?.missions?.[id];if(m)missions[id]={acquired:!!m.acquired,completed:!!m.completed};}
+  if(c.blockNia&&state.universe?.missions?.['m014-two-deliveries'])missions['m014-two-deliveries']=state.universe.missions['m014-two-deliveries'];
   if(t.target&&state.universe?.missions?.[t.target])missions[t.target]={completed:state.universe.missions[t.target].completed===true};
   return {history:session.get(graph.id)||{},flags,missions};
  }
@@ -1870,6 +1887,31 @@
   const loc=walkingLocation;
   const scene=loc.id==='planet-low-quay'?loc.id:loc.id==='neochinatown'&&loc.area==='interior'?'darknet-district':loc.area==='street'?'sacramento':loc.id;
   return {scene,quarter:loc.quarter,area:loc.area,x:walker.x,z:walker.z};
+ }
+ // Sample every walking frame, even while another interaction suppresses network polling.
+ let clubStay=null;
+ function trackClub(w){
+  const venue=typeof walkingLocation!=='undefined'&&walkingLocation?.id==='planet-low-quay'&&w&&root.VoidLowQuayClub?.venueAt(w.x,w.z);
+  if(!venue){clubStay=null;return;}
+  if(clubStay?.venue!==venue||clubStay.location!==walkingLocation)
+   clubStay={venue,location:walkingLocation,since:performance.now(),id:crypto.randomUUID(),rolled:new Set()};
+ }
+ function niaPending(c){
+  const m=c.blockNia&&state.universe?.missions?.['m014-two-deliveries'];
+  return m?.acquired&&!m.completed&&!m.objectives?.nia;
+ }
+ function clubStatus(graph){
+  const c=graph.conditions;
+  if(!c.club)return '';
+  if(clubStay?.venue.key!==c.club)return 'Outside the nightclub.';
+  if(niaPending(c))return 'Visit Nia first.';
+  if(c.oncePerEntry&&clubStay.rolled.has(graph.id))return 'Already rolled on this visit.';
+  if(performance.now()-clubStay.since<c.dwellSeconds*1000)return 'Waiting for continuous time inside the nightclub.';
+  if(!root.VoidCherryByte?.live?.available()||root.VoidAudio?.voiceStatus?.active)return 'Waiting for Cherry or another conversation.';
+  return '';
+ }
+ function clubVisit(c){
+  if(c.club&&clubStay)return {id:clubStay.id,seconds:(performance.now()-clubStay.since)/1000};
  }
  function diagnostic(graph){
   const p=position(),c=graph.conditions,at=graph.playtest,user=root.VoidAccount?.user;
@@ -1881,11 +1923,12 @@
    !graph.enabled?'Encounter disabled.':
    (c.blockedMissions||[]).some(id=>{const m=state.universe?.missions?.[id];return m?.acquired&&!m.completed;})?'A blocking mission is active.':
    !root.VoidChanceEncounter.matchesScene(graph.cast?at:{quarter:c.quarter},walkingLocation)?'Outside the published scene or quarter.':
+   clubStatus(graph)?clubStatus(graph):
    distance>c.radius?'Outside the activation radius.':catalogError||(!catalog?'Waiting for the published catalog.':!catalog.some(g=>g.id===graph.id)?'Waiting for this publication in the game catalog.':'Inside the published activation area.');
   const trigger=c.startTrigger||{},key=graph.id+'/near/'+trigger.target+'/'+trigger.distance;
   const pulse=trigger.kind==='near'?nearEvents.get(key):startEvents.get(trigger.kind+'/'+(trigger.target||''));
   const session=encounterSession();
-  return {position:p,distance,reason,adminSession:session?adminSnapshot(graph,session):undefined,ready:reason==='Inside the published activation area.',last:results.get(graph.id)||'',next:Math.max(nextCheck.get(graph.id)||0,nextCheck.get(graph.id+'/retry')||0),
+  return {position:p,distance,reason,clubVisit:clubVisit(c),adminSession:session?adminSnapshot(graph,session):undefined,ready:reason==='Inside the published activation area.',last:results.get(graph.id)||'',next:Math.max(nextCheck.get(graph.id)||0,nextCheck.get(graph.id+'/retry')||0),
    startEvent:pulse?.token!==nextCheck.get(graph.id+'/event/'+trigger.kind+'/'+(trigger.target||''))?pulse:undefined};
  }
  function refreshPublication(){refreshAt=0;roomRefreshAt=0;}
@@ -1910,10 +1953,11 @@
    if(running&&(!running.private||running.adminHistory))stop();
    if(lastUser!==user?.uid&&lastSession===session&&session)session.clear();
    if(roomRun||roomPending){leaveRoom();root.VoidTeaDuo?.cancelVisit?.();}
-   quietUntil=0;catalog=null;nextCheck.clear();results.clear();nearby.clear();nearEvents.clear();refreshAt=0;catalogError='';
+   clubStay=null;quietUntil=0;catalog=null;nextCheck.clear();results.clear();nearby.clear();nearEvents.clear();refreshAt=0;catalogError='';
    if(eventUser!==user?.uid||eventSession!==session){startEvents.clear();eventUser=user?.uid;eventSession=session;}
    lastUser=user?.uid;lastSession=session;
   }
+  trackClub(typeof walker==='undefined'?null:walker);
   if(checking||blocked()||session===false||!hasCampaignAccount(user)||typeof mode==='undefined'||mode!=='walking')return;
   const inside=walkingLocation?.part==='flat';
 
@@ -1951,10 +1995,12 @@
       nearby.add(nearKey);nearEvents.set(nearKey,{kind:'near',target:trigger.target,token:crypto.randomUUID()});
      }
     }
+    const stay=c.club&&clubStay;
+    if(c.club&&clubStatus(graph))continue;
     const entryKey=graph.id+'/inside';
     if(c.oncePerEntry&&(!walker||!root.VoidChanceEncounter.matchesScene(p,walkingLocation)||Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius))nearby.delete(entryKey);
     if((c.blockedMissions||[]).some(id=>{const m=state.universe?.missions?.[id];return m?.acquired&&!m.completed;})){results.set(graph.id,'A blocking mission is active.');continue;}
-    if(c.oncePerEntry&&nearby.has(entryKey))continue;
+    if(!c.club&&c.oncePerEntry&&nearby.has(entryKey))continue;
     if(inside){
      if(session)continue;
      const home=root.VoidLiveContent?.current?.content?.characters?.[graph.residence?.character]?.residence;
@@ -1975,13 +2021,16 @@
     const usedKey=graph.id+'/event/'+trigger.kind+'/'+(trigger.target||''),pending=pulse&&pulse.token!==nextCheck.get(usedKey);
     if(!graph.enabled||!walker||Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius||(!pending&&now<(nextCheck.get(graph.id)||0))||now<(nextCheck.get(graph.id+'/retry')||0))continue;
     let event;
-    const body={id:graph.id,clientId,...(pending?{startEvent:pulse}:{}),position:position()};
+    const body={id:graph.id,clientId,clubVisit:clubVisit(c),...(pending?{startEvent:pulse}:{}),position:position()};
     try{event=session?await VoidDevTools.request('developer/chance-encounters/opportunity',{...body,adminSession:{...adminSnapshot(graph,session),previous:c.afterEncounter?session.get(c.afterEncounter):undefined}}):
      await root.VoidConsumableGame.request('chance-encounters/opportunity',body);}
     catch(e){if(!current())return;results.set(graph.id,'Opportunity request failed: '+e.message);nextCheck.set(graph.id+'/retry',Date.now()+5000);continue;}
     if(!current())return;
     if(event.busy){quietUntil=Math.max(quietUntil,Math.min(Date.now()+15000,event.next*1000));clearPulses();return;}
-    if(c.oncePerEntry&&event.rolled)nearby.add(entryKey);
+    const stale=c.club&&(clubStay!==stay||clubStatus(graph));
+    if(c.oncePerEntry&&event.rolled){
+     if(c.club)stay.rolled.add(graph.id);else nearby.add(entryKey);
+    }
     if(session&&event.history)session.set(graph.id,event.history);
     nextCheck.set(graph.id,event.next?event.next*1000:now+c.intervalSeconds*1000);
     results.set(graph.id,event.reason||(event.active?'Server accepted the encounter.':event.rolled?'Percentage roll missed.':'Server rejected the opportunity.'));
@@ -1990,7 +2039,7 @@
      else nextCheck.set(graph.id+'/retry',event.next?event.next*1000:now+5000);
     }
     if(!event.active)continue;
-    if(blocked()||!position()||!root.VoidChanceEncounter.matchesScene(graph.cast?p:{quarter:c.quarter},walkingLocation)||
+    if(stale||blocked()||!position()||!root.VoidChanceEncounter.matchesScene(graph.cast?p:{quarter:c.quarter},walkingLocation)||
        Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius||
        (c.blockedMissions||[]).some(id=>{const m=state.universe?.missions?.[id];return m?.acquired&&!m.completed;})){
      if(!session)endLease({graph,token:event.run,uid:user.uid});
@@ -2040,6 +2089,7 @@
   return position?{position,quarter,key:'encounter:'+run.graph.id+'|'+run.node.id,label:run.node.name,encounter:true}:null;
  }
   root.VoidEncounterGame={enterRoom,leaveRoom,marketHosts:()=>running?.participating&&typeof walker!=='undefined'&&walker?[...running.cast].filter(([,f])=>f.parent&&Math.hypot(f.parent.position.x-walker.x,f.parent.position.z-walker.z)<4).map(([id])=>id):[],get active(){return !!running||!!roomRun||!!roomPending;},get tacoDialogue(){return running?.graph?.id==='street-tacos'&&!!(running.tacoConversation||running.castTransition||running.castRoom);},diagnostic,refreshPublication,recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.graph.id==='no-strings'?undefined:running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
+   trackClub(w);
    const view=running?.castView;
    if(view&&view.w===w&&walkingLocation===view.scene&&!view.head.isDisposed()){
     view.head.computeWorldMatrix(true);

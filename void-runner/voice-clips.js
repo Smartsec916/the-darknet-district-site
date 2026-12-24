@@ -41,6 +41,7 @@
  }).catch(error=>{console.warn('[District dialogue]',error.message);return [];});}
  const districtExchanges=recordedExchanges('pixel-neon-dialogue.json','pixel-neon','pn-');
  const tactaExchanges=recordedExchanges('tacta-iris-dialogue.json','tacta-iris','tacta-iris-');
+ lookup.set('cherry-byte|Hey, you!',{id:'cherry-nightclub',speaker:'cherry-byte',text:'Hey, you!',file:'extra/cherry-nightclub.mp3'});
  const cherryLines=recordedExchanges('cherry-dialogue.json','cherry','cherry-');
  const monkLines=recordedExchanges('monk-invitations.json','monks','monk-');
  const marketLines=recordedExchanges('market-dialogue.json','market','market-');
