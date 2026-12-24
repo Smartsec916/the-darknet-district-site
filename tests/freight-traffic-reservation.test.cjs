@@ -223,7 +223,7 @@ test('actual taxi teardown and ensure preserve an opt-in Freight claim before re
  assert.ok(api.reserveFreight(owner()));
 });
 
-test('bounded Freight approach pauses on stale traffic evidence and retains crossing ownership',()=>{
+for(const revoked of [false,true])test(revoked?'Freight cursor cannot resume a revoked actor after traffic clearance recovers':'bounded Freight approach pauses on stale traffic evidence and retains crossing ownership',()=>{
  const {createDestinationApproach,createDestinationApproachCursor}=require('../void-runner/ncz-npc-destination.js');
  const scope=Object.freeze({from:'industrial',to:'oldtown',lane:'freight-entry:foot',link:'gate:freight-entry:foot'});
  // Synthetic geometry and actor; actual cursor and taxi reservation rules.
@@ -244,9 +244,9 @@ test('bounded Freight approach pauses on stale traffic evidence and retains cros
  const clear=()=>T.freightCrossingClear(w,token,actor,now);
  const plan=createDestinationApproach({Q,areas,escort,blocked:()=>false,groundAt:p=>p.expected,crossingClear:clear})(scope,solids);
  assert.ok(plan);
- let pos={x:plan.samples[0].x,y:plan.samples[0].y,z:plan.samples[0].z},writes=0;
+ let pos={x:plan.samples[0].x,y:plan.samples[0].y,z:plan.samples[0].z},writes=0,current=true;
  const cursor=createDestinationApproachCursor({scope,plan,actor,observe:()=>({identity:actor,...pos}),
-  isCurrent:(s,a)=>s===scope&&a===actor,
+  isCurrent:(s,a)=>current&&s===scope&&a===actor,
   validateStep:r=>clear()?r.toSample.y:null,
   move:r=>{writes++;pos={...r.target};return true;}});
  assert.ok(cursor);
@@ -260,7 +260,28 @@ test('bounded Freight approach pauses on stale traffic evidence and retains cros
  assert.equal(cursor.status(),'moving');assert.equal(cursor.arrived(),false);
  assert.equal(T.releaseFreightCrossing(w,token,actor,pos),false);
  tick();assert.equal(T.reserveFreightCrossing(w,rival,now),null);
- assert.equal(clear(),true);assert.ok(cursor.advance(.08,2));
+ assert.equal(clear(),true);
+ if(revoked){
+  // A new traffic tick is not a new actor/mount authorization. Simulate
+  // permanent scope revocation while the exact actor still occupies the road.
+  current=false;
+  assert.equal(cursor.advance(.08,2),null);
+  assert.equal(cursor.status(),'invalid');assert.equal(cursor.arrived(),false);
+  assert.deepEqual(pos,stopped);assert.equal(writes,count);
+  // Even if the caller's scope appears current again, the old cursor is terminal.
+  current=true;now+=50;tick();assert.equal(clear(),true);
+  assert.equal(cursor.advance(.08,2),null);assert.equal(cursor.arrived(),false);
+  assert.deepEqual(pos,stopped);assert.equal(writes,count);
+  assert.equal(T.reserveFreightCrossing(w,rival,now),null);
+  assert.equal(T.releaseFreightCrossing(w,token,rival,{x:15.1,z:-120}),false);
+  assert.equal(T.releaseFreightCrossing(w,token,actor,pos),false);
+  // Simulated independently verified safe cleanup, not a renderer attestation.
+  pos={x:15.1,y:.18,z:-120};
+  assert.equal(T.releaseFreightCrossing(w,token,actor,pos),true);
+  assert.ok(T.reserveFreightCrossing(w,rival,now));
+  return;
+ }
+ assert.ok(cursor.advance(.08,2));
  assert.equal(writes,count+1);
  for(let i=0;i<300&&!cursor.arrived();i++)assert.ok(cursor.advance(.08,2));
  assert.equal(cursor.arrived(),true);
