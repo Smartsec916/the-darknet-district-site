@@ -1,0 +1,75 @@
+{
+  "id": "cherry-on-top",
+  "name": "Cherry on Top",
+  "enabled": true,
+  "conditions": {
+    "quarter": "oldtown",
+    "radius": 30,
+    "chance": 50,
+    "repeatable": true,
+    "intervalSeconds": 1,
+    "cooldownSeconds": 0,
+    "betweenSeconds": 0,
+    "oncePerEntry": true,
+    "club": "east",
+    "dwellSeconds": 10,
+    "blockNia": true,
+    "walkSpeed": 1.55,
+    "stopDistance": 1.8
+  },
+  "playtest": {
+    "scene": "planet-low-quay",
+    "quarter": "oldtown",
+    "x": 22.4,
+    "z": 375,
+    "yaw": -1.5707963267948966,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "cast": [
+    {
+      "id": "cherry-byte",
+      "name": "Cherry Byte",
+      "model": "npc-cherry-byte",
+      "x": 16.4,
+      "y": 0,
+      "z": 379,
+      "yaw": 1.5707963267948966,
+      "scale": 1,
+      "idle": "Idle"
+    }
+  ],
+  "start": "opening",
+  "dialogue": [
+    {
+      "id": "cherry_on_top_hello",
+      "speaker": "cherry-byte",
+      "text": "Hey, you!"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "opening",
+      "name": "Greet the player",
+      "kind": "cast",
+      "speaker": "cherry-byte",
+      "approach": true,
+      "exchanges": [
+        [
+          "cherry_on_top_hello"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "end"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "name": "Leave Plug & Play",
+      "kind": "end",
+      "edges": []
+    }
+  ]
+}

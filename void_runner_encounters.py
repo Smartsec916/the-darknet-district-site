@@ -264,6 +264,20 @@ def validate(graph):
     conditions = graph.get('conditions', {})
     if not isinstance(conditions, dict) or not _num(conditions.get('chance'), 0, 100) or not _int(conditions.get('intervalSeconds'), 1, 86400):
         raise DraftError('Choose a probability from 0 to 100 and a positive interval in seconds.')
+    if graph['id'] in CLUBS or 'club' in conditions:
+        excluded = conditions.get('excludedEncounters', [])
+        if (not isinstance(excluded, list) or len(excluded) > 16
+                or not all(identifier(key) and key != graph['id'] for key in excluded)):
+            raise DraftError('Choose up to 16 other encounter IDs to exclude.')
+        if (graph['id'] not in CLUBS or conditions.get('club') != CLUBS[graph['id']][0]
+                or not _int(conditions.get('dwellSeconds'), 0, 86400)
+                or not _num(conditions.get('walkSpeed'), .6, 2.5)
+                or not _num(conditions.get('stopDistance'), 1, 2.7)
+                or type(conditions.get('blockNia')) is not bool
+                or not isinstance(graph.get('cast'), list)
+                or not any(a.get('id') == 'cherry-byte' and a.get('model') == 'npc-cherry-byte'
+                           and not a.get('localAsset') for a in graph.get('cast', []) if isinstance(a, dict))):
+            raise DraftError('Check the nightclub, resident Cherry Byte, dwell and movement settings.')
     if conditions.get('afterEncounter') or conditions.get('afterOutcome'):
         if (not identifier(conditions.get('afterEncounter')) or not identifier(conditions.get('afterOutcome'))
                 or graph['id'] == conditions['afterEncounter']):
@@ -463,7 +477,9 @@ def refs(db):
 # always wins over its shipped default.
 STREETS = {g['id']: g for g in json.loads((Path(__file__).parent / 'void-runner' /
            'chance-encounter-streets.json').read_text(encoding='utf-8'))}
-BUILTIN_CAST = ('street-tacos', 'street-meat', 'no-strings', 'tea-duo', 'cherry-byte', *STREETS)
+# Interior walls from low-quay-club.js, excluding the open street threshold.
+CLUBS = {'cherry-on-top': ('east', 18.6, 35.4), 'cherry-after-dark': ('west', -49.4, -32.6)}
+BUILTIN_CAST = (*CLUBS, 'street-tacos', 'street-meat', 'no-strings', 'tea-duo', 'cherry-byte', *STREETS)
 
 
 def cast_seed(identity):
@@ -501,11 +517,12 @@ def _publication(snapshot):
                 record[key][name] = json.loads(record[key][name])
         # Apply the old stock settings at read time only. Never republish a draft,
         # replace custom conditions, or change a revision on catalog reads.
-        if record.get('id') == 'street-tacos' and not record.get('tacoRulesReviewed'):
+        reviewed = {'street-tacos': 'tacoRulesReviewed', 'street-meat': 'meatRulesReviewed'}.get(record.get('id'))
+        if reviewed and not record.get(reviewed):
             legacy = dict(chance=100, intervalSeconds=120, quarter='oldtown', radius=7, repeatable=False)
             live = record.get('live') or {}
             if live.get('conditions') == legacy:
-                settings = cast_seed('street-tacos')['conditions']
+                settings = cast_seed(record['id'])['conditions']
                 record['live'] = dict(live, conditions=settings)
                 if record.get('draft') == live and record.get('liveRevision') == record.get('revision'):
                     record['draft'] = deepcopy(record['live'])
@@ -523,7 +540,7 @@ def register_cast_seed(db, identity):
         if ref.get(transaction=tx).exists:
             return
         graph = cast_seed(identity)
-        if identity not in STREETS:
+        if identity not in STREETS and identity not in CLUBS:
             update_encounter_homes(db, tx, 'void-runner', identity, graph)
         record = dict(id=identity, draft=graph, live=graph, revision=1, liveRevision=1)
         if identity == 'no-strings':
@@ -689,7 +706,7 @@ def edit(db, user, body):
             raise DraftError('Another editor changed this encounter. Reload before saving.', 409)
         # Built-in encounters are live in the catalog before their first stored revision.
         if not record and ((action == 'unpublish' and body['id'] in BUILTIN_CAST) or
-                           (action == 'save' and body['id'] in ('tea-duo', 'cherry-byte', *STREETS))):
+                           (action == 'save' and body['id'] in ('tea-duo', 'cherry-byte', *CLUBS, *STREETS))):
             record = dict(id=body['id'], live=cast_seed(body['id']))
         revision = body['revision'] + 1
         next_live = graph if action == 'publish' else {}
@@ -710,6 +727,8 @@ def edit(db, user, body):
             record.update(id=body['id'], revision=revision, draft=graph, editor=user, deleted=False)
             if action == 'publish':
                 record.update(live=graph, liveRevision=revision)
+        if body['id'] == 'street-meat':
+            record['meatRulesReviewed'] = True
         if body['id'] == 'street-tacos':
             record['tacoRulesReviewed'] = True
         if body['id'] == 'no-strings':
@@ -927,10 +946,11 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
     if not (inspect_only or admin_session) and identity in BUILTIN_CAST and not refs(db).document(identity).get().exists:
         register_cast_seed(db, identity)
     ref = db.collection('vr_encounter_runs').document(items._tag(uid+'/'+identity))
-    roll = None if inspect_only else secrets.randbelow(1000000) / 10000
+    roll = None
 
     @firestore.transactional
     def activate(tx):
+        nonlocal roll
         now = int(time.time())
         publication = _publication(refs(db).document(identity).get(transaction=tx)) or {}
         definition = publication.get('live') or {}
@@ -968,6 +988,19 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
             return {'active': False, 'reason': 'Previous encounter keycard expired.'}
         campaign = ({'save': {'story': {'flags': sandbox.get('flags', {})}, 'universe': {'missions': sandbox.get('missions', {})}}}
                     if admin_session else db.collection('vr_players').document(items._tag(uid)).get(transaction=tx).to_dict() or {})
+        if identity in CLUBS:
+            _, left, right = CLUBS[identity]
+            if not (left < position['x'] < right and 362.6 < position['z'] < 387.4):
+                return dict(active=False, reason='Outside the nightclub.')
+            nia = (campaign.get('save') or {}).get('universe', {}).get('missions', {}).get('m014-two-deliveries') or {}
+            if cond.get('blockNia') and nia.get('acquired') and not nia.get('completed') and not (nia.get('objectives') or {}).get('nia'):
+                return dict(active=False, reason='Visit Nia first.')
+            visit = body.get('clubVisit')
+            if (not isinstance(visit, dict) or not isinstance(visit.get('id'), str) or not 1 <= len(visit['id']) <= 64
+                    or not _num(visit.get('seconds'), cond['dwellSeconds'], 1e9)):
+                return dict(active=False, reason='Waiting for continuous time inside the nightclub.')
+            if cond.get('oncePerEntry') and record.get('clubVisit') == visit['id']:
+                return dict(active=False, reason='Already rolled on this visit.')
         if cond.get('blockedMissions'):
             missions = (campaign.get('save') or {}).get('universe', {}).get('missions', {})
             if any(missions.get(key, {}).get('acquired') and not missions[key].get('completed') for key in cond['blockedMissions']):
@@ -982,12 +1015,22 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
             busy = blocked(slot, identity, client, now, record.get('run'))
             if busy:
                 return busy
-        if record.get('stage') in ('activated', 'dropped', 'collected'):
+        if identity not in CLUBS and record.get('stage') in ('activated', 'dropped', 'collected'):
             if inspect_only:
                 return {'active':True, 'reason':'An existing run can resume.', 'stage':record['stage']}
             if not hosted and not admin_session:
                 reserve(tx, lock, definition, record['run'], client, now)
             return {'active':True, 'run':record.get('run'), 'stage':record['stage']}
+        if identity in CLUBS:
+            for key in cond.get('excludedEncounters', []):
+                if admin_session:
+                    completed = sandbox.get('completed')
+                    excluded = isinstance(completed, list) and key in completed
+                else:
+                    previous = db.collection('vr_encounter_runs').document(items._tag(uid+'/'+key)).get(transaction=tx)
+                    excluded = (previous.to_dict() or {}).get('finished')
+                if excluded:
+                    return dict(active=False, reason='Excluded by completed encounter: ' + key)
         prior = cond.get('afterEncounter')
         if prior:
             if admin_session:
@@ -1036,17 +1079,23 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
         elif daily_limit and count >= daily_limit:
             return {'active':False, 'reason':'The daily encounter limit has been reached.'}
         # A missed roll has no run ID. A completed legacy visit may lack one.
-        introductory = identity == 'no-strings' or (identity == 'street-tacos' and
+        introductory = identity == 'no-strings' or (identity in ('street-tacos', 'street-meat') and
                        cond.get('guaranteedFirst') and not record.get('finished'))
         chance = 100 if introductory and not record.get('run') else cond['chance']
         if inspect_only:
             return {'active':False, 'eligible':True, 'reason':'Eligible for a percentage roll.', 'chance':chance}
+        if identity in CLUBS:
+            record['clubVisit'] = visit['id']
+            if record.get('stage') == 'activated':
+                record['stage'] = 'interrupted'
         record['next'] = now + cond['intervalSeconds']
         event_trigger = event is not None and trigger.get('kind') in ('near', 'place', 'leave', 'pod-exit')
         if event_trigger:
             record['recentStartEvents'] = [*record.get('recentStartEvents', [])[-31:], event['token']]
         if retry:
             record['retryPending'] = False
+        if roll is None:  # Reuse the draw on Firestore transaction retries.
+            roll = secrets.randbelow(1000000) / 10000
         active = roll < chance
         if active:
             record.pop('drop',None)
