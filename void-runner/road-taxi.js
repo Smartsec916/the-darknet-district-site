@@ -56,7 +56,7 @@
  }
  function disposeCab(cab){cab?.root?.dispose?.();for(const o of cab?.own||[])try{o.dispose();}catch{}}
  function teardown(){
-  R.invalidateFreightTrafficFeed(world);
+  R.retireFreightTrafficWorld(world);
   if(world)for(const t of world.taxis)disposeCab(t.mesh);
   for(const m of own)m.dispose?.();own=[];signTex=null;mats=null;van=null;world=null;visual={};exitDoor=null;
   if(walkingLocation)walkingLocation.interactions=walkingLocation.interactions.filter(i=>i.id!=='road-taxi-board');

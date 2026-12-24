@@ -75,7 +75,7 @@ test('live taxi clock requires current scene-owned roots',()=>{
  c.quarterNow=()=> 'oldtown';c.inCity=()=>false;assert.equal(tick(),undefined);
  c.inCity=()=>true;assert.equal(tick(),123);
  assert.ok(src.includes('R.stepWorld(world,dt,player,globalThis.VoidCrosswalks?.peds?.()||[],freightTickTime())'));
- assert.ok(src.includes('function teardown(){\n  R.invalidateFreightTrafficFeed(world);'));
+ assert.ok(src.includes('function teardown(){\n  R.retireFreightTrafficWorld(world);'));
 });
 
 test('Freight reservation waits for all three taxis and survives an occupied crossing',()=>{
@@ -110,4 +110,25 @@ test('Freight reservation waits for all three taxis and survives an occupied cro
  assert.equal(T.releaseFreightCrossing(w,token,o,{x:14.2,z:-118.5}),false);
  assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
  assert.ok(T.reserveFreightCrossing(w,owner(),12200));
+});
+
+test('retired traffic worlds cannot move or issue new clearance and retain exact-owner safe release',()=>{
+ const {w,t}=fixture(35,0),o=owner();
+ T.stepWorld(w,.05,null,[],100);
+ const token=T.reserveFreightCrossing(w,o,100);assert.ok(token);
+ T.stepWorld(w,.05,null,[],150);assert.equal(T.freightCrossingClear(w,token,o,150),true);
+ T.retireFreightTrafficWorld(w);
+ const before=[t.x,t.z,t.yaw,t.speed,t.s];
+ T.stepWorld(w,.05,null,[],200);
+ T.invalidateFreightTrafficFeed(w);T.stepWorld(w,.05,null,[],250);
+ assert.deepEqual([t.x,t.z,t.yaw,t.speed,t.s],before);
+ assert.equal(T.freightCrossingClear(w,token,o,250),false);
+ assert.equal(T.reserveFreightCrossing(w,owner(),250),null);
+ // Canonical arrival is not the verified south pavement release point.
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-119.7}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,owner(),{x:15.1,z:-120}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
+ T.retireFreightTrafficWorld(w);T.stepWorld(w,.05,null,[],300);
+ assert.equal(T.reserveFreightCrossing(w,o,300),null);
+ assert.deepEqual([t.x,t.z,t.yaw,t.speed,t.s],before);
 });

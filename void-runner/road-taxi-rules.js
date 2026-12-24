@@ -197,12 +197,14 @@
  const taxiFields=t=>[t.x,t.z,t.yaw,t.speed];
  function freightSnapshot(world,now){
   const s=freightWorlds.get(world),f=s?.feed;
-  if(!f||world.quarter!=='oldtown'||world.net!==s.net||world.taxis!==f.list||
+  if(!f||s.retired||world.quarter!=='oldtown'||world.net!==s.net||world.taxis!==f.list||
    !Number.isFinite(now)||now<f.now||now-f.now>250||world.taxis.length!==f.rows.length)return null;
   return f.rows.every(([t,...values],i)=>world.taxis[i]===t&&taxiFields(t).every((v,j)=>Number.isFinite(v)&&v===values[j]))?f:null;
  }
  // Invalidate the observation, not the crossing claim: an actor may still occupy the road.
  function invalidateFreightTrafficFeed(world){const s=freightWorlds.get(world);if(s)s.feed=null;}
+ // Terminal retirement cannot be undone by a late tick. Keep any claim for exact-owner safe release.
+ function retireFreightTrafficWorld(world){const s=freightWorlds.get(world);if(s){s.retired=true;s.feed=null;}}
  function reserveFreightCrossing(world,owner,now){
   const s=freightWorlds.get(world);
   if(!s||s.claim||!owner||typeof owner!=='object'||!freightSnapshot(world,now))return null;
@@ -228,7 +230,7 @@
  }
  function createTraffic(count,seed,quarter){
   const net=network(quarter),taxis=[],world={net,quarter:net.quarter,taxis,job:null,seed:seed||1};
-  freightWorlds.set(world,{net,serial:0,lastTick:-Infinity,feed:null,claim:null});
+  freightWorlds.set(world,{net,serial:0,lastTick:-Infinity,feed:null,claim:null,retired:false});
   if(net.none)return world;
   if(!net.loop.length){const t={id:'cab-1'};park(world,t);taxis.push(t);return world;}
   const L=pathLength(net.loop),n=Math.max(1,count|0);
@@ -261,6 +263,7 @@
  }
  function stepWorld(world,dt,player,peds,now){
   const s=freightWorlds.get(world);
+  if(s?.retired)return world;
   if(s)s.feed=null;
   const result=stepTrafficWorld(world,dt,player,peds);
   if(s&&world.quarter==='oldtown'&&world.net===s.net&&Number.isFinite(now)&&
@@ -345,6 +348,6 @@
   return DRIVE.some(id=>{const r=S[id];return r&&x>=r[0]-m&&x<=r[1]+m&&z>=r[2]-m&&z<=r[3]+m;});
  }
 
- const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,invalidateFreightTrafficFeed,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,onRoad,snap};
+ const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,invalidateFreightTrafficFeed,retireFreightTrafficWorld,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,onRoad,snap};
  if(node)module.exports=api;else root.VoidRoadTaxiRules=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
