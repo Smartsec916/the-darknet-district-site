@@ -2,15 +2,14 @@
 // Reuses the existing Set_ IK poses and morphs. No new animation clips.
 (function(root){
  'use strict';
- // These Set_ rigs cannot sell crossed arms, hair touches or hand-to-face IK. Idle stays on relaxed hangs, hip rests, weight shifts and head/gaze changes.
- const gestures=['still','idle','weight','hip','tilt','rest','smirk','glance'];
- const reactions=['smile','laugh','brow','shake','eyeroll','shrug','amused','embarrassed','glance','knowing'];
+ const gestures=['still','idle','weight','hip','tilt','rest','smirk','glance','cross'];
+ const reactions=['nod','smile','laugh','brow','shake','eyeroll','shrug','amused','embarrassed','glance','knowing'];
  const looks=['player','partner','director','room','away','camera'];
  const personalities={
   1:{id:1,name:'confident',hold:[3.4,8.6],still:.16,walk:.34,lookPlayer:.42,lookAway:.16,react:.52,express:1.18,eye:.5,amp:1.08,
-   prefer:{idle:1.1,weight:1.45,hip:1.5,glance:1.25,rest:.85,still:.75,tilt:.8,smirk:.7}},
+   prefer:{idle:1.1,weight:1.45,cross:.75,hip:1.5,glance:1.25,rest:.85,still:.75,tilt:.8,smirk:.7}},
   2:{id:2,name:'mischievous',hold:[4.6,11.2],still:.28,walk:.24,lookPlayer:.26,lookAway:.28,react:.4,express:.82,eye:.34,amp:.86,
-   prefer:{idle:1.15,weight:1.05,hip:.7,glance:1.05,rest:1.35,still:1.35,tilt:1.55,smirk:1.6}}
+   prefer:{idle:1.15,weight:1.05,cross:.43,hip:.7,glance:1.05,rest:1.35,still:1.35,tilt:1.55,smirk:1.6}}
  };
  const marks={1:{x:-1.76,z:1.37},2:{x:1.76,z:1.37}};
  const stools={1:{x:-1.76,z:1.72,hipY:.595},2:{x:1.76,z:1.72,hipY:.595}};
@@ -52,6 +51,19 @@
   }
   return false;
  }
+ // One angular velocity per person. Brake as the remaining angle closes,
+ // and keep the chosen direction when a target passes directly behind.
+ function steer(person,yaw,goal,dt,rate=2.7){
+  let gap=wrap(goal-yaw);
+  const speed=person.turnSpeed||0;
+  if(Math.abs(gap)>2.95&&speed*gap<0&&Math.abs(speed)>.45)gap+=Math.sign(speed)*Math.PI*2;
+  const accel=rate*4;
+  const wanted=Math.sign(gap)*Math.min(rate,Math.sqrt(2*accel*Math.abs(gap)),6*Math.abs(gap));
+  person.turnSpeed=speed+clamp(wanted-speed,-accel*dt,accel*dt);
+  const change=person.turnSpeed*dt;
+  if(change*gap>=0&&Math.abs(change)>=Math.abs(gap)){person.turnSpeed=0;return yaw+gap;}
+  return yaw+change;
+ }
  function headingTo(from,to){return Math.atan2(to.x-from.x,to.z-from.z);}
  function actress(index,random,seed){
   const p=personalities[index],home=marks[index];
@@ -79,12 +91,13 @@
   if(kind==='director')return world.director||furniture.director;
   if(kind==='camera')return furniture.camera;
   if(kind==='away')return {x:a.x+Math.sin(a.yaw+.9)*2,z:a.z+Math.cos(a.yaw+.9)*2};
-  return pick(rooms,a.random);
+  return a.roomPoint||(a.roomPoint=pick(rooms,a.random));
  }
  function chooseLook(a,world){
   const p=a.personality,near=world.player&&dist(a,world.player)<4.4;
   if(world.speaker===0)return 'director';
-  if(world.speaker===3-a.index)return a.random()<.72?'partner':'player';
+  if(world.speaker===3-a.index)return 'partner';
+  if(world.speaker===a.index)return a.random()<.68?'partner':'director';
   if(near&&a.random()<p.lookPlayer)return 'player';
   if(a.random()<p.lookAway)return 'away';
   if(a.random()<.22)return 'partner';
@@ -99,7 +112,7 @@
   if(a.random()>a.personality.react)return;
   const delay=.38+a.random()*.86+(a.index===2?.12:0);
   a.reactAt=world.now+delay;
-  const pool=a.index===1?['smile','laugh','brow','glance','knowing','shrug','amused']:['smirk','eyeroll','amused','tilt','knowing','laugh','glance','embarrassed'];
+  const pool=a.random()<.4?['nod']:a.index===1?['smile','laugh','brow','glance','knowing','shrug','amused']:['smirk','eyeroll','amused','tilt','knowing','laugh','glance','embarrassed'];
   a.nextReact=pick(pool,a.random);
  }
  function startWalk(a,world){
@@ -128,27 +141,103 @@
   const point=lookPoint(a,world,a.look);
   const yaw=wrap(headingTo(a,point)-a.yaw);
   const range=Math.max(.2,dist(a,point));
-  const pitch=clamp(Math.atan2(1.52-(world.player&&a.look==='player'?world.player.y||1.6:1.5),range),-.28,.22);
+  const eye=p=>p?.seat?p.seat.hipY+.62:1.52;
+  const height=a.look==='player'?world.player?.y||1.6:eye(point);
+  const pitch=clamp(Math.atan2(eye(a)-height,range),-.28,.22);
   a.wantYaw=clamp(yaw,-.66,.66);a.wantPitch=pitch;
   const ease=1-Math.exp(-dt*(a.look==='player'?3.4:2.6));
   a.lookYaw+=(a.wantYaw-a.lookYaw)*ease;a.lookPitch+=(a.wantPitch-a.lookPitch)*ease;
+  if(a.lead!=null)a.lookYaw+=(a.lead-a.lookYaw)*(1-Math.exp(-dt*13));else if(a.target)a.lookYaw*=Math.exp(-dt*10);
   a.lookYaw=clamp(a.lookYaw,-.66,.66);a.lookPitch=clamp(a.lookPitch,-.3,.24);
+ }
+ // Walk to a foot mark in front of the furniture. Only the pelvis travels
+ // back onto the cushion. Keep actors in separate lanes through each change.
+ const marksYaw=i=>Math.PI+(i===1?-.44:.32);
+ // Offsets below were fitted to skinned contact on the two licensed rigs.
+ // The Set_Root joint sits well above the underside of each seated mesh.
+ const arrangements=['bed-left','pair','group','bed-right','stool'];
+ function destination(i,kind,bed){
+  const side=i===1?-1:1;
+  if(kind==='places')return marks[i];
+  if(kind==='group')return {x:i===1?.52:1.85,z:i===1?-1.48:-1.31};
+  if(kind==='stool'&&i===2)return {x:marks[i].x,z:marks[i].z-.035,seat:{...stools[i],z:stools[i].z-.075,hipY:.69}};
+  if(kind==='bed-left'||kind==='bed-right'){
+   if(i===(kind==='bed-left'?1:2)){
+    const x=side*.46;
+    return {x,z:bed.edgeZ-.35,seat:{x,z:bed.edgeZ+.092,hipY:bed.seatY+(i===1?.175:.198),bed:true}};
+   }
+   return {x:side*.58,z:1.02};
+  }
+  return {x:side*.64,z:i===1?.55:.32};
+ }
+ function moveToMark(a,dt,w){
+  if(a.arrangement!==w.blocking){
+   a.arrangement=w.blocking;
+   a.target=destination(a.index,w.blocking,w.bed);
+   a.heading=a.yaw;
+   a.delay=a.sit?.96:.12+a.detail()*.34;
+   a.speed=0;
+   a.cruise=(a.index===1?1.09:1.18)*(.95+.1*a.detail());
+   a.waited=0;
+   a.sit=false;
+  }
+  a.delay-=dt;
+  if(a.target&&!a.seat&&dist(a,a.target)>.008)a.heading=headingTo(a,a.target);
+  let moved=0;
+  if(a.target&&a.delay<=0){
+   a.seat=null;
+   const goal=a.target,d=dist(a,goal);
+   if(d<.008){
+    a.x=goal.x;a.z=goal.z;
+    // Finish facing out from the furniture before lowering the hips.
+    if(!goal.seat||Math.abs(wrap(a.yaw-Math.PI))<.12){
+     a.seat=goal.seat;a.settledAt=w.now;a.sit=!!a.seat;a.target=null;
+     if(a.sit)a.pose='rest';
+    }
+   }else{
+    a.heading=headingTo(a,goal);
+    // Turn toward the route before translating. Brake over the final step.
+    const aligned=clamp((Math.cos(a.heading-a.yaw)-.68)/.32,0,1);
+    const desired=Math.min(a.cruise,Math.sqrt(3.6*d))*aligned;
+    a.speed+=clamp(desired-a.speed,-3*dt,2.45*dt);
+    const stride=Math.min(d,dt*a.speed);
+    const next={x:a.x+Math.sin(a.heading)*stride,z:a.z+Math.cos(a.heading)*stride};
+    const clear=(p,r)=>!p||dist(next,p)>r||dist(next,p)>dist(a,p);
+    if(stride>0&&clear(w.player,.77)&&clear(w.other,.91)&&clear(w.director,.87)){
+     a.x=next.x;a.z=next.z;moved=stride;
+     a.distance=(a.distance||0)+stride;a.waited=0;
+    }else if(stride>0&&(a.waited+=dt)>1.25){
+     // Use the last clear spot if the player occupies a mark. Never stall a take.
+     a.target=null;
+    }
+   }
+  }
+  a.walk+=((moved/Math.max(.001,dt)*1.12)-a.walk)*(1-Math.exp(-dt*14));
+  a.walk=Math.min(1,a.walk);
+  const talking=w.speaker>=0;
+  a.state=a.walk>.06?'walking':a.sit?(talking?'seated conversation':'seated idle'):
+   w.blocking==='places'?'preparing':talking?(w.speaker===a.index?'speaking':'listening'):
+   w.blocking==='group'?'group discussion':'relaxed';
  }
  function tickActress(a,other,dt,world){
   a.clock+=dt*a.rate;a.breath+=dt*(1.7+a.index*.13)*a.rate;
   if(a.clock>a.blinkUntil){a.blinkEnd=a.clock+.11;a.blinkUntil=a.clock+1.8+a.random()*3.4;}
   a.blink=a.clock<a.blinkEnd?1:0;
-  if(a.paused){a.walk=0;a.target=null;return;}
+  if(a.paused){a.state='filming';a.walk=0;a.target=null;a.react=null;a.reactAt=0;return;}
   if(world.now>=a.until){
    a.lastPose=a.pose;
    a.pose=a.sit?pick(['idle','rest','tilt'].filter(p=>p!==a.lastPose),a.random):choosePose(a,other);
    a.history.push(a.pose);if(a.history.length>8)a.history.shift();
    a.until=world.now+(a.sit?Math.min(7.5,holdFor(a)):holdFor(a));a.hold=a.until-world.now;
    if(a.pose==='weight')a.weight=-a.weight;
-   if(!a.sit&&!a.target&&world.allowWalk)startWalk(a,world);
+   if(!a.target&&world.allowWalk)startWalk(a,world);
+  }
+  if(world.speaker!==a.lastVoice){
+   a.lastVoice=world.speaker;
+   if(world.speaker>=0)a.lookUntil=world.now;
   }
   if(world.now>=a.lookUntil){
-   a.look=chooseLook(a,world);a.lookUntil=world.now+1.6+a.random()*3.8;a.lookAge=0;
+   a.roomPoint=null;a.look=chooseLook(a,world);a.lookUntil=world.now+1.6+a.random()*3.8;a.lookAge=0;
   }else a.lookAge+=dt;
   if(a.look==='player'&&a.lookAge>2.4+a.personality.eye*2&&a.random()<dt*.7){a.look='away';a.lookUntil=world.now+1.1+a.random()*1.6;}
   if(a.reactAt&&world.now>=a.reactAt){
@@ -161,7 +250,32 @@
   }
   if(a.react&&world.now>=a.reactUntil)a.react=null;
   scheduleReaction(a,world);
-  if(world.allowWalk)stepWalk(a,dt,world);else{a.target=null;a.walk+=(0-a.walk)*(1-Math.exp(-dt*8));}
+  if(world.blocking)moveToMark(a,dt,world);
+  else if(world.allowWalk)stepWalk(a,dt,world);
+  else{a.target=null;a.walk+=(0-a.walk)*(1-Math.exp(-dt*8));}
+  if(world.blocking){
+   if(world.speaker===0)a.look='director';
+   if(world.speaker===3-a.index)a.look='partner';
+   if(world.speaker===3)a.look='player';
+   if(world.speaker<0&&world.blocking==='group')a.look='director';
+   const point=lookPoint(a,world,a.look);
+   const facing=headingTo(a,point);
+   const front=a.seat?Math.PI:headingTo(a,world.director);
+   const angle=wrap(facing-front);
+   const turningToSit=a.target?.seat&&dist(a,a.target)<.008;
+   const route=!!a.target,prepare=world.blocking==='places';
+   let goal=route?a.heading:prepare?marksYaw(a.index):front+clamp(angle,-1.95,1.95)*.79;
+   // A glance is not a request to pivot the whole body. Hold a stable
+   // stance through the short silences between lines.
+   if(a.seat||turningToSit)goal=Math.PI;
+   else if(!route&&!prepare){
+    const glance=['room','away','player'].includes(a.look)&&world.speaker!==3;
+    if(glance||Math.abs(wrap(facing-a.yaw))<.45)goal=a.yaw;
+    else if(Math.abs(wrap(facing-goal))>.58)goal=facing-clamp(wrap(facing-goal),-.45,.45);
+   }
+   a.yaw=steer(a,a.yaw,goal,dt,route||prepare?3.25:2.2);
+   a.lead=route?clamp(wrap(goal-a.yaw),-.62,.62):null;
+  }
   applyLook(a,dt,world);
   if(a.clock>=a.fixation){
    a.drift=(a.detail()-.5)*.42;
@@ -175,12 +289,12 @@
    a.hand=a.detail()<.65?1:-1;
   }
   const u=(a.clock-a.beatStart)/1.34;
-  a.gesture=a.walk>.05||a.still||u>=1?0:a.hand*Math.sin(Math.PI*u)**2*(a.index===1?.94:.58);
+  a.gesture=a.pose==='cross'||a.walk>.05||a.still||u>=1?0:a.hand*Math.sin(Math.PI*u)**2*(a.index===1?.94:.58);
   if(other&&a.pose===other.pose&&a.pose!=='idle'&&a.pose!=='still')a.sync+=dt;else a.sync=Math.max(0,a.sync-dt*1.6);
-  if(a.sync>1.15){a.pose=choosePose(a,other);a.until=world.now+holdFor(a);a.sync=0;}
+  if(a.sync>1.15){a.pose=a.sit?'rest':choosePose(a,other);a.until=world.now+holdFor(a);a.sync=0;}
  }
  function snapshot(a){
-  return {index:a.index,x:a.x,z:a.z,yaw:a.yaw,pose:a.pose,sit:a.sit,lean:a.lean,walk:a.walk,heading:a.heading,
+  return {index:a.index,seat:a.seat,distance:a.distance||0,state:a.state,x:a.x,z:a.z,yaw:a.yaw,pose:a.pose,sit:a.sit,lean:a.lean,walk:a.walk,heading:a.heading,
    gesture:a.gesture,eyeX:a.eyeX,eyeY:a.eyeY,look:a.look,lookYaw:a.lookYaw,lookPitch:a.lookPitch,blink:a.blink,breath:a.breath,rate:a.rate,phase:a.phase,
    weight:a.weight,amp:a.amp,still:a.still,react:a.react,paused:a.paused,clock:a.clock,personality:a.personality.name};
  }
@@ -194,7 +308,7 @@
   a1.pose=choosePose(a1);a2.pose=choosePose(a2,a1);
   let paused=false,now=0,lastSpeaker=-1;
   function worldOf(input={}){
-   return {now,player:input.player||null,director:input.director||furniture.director,speaker:input.speaker??-1,
+   return {now,blocking:input.blocking,bed:input.bed,player:input.player||null,director:input.director||furniture.director,speaker:input.speaker??-1,
     allowWalk:input.allowWalk!==false&&!paused&&!input.filming,filming:!!input.filming,other:null};
   }
   function tick(dt,input={}){
@@ -228,6 +342,6 @@
   if(distance>8)return .06;
   return 0;
  }
- const api={gestures,reactions,looks,personalities,marks,stools,furniture,spots,bound,blocked,createPair,lodInterval,rng};
+ const api={steer,arrangements,destination,gestures,reactions,looks,personalities,marks,stools,furniture,spots,bound,blocked,createPair,lodInterval,rng};
  if(typeof module==='object')module.exports=api;else root.VoidStudioIdle=api;
 })(globalThis);

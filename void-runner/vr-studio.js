@@ -9,7 +9,10 @@
  const castingLabels=['Watch both actors','Participate in the M role','Select a different performance','Repeat the previous performance','Finish filming'];
  const controls=['Change angle','Close-up','Wide shot','More dramatic','More romantic','More ridiculous','Improvise'];
  const part=['I want the truth.','Back me up here.','Miss me?','I have a few questions.','Who authorized this expense?','I found your fault.','Nothing to see here.'];
- const key='vr-studio-productions-v1';
+ const key='vr-studio-productions-v1',holdKey='vr-studio-discussion-hold';
+ function discussionHold(){
+  try{return Math.min(90,Math.max(8,Number(localStorage.getItem(holdKey))||17));}catch{return 17;}
+ }
  function productions(raw){
   if(!raw)return D.movies;
   const list=JSON.parse(raw);
@@ -22,12 +25,13 @@
  }
  function editor(panel){
   const box=document.createElement('details');
-  box.innerHTML='<summary>Movie studio · productions</summary><p>Edit the title, pitch, player line and recorded scene (0–5). Duplicate a row to add a production. Local to this browser from the next visit.</p><textarea style="width:100%" rows="14"></textarea><button type="button">Save productions</button> <button type="button">Restore defaults</button> <output></output>';
+  box.innerHTML='<summary>Movie studio · productions</summary><p>Edit the title, pitch, player line and recorded scene (0–5). Duplicate a row to add a production. Local to this browser from the next visit.</p><label>Minimum seconds per discussion arrangement <input type="number" min="8" max="90" step="1"></label><textarea style="width:100%" rows="14"></textarea><button type="button">Save productions</button> <button type="button">Restore defaults</button> <output></output>';
+  const hold=box.querySelector('input');hold.value=discussionHold();
   const field=box.querySelector('textarea'),out=box.querySelector('output');
   const reset=()=>field.value=JSON.stringify(D.movies.map((m,scene)=>({...m,scene})),null,2);
   reset();field.value=localStorage.getItem(key)||field.value;
-  box.querySelector('button').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(productions(field.value)));out.textContent='Saved.';}catch(e){out.textContent=e.message;}};
-  box.querySelectorAll('button')[1].onclick=()=>{localStorage.removeItem(key);reset();out.textContent='Restored.';};
+  box.querySelector('button').onclick=()=>{try{if(!hold.reportValidity())return;localStorage.setItem(key,JSON.stringify(productions(field.value)));localStorage.setItem(holdKey,hold.value);out.textContent='Saved.';}catch(e){out.textContent=e.message;}};
+  box.querySelectorAll('button')[1].onclick=()=>{localStorage.removeItem(key);localStorage.removeItem(holdKey);hold.value=discussionHold();reset();out.textContent='Restored.';};
   panel.prepend(box);
  }
  // Avoid repeating the same introduction on consecutive visits in one session.
@@ -91,7 +95,8 @@
    const duo=ui.duo;
    function begin(slot){
     clear();phase='paired';auto=false;
-    duo.start(t,slot);
+    if(ui.ready&&!ui.ready())q.push(()=>duo.start(t,slot));
+    else duo.start(t,slot);
     ui.pairCaption?.(t.title,slot);
    }
    const options=[['Watch',()=>begin('watch'),'View'],['Play M',()=>begin('M'),'View']];
@@ -321,12 +326,14 @@
    if(disposed||paused||phase==='importing')return;
    if(setup){if(held)return;if(phase==='filming'||phase==='rehearsal')setControls();else{clear();cast();}return;}
    if(ui.duo?.current){choose(ui.duo.current);return;}
+   if(phase==='paired'){clear();library();return;}
    if(phase!=='idle'&&!auto){menu('On set · '+movies[movie].title,[['Resume',()=>{},'Take'],...production()]);return;}
    clear();auto=false;phase='casting';q.push(cue(pick(greetings),'welcome'));cueExtra(extra.greet,'welcome');q.push(films);
   }
   function tick(dt){
    if(disposed||paused)return;
    if((ui.duo?.current&&!setup)||phase==='importing')return;
+   if(['paired','rolling','rehearsal'].includes(phase)&&ui.ready&&!ui.ready())return;
    remaining-=dt;
    if(remaining>0||busy&&ui.playing()&&remaining>-12)return;
    if(!q.length){
@@ -345,7 +352,7 @@
    if(typeof next==='function'){next();return;}
    if(typeof next==='number')next=cue(next);
    const l=next.direction!=null?book.lines[next.direction]:next.spoken||(next.text?{w:3,text:next.text}:D.lines[next.id]);
-   remaining=Math.max(1.7,l.text.length*.058+.65);busy=l.w!==3;
+   remaining=Math.max(1.7,l.text.length*.058+.65)+(phase==='idle'?.18+random()*.38:0);busy=l.w!==3;
    ui.line(l,next.move,next.direction!=null?D.lines.length+next.direction:next.id);
   }
   const indices=movies.map((_,i)=>i);
@@ -386,9 +393,9 @@
   }
   const limbs=sides.map((side,i)=>{
    const arm=chain(side,['Arm','Elbow','Hand']),leg=chain(side,['Hip','Knee','Foot']);
-   return {arm,leg,side,s:i?-1:1,hand:arm.rest.clone(),dir:joints[side+'Index'].position.clone(),orientation:Q.Identity()};
+   return {arm,leg,side,shoulderY:joints[side+'Arm'].position.y,s:i?-1:1,hand:director?arm.rest.clone():v(i?-.305:.305,.092,.065),dir:joints[side+'Index'].position.clone(),pole:v(.115*(i?-1:1),-.45,-.74),orientation:Q.Identity()};
   });
-  let seated=0,grip=0,thumb=0,point=0,look=0;
+  let lastYaw=restYaw,pivot=0,pivotFoot=1,pivotSide=0,shoulder=0,head=Q.Identity(),seated=0,grip=0,thumb=0,point=0,look=0;
 
   // Express both performers' targets in their own glTF bind space. This also
   // accounts for Babylon’s handedness conversion above the linked skeleton.
@@ -423,7 +430,8 @@
    const undo=B.Matrix.Compose(v(1,1,1),body.conjugate(),v(0,0,0));
    const pt=local.map(a=>V.TransformNormal(a.subtract(local[0]),undo));
    rotate(joints.Head,Q.Slerp(Q.Identity(),between(v(0,1,0),pt[3].subtract(pt[2])),Math.abs(up.y)>.85?.2:.55));
-   limbs.forEach(({side,arm,leg,dir},i)=>{
+   limbs.forEach(({side,arm,leg,dir,shoulderY},i)=>{
+    joints[side+'Arm'].position.y=shoulderY;
     const j=i?11:4;
     const forearm=pt[j+2].subtract(pt[j+1]);
     arm.solve(pt[j+2],pt[j+1].subtract(pt[j]),between(dir,forearm));
@@ -435,7 +443,7 @@
   }
   const phase=Math.random()*6.28,rate=.86+Math.random()*.26;
   let sway=0,breath=0,balance=0;
-  function tick({dt,move,t,walk,step,low,gaze,sit,partner,bed=false,seatY,lookPitch=0,lean=0,weight=0,amp=1,still=false,idle=false,gesture=0}){
+  function tick({dt,move,t,walk,step,low,gaze,sit,partner,bed=false,seatY,lookPitch=0,lean=0,weight=0,amp=1,still=false,idle=false,gesture=0,seat,operating=false,style=0}){
    const ease=1-Math.exp(-dt*9),beat=Math.sin(7*t);
    seated+=((sit?1:0)-seated)*(1-Math.exp(-dt*4));
    const quiet=director||partner?0:1-walk;
@@ -444,79 +452,165 @@
    sway+=((.034*Math.sin(cycle*.87)+.014*Math.sin(cycle*1.54))*quiet*hush-sway)*ease;
    breath+=(.014*Math.sin(cycle*1.91)*quiet-breath)*ease;
    const hip=seatY??(bed?.81:.595);
-   const drop=director?low*.22+walk*.035:seated*(1.265-hip/scale)+walk*.065;
+   // Blend out the wide bind stance during forward travel. The scripted
+   // sideways celebration still needs its own broad base.
+   const walking=director||idle?walk*walk*(3-2*walk):0;
+   // A full step passes over the support foot, then lowers into double support.
+   const length=director?.51:index===1?.49:.54;
+   const delta=Math.atan2(Math.sin(node.rotation.y-lastYaw),Math.cos(node.rotation.y-lastYaw));
+   lastYaw=node.rotation.y;
+   const canPivot=(!operating||Math.abs(delta)>.001||pivot>0)&&!partner&&seated<.02&&walk<.13;
+   const yawRate=delta/Math.max(.001,dt);
+   if(!canPivot){pivot=0;pivotSide=0;}
+   else{
+    for(const limb of limbs)limb.twist=(limb.twist||0)+delta;
+    if(!pivot){
+     const [left,right]=limbs;
+     const lag=Math.max(Math.abs(left.twist),Math.abs(right.twist));
+     if(lag>.2||Math.abs(yawRate)>.85){
+      // Step into the turn first, then bring the trailing foot around.
+      pivotFoot=pivotSide?-pivotSide:Math.sign(delta||left.twist)>0?-1:1;
+      pivotSide=pivotFoot;pivot=.001;
+      const foot=pivotFoot===1?left:right;
+      foot.startTwist=foot.twist;
+      foot.endTwist=-Math.max(-.22,Math.min(.22,yawRate*.075));
+     }else if(Math.abs(yawRate)<.05)pivotSide=0;
+    }
+    if(pivot)pivot=Math.min(1,pivot+dt/.235);
+   }
+   const transfer=-pivotFoot*Math.sin(Math.PI*pivot);
+   const support=-Math.cos(step)*walking,reach=Math.sin(step)*walking;
+   const rise=.014*Math.cos(step*2)*walking/scale;
+   const drop=director?low*.22+walk*.037:seated*(1.265-hip/scale)+walk*(.065-.022*walking);
    const stance=director||partner||!idle?0:quiet*(1-seated);
    balance+=(weight-balance)*(1-Math.exp(-dt*3));
    weight=balance;
    const hipShift=weight*(still?.038:.062)*stance;
-   const shift=v(sway+hipShift,-drop+breath-quiet*.038-stance*.012,director?-low*.068:-seated*.35/scale);
-   if(!director&&idle&&sit&&seated>0){
+   const shift=v(sway+hipShift+(support*.033+transfer*.031)/scale,rise-drop+breath-quiet*.038-stance*.012,director?-low*.068:-seated*.35/scale);
+   if(!director&&idle&&(seat||sit)&&seated>.001){
     // Solve the seat in room space. Turning toward a speaker must not move
-    // the pelvis off the stool. Leave the foot targets in their floor space.
-    const seat=idleSeat(index);
+    // the pelvis off the cushion. Leave the foot targets in their floor space.
+    seat=seat||idleSeat(index);
     if(seat){
      const inv=joints.Root.parent.computeWorldMatrix(true).clone().invert();
      const target=V.TransformCoordinates(v(seat.x,seat.hipY,seat.z),node.parent.computeWorldMatrix(true).multiply(inv));
      shift.x=shift.x*(1-seated)+target.x*seated;
      shift.z=target.z*seated;
-     shift.y=shift.y*(1-seated)+target.y*seated;
+     shift.y=(-.038+breath)*(1-seated)+target.y*seated;
     }
    }
    joints.Root.position.copyFrom(shift);
    // Contrapposto: pelvis shifts onto one leg, spine and shoulders counter-tilt, torso turns a little off the camera.
-   const torso=Q.RotationYawPitchRoll(.085*Math.sin(cycle*.72)*quiet*hush+lean*.11+(index===1?.09:-.07)*stance,-.028*quiet-lean*.04-stance*.025,-sway*.52-weight*.067*stance);
+   const torso=Q.RotationYawPitchRoll(-.16*look+.086*reach+.085*Math.sin(cycle*.72)*quiet*hush+lean*.11+(index===1?.09:-.07)*stance,.052*walking-.028*quiet-lean*.04-stance*.025,.038*support-sway*.52-weight*.067*stance);
    rotate(joints.Root,torso);
+   // The Set_ exports have no clavicle joint. Lower the shoulder pivot
+   // slightly at rest and lift it on the shrug. Reset before authored clips.
+   shoulder+=((move==='shrug'?.032:-.012)-shoulder)*ease;
    const unturn=B.Matrix.Compose(v(1,1,1),torso.conjugate(),v(0,0,0));
    look+=(Math.min(.66,Math.max(-.66,gaze))-look)*ease;
    const turn=look+.095*quiet*Math.sin(cycle*1.3)*hush;
    const tilt=move==='tilt'||move==='smirk'?.11*amp:move==='eyeroll'?.08:0;
-   rotate(joints.Head,Q.RotationYawPitchRoll(-turn+(move==='shake'?.21*beat:0),.03*Math.sin(2*t)+lookPitch+(move==='nod'?.14*beat:move==='review'?.2:move==='yawn'?.08:0), (move==='laugh'?.07*beat:0)+tilt));
+   const headGoal=Q.RotationYawPitchRoll(-turn-.076*reach+(move==='shake'?.21*beat:0),-.045*walking+.03*Math.sin(2*t)+lookPitch+(move==='nod'?.14*beat:move==='review'?.2:move==='yawn'?.08:0), (move==='laugh'?.07*beat:0)+tilt);
+   Q.SlerpToRef(head,headGoal,ease,head);rotate(joints.Head,head);
    const clap=move==='clap',salute=move==='approve',finger=move==='point'||move==='places';
-   grip+=((finger||salute||move==='proud'?1:idle&&!director&&quiet?.42:0)-grip)*ease;
+   grip+=((finger||salute||move==='proud'?1:move==='cross'?.66:!director&&quiet?.34:0)-grip)*ease;
    point+=((finger?1:0)-point)*ease;thumb+=((salute?1:0)-thumb)*ease;
    for(const limb of limbs){
     const {side,s,arm,leg,dir}=limb;
+    if(!director)joints[side+'Arm'].position.y=limb.shoulderY+shoulder;
     const foot=leg.rest.subtract(shift);
     if(!director){
-     foot.x-=s*.204;foot.z+=s*(index===1?.105:-.105)*(1-seated);
+     foot.x-=s*.204;foot.z+=s*(index===1?.105:-.105)*(1-seated)*(1-walking);
      // Let the lower legs hang past the edge, with knees forward of the hips.
+     if(!bed)foot.z+=seated*.088/scale;
      if(bed){
       foot.y+=seated*(.29+.025*s*Math.sin(cycle*1.8))/scale;
-      foot.z+=seated*(.095+.04*s*Math.cos(cycle*1.8))/scale;
+      foot.z+=seated*(.095+.012*s*Math.cos(cycle*1.8))/scale;
      }
     }
+    // Keep each foot on its own track in metres, independent of rig scale.
+    const halfTrack=director?.074:index===1?.064:.068;
+    const narrow=director?Math.min(1,walk*5):walking;
+    foot.x+=(s*halfTrack/scale-shift.x-foot.x)*narrow;
     const stride=step+(s<0?Math.PI:0);
-    foot.z+=walk*Math.sin(stride)*.15/scale;
-    foot.y+=walk*Math.max(0,Math.cos(stride))*.085/scale;
+    // During stance subtract the exact distance travelled. Swing the other
+    // foot between those two floor contacts with zero end velocity.
+    const u=((stride/Math.PI+.5)%2+2)%2;
+    const swing=Math.min(1,u),lift=Math.sin(Math.PI*swing)**2;
+    const travel=length*(2*swing*swing*(3-2*swing)-u-.5);
+    // Preserve stride length as the operator brakes. Shrinking the stride
+    // while advancing its phase makes both feet slide through the turn.
+    const strideBlend=director?Math.min(1,walk*3.8):walk;
+    foot.z+=strideBlend*(travel-.018)/scale;
+    foot.y+=walk*lift*(.055+.017*Math.cos(Math.PI*swing))/scale;
+    const toe=walking*lift*(.18+.37*Math.cos(Math.PI*swing));
+    // Keep the supporting ankle fixed in room space during the planted
+    // part of a step. Release at toe-off, especially on a curved route.
+    const plant=u>1&&(director?strideBlend>.97:walking>.94);
+    const cx=Math.cos(node.rotation.y),sz=Math.sin(node.rotation.y);
+    const x=(foot.x+shift.x)*scale,z=(foot.z+shift.z)*scale;
+    if(plant&&limb.planted){
+     const dx=limb.px-node.position.x,dz=limb.pz-node.position.z;
+     const driftX=-dx*cx+dz*sz-x,driftZ=dx*sz+dz*cx-z;
+     const lateral=director?.023:.012;
+     foot.x+=Math.max(-lateral,Math.min(lateral,driftX))/scale;
+     const limit=director?.078:.04;
+     foot.z+=Math.max(-limit,Math.min(limit,driftZ))/scale;
+    }else if(plant){
+     limb.px=node.position.x-x*cx+z*sz;
+     limb.pz=node.position.z+x*sz+z*cx;
+    }
+    limb.planted=plant;
+    if(!canPivot)limb.twist=0;
+    else if(pivot&&pivotFoot===s){
+     const blend=pivot*pivot*(3-2*pivot);
+     limb.twist=limb.startTwist*(1-blend)+limb.endTwist*blend*Math.min(1,Math.abs(yawRate));
+     foot.y+=.044*Math.sin(Math.PI*pivot)**2/scale;
+    }
     foot.x-=s*seated*.105;
-    if(!director&&!seated){
+    if(!director&&seated<.001&&walk<.01){
      const free=weight*s<0;
      foot.x+=weight*.04*s;foot.z+=(move==='weight'?.035:0)*s*weight+(free?.028:0);
-     foot.y+=free?.022:0;
+     foot.y+=free?.006:0;
     }
-    leg.solve(V.TransformNormal(foot,unturn),v(.09*s,0,1),torso.conjugate());
+    if(canPivot&&limb.twist){
+     // Apply the inverse heading change to the complete support target,
+     // including its stance offsets, so the ankle stays in room space.
+     const angle=Math.max(-.88,Math.min(.88,limb.twist)),c=Math.cos(angle),b=Math.sin(angle);
+     const fx=foot.x+shift.x,fz=foot.z+shift.z;
+     foot.x=c*fx+b*fz-shift.x;foot.z=c*fz-b*fx-shift.z;
+    }
+    leg.solve(V.TransformNormal(foot,unturn),v(.09*s*(1-walking),0,1),torso.conjugate().multiply(Q.RotationYawPitchRoll(canPivot?limb.twist:0,toe,0)));
     // Targets are wrist centres. Forward is the positive Z axis in the asset.
     const sign=s>0,meeting=partner&&sign===(index===1);
-    let p=director?arm.rest.clone():v(.355*s,.13,.05),aim=director?dir:v(-.05*s,-1,.06);
+    let p=director?v(.23*s,.94,.105):v(.305*s,.092,.065),aim=v(-.05*s,-1,.06);
     if(!director){
      p.y+=seated*.16+breath+.018*Math.sin(cycle*1.4+s);p.z+=seated*.24+.02*Math.cos(cycle+s);
      p.x+=weight*.012*s;p.y-=stance*.01*(sign=== (weight>0));
      if(move==='rest'&&sign){p=v(.33,.22,.08);aim=v(-.1,-1,.1);}
-     if(move==='hip'&&sign){p=v(.30,.24,.06);aim=v(-.12,-1,.08);}
+     if(move==='hip'&&sign){p=v(.275,.35,.093);aim=v(-.22,-.92,.25);}
+     if(move==='hip'&&!sign&&index===2){p=v(-.275,.35,.093);aim=v(.22,-.92,.25);}
      if(seated>.4){
       p=v(.20*s,.14+.016*Math.sin(cycle+s),.30+.015*s);
       aim=v(-.28*s,-.55,.55);
      }
     }
     if(walk>.05){
-     p=V.Lerp(p,v(.27*s,director?.98:.19,-.16*Math.sin(stride)),walk);aim=v(0,-1,0);
+     // The opposite hand leads the leg. Allow the elbow to extend at
+     // mid-swing and compensate for the hand solver's smoothing delay.
+     const swing=-Math.sin(stride+.53);
+     const forward=Math.max(0,swing);
+     p=V.Lerp(p,v(s*(director?.205:.31), (director?.924:.085)+(.042*swing*swing+.036*forward)/scale,
+      (.048+(director?.15:.166)*swing)/scale),walk);
+     aim=v(-.08*s,-1,.17+.32*swing);
     }else if(partner){
      if(meeting){p=v(.061*s/scale,1.376/scale-1.25,.375/scale);aim=v(0,1,0);}
     }else if(clap){
      p=v(s*(.062+.065*(1+beat)),1.26,.32);aim=v(-.22*s,.84,.5);
     }else if(move==='cross'){
-     // Actor idle no longer crosses the wrists. These Set_ rigs cannot form a natural fold without finger posing.
-     p=director?v(-.116*s,1.145+s*.06,.19):v(.35*s,.14,.05);aim=director?v(-s,0,.08):v(-.05*s,-1,.06);
+     // Stagger the forearms vertically and keep both palms forward of the chest.
+     p=director?v(-.116*s,1.145+s*.06,.19):v(-.122*s,.54+s*.067,.29+s*.026);
+     aim=v(-s,.18,-.22);
     }else if(move==='facepalm'&&sign){
      p=v(.035,1.45,.165);aim=v(-.15,1,-.12);
     }else if(salute&&sign){
@@ -532,34 +626,34 @@
      p=director?v(.196*s,1.08,.055):v(.28*s,.32,.08);aim=v(-.22*s,-1,.18);
     }else if(move==='nervous'||move==='forget'){
      p=v(s*(.09+.025*beat),.39,.295);aim=v(-s,-.2,.38);
-    }else if(!director&&['hair','clothes','stretch','roll','nails','furniture','yawn','glance','smirk','still','tilt','weight','listen'].includes(move)){
-     p=v(.35*s,.13,.05);aim=v(-.05*s,-1,.06);
-     if(move==='smirk'&&sign){p=v(.31,.20,.06);aim=v(-.1,-1,.08);}
     }else if(director&&['review','fault','message'].includes(move)&&sign){
-     p.y+=.036*beat;p.z+=.022;aim=v(-.22,-.31,1);
+     p=arm.rest.clone();p.y+=.036*beat;p.z+=.022;aim=v(-.22,-.31,1);
     }
-    // Idle wrists stay beside the thighs. Crossing the midline or lifting toward the chest splays these open hands.
-    if(idle&&!director&&walk<=.05&&seated<.4&&!partner){
-     p.y=Math.min(.28,Math.max(.10,p.y));
-     p.x=s*Math.min(.40,Math.max(.26,Math.abs(p.x)));
-     p.z=Math.min(.12,Math.max(.02,p.z));
-    }
-    // A short open-hand beat, always outside the torso and below the shoulder.
+    // Idle wrists stay beside the thighs except during a deliberate gesture.
     if(!director&&!partner&&walk<.05&&gesture*s>0){
      const emphasis=Math.abs(gesture);
-     p=V.Lerp(p,v(.42*s,.55+.07*amp,.39),emphasis);
-     aim=V.Lerp(aim,v(-.18*s,.15,.85),emphasis);
+     const mark=style===1?v(.19*s,.48,.32):style===2?v(.49*s,.42,.36):v(.34*s,.54+.06*amp,.41);
+     p=V.Lerp(p,mark,emphasis);
+     aim=V.Lerp(aim,style===1?v(-s,.24,.3):v(-.18*s,.15,.85),emphasis);
+    }
+    if(operating){
+     // Index bases on the sides of the rear control housing, in operator
+     // bind space (mirrored X). The hand joint is one finger offset behind.
+     p=v(s*.088,sign?1.321:1.23,.416).subtract(dir);aim=dir;
     }
     V.LerpToRef(limb.hand,p,ease,limb.hand);
     // Align the palm plane as well as the fingers at the shared contact mark.
     const wrist=meeting?Q.RotationYawPitchRoll(.94*s,0,0).multiply(between(v(.105*s,-.083,-.009),aim)):between(dir,aim);
     Q.SlerpToRef(limb.orientation,wrist,ease,limb.orientation);
-    arm.solve(limb.hand,v(.42*s,-.55,-.28),limb.orientation);
+    const fold=move==='cross'||move==='hip';
+    V.LerpToRef(limb.pole,walking>.1?v(.08*s,-.35,-.85):director||fold?v(.42*s,-.55,-.28):v(.115*s,-.45,-.74),ease,limb.pole);
+    arm.solve(limb.hand,limb.pole,limb.orientation);
     const curl=(amount)=>Q.RotationAxis(v(.65,s*.7,0).normalize(),s*amount);
     rotate(joints[side+'Grip'],curl(grip*1.03));
     rotate(joints[side+'Index'],curl((grip-point)*.9+(move==='welcome'?.28*(1+beat):0)));
     rotate(joints[side+'Thumb'],Q.RotationYawPitchRoll(0,-.74*thumb,0));
    }
+   if(pivot>=1)pivot=0;
   }
   return {tick,perform,origin,restYaw,scale,get seated(){return seated;}};
  }
@@ -1474,7 +1568,7 @@
   const red=k.own(new B.StandardMaterial('studio-rec',k.scene));red.emissiveColor=new B.Color3(1,.025,.01);tally.material=red;
   // Feed the desk monitor from a second lens without moving the player's head.
   const lens=k.own(new B.FreeCamera('studio-lens',new B.Vector3(2.75,1.49,-2.25),k.scene));
-  lens.parent=k.parent;lens.minZ=.55;lens.maxZ=20;
+  lens.parent=k.parent;lens.rotation.y=home??-.68;lens.minZ=.55;lens.maxZ=20;
   const monitor=B.MeshBuilder.CreatePlane('studio-playback',{width:.91,height:.48,sideOrientation:B.Mesh.DOUBLESIDE},k.scene);
   monitor.parent=k.parent;monitor.position.set(-4.85,1.28,-4.612);monitor.rotation.y=Math.PI;
   const feed=k.own(new B.RenderTargetTexture('studio-feed',{width:480,height:256},k.scene,false));
@@ -1490,11 +1584,15 @@
    if(on&&!k.scene.customRenderTargets.includes(feed))k.scene.customRenderTargets.push(feed);
    if(!on){const i=k.scene.customRenderTargets.indexOf(feed);if(i>=0)k.scene.customRenderTargets.splice(i,1);}
   }
-  let pair=0,pairTime=0,seat=0,crouch=0,gait=0;
+  let pair=0,pairTime=0,gait=0;
   const idlePair=Idle?Idle.createPair({seed:(Math.random()*1e9)|0}):null;
-  const cast=nodes.map((n,i)=>({offset:Math.random()*7,until:1+Math.random()*3,
-   pose:'idle',speed:.65+.3*Math.random(),travel:0,walk:0,heading:base[i],distance:0}));
-  let opening=true,arrival=true,invited=false,idleAcc=0,wasBusy=false;
+  const cast=nodes.map(()=>({offset:Math.random()*7,walk:0,distance:0}));
+  const holdSeconds=discussionHold();
+  let arrival=true,invited=false,arrangement=0,changeAt=holdSeconds,settle=0,preparing=false;
+  let voiceTime=0,style=0,hand=1,discussion='bed-left',linePose='';
+  const ready=()=>!preparing&&settle>=.8;
+  const stagePhases=['paired','rolling','rehearsal','filming','cue'];
+  const onStage=()=>!!duo.current||recording||stagePhases.includes(game.state.phase);
   const contact=()=>Math.hypot(walker.x-nodes[0].position.x,walker.z-nodes[0].position.z);
   function placeCast(i,x,z){
    const n=nodes[i];if(!n)return;
@@ -1505,7 +1603,7 @@
   function blocking(dt){
    const actors=bodies.slice(1);
    if(!actors.every(Boolean))return 0;
-   const busy=!!duo.current||game.state.phase!=='idle'||game.state.paused||pairTime>0||pair>0;
+   const busy=pairTime>0||pair>0;
    if(!busy)return 0;
    const free=Math.abs(walker.z-1.37)>.9||Math.abs(walker.x)>2.52;
    const goal=pairTime>0&&free?1:0;
@@ -1528,19 +1626,34 @@
    return Math.sign(pair-previous);
   }
   const mark=nodes[0]?.position.clone();
+  if(mark&&furniture.operatorMark)mark.set(...furniture.operatorMark());
   // Rehearsal dolly lane behind the tripod. Reverse along the same path if the player joins.
-  let distance=0,step=0,pace=0,patrol=false;
+  let distance=0,step=0,pace=0,patrol=false,speed=0;
   function block(dt){
    const op=nodes[0];if(!op)return;
    // Walk behind the tripod, then along the clear aisle toward the entrance.
-   const dest=arrival?Math.min(5.7,Math.max(1.3,mark.x-walker.x-.62)):patrol?2.5:0;
-   const next=distance+Math.sign(dest-distance)*Math.min(Math.abs(dest-distance),dt*(arrival?1.26:1.04));
-   const x=mark.x-Math.max(0,next-.65),z=mark.z-Math.min(.65,next);
-   const moving=Math.abs(next-distance)>1e-5&&Math.hypot(x-walker.x,z-walker.z)>.85;
-   pace+=((moving?1:0)-pace)*(1-Math.exp(-12*dt));
-   if(!moving)return;
-   step+=Math.abs(next-distance)*Math.PI/.32;
-   const heading=Math.atan2(x-op.position.x,z-op.position.z);
+   const dest=onStage()?0:arrival?Math.min(5.7,Math.max(1.3,mark.x-walker.x-.62)):patrol?2.5:0;
+   const left=dest-distance,sign=Math.sign(left);
+   // Round the corner behind the tripod instead of making a right-angle
+   // change of direction on a planted foot.
+   const lane=d=>{
+    const bend=Math.min(1,Math.max(0,(d-.3)/.7));
+    const side=Math.max(0,d-1)+.35*bend*bend;
+    return {x:mark.x-side,z:mark.z-d+side};
+   };
+   const ahead=lane(distance+sign*Math.min(.25,Math.abs(left)));
+   const heading=Math.atan2(ahead.x-op.position.x,ahead.z-op.position.z);
+   const facing=Math.max(0,(Math.cos(heading-op.rotation.y)-.64)/.36);
+   const corner=Math.max(0,1-Math.abs(distance-.65)/.48);
+   const desired=Math.min((arrival?1.26:1.12)-corner*.34,Math.sqrt(4*Math.abs(left)))*facing;
+   speed+=Math.max(-3*dt,Math.min(2.7*dt,desired-speed));
+   const next=distance+sign*Math.min(Math.abs(left),speed*dt);
+   const {x,z}=lane(next),travel=Math.hypot(x-op.position.x,z-op.position.z);
+   const clear=onStage()||Math.hypot(x-walker.x,z-walker.z)>.85;
+   const moving=travel>1e-6&&clear;
+   pace+=((moving?Math.min(1,speed*1.12):0)-pace)*(1-Math.exp(-14*dt));
+   if(!moving){speed=0;return clear&&Math.abs(left)>.001?heading:undefined;}
+   step+=travel*Math.PI/.51;
    op.position.x=x;op.position.z=z;distance=next;
    const wall=walkingLocation.solids.find(s=>s.id==='studio-director');
    const spot=walkingLocation.interactions.find(s=>s.id==='vr-studio-director');
@@ -1549,7 +1662,7 @@
   }
   let yaw=home,who=-1,move='',age=0,elapsed=0,focus=false,owned=false;
   const stop=()=>{if(owned&&voices.includes(root.VoidAudio?.voiceStatus?.id))root.VoidAudio.cancel();owned=false;hide();};
-  function reset(){pairTime=0;seat=0;patrol=false;yaw=home;move='';who=-1;focus=false;roll(false);low=false;fov=.76;lamp.intensity=0;}
+  function reset(){pairTime=0;patrol=false;yaw=home;move='';who=-1;focus=false;roll(false);low=false;fov=.76;lamp.intensity=0;}
   reset();
   let movies=D.movies;
   try{movies=productions(localStorage.getItem(key));}catch{}
@@ -1574,13 +1687,17 @@
    xrMenu={prompt,options,index:0};
   }
   const game=create({
-   duo,stage:roll,exit:()=>root.VoidVR.exit(),pairCaption:(title,slot)=>caption(title,slot==='M'?'Play M':slot==='watch'?'Watch':slot),
+   duo,ready,stage:roll,exit:()=>root.VoidVR.exit(),pairCaption:(title,slot)=>caption(title,slot==='M'?'Play M':slot==='watch'?'Watch':slot),
    menu:offer,stop,reset,playing:()=>owned&&root.VoidAudio?.voiceStatus?.active,
    line(l,action){
-    patrol=(game.state.phase==='idle'&&l.w!==0)||action==='angle'||action==='wide';
-    if(action==='celebrate'&&bodies.slice(1).every(Boolean))pairTime=2.75;
-    seat=game.state.phase==='idle'&&currentIdle().sit?1:0;
-    who=l.w;age=0;move=action||(['nod','shrug','point','laugh'][Math.floor(Math.random()*4)]);
+    voiceTime=Math.max(1.5,l.text.length*.058+.45);
+    style=(style+1+Math.floor(Math.random()*2))%3;
+    hand=Math.random()<.5?-1:1;
+    linePose=/laugh|funny|joke|haha/i.test(l.text)?'laugh':/maybe|guess|sure|why|what/i.test(l.text)?'shrug':
+     l.w===0&&/bed|mark|position|scene|frame|over there/i.test(l.text)?'point':'';
+    if(!action&&Math.random()<.28)linePose='nod';
+    if(action==='celebrate'&&bodies.slice(1).every((b,j)=>b&&B.Vector3.Distance(nodes[j+1].position,b.origin)<.02))pairTime=2.75;
+    who=l.w;age=0;move=action||linePose||'listen';
     if(['places','wide','reset','wrap','recover'].includes(move))yaw=home;
     if(move==='action')roll(true);
     if(move==='places'||move==='reset'){low=false;fov=.76;}
@@ -1601,7 +1718,7 @@
    }
   },Math.random,movies);
   const open=game.open;
-  game.open=()=>{if(cut)return;arrival=opening=false;open();};
+  game.open=()=>{if(cut)return;arrival=false;open();};
   k.every(dt=>{
    // TEMPORARY: studio-cover start
    cover?.update();
@@ -1614,8 +1731,8 @@
      if(root.VoidHeadset?.immersive)caption('Director','Use the set controls to watch or join a take');
      else caption('Director',invited?'[F] Choose a production · Watch or join a take':'Coming over · [F] Choose a production');
     }
-    if(elapsed>14){arrival=false;opening=false;}
-   }else if(!nodes[0]||mode==='vr-seated'){arrival=opening=false;}
+    if(elapsed>14){arrival=false;}
+   }else if(!nodes[0]||mode==='vr-seated'){arrival=false;}
    if((mode==='walking'||mode==='vr-seated')&&(!arrival||invited))game.tick(dt);
    if(curtain?.isEnabled){
     cutTime+=dt;
@@ -1629,53 +1746,65 @@
    }
    elapsed+=dt;age+=dt;
    const ease=1-Math.exp(-dt*7),beat=Math.sin(age*7),pulse=.5+.5*beat;
-   if(camera)camera.rotation.y+=(yaw-camera.rotation.y)*ease;
+   // Pan the feed, keeping the physical grip and viewfinder fixed.
    if(recording){
-    lens.rotation.y=camera?.rotation.y??-.68;
+    lens.rotation.y+=((yaw??-.68)-lens.rotation.y)*ease;
     lens.position.y+=((low?.73:1.49)-lens.position.y)*ease;
     lens.rotation.x+=((low?-.16:fov<.4?0:.1)-lens.rotation.x)*ease;
     lens.fov+=(fov-lens.fov)*ease;
    }
-   if(game.state.phase==='filming'&&!game.state.held&&!game.state.paused)patrol=true;
-   const heading=block(dt),crossing=duo.current?0:blocking(dt);
-   gait+=((crossing ? .85 : 0)-gait)*ease;
-   crouch+=((low&&recording?1:0)-crouch)*ease;
-   const busy=!!duo.current||game.state.phase!=='idle'||game.state.paused||pair>0||pairTime>0;
-   if(idlePair){
-    idleAcc+=dt;
-    const near=Math.hypot(walker.x,walker.z-1.2);
-    const wait=Idle.lodInterval(near,!!(nodes[1]?.isEnabled()||nodes[2]?.isEnabled()));
-    if(idleAcc>=wait){
-     idlePair.tick(idleAcc,{player:{x:walker.x,z:walker.z,y:walker.y},director:nodes[0]&&{x:nodes[0].position.x,z:nodes[0].position.z},
-      speaker:who,filming:busy,allowWalk:!busy,paused:game.state.paused});
-     idleAcc=0;
-    }
-    if(wasBusy&&!busy){
-     for(const i of [1,2])if(nodes[i]&&idlePair.actors[i-1]){idlePair.actors[i-1].x=nodes[i].position.x;idlePair.actors[i-1].z=nodes[i].position.z;}
-    }
-    wasBusy=busy;
-    if(!busy){
-     const live=idlePair.state;
-     for(const i of [1,2]){
-      const s=i===1?live.one:live.two,actor=cast[i];
-      if(!nodes[i]||duo.spectating&&i===1)continue;
-      if(Math.hypot(s.x-walker.x,s.z-walker.z)>.76)placeCast(i,s.x,s.z);
-      actor.walk=s.walk;actor.heading=s.heading;actor.pose=s.pose;actor.distance=(actor.distance||0)+s.walk*dt;
-     }
+   const staged=onStage(),activeTake=recording||!!duo.current;
+   const speaker=age<voiceTime||owned&&root.VoidAudio?.voiceStatus?.active?who:-1;
+   const busy=activeTake||pair>0||pairTime>0;
+   if(staged||busy){changeAt=elapsed+1;discussion='places';}
+   else if(elapsed>=changeAt&&(!game.state.paused||discussion==='places')){
+    arrangement=(arrangement+1)%Idle.arrangements.length;
+    discussion=Idle.arrangements[arrangement];changeAt=elapsed+holdSeconds+Math.random()*11;
+   }
+   patrol=!staged&&discussion==='group';
+   const heading=block(dt),crossing=busy&&!duo.current?blocking(dt):0;
+   gait+=((crossing?.85:0)-gait)*ease;
+   // Resume from the last displayed heading, including after a paired
+   // celebration. Restoring the pre-take yaw here causes a one-frame snap.
+   if(!busy&&idlePair?.actors[0].paused){
+    for(const a of idlePair.actors){
+     const n=nodes[a.index];if(!n)continue;
+     a.yaw=n.rotation.y;a.turnSpeed=0;
     }
    }
+   const livePair=idlePair?.tick(dt,{player:walker,director:nodes[0]?.position,speaker,
+    blocking:discussion,bed:studioFurniture.bed,filming:busy,allowWalk:false});
+   if(livePair&&!busy){
+    for(const i of [1,2]){
+     const s=i===1?livePair.one:livePair.two,actor=cast[i];
+     placeCast(i,s.x,s.z);
+     actor.walk=s.walk;actor.distance=s.distance;
+    }
+   }
+   if(busy)for(const actor of cast)actor.walk=0;
+   const returned=!nodes[0]||distance<.001;
+   if(!staged){settle=0;preparing=false;}
+   else if(!activeTake){
+    const walking=idlePair?.actors.some(a=>a.target||a.walk>.04||Math.abs(a.turnSpeed)>.15);
+    const aligning=nodes[0]&&Math.cos(nodes[0].rotation.y-(home??base[0]))<.998;
+    preparing=!returned||walking||aligning;
+    settle=preparing?0:settle+dt;
+   }
+   const operating=staged&&returned;
+   const talking=speaker>=0&&!staged;
+   game.blocking={discussion,operator:operating?(activeTake?'filming':'preparing'):heading!==undefined?(pace>.15?'walking':'turning'):
+    patrol?'group discussion':'between takes',recording:activeTake,speaker};
    nodes.forEach((n,i)=>{
     if(!n||i&&duo.current&&!duo.suspended&&!(duo.spectating&&i===1))return;
     let target=base[i];
     if(focus&&Math.hypot(walker.x-n.position.x,walker.z-n.position.z)>.6)target=Math.atan2(walker.x-n.position.x,walker.z-n.position.z);
     else if(i&&who>=0&&who<3&&nodes[who]&&who!==i)target=Math.atan2(nodes[who].position.x-n.position.x,nodes[who].position.z-n.position.z);
     if(!i&&arrival&&heading===undefined)target=Math.atan2(walker.x-n.position.x,walker.z-n.position.z);
-    const actor=cast[i],idle=idleSeat(i),bed=false;
-    const live=!busy&&idlePair&&i? (i===1?idlePair.state.one:idlePair.state.two):null;
-    const seatedIdle=!!live?.sit;
-    const gaze=live?n.rotation.y+live.lookYaw:duo.spectating&&i===1?spectatorMark().yaw:target;
+    const actor=cast[i];
+    const live=!busy&&livePair&&i? (i===1?livePair.one:livePair.two):null;
+    let gaze=live?live.yaw+live.lookYaw:duo.spectating&&i===1?spectatorMark().yaw:target;
     if(bodies[i]&&i){
-     target=live?(live.walk>.1?live.heading:live.yaw+live.lookYaw*.35):base[i];
+     target=live?live.yaw:base[i];
      if(pair>0)target=(i===1?1:-1)*Math.PI/2;
     }
     if(duo.spectating&&i===1){
@@ -1684,15 +1813,29 @@
      const wall=walkingLocation.solids.find(o=>o.id===n.name);
      if(wall){wall.position[0]=mark.x;wall.position[2]=mark.z;}
     }
-    if(!i&&heading!==undefined)target=heading;
-    if(!i&&recording&&heading===undefined)target=base[i];
-    const angle=target-n.rotation.y;
-    n.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*ease*.5;
+    if(!i&&heading!==undefined)target=gaze=heading;
+    if(!i&&!arrival&&!staged&&heading===undefined&&!talking&&patrol){
+     // During a pause stay engaged with the group instead of snapping back to the lens.
+     target=gaze=Math.atan2(1.18-n.position.x,-1.4-n.position.z);
+    }
+    if(!i&&operating)target=gaze=home??base[i];
+    else if(!i&&heading===undefined&&!arrival&&talking){
+     const toward=speaker===0?(linePose==='point'||move==='places'?studioFurniture.bed:nodes[style===1?1:2]?.position):nodes[speaker]?.position;
+     if(toward)target=gaze=Math.atan2(toward.x-n.position.x,toward.z-n.position.z);
+    }
+    // The idle controller already steers each actor. A second interpolation
+    // here used to make feet travel sideways before the hips caught up.
+    if(live){n.rotation.y=target;actor.turnSpeed=0;}
+    else if(!i&&operating&&activeTake){n.rotation.y=target;actor.turnSpeed=0;}
+    else{
+     if(!i&&talking&&heading===undefined&&Math.cos(target-n.rotation.y)>.9)target=n.rotation.y;
+     n.rotation.y=Idle.steer(actor,n.rotation.y,target,dt,heading!==undefined||operating?3.3:2.5);
+    }
     const reaction=age-.35-actor.offset*.13;
     const scripted=i===who?age<2.3:i&&reaction>0&&reaction<1.4&&['celebrate','drama','romance','dance','improv','places'].includes(move);
-    const active=scripted;
+    const active=scripted&&!(operating&&!i);
     if(bodies[i]){
-     let pose=scripted?(i&&i!==who?(i===1?'nod':'rest'):move):(live?live.pose:actor.pose);
+     let pose=scripted?(i&&i!==who?(i===1?'nod':'rest'):move):'idle';
      if(!i){
       if(move==='celebrate')pose=age<1.25?'clap':'approve';
       if(move==='shake')pose=age<1.2?'facepalm':'shake';
@@ -1702,15 +1845,25 @@
       if(!recording&&who!==0&&!patrol&&pace<.02)pose=arrival&&elapsed<5?'welcome':'proud';
       if(move==='review')pose='review';
      }
+     if(live){
+      pose=staged||live.walk>.05?'idle':live.pose;
+      if((!staged||ready())&&live.walk<.05){
+       if(speaker===i)pose=age<1.55?(linePose||(['wave','shrug','laugh','nod','point'].includes(move)?move:'listen')):'listen';
+       else if(['nod','laugh','shrug','shake','tilt'].includes(live.react))pose=live.react;
+      }
+     }
+     if(!i&&speaker===0&&linePose&&age<1.7)pose=linePose;
+     if(!i&&pace>.05)pose='idle';
+     if(!i&&operating)pose='operate';
      if(i&&pose==='drama')pose='point';
      if(i&&pose==='romance')pose='wave';
      if(duo.spectating&&i===1)pose='idle';
-     const speaking=i&&i===who&&age<2.3;
-     const accent=speaking?Math.sin(Math.PI*age/2.3)**2:0;
-     const gesture=live?.gesture||0;
+     const speaking=live&&speaker===i&&pose==='listen';
+     const accent=speaking&&age<1.85?Math.sin(Math.PI*age/1.85)**2*hand*(.65+.1*style):0;
+     const gesture=staged||speaker>=0?accent:live?.gesture||0;
      const look=gaze-n.rotation.y;
-     bodies[i].tick({dt,gesture:live&&speaking?accent*(i===1?1:-.65):gesture,move:pose,t:live?live.clock:elapsed+actor.offset,walk:i?Math.max(gait,actor.walk):pace,step:i?pair*13+(actor.distance||0)*Math.PI/.32:step,low:i?0:crouch,
-      gaze:Math.atan2(Math.sin(look),Math.cos(look)),bed:false,seatY:live?.sit?idle?.hipY:idle?.hipY,sit:duo.spectating&&i===1?false:!!live?.sit,partner:!!i&&pair>.91&&!(duo.spectating&&i===1),
+     bodies[i].tick({dt,gesture,style,operating:!i&&operating,move:pose,t:live?live.clock:elapsed+actor.offset,walk:i?Math.max(gait,actor.walk):pace,step:i?pair*13+(actor.distance||0)*Math.PI/(i===1?.49:.54)+(i===2?Math.PI:0):step,low:0,
+      gaze:Math.atan2(Math.sin(look),Math.cos(look)),bed:!!live?.seat?.bed,seat:live?.seat,seatY:live?.seat?.hipY,sit:duo.spectating&&i===1?false:!!live?.sit,partner:!!i&&pair>.91&&!(duo.spectating&&i===1),
       lookPitch:live?live.lookPitch:0,lean:live?.lean?1:0,weight:live?live.weight:0,amp:live?live.amp:1,still:!!live?.still,idle:!!live});
     }
     for(const t of tracks[i]){
@@ -1729,12 +1882,12 @@
      if(t.name==='blink')weight=idlePair?.actors[i-1]?.blink||0;
      if(t.name==='gazeX')weight=live?.eyeX||0;
      if(t.name==='gazeY')weight=live?.eyeY||0;
-     if(t.name==='smile')weight=live?.pose==='smirk'||['smile','laugh','amused','knowing','smirk'].includes(live?.react)?.76:0;
+     if(t.name==='smile')weight=(speaker===i&&linePose==='laugh')||live?.pose==='smirk'||['smile','laugh','amused','knowing','smirk'].includes(live?.react)?.76:0;
      if(t.name==='brow')weight=['brow','knowing','eyeroll'].includes(live?.react)?.85:0;
      if(t.name==='stride')weight=Math.sin(step)*pace;
      if(t.name==='liftLeft')weight=Math.max(0,Math.cos(step))*pace;
      if(t.name==='liftRight')weight=Math.max(0,-Math.cos(step))*pace;
-     if(t.name==='crouch')weight=low&&recording?1:0;
+     if(t.name==='crouch')weight=0;
      t.influence+=(weight-t.influence)*(t.name==='blink'||t.name.startsWith('gaze')?1-Math.exp(-dt*28):ease);
     }
    });
