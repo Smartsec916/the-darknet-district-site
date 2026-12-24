@@ -287,7 +287,7 @@
    setOption(key,val){if(key==='time'&&val!==k.time)setTime(val);if(key==='gulls')api.audioSet('birdLevel',val==='off'?0:1);}};
  }
  VoidVR.register({id:'tropical',shared:true,title:'Tropical Escape',status:'ready',station:1,preview:'void-runner/assets/vr/preview-tropical.jpg',
-  description:'A sandy beach on a calm sea: palms, loungers, a thatched shelter, a pier, and dolphins leaping offshore.',
+  description:'Relax beneath the palms or watch dolphins from the end of the pier.',
   defaults:{time:'day',gulls:'on'},settings:[{key:'time',label:'Time of day',values:[['day','Afternoon'],['sunset','Sunset']]},{key:'gulls',label:'Gulls',values:[['on','On'],['off','Off']]}],
   ambience:()=>({waves:.12,wind:.03,gulls:true,music:'vr-tropical',musicLevel:.3}),layout,build});
 })();

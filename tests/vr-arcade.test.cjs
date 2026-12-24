@@ -26,7 +26,7 @@ test('the four experiences are registered with titles, descriptions and a status
   assert.deepEqual(registered.map(e=>e.id).sort(),['combat','forest','suite','tropical']);
   for(const e of registered){assert.ok(e.title&&e.description,e.id);assert.equal(e.status,'ready');assert.equal(typeof e.layout,'function');assert.equal(typeof e.build,'function');}
 });
-test('Play in a Bedroom asks for a companion first, with a female and a male choice',()=>{
+test('NeoChinatown Apartment opens the companion picker, with a female and a male choice',()=>{
   globalThis.VoidCrowd=require('../void-runner/crowd.js');const s=registered.find(e=>e.id==='suite'),p=s.picker;
   assert.deepEqual(p.steps[0].choices([]).map(c=>c.id),['female','male']);
   assert.deepEqual(p.steps[1].choices(['female']).map(c=>c.id),['nadia','ava','eva','base-f','luna','ava+eva']);assert.deepEqual(p.steps[1].choices(['male']).map(c=>c.id),['kai','zane','base-m']);
@@ -34,7 +34,7 @@ test('Play in a Bedroom asks for a companion first, with a female and a male cho
 });
 test('the Combat Simulator is registered but not offered at the terminal',()=>{
   assert.equal(registered.find(e=>e.id==='combat').listed,false);assert.deepEqual(registered.filter(e=>e.listed!==false).map(e=>e.id).sort(),['forest','suite','tropical']);
-  // Play in a Bedroom can be opened as a shared session: its options travel through the hub as short plain text and come back as the picker's own options.
+  // Private Escapes can be opened as a shared session: its options travel through the hub as short plain text and come back as the picker's own options.
   const suite=registered.find(e=>e.id==='suite'),{parse}=require('../tools/district-hub/protocol.cjs');assert.equal(suite.shared,true);
   const wire=JSON.stringify(suite.shareOpts({companion:'ava'}));assert(parse(JSON.stringify({t:'vr-create',exp:'suite',opts:wire,private:false})),'the hub accepts '+wire);assert.deepEqual(suite.fromShare(JSON.parse(wire)),{companion:'ava'});
   assert.deepEqual(suite.fromShare({party:'one-a:two-b'}),{companions:['one-a','two-b']},'two companions travel as one short text');assert(parse(JSON.stringify({t:'vr-create',exp:'suite',opts:JSON.stringify({party:'one-a:two-b'}),private:true})));
@@ -61,11 +61,14 @@ test('the bedroom geometry builds outward-facing boxes and draped cloth',()=>{
     const f=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];assert.ok(f[0]*(N[a]+N[b]+N[c])+f[1]*(N[a+1]+N[b+1]+N[c+1])+f[2]*(N[a+2]+N[b+2]+N[c+2])>=-1e-9);}}
 });
 
-test('each arcade destination launches directly and keeps its room on shared visits',()=>{
+test('each standalone arcade destination launches directly and keeps its room on shared visits',()=>{
  const suite=registered.find(e=>e.id==='suite'),destinations=suite.picker.destinations;
  const protocol=require('../tools/district-hub/protocol.cjs');
- assert.deepEqual(destinations.map(d=>d.id),suite.picker.steps[2].choices([]).slice(1).map(d=>d.id));
- for(const {id,label,launchOptions:opts} of destinations){
+ assert.deepEqual(destinations.map(d=>d.id),suite.picker.steps[2].choices([]).map(d=>d.id));
+ assert.deepEqual(destinations.filter(d=>d.group===suite.picker.homeGroup).map(d=>d.id),['apartment','future','chamber']);
+ assert.equal(destinations[0].launchOptions,undefined);
+ assert.deepEqual(suite.picker.options(['female','ava','apartment']),{companion:'ava'});
+ for(const {id,label,launchOptions:opts} of destinations.slice(1)){
   assert.deepEqual(opts,{environment:id});
   assert.equal(suite.validate(opts),true,id);
   const wire=suite.shareOpts(opts);
