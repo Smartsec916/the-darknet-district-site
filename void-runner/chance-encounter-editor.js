@@ -389,6 +389,9 @@
     }
     const nia=element('input');nia.type='checkbox';nia.checked=g.conditions.blockNia;
     nia.onchange=()=>{g.conditions.blockNia=nia.checked;mark();};field(props,'Block while Mission 014 requires a visit to Nia',nia);
+    field(props,'Exclude after completed encounter IDs (comma separated)',input((g.conditions.excludedEncounters||[]).join(', '),v=>{
+     g.conditions.excludedEncounters=v.split(',').map(s=>s.trim()).filter(Boolean);mark();
+    }));
     props.append(element('small','Cherry uses her cast position as her entrance and exit. Active encounters always exclude one another.'));
    }
    if(['street-tacos','street-meat'].includes(g.id)){

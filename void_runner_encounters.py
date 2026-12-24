@@ -265,6 +265,10 @@ def validate(graph):
     if not isinstance(conditions, dict) or not _num(conditions.get('chance'), 0, 100) or not _int(conditions.get('intervalSeconds'), 1, 86400):
         raise DraftError('Choose a probability from 0 to 100 and a positive interval in seconds.')
     if graph['id'] in CLUBS or 'club' in conditions:
+        excluded = conditions.get('excludedEncounters', [])
+        if (not isinstance(excluded, list) or len(excluded) > 16
+                or not all(identifier(key) and key != graph['id'] for key in excluded)):
+            raise DraftError('Choose up to 16 other encounter IDs to exclude.')
         if (graph['id'] not in CLUBS or conditions.get('club') != CLUBS[graph['id']][0]
                 or not _int(conditions.get('dwellSeconds'), 0, 86400)
                 or not _num(conditions.get('walkSpeed'), .6, 2.5)
@@ -1017,6 +1021,16 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
             if not hosted and not admin_session:
                 reserve(tx, lock, definition, record['run'], client, now)
             return {'active':True, 'run':record.get('run'), 'stage':record['stage']}
+        if identity in CLUBS:
+            for key in cond.get('excludedEncounters', []):
+                if admin_session:
+                    completed = sandbox.get('completed')
+                    excluded = isinstance(completed, list) and key in completed
+                else:
+                    previous = db.collection('vr_encounter_runs').document(items._tag(uid+'/'+key)).get(transaction=tx)
+                    excluded = (previous.to_dict() or {}).get('finished')
+                if excluded:
+                    return dict(active=False, reason='Excluded by completed encounter: ' + key)
         prior = cond.get('afterEncounter')
         if prior:
             if admin_session:

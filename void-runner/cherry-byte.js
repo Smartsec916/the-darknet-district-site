@@ -132,7 +132,7 @@
   apiState.available=()=>!!apiState.node&&!subject;
   apiState.club=function(run){
    if(!apiState.available())throw Error('Cherry is unavailable.');
-   const cfg=run.graph.conditions,venue=root.VoidLowQuayClub[cfg.club];
+   const settings=run.graph.conditions,venue=root.VoidLowQuayClub[settings.club];
    const entry=run.graph.cast.find(a=>a.id===id);
    let phase='enter',aim,refresh=0;
    releaseGreeting();interestUntil=pause=gesturing=0;lookAt=null;route=[];walking=null;
@@ -157,7 +157,7 @@
     ready=0;run.signal.removeEventListener('abort',session.stop);
    },clubStep(dt,me){
     if(phase==='done')return;
-    if(phase==='exit'){if(!step(dt,cfg.walkSpeed))phase='done';return;}
+    if(phase==='exit'){if(!step(dt,settings.walkSpeed))phase='done';return;}
     if(phase==='talk'){turn(me,dt);return;}
     if(!venue.inside(me.x,me.z)){phase='lost';return;}
     if(phase==='lost')return;
@@ -165,7 +165,7 @@
      aim={x:me.x,z:me.z};refresh=now+.65;
      if(!go(aim)){phase='lost';return;}
     }
-    if(distance(pos,me)>cfg.stopDistance&&step(dt,cfg.walkSpeed))return;
+    if(distance(pos,me)>settings.stopDistance&&step(dt,settings.walkSpeed))return;
     if(distance(pos,me)>2.75){phase='lost';return;}
     route=[];motion(false);lookAt=me;turn(me,dt);
     const angle=Math.atan2(me.x-pos.x,me.z-pos.z)-apiState.node.rotation.y;

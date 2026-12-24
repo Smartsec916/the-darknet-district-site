@@ -1880,7 +1880,8 @@
   for(const id of c.blockedMissions||[]){const m=state.universe?.missions?.[id];if(m)missions[id]={acquired:!!m.acquired,completed:!!m.completed};}
   if(c.blockNia&&state.universe?.missions?.['m014-two-deliveries'])missions['m014-two-deliveries']=state.universe.missions['m014-two-deliveries'];
   if(t.target&&state.universe?.missions?.[t.target])missions[t.target]={completed:state.universe.missions[t.target].completed===true};
-  return {history:session.get(graph.id)||{},flags,missions};
+  const completed=(c.excludedEncounters||[]).filter(id=>session.get(id)?.finished);
+  return {history:session.get(graph.id)||{},flags,missions,completed};
  }
  function position(){
   if(typeof walker==='undefined'||!walker||typeof walkingLocation==='undefined'||!walkingLocation)return null;

@@ -248,6 +248,18 @@ class ChanceTests(unittest.TestCase):
             self.assertEqual(live[identity]['conditions']['dwellSeconds'], 11)
         self.assertFalse(encounters.refs(self.db).document('cherry-byte').get().exists)
 
+    def test_nightclub_optional_exclusions(self):
+        self.graph = encounters.cast_seed('cherry-after-dark')
+        self.graph['conditions']['excludedEncounters'] = ['street-meat']
+        self.edit('publish', 0)
+        ref = self.db.collection('vr_encounter_runs').document(items._tag(self.uid+'/street-meat'))
+        self.db.data[ref.key] = dict(finished=True)
+        body = dict(id=self.graph['id'], position=self.graph['playtest'], clubVisit=dict(id='visit', seconds=10))
+        with patch.object(encounters.secrets, 'randbelow', side_effect=AssertionError('blocked roll')):
+            self.assertIn('Excluded', encounters.opportunity(self.db, self.uid, body)['reason'])
+            body['adminSession'] = dict(completed=['street-meat'])
+            self.assertIn('Excluded', encounters.opportunity(self.db, self.uid, body, admin_session=True)['reason'])
+
     def test_nightclub_visits(self):
         account = self.db.collection('vr_players').document(items._tag(self.uid))
         mission = dict(acquired=True, objectives={})
