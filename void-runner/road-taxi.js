@@ -55,6 +55,38 @@
   return {root,parts,door,wheels,doorOpen:0};
  }
  function disposeCab(cab){cab?.root?.dispose?.();for(const o of cab?.own||[])try{o.dispose();}catch{}}
+ // Opt-in bridge for the future renderer. A claim survives teardown but never grants actor movement.
+ let freightClaim=null;
+ function freightScopeCurrent(c){
+  return !!c&&globalThis.VoidAccount?.user===c.user&&c.user.uid===c.account&&state===c.session;
+ }
+ function reserveFreight(owner){
+  const user=globalThis.VoidAccount?.user,account=user?.uid,session=state,w=world;
+  if(freightClaim||!owner||typeof owner!=='object'||typeof account!=='string'||!account.trim()||!session)return null;
+  const now=freightTickTime();
+  if(!Number.isFinite(now)||world!==w||!freightScopeCurrent({user,account,session}))return null;
+  const token=R.reserveFreightCrossing(w,owner,now);if(!token)return null;
+  const handle=Object.freeze({});freightClaim={handle,owner,token,world:w,user,account,session};return handle;
+ }
+ function freightClear(handle,owner){
+  const c=freightClaim;
+  if(!c||c.handle!==handle||c.owner!==owner||!freightScopeCurrent(c)||c.world!==world)return false;
+  const now=freightTickTime();
+  return Number.isFinite(now)&&freightClaim===c&&freightScopeCurrent(c)&&c.world===world&&R.freightCrossingClear(world,c.token,owner,now);
+ }
+ // Caller must independently attest the exact retained actor at the physical safe point.
+ function releaseFreight(handle,owner,point){
+  const c=freightClaim;
+  if(!c||c.handle!==handle||c.owner!==owner||!freightScopeCurrent(c)||!R.releaseFreightCrossing(c.world,c.token,owner,point))return false;
+  freightClaim=null;return true;
+ }
+ function restoreFreight(candidate,sc){
+  const c=freightClaim;
+  if(!c||candidate.quarter!=='oldtown')return true;
+  if(!freightScopeCurrent(c)||scene()!==sc||sc.isDisposed||!sc.getEngine?.()?.scenes?.includes(sc))return false;
+  if(!R.transferFreightCrossing(c.world,candidate,c.token,c.owner))return false;
+  c.world=candidate;return true;
+ }
  function teardown(){
   R.retireFreightTrafficWorld(world);
   if(world)for(const t of world.taxis)disposeCab(t.mesh);
@@ -66,8 +98,9 @@
   if(world&&world.quarter!==quarterNow()&&!crossing)teardown();   // another quarter: its own roads and its own cabs
   if(world)return true;
   const sc=scene(),q=globalThis.VoidGraphics?.quality||'medium';
-  mats=makeMats(sc);own=mats.own;
-  world=R.createTraffic(q==='low'?1:2,4127,quarterNow());
+  const candidate=R.createTraffic(q==='low'?1:2,4127,quarterNow());
+  if(!restoreFreight(candidate,sc)){R.retireFreightTrafficWorld(candidate);return false;}
+  world=candidate;mats=makeMats(sc);own=mats.own;
   for(const t of world.taxis)t.mesh=buildCab(sc,t.id);
   return true;
  }
@@ -225,7 +258,7 @@
   if(state?.story?.flags?.[R.FLAG]&&!(world?.job&&world.job.charged)){const back=R.recover(state);if(back){try{save();hud();}catch{}announce?.('Your interrupted taxi trip was refunded: '+back+' CR.');}}
   if(!inCity()){if(world?.job?.charged&&world.job.cab?.phase!=='arrived'){const back=R.recover(state);if(back){try{save();hud();}catch{}announce?.('The taxi trip was refunded: '+back+' CR.');}}if(world)teardown();return;}
   if(!scene()||scene().isDisposed){R.invalidateFreightTrafficFeed(world);return;}
-  ensure();if(!world)return;
+  if(!ensure()||!world)return;
   if(upgrade){upgrade=false;if(!van?.model){for(const t of world.taxis){disposeCab(t.mesh);t.mesh=null;}}}   // the model has loaded: rebuild the cabs with it (below)
   if(world.taxis.some(t=>!t.mesh?.root||t.mesh.root.isDisposed())){for(const t of world.taxis)disposeCab(t.mesh);for(const m of own){try{m.dispose();}catch{}}own=[];mats=null;signTex=null;mats=makeMats(scene());own=mats.own;for(const t of world.taxis)t.mesh=buildCab(scene(),t.id);}
   const riding=mode==='road-taxi';
@@ -246,5 +279,5 @@
   ctx.fillStyle='#ffb347';ctx.font='bold 14px Consolas,monospace';ctx.textAlign='center';ctx.fillText('STREET TAXI · '+job.dest.label.toUpperCase()+' · '+String(text).toUpperCase(),W/2,H-66);
   ctx.fillStyle='#b9c8ce';ctx.font='12px Consolas,monospace';ctx.fillText(job.cab.phase==='arrived'?'E / STEP OUT':'Mouse or arrow keys to look around',W/2,H-48);ctx.restore();};
 
- globalThis.VoidRoadTaxi={hail,hailFor,cancel,board,exit,status,returnFrom,hudHtml,action,callList,get crossing(){return crossing;},get active(){return !!(world?.job&&!world.job.released);},get world(){return world;}};
+ globalThis.VoidRoadTaxi={reserveFreight,freightClear,releaseFreight,hail,hailFor,cancel,board,exit,status,returnFrom,hudHtml,action,callList,get crossing(){return crossing;},get active(){return !!(world?.job&&!world.job.released);},get world(){return world;}};
 })();

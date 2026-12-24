@@ -166,3 +166,29 @@ test('retired Freight claim transfers only to a pristine exact-quarter replaceme
  assert.equal(T.releaseFreightCrossing(third,token,o,{x:15.1,z:-120}),true);
  assert.ok(T.reserveFreightCrossing(third,owner(),200));
 });
+
+test('actual taxi teardown and ensure preserve an opt-in Freight claim before replacement traffic steps',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),src=fs.readFileSync(require.resolve('../void-runner/road-taxi.js'),'utf8');
+ const start=src.indexOf(' let freightClaim=null;'),end=src.indexOf(' function context(){',start);
+ assert.ok(start>=0&&end>start);
+ const engine={scenes:[]},sc={isDisposed:false,getEngine:()=>engine};engine.scenes.push(sc);
+ const user={uid:'test-account'},session={},g={VoidAccount:{user},VoidGraphics:{quality:'low'}};
+ const c={R:T,globalThis:g,state:session,world:null,own:[],signTex:null,mats:null,van:null,visual:{},exitDoor:null,crossing:false,walkingLocation:{interactions:[]},inCity:()=>true,scene:()=>sc,quarterNow:()=> 'oldtown',makeMats:()=>({own:[]}),buildCab:()=>({root:{dispose(){}}}),disposeCab:()=>{},freightTickTime:()=>c.now,now:100};
+ vm.createContext(c);vm.runInContext(src.slice(start,end),c);
+ const api=vm.runInContext('({ensure,teardown,reserveFreight,freightClear,releaseFreight})',c);
+ const park=w=>{for(const t of w.taxis)Object.assign(t,{x:35,z:-118.5,phase:'parked',speed:0});};
+ const tick=now=>{c.now=now;park(c.world);T.stepWorld(c.world,.05,null,[],now);};
+ assert.equal(api.ensure(),true);tick(100);const o=owner(),handle=api.reserveFreight(o);assert.ok(handle);
+ tick(150);assert.equal(api.freightClear(handle,o),true);
+ const old=c.world;api.teardown();assert.equal(api.freightClear(handle,o),false);
+ g.VoidAccount.user={uid:'test-account'};assert.equal(api.ensure(),false);assert.equal(c.world,null);
+ g.VoidAccount.user=user;c.state={};assert.equal(api.ensure(),false);assert.equal(c.world,null);
+ c.state=session;assert.equal(api.ensure(),true);assert.notEqual(c.world,old);
+ assert.equal(api.freightClear(handle,o),false);tick(200);assert.equal(api.freightClear(handle,o),true);
+ assert.equal(T.reserveFreightCrossing(c.world,owner(),200),null);
+ assert.equal(api.releaseFreight(handle,owner(),{x:15.1,z:-120}),false);
+ assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-119.7}),false);
+ api.teardown();assert.equal(api.ensure(),true);tick(250);assert.equal(api.freightClear(handle,o),true);
+ assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),true);
+ assert.ok(api.reserveFreight(owner()));
+});
