@@ -1,5 +1,11 @@
 # The Darknet District — current AI handoff
 
+## 24 Dec 2026 · Temporary studio actress cover · local
+
+The owner asked for simple, easily removable clothes and face coverings on Movie Studio `studio-cast-1` and `studio-cast-2`. The overlay lives in `void-runner/vr-studio-cover.js` and parents rigid tops, lowers, sleeves and visors to the existing Set_ joints. Original meshes, textures, rigs, scales, idle, dialogue, voices and private packs are unchanged. `VoidStudioCover.ENABLED` defaults to true. BUILD `2026-12-24-studio-cover`.
+
+To remove later: delete `void-runner/vr-studio-cover.js` and `tests/vr-studio-cover.test.cjs`; drop the `vr-studio-cover.js` script tag from `void-runner.html` and `static/void-runner.html`; delete every `TEMPORARY: studio-cover` block in `void-runner/vr-studio.js`; restore the browser-test script list in `tests/vr-studio-mf-browser.cjs`; bump `void-runner-sw.js` BUILD; run `node tools/admin-inventory.cjs`.
+
 ## 22 Dec 2026 · Futuristic Bedroom American recast · release branch codex/chamber-dusk
 
 The owner requested new voices and new dialogue for both bedroom characters. This supersedes the British casting in the Alpha 1.912 entry below. LUMA uses Chloe (1RgOAZT1cscKjTFOVVW6), a warm contemporary American delivery. Cleo uses Jenna (qFjcP4hHD9WIdODvuJOJ), a more casual, dry American voice. Both are ElevenLabs V3. The existing Nyx character and shared NPC voice registry remain untouched.
