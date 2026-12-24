@@ -1,5 +1,9 @@
 # The Darknet District — Active AI Roadmap
 
+## 24 Dec 2026 · Temporary studio actress cover · local
+
+- Temporary clothes and face visors are attached to the two Movie Studio actresses through one removable overlay module. See AI_HANDOFF.md. Remove the overlay when the owner asks.
+
 ## 22 Dec 2026 · Futuristic Bedroom American recast · release branch codex/chamber-dusk
 
 The owner requested new voices and new dialogue for both bedroom characters. This supersedes the British casting in the Alpha 1.912 entry below. LUMA uses Chloe (1RgOAZT1cscKjTFOVVW6), a warm contemporary American delivery. Cleo uses Jenna (qFjcP4hHD9WIdODvuJOJ), a more casual, dry American voice. Both are ElevenLabs V3. The existing Nyx character and shared NPC voice registry remain untouched.
