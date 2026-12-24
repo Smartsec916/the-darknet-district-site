@@ -232,7 +232,7 @@
    if(dir!=='hold'&&!reduced){for(let i=0;i<delays.length;i++){const x=(i%cols)*cell,y=Math.floor(i/cols)*cell;let k=Math.min(1,Math.max(0,(t-delays[i]*dur*.7)/(dur*.35)));if(dir==='in')k=1-k;
      if(k>=1)continue;const s=1-k,lift=k*cell*1.6;g.globalAlpha=1-k*.85;g.drawImage(snap,x,y,cell,cell,x+cell*(1-s)/2,y+cell*(1-s)/2-lift,cell*s,cell*s);g.globalAlpha=1;if(k>0){g.strokeStyle='rgba(95,242,255,'+(1-k)+')';g.strokeRect(x+cell*(1-s)/2,y+cell*(1-s)/2-lift,cell*s,cell*s);}}}
    else if(dir!=='hold'){const a=dir==='in'?Math.min(1,t/dur):1-Math.min(1,t/dur);g.globalAlpha=a;g.drawImage(snap,0,0);g.globalAlpha=1;}
-   g.fillStyle='#5ff2ff';g.font='bold 15px Consolas,monospace';g.textAlign='center';g.fillText(dir==='in'?'SIMULATION ONLINE':dir==='hold'?'INITIALIZING · '+title:'DISCONNECTING · '+title,W2/2,H2-48);g.textAlign='left';
+   g.fillStyle='#5ff2ff';g.font='bold 15px Consolas,monospace';g.textAlign='center';g.fillText(dir==='in'?'SIMULATION ONLINE':dir==='hold'?'INITIALIZING · '+title:'DISCONNECTING · '+title,W2/2,H2-48,W2-40);g.textAlign='left';
    const done=dir==='hold'?waitDone&&t*1000>=minHold:t>=dur+(reduced?0:.25);
    if(!done&&t<45)requestAnimationFrame(frame);else{if(dir==='in'){o.remove();overlay=null;}resolve(waitDone);}}
   requestAnimationFrame(frame);});}
@@ -244,8 +244,17 @@
  let shareType='solo',publicList=[],listTimer=0,shareNote='';
  const RP=()=>globalThis.VoidRemotePlayers,online=()=>!!RP()?.vrAvailable;
  const codeText=c=>c?String(c).replace(/^(.{4})(.{4})$/,'$1-$2'):'';
+ function experienceTitle(exp,opts){
+  const room=exp.picker?.destinations?.find(d=>d.id===(opts?.environment||'apartment'));
+  return room&&room.group===exp.picker.homeGroup?exp.title+' · '+room.label:room?.label||exp.title;
+ }
+ function listedTitle(s){
+  let opts;
+  try{opts=JSON.parse(s.opts||'{}');}catch{}
+  return experienceTitle(registry.get(s.exp),opts);
+ }
  function sessionRows(){const rows=publicList.filter(s=>registry.get(s.exp)?.shared&&registry.get(s.exp).status==='ready');
-  return rows.length?rows.map(s=>s.teams?'<li><span><b>Castle Siege</b> · '+esc(s.host)+'</span>'+['attack','defend'].map((side,i)=>'<button type="button" data-vr="join:'+esc(s.id)+':'+side+'" '+(s.teams[i]>=2?'disabled':'')+'>'+side.toUpperCase()+' '+s.teams[i]+'/2</button>').join('')+'</li>':'<li><span><b>'+esc(registry.get(s.exp).title)+'</b> · host '+esc(s.host||'a player')+' · '+(+s.count||0)+'/'+(+s.cap||0)+' players</span>'+(s.count<s.cap?'<button type="button" data-vr="join:'+esc(s.id)+'">JOIN</button>':'<em>FULL</em>')+'</li>').join(''):'<li><span>No public session is open right now. Open one below and others can join you.</span></li>';}
+  return rows.length?rows.map(s=>s.teams?'<li><span><b>Castle Siege</b> · '+esc(s.host)+'</span>'+['attack','defend'].map((side,i)=>'<button type="button" data-vr="join:'+esc(s.id)+':'+side+'" '+(s.teams[i]>=2?'disabled':'')+'>'+side.toUpperCase()+' '+s.teams[i]+'/2</button>').join('')+'</li>':'<li><span><b>'+esc(listedTitle(s))+'</b> · host '+esc(s.host||'a player')+' · '+(+s.count||0)+'/'+(+s.cap||0)+' players</span>'+(s.count<s.cap?'<button type="button" data-vr="join:'+esc(s.id)+'">JOIN</button>':'<em>FULL</em>')+'</li>').join(''):'<li><span>No public session is open right now. Open one below and others can join you.</span></li>';}
  function shareBar(){
   if(!online())return '<div class="vr-share"><b>SHARED SESSIONS</b><p>You are playing solo, so every simulation starts on your own. Sign in with a District handle and a saved character to play with others.</p></div>';
   const pick=(id,label)=>'<button type="button" data-vr="share:'+id+'" aria-pressed="'+(shareType===id)+'">'+label+'</button>';
@@ -269,7 +278,7 @@
     if(menuPage.group){
      if(e.id!==menuPage.id||d.group?.id!==menuPage.group.id)continue;
     }else if(d.group){
-     if(seen.has(d.group.id))continue;
+     if(d.group===e.picker.homeGroup||seen.has(d.group.id))continue;
      seen.add(d.group.id);d=d.group;
     }
     cards.push({...e,id:e.id+':'+d.id,title:d.label,description:d.description,preview:d.preview,picker:d.launchOptions?null:e.picker});
@@ -278,16 +287,18 @@
   return cards;
  }
  function renderMenu(){if(!menu)return;const exps=arcadeCards();
+  menu.dataset.view=menuPage.view;
+  if(menuPage.view!=='pick')menu.scrollTop=0;
   if(menuPage.view==='pick')return renderPicker();
   if(menuPage.view==='list'||menuPage.group)menu.innerHTML=(menuPage.group?
-   '<div class="vr-head"><b>'+esc(menuPage.group.label.toUpperCase())+'</b><span>'+esc(menuPage.group.description)+'</span><button type="button" data-vr="back">← BACK</button></div>':'<div class="vr-head"><b>DARKNET DISTRICT · VR ARCADE</b><span>Choose a simulation. Nothing inside counts out here: no credits, ammunition or injuries carry over.</span><button type="button" data-vr="close">CLOSE · ESC</button></div>'+shareBar())+'<div class="vr-grid">'+
+   '<div class="vr-head"><b>'+esc(menuPage.group.label.toUpperCase())+'</b><span>'+esc(menuPage.group.description)+'</span><button type="button" data-vr="back">← BACK</button><button type="button" data-vr="close">CLOSE</button></div>':'<div class="vr-head"><b>DARKNET DISTRICT · VR ARCADE</b><span>Choose a simulation. Nothing inside counts out here: no credits, ammunition or injuries carry over.</span><button type="button" data-vr="close">CLOSE · ESC</button></div>'+shareBar())+'<div class="vr-grid">'+
    exps.map(e=>'<article class="vr-card'+(e.status!=='ready'?' vr-soon':'')+'">'+(e.preview?'<img alt="" src="'+esc(e.preview)+'">':'<div class="vr-preview" style="background:'+esc(e.tint||'#0b2a31')+'"></div>')+'<h2>'+esc(e.title)+'</h2><p>'+esc(e.description)+'</p>'+
     (e.status==='ready'?'<button type="button" data-vr="pick:'+esc(e.id)+'">'+(e.options||e.picker?'CHOOSE →':!e.shared||!online()||shareType==='solo'?'LAUNCH →':shareType==='public'?'OPEN PUBLIC SESSION →':'OPEN PRIVATE SESSION →')+'</button>':'<p class="vr-tag">IN DEVELOPMENT · NOT YET PLAYABLE</p>')+'</article>').join('')+'</div>';
   else{const e=registry.get(menuPage.id),opt=e.options;
    menu.innerHTML='<div class="vr-head"><b>'+esc(e.title.toUpperCase())+'</b><span>'+esc(opt.prompt)+'</span><button type="button" data-vr="back">← BACK</button></div><div class="vr-grid">'+
     opt.choices.map(c=>'<article class="vr-card">'+(c.preview?'<img alt="" src="'+esc(c.preview)+'">':'')+'<h2>'+esc(c.label)+'</h2><p>'+esc(c.description||'')+'</p><button type="button" data-vr="launch:'+esc(e.id)+':'+esc(c.id)+'">LAUNCH →</button></article>').join('')+'</div>';}
   menu.querySelector('button')?.focus();}
- // A step-by-step picker (Play in a Bedroom: sex, then a gallery of companion models). Each step's choices come
+ // A step-by-step picker (apartment: category, then a companion gallery). Each step's choices come
  // from the experience; a final step is chosen, then confirmed. Unusable choices show why and can't be picked.
  // A choice with `previews` shows them side by side (a gallery, a room for two); with initial() a final step starts
  // from the last choice.
@@ -300,11 +311,19 @@
     c.preview?'<img alt="" src="'+esc(c.preview)+'" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'vr-preview\'}))">':'<div class="vr-preview" style="background:'+esc(c.tint||'#0b2a31')+'"></div>')+
    '<h2>'+esc(c.label)+(on(c.id)?' <span class="vr-check">✓ SELECTED</span>':'')+'</h2><p>'+esc(c.description||'')+'</p>'+
    (c.usable===false?'<p class="vr-tag">'+esc(c.reason||'Not available.')+'</p>':'<button type="button" data-vr="choose:'+esc(c.id)+'">'+(last?(on(c.id)?'SELECTED':'SELECT'):'NEXT →')+'</button>')+'</article>';
-  menu.innerHTML='<div class="vr-head"><b>'+esc((menuPage.destination?.label||e.title).toUpperCase())+' · '+esc(step.title||'')+'</b><span>'+esc(step.prompt)+'</span><button type="button" data-vr="back">← BACK</button></div>'+
+  menu.innerHTML='<div class="vr-head"><b>'+esc((menuPage.destination?.label||e.title).toUpperCase())+' · '+esc(step.title||'')+'</b><span>'+esc(step.prompt)+'</span><button type="button" data-vr="back">← BACK</button><button type="button" data-vr="close">CLOSE</button></div>'+
    (choices.length?'<div class="vr-grid">'+choices.map(card).join('')+'</div>':'<p class="vr-empty">No companions are available in this category yet.</p>')+
    (last?'<div class="vr-confirm"><button type="button" data-vr="confirm"'+(sel?'':' disabled')+'>'+(sel?(step.confirmLabel?esc(step.confirmLabel)+' · ':'ENTER VR WITH ')+esc(picked.map(id=>(choices.find(c=>c.id===id)||{}).label||'').join(' & ')).toUpperCase()+' →':'SELECT A COMPANION')+'</button></div>':'');
   (menu.querySelector('[data-vr="confirm"]:not([disabled])')||menu.querySelector('.vr-selected button')||menu.querySelector('[data-vr^="choose:"]')||menu.querySelector('button'))?.focus();}
  function openPicker(e,destination=null){menuPage={view:'pick',id:e.id,destination,step:0,picks:[],selected:null};renderMenu();Promise.resolve(e.picker.prepare?.()).then(()=>{if(menu&&menuPage.view==='pick')renderMenu();});}
+ function menuBack(){
+  const {view,id,destination}=menuPage;
+  if(view==='list')return closeMenu();
+  if(view==='pick'&&menuPage.step>0){
+   menuPage.step--;menuPage.picks.pop();menuPage.selected=null;
+  }else menuPage=destination?.group?{view:'group',id,group:destination.group}:{view:'list'};
+  renderMenu();
+ }
  function closeMenu(){if(!menu)return;menu.remove();menu=null;menuPage={view:'list'};if(mode==='vr-menu')resumeWalking();}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-vr]');if(!b)return;const a=b.dataset.vr;e.stopPropagation();
   if(a==='close')return closeMenu();
@@ -312,9 +331,9 @@
   if(a.startsWith('join:'))return joinShared({id:a.split(':')[1],side:a.split(':')[2]});
   if(a==='code'){const v=(menu?.querySelector('#vr-code')?.value||'').trim();if(v)joinShared({code:v,side:menu.querySelector('#vr-side')?.value});return;}
   if(a==='quick'){RP()?.vrList().then(list=>{const s=(list||[]).find(x=>x.count<x.cap&&registry.get(x.exp)?.shared&&registry.get(x.exp).status==='ready');if(s)joinShared({id:s.id});else{shareNote='No public session is open. Choose PUBLIC SESSION and launch one: others can then join you.';renderMenu();}});return;}
-  if(a==='back'){if(menuPage.view==='pick'&&menuPage.step>0){menuPage.step--;menuPage.picks.pop();menuPage.selected=null;}else menuPage={view:'list'};return renderMenu();}
+  if(a==='back')return menuBack();
   if(a.startsWith('pick:')){const [,expId,roomId]=a.split(':');const exp=registry.get(expId);if(!exp||exp.listed===false)return;
-   const group=roomId&&exp.picker?.destinations?.find(d=>d.group?.id===roomId)?.group;
+   const group=roomId?exp.picker?.destinations?.find(d=>d.group?.id===roomId)?.group:exp.picker?.homeGroup;
    if(group){menuPage={view:'group',id:exp.id,group};return renderMenu();}
    const destination=exp.picker?.destinations?.find(d=>d.id===roomId);if(roomId&&!destination)return;
    if(destination?.launchOptions)return launch(exp.id,{...destination.launchOptions});
@@ -344,7 +363,7 @@
   const from={x:walker.x,z:walker.z,yaw:walker.yaw},[bx,bz]=n.toWorld(-12.6,b.z);
   for(let i=0;i<=36;i++){const k=i/36,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;walker.x=from.x+(bx-from.x)*e;walker.z=from.z+(bz-from.z)*e;walker.yaw=from.yaw+((Math.atan2(bx-from.x,bz-from.z)-from.yaw+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,e*1.6);await wait(30);}
   const raw=snapshot();state.story.flags.vrReturn=true;baseSave();const simulation=VoidSimulationEffects.begin(state);state=simulation.state;saveBlocked=true;
-  const title=exp.picker?.destinations?.find(d=>d.launchOptions&&d.id===opts?.environment)?.label||exp.title;
+  const title=experienceTitle(exp,opts);
   session={id,exp,title,opts,raw,booth,share:type,settings:{...exp.defaults,...exp.visitDefaults?.(opts)},world:null,ammo:{ammo:12,reserve:999}};
   // A simulation that needs a sidearm lends one (the snapshot puts the real kit back on exit).
   if(exp.weapon&&!state.progression.personal.weapon)state.progression.personal.weapon='ward-pistol';
@@ -385,7 +404,7 @@
  const vrGameMenu=openGameMenu;openGameMenu=function(...a){if(mode==='vr-chalkboard')return;if(session&&!busy){if(performance.now()-lastToggle>=150){lastToggle=performance.now();openPause();}return;}return vrGameMenu.apply(this,a);};
  addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.code==='Escape'&&document.querySelector('#vr-chalkboard[open]')){e.preventDefault();e.stopImmediatePropagation();document.querySelector('#vr-chalkboard button').click();return;}
-  if(menu&&e.code==='Escape'){e.preventDefault();e.stopPropagation();return menuPage.view==='list'?closeMenu():(menuPage={view:'list'},renderMenu());}
+  if(menu&&e.code==='Escape'){e.preventDefault();e.stopPropagation();return menuBack();}
   if(!session)return;
   if(e.code==='Escape'&&session.world?.studio?.state.paused){
    e.preventDefault();e.stopImmediatePropagation();lastToggle=performance.now();

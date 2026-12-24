@@ -1,14 +1,14 @@
 /* Companion environments. The same furnishing plan supplies the walking hulls and the renderer. */
 (function(){
  const choices=[
-  ['college','Japanese classroom','A sunlit Japanese classroom with a sliding door to the teacher’s office.'],
-  ['office','Work office','Skyline cubicles, a glass director’s suite, break room and restroom.'],
-  ['siege-attacker','Castle siege · Attacker','Start at the equipment camp behind the rock outcrop.'],
-  ['siege','Castle siege · Defender','Start in the courtyard with the defenders’ equipment.'],
-  ['arena','Roman coliseum','A small elliptical arena with a frescoed imperial gallery.'],
-  ['future','Futuristic bedroom','A capsule penthouse with a walk-in bathroom.'],
-  ['chamber','Medieval bedroom','A timber great chamber hung with a woven hart tapestry.'],
-  ['studio','Video production studio','A practical bedroom set, ivory couch and camera stage.']
+  ['college','Kyoto College: Anatomy 301','Study anatomy with adult students and an adult instructor at a Japanese college.'],
+  ['office','Work Office','Explore a skyline office with a glass director’s suite, cubicles and a break room.'],
+  ['siege-attacker','Castle Siege · Attacker','Start at the equipment camp behind the rock outcrop.'],
+  ['siege','Castle Siege · Defender','Start in the courtyard with the defenders’ equipment.'],
+  ['arena','Roman Coliseum','Step onto the arena floor beneath the frescoes of the imperial gallery.'],
+  ['future','Futuristic Bedroom','Meet Luma, your holographic companion, in a high-tech capsule penthouse.'],
+  ['chamber','Medieval Bedroom','Join Agnes in a timber chamber beneath a woven stag tapestry.'],
+  ['studio','Video Production Studio','Visit a working film set and talk to the director between takes.']
  ].map(([id,label,description])=>({id,label,description,preview:'void-runner/assets/vr/scenery/preview-'+id+'.jpg'}));
  const known=id=>choices.some(c=>c.id===id);
  const isCastle=id=>id==='siege'||id==='siege-attacker';

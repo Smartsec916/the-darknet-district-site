@@ -34,7 +34,7 @@ const WHO={'tok-a':{uid:'uid-a',anonymous:false,model:'district-resident',handle
   await until(b,v=>v.players===2&&v.rendered===2,'B sees A and C in the District');await a.sees(2,'A sees B and C');
   // 1. A opens a PUBLIC forest session. B finds it in the arcade menu, joins, and sees A inside. C, in the District, sees neither and hears nothing from inside.
   const pub=(await a.ask({t:'vr-create',exp:'forest',opts:'{}',private:false},'vr-room')).session;assert.equal(pub.private,false);await c.sees(1,'the District no longer shows A');
-  await openMenu(b);await until(b,v=>/Relax in a Forest.*host Alpha_01.*1\/8/.test(v.menu),'the public session is listed for B');
+  await openMenu(b);await until(b,v=>/Botanical Sanctuary.*host Alpha_01.*1\/8/.test(v.menu),'the public session is listed for B');
   await b.page.click('[data-vr^="join:"]');await inWorld(b,'forest','B joined the forest session');const mark=c.got.length;   // from here on B moves inside the simulation
   const spawn=await b.page.evaluate(()=>[walker.x,walker.z]);a.at=[spawn[0]+2,spawn[1]];
   await until(b,v=>v.players===1&&v.rendered===1&&/PUBLIC SESSION · 2\/8/.test(v.chip),'B sees A in the forest and the head count');await a.sees(1,'A sees B in the forest');
