@@ -68,7 +68,7 @@
    animation=g;walking=false;fade.to(g,{fade:.35});g.goToFrame(g.from);gesturing=now+Math.max(.8,length(g)-.5);}
   function step(dt,speed,elapsed=frameSeconds){while(route.length&&distance(pos,route[0])<.09)route.shift();if(!route.length){motion(false);return false;}
    const to=route[0],d=distance(pos,to),m=Math.min(d,speed*dt);turn(to,dt);pos.x+=(to.x-pos.x)*m/d;pos.z+=(to.z-pos.z)*m/d;
-   apiState.node.position.set(pos.x,c.Y+court.heightAt(pos.x,pos.z),pos.z);motion(true);if(animation&&elapsed>0)animation.speedRatio=m/(elapsed*1.55);return true;}
+   apiState.node.position.set(pos.x,c.Y+(root.VoidLowQuayClub?.heightAt(pos.x,pos.z)||court.heightAt(pos.x,pos.z)),pos.z);motion(true);if(animation&&elapsed>0)animation.speedRatio=m/(elapsed*1.55);return true;}
   function tell(line){if(!line)return;announce('Cherry Byte · '+line.text);root.VoidAudio?.speakNearby(id,line.text,apiState.node,walker);}
   function near(){return mode==='walking'&&!speech&&!root.VoidEncounterGame?.active&&!root.VoidPersonalDevice?.isOpen&&!root.VoidAudio?.voiceStatus?.active;}
   function releaseGreeting(){
@@ -80,7 +80,7 @@
   apiState.tick=function(time,me){
    if(!me||typeof walkingLocation==='undefined'||!walkingLocation)return;
    frameSeconds=previous===null?0:Math.max(0,time-previous);const dt=Math.min(.12,frameSeconds);previous=time;
-   if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=reserved||root.VoidAssets.instance(asset,c.parent);reserved=null;n?.setEnabled(true);
+   if(!apiState.node){if(distance(pos,me)>70&&!root.VoidLowQuayClub?.inside(me.x,me.z)||time<ready)return;ready=time+2;const n=reserved||root.VoidAssets.instance(asset,c.parent);reserved=null;n?.setEnabled(true);
     if(!n)return;   // An unavailable model is retried on the next loading screen.
     apiState.node=n;fade=root.VoidIdleLife?.fader(n.getScene(),n,{paused:()=>handedOff});motion(false);
     life=root.VoidIdleLife?.life({variants:()=>root.VoidIdleLife.VARIANTS.filter(v=>clip(v)),resting:()=>walking===false&&!greeting&&!gesturing&&!subject&&!interestUntil&&mode==='walking'&&!speech,
@@ -93,7 +93,7 @@
    interaction.position[0]=pos.x;interaction.position[2]=pos.z;now=time;
    if(gesturing&&time>=gesturing){gesturing=0;walking=null;motion(false);}
    life?.tick(dt);
-   if(subject)return;
+   if(subject){subject.clubStep?.(dt,me);return;}
    if(mode!=='walking'||speech||root.VoidEncounterGame?.active||root.VoidCinematicPresentation?.active){
     releaseGreeting();interestUntil=0;lookAt=null;
     if(gesturing)walking=null;
@@ -127,6 +127,52 @@
     if(goal.dish){apiState.orders.push(goal.id);if(d<7&&near())tell({text:'One '+goal.dish+', please.'});}else apiState.windows.add(goal.id);
     index=(index+1)%stopsList.length;return;}
    lookAt=null;if(time>=ready){ready=time+2;if(!go(goal))index=(index+1)%stopsList.length;}
+  };
+  // Lend the existing resident to the graph. Keep her position and route in one controller.
+  apiState.available=()=>!!apiState.node&&!subject;
+  apiState.club=function(run){
+   if(!apiState.available())throw Error('Cherry is unavailable.');
+   const settings=run.graph.conditions,venue=root.VoidLowQuayClub[settings.club];
+   const entry=run.graph.cast.find(a=>a.id===id);
+   let phase='enter',aim,refresh=0;
+   releaseGreeting();interestUntil=pause=gesturing=0;lookAt=null;route=[];walking=null;
+   // Stage around the corner only when both positions are occluded by a solid wall.
+   function hidden(p){
+    const door=venue.DOOR;
+    if((p.x-door.x)*(walker.x-door.x)>=0)return false;
+    const crossing=walker.z+(p.z-walker.z)*(door.x-walker.x)/(p.x-walker.x);
+    return Math.abs(crossing-door.z)>door.half+.85;
+   }
+   if(distance(pos,walker)>20&&hidden(entry)&&hidden(pos)){
+    pos.x=entry.x;pos.z=entry.z;apiState.node.position.set(pos.x,c.Y,pos.z);
+    apiState.node.rotation.y=entry.yaw;
+   }
+   const oldRange=interaction.range;interaction.range=-1;
+   const session=subject={get phase(){return phase;},leave(){
+    handedOff=false;walking=null;lookAt=null;phase='exit';route=[];if(!go(entry))phase='done';
+   },stop(){
+    if(subject!==session)return;
+    subject=null;interaction.range=oldRange;handedOff=false;lookAt=null;route=[];walking=null;motion(false);
+    nextInterest=now+cfg('cooldown');nextGesture=now+cfg('gestureCooldown');
+    ready=0;run.signal.removeEventListener('abort',session.stop);
+   },clubStep(dt,me){
+    if(phase==='done')return;
+    if(phase==='exit'){if(!step(dt,settings.walkSpeed))phase='done';return;}
+    if(phase==='talk'){turn(me,dt);return;}
+    if(!venue.inside(me.x,me.z)){phase='lost';return;}
+    if(phase==='lost')return;
+    if(now>=refresh&&(!aim||distance(aim,me)>.6)){
+     aim={x:me.x,z:me.z};refresh=now+.65;
+     if(!go(aim)){phase='lost';return;}
+    }
+    if(distance(pos,me)>settings.stopDistance&&step(dt,settings.walkSpeed))return;
+    if(distance(pos,me)>2.75){phase='lost';return;}
+    route=[];motion(false);lookAt=me;turn(me,dt);
+    const angle=Math.atan2(me.x-pos.x,me.z-pos.z)-apiState.node.rotation.y;
+    if(Math.cos(angle)>.97){phase='talk';handedOff=true;}
+   }};
+   run.signal.addEventListener('abort',session.stop,{once:true});
+   return session;
   };
   apiState.canJoin=function(run,settings){
    if(run.graph.id==='street-tacos'){
