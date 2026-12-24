@@ -1,8 +1,8 @@
 # The Darknet District — Active AI Roadmap
 
-## 24 Dec 2026 · Temporary studio actress cover · local
+## 24 Dec 2026 · Movie Studio overlay removed
 
-- Temporary clothes and face visors are attached to the two Movie Studio actresses through one removable overlay module. See AI_HANDOFF.md. Remove the overlay when the owner asks.
+The owner requested removal of the temporary clothing and face visors from both actors. The original cast uses the walking, turning, camera and staging changes from PR #903. The private models and recordings are unchanged.
 
 ## 22 Dec 2026 · Futuristic Bedroom American recast · release branch codex/chamber-dusk
 

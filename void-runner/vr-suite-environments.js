@@ -27,7 +27,7 @@
  // The viewfinder is offset from the tripod's geometric center.
  const cameraStation={x:2.75,z:-2.25,yaw:-.68};
  function operatorMark(){
-  const {x,z,yaw}=cameraStation,right=.11,back=.85;
+  const {x,z,yaw}=cameraStation,right=.11,back=.81;
   return [x+right*Math.cos(yaw)-back*Math.sin(yaw),0,z-right*Math.sin(yaw)-back*Math.cos(yaw)];
  }
  // The imported cast stores separate face normals even where corners coincide.
@@ -1426,6 +1426,6 @@
   return {field,students,lessonTexture,tick(dt){field?.tick(dt);},music(){},follow(node){if(shadows)for(const m of node.getChildMeshes())shadows.addShadowCaster(m,false);},mood(name){fill.diffuse=B.Color3.FromHexString(({rose:'#e0ccda',warm:'#ffdbaf',night:'#96b5e8',candle:'#ffd199'})[name]||'#e0ccda');}};
  }
 
- const api={choices,known,isCastle,hasBed,plan,build,ratRoute,studioNormals,shadeCast,studioCast,studioFurniture,cameraStation};
+ const api={choices,known,isCastle,hasBed,plan,build,ratRoute,studioNormals,shadeCast,studioCast,studioFurniture,cameraStation,operatorMark};
  globalThis.VoidVRSuiteEnvironments=api;if(typeof module==='object')module.exports=api;
 })();

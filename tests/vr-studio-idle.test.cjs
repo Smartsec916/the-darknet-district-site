@@ -58,10 +58,10 @@ test('gestures stay varied and avoid short loops',()=>{
  assert.ok(seen[0].size>=6, [...seen[0]]);
  assert.ok(seen[1].size>=6, [...seen[1]]);
  assert.ok(repeats[0]<150&&repeats[1]<150,'a single idle hold should stay under 15s');
- for(const pose of ['hip','tilt','weight','glance','rest','smirk']){
+ for(const pose of ['cross','hip','tilt','weight','glance','rest','smirk']){
   assert.ok(Idle.gestures.includes(pose),pose);
  }
- for(const pose of ['cross','hair','nails','yawn','clothes','stretch']){
+ for(const pose of ['hair','nails','yawn','clothes','stretch']){
   assert.equal(Idle.gestures.includes(pose),false,pose);
  }
 });
@@ -204,4 +204,67 @@ test('studio page loads the idle module before the studio runtime',()=>{
  assert.match(src,/Contrapposto/);
  assert.equal(S.idle,Idle);
  assert.equal(S.currentIdle().id,'seated-camera');
+});
+
+test('discussion marks, listening, seat exits and return to places stay coordinated',()=>{
+ const g=pair(33),bed=S.studioFurniture.bed;
+ const director={x:1.5,z:-3.46};
+ for(const blocking of [...Idle.arrangements,'places']){
+  for(let i=0;i<210;i++){
+   const {one,two}=g.tick(1/30,{blocking,bed,director,speaker:0,allowWalk:false});
+   assert.ok(Math.hypot(one.x-two.x,one.z-two.z)>.9);
+   for(const a of [one,two]){
+    if(a.sit)assert.ok(a.seat&&a.walk<.25);
+    assert.equal(a.look,'director');
+    for(const stool of S.studioFurniture.stools)
+     assert.ok(Math.hypot(a.x-stool.x,a.z-stool.z)>.32);
+   }
+  }
+  for(const a of g.actors){
+   const dest=Idle.destination(a.index,blocking,bed);
+   assert.equal(a.target,null);
+   assert.equal(a.x,dest.x);
+   assert.equal(a.z,dest.z);
+   assert.equal(a.sit,!!dest.seat);
+  }
+  const {two}=g.tick(.04,{blocking,bed,director,speaker:1,allowWalk:false});
+  assert.equal(two.look,'partner');
+ }
+});
+test('a player on an acting mark cannot deadlock preparation or get walked through',()=>{
+ const g=pair(18),bed=S.studioFurniture.bed;
+ for(let i=0;i<180;i++)g.tick(1/30,{blocking:'pair',bed,allowWalk:false});
+ const player=Idle.marks[1];
+ for(let i=0;i<240;i++){
+  const {one}=g.tick(1/30,{blocking:'places',bed,player,allowWalk:false});
+  assert.ok(Math.hypot(one.x-player.x,one.z-player.z)>.76);
+ }
+ assert.ok(g.actors.every(a=>!a.target&&a.walk<.01));
+});
+test('director collision and interaction start on the filming mark',()=>{
+ const env=require('../void-runner/vr-suite-environments.js');
+ const [x,,z]=env.operatorMark();
+ let room;
+ global.VoidVRKit={spot:(id,label,x,z)=>({id:'vr-'+id,position:[x,1.7,z]})};
+ global.VoidVR={register:suite=>{room=suite.layout({environment:'studio'});}};
+ try{require('../void-runner/vr-suite.js');}finally{delete global.VoidVRKit;delete global.VoidVR;}
+ for(const entry of [room.solids.find(o=>o.id==='studio-director'),room.interactions.find(o=>o.id==='vr-studio-director')]){
+  assert.equal(entry.position[0],x);
+  assert.equal(entry.position[2],z);
+ }
+});
+
+test('heading changes accelerate, take the short arc and brake across the yaw seam',()=>{
+ for(const hz of [30,60,90]){
+  const p={},goal=-Math.PI+.76;
+  let yaw=Math.PI-.92,peak=0;
+  for(let i=0;i<2*hz;i++){
+   const next=Idle.steer(p,yaw,goal,1/hz);
+   assert.ok(next>=yaw-1e-8&&next-yaw<=2.7/hz+1e-8);
+   if(i===0)assert.ok(next-yaw<=10.8/hz**2+1e-8);
+   peak=Math.max(peak,p.turnSpeed);yaw=next;
+  }
+  assert.ok(peak>2&&Math.abs(p.turnSpeed)<.01);
+  assert.ok(Math.abs(yaw-goal-Math.PI*2)<.001);
+ }
 });

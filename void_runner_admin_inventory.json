@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "4665587918f4de67",
+  "revision": "f0950f9864b2ec76",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -118715,6 +118715,12 @@
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/vr-studio-idle.js",
+      "line": 218,
+      "text": "a.state=a.walk>.06?'walking':a.sit?(talking?'seated conversation':'seated idle'):",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/vr-studio-script.js",
       "line": 52,
       "text": "I've been rehearsing my acceptance speech.|For the parking ticket?|Keep it under thirty seconds.",
@@ -119208,217 +119214,223 @@
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 158,
+      "line": 160,
       "text": "else q.push({spoken:{w:line.w,text:line.text,tag:line.tag},move:beat});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 297,
+      "line": 299,
       "text": "const places=[cmd[0],cmd[16]],greetings=[cmd[14],cmd[15],cmd[20]],notes=[cmd[17],cmd[18],cmd[19],cmd[21],cmd[22]];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 306,
+      "line": 308,
       "text": "else q.push({text:[part[role]+' '+movies[movie].line,'Plot twist. I own this building.','Are you neon? You light up my district.','*Strikes a dramatic pose*','Is this thing live?','You can thank me at the premiere.','Dinner after the credits?'][i],move:'player'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 325,
+      "line": 328,
       "text": "clear();auto=false;phase='casting';q.push(cue(pick(greetings),'welcome'));cueExtra(extra.greet,'welcome');q.push(films);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 347,
+      "line": 351,
       "text": "const l=next.direction!=null?book.lines[next.direction]:next.spoken||(next.text?{w:3,text:next.text}:D.lines[next.id]);",
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/vr-studio.js",
+      "line": 1748,
+      "text": "const speaker=age<voiceTime||owned&&root.VoidAudio?.voiceStatus?.active?who:-1;",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/vr-suite.js",
-      "line": 61,
+      "line": 62,
       "text": "function say(comp,text,done,label='CONTINUE'){if(!text){done?.();return;}talk('',[{who:comp.who.name,actor:comp.actor,text,unvoiced:!!comp.who.voice?.pending&&!globalThis.VoidVRCompanionStudio?.findVoice(comp.who.name,text)}],done||resumeWalking,label);comp.talking();comp.brain.note('talked');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 68,
+      "line": 69,
       "text": "if(text)say(comp,text,()=>{},'');else talk('',[{who:'',ambient:!!comp.prompt,unvoiced:!!comp.prompt,text:comp.prompt||'With '+comp.who.name+'. What would you like to do?'}],()=>{},'');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 69,
+      "line": 70,
       "text": "if(comp.prompt){speech.auto=false;if(comp.replay)speech.lines[0].replay=comp.replay;VoidAudio.cancel();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 70,
+      "line": 71,
       "text": "speech.shown=speech.lines[0].text.length;$('speech-next').style.display='none';screen.querySelector('.dialogue-window')?.classList.add('choice-menu','vr-companion-menu');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 73,
+      "line": 74,
       "text": "screen.querySelector('.speech-controls')?.insertAdjacentHTML('beforeend','<div class=\"vr-choices\" role=\"menu\">'+html+'</div>');if(comp.prompt){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 74,
+      "line": 75,
       "text": "screen.querySelector('.conversation-minimize')?.remove();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 95,
+      "line": 96,
       "text": "function onChoice(e){const a=e.target.closest('button')?.dataset.action;if(!a?.startsWith('vr-choice:')||!choices)return;const f=choices[+a.slice(10)][1];choices=null;speech=null;f();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 110,
+      "line": 111,
       "text": "const L=who.dialogue||{},cfg=C.settings(who),look=who.model,mem={},home=S.home,talks=C.speaks(who),tag=slot?'-'+(slot+1):'',self={who,slot,cfg};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 312,
+      "line": 313,
       "text": "if(i.do==='say'){remark(i.pool);if(i.gesture)gesture(i.gesture);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 330,
+      "line": 331,
       "text": "function reseat(){if(c.youSeat)api.sit({...c.youSeat,text:'You settle back in.'});c.youSeat=null;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 345,
+      "line": 346,
       "text": "if(n.reply)say(self,n.reply,run);else run();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 359,
+      "line": 360,
       "text": "['Hold hands',hands,'Together'],...(talks?[['Kiss',kiss,'Together'],['Relax together',relax,'Together']]:[]),...localMoves,...commands,...(talks?[['Say goodnight',goodbye,'Leave']]:[]),never];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 363,
+      "line": 364,
       "text": "function chat(){say(self,C.pick(L.chat,mem,'chat'),after);gesture(Math.random()<.4?'laugh':'idleAlt');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 364,
+      "line": 365,
       "text": "function compliment(){c.affection++;say(self,C.pick(L.compliment,mem,'compliment'),after);gesture(Math.random()<.5?'shy':'laugh');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 365,
+      "line": 366,
       "text": "function flirt(){c.affection++;say(self,C.pick(L.flirt,mem,'flirt'),after);gesture('flirt');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 366,
+      "line": 367,
       "text": "function sitTogether(){c.dancing=false;resumeWalking();c.withYou=true;walkTo(...S.sofa.from,sitOnSofa,true);api.sit({...(party2?pairSeat:seats.sofa),text:C.pick(L.sit,mem,'sit')||'You sit down together.'});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 374,
+      "line": 375,
       "text": "if(!asked)say(self,C.pick(L.dance,mem,'dance'),()=>{resumeWalking();anim.play(c.danceClip);});else resumeWalking();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 376,
+      "line": 377,
       "text": "function recline(){resumeWalking();walkTo(1.95,2.9,()=>{c.reclining=true;c.state='idle';c.faceTo=null;glide({x:.95,y:.5,z:3.35,yaw:-Math.PI/2},.8);c.looping=false;anim.play('recline');remark('recline');},true);api.sit({x:-.35,z:3.1,yaw:Math.PI/2+.25,eye:1.05,text:alternate?'You stretch out on the bed.':'You stretch out on the bed. The ceiling glows violet.'});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 377,
+      "line": 378,
       "text": "function hands(){c.affection++;const near=Math.hypot(walker.x-node.position.x,walker.z-node.position.z);if(!c.sitting&&near>1.3)approach(()=>gesture('interact'));else gesture('interact');say(self,C.pick(L.hands,mem,'hands'),after);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 379,
+      "line": 380,
       "text": "function kiss(){if(!c.sitting&&!c.dancing&&!c.reclining)return say(self,C.pick(L.notNow,mem,'notNow'));if(c.affection<3)return say(self,C.pick(L.notYet,mem,'notYet'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 380,
+      "line": 381,
       "text": "say(self,L.kiss?.[0],()=>{resumeWalking();c.kissing=true;k.kiss=1.6;api.sfx(520,1.2,'sine',.02);k.after(()=>{c.kissing=false;if(api.session){gesture('shy');say(self,C.pick(L.kissAfter,mem,'kissAfter'),after);}},1700);});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 381,
+      "line": 382,
       "text": "function relax(){c.affection++;if(!c.sitting)return sitTogether();say(self,C.pick(L.relax,mem,'relax'),after);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 382,
+      "line": 383,
       "text": "function goodbye(){say(self,C.pick(L.bye,mem,'bye'),()=>{api.exit();},'EXIT VR →');gesture('flirt');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 405,
+      "line": 406,
       "text": "greet(){c.greeted=true;gesture('greet');if(talks)say(self,C.pick(L.greet,mem,'greet'));},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 443,
+      "line": 444,
       "text": "(prompt,opts,answer,replay)=>ask2({prompt,replay,c:{},who:{name:'Sensei'}},'',opts.map((label,i)=>[label,()=>{resumeWalking();answer(i);},'Respond']))):null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 448,
+      "line": 449,
       "text": "(prompt,opts)=>ask2({prompt,c:{},who:{name:prompt}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 461,
+      "line": 462,
       "text": "(prompt,opts)=>ask2({prompt,c:{},who:{name:prompt}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 470,
+      "line": 471,
       "text": "(prompt,opts)=>ask2({prompt,c:{},who:{name:'Director'}},'',opts.map(([label,fn,group])=>[label,()=>{resumeWalking();fn();},group])),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 478,
+      "line": 479,
       "text": "return {future,agnes,lesson,studio,field:room.field,useFieldTool:room.field?.fire,guardField:room.field?.block,tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>{k.overlayFn(g,W,H);room.field?.overlay(g,W,H);},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 487,
+      "line": 488,
       "text": "else if(id.startsWith('sit-')||id==='balcony'){const s=seats[id.replace('sit-','')]||seats.balcony;api.sit({...s,text:id==='balcony'?'You lean on the rail. The city hums far below, all neon and rain-haze.':'You sit down. The room is quiet and soft.'});}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 510,
+      "line": 511,
       "text": "{title:'CHOOSE A COMPANION',prompt:'Pick who you would like to meet: one companion alone, or two together where a card says so. You can change your mind by leaving the simulation and choosing again.',",
       "kind": "source-reference"
     },
@@ -120153,13 +120165,12 @@
     "void-runner/vr-future-rig.js": "652ff0d050ee27640284a6b08ad8613f0081eeb4d0b3135f8b311244b6af907d",
     "void-runner/vr-future.js": "32bc8be3c39c1216ab5b2fe3f94728fa12a86661f02908d71aa0d8d07de9fb3e",
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
-    "void-runner/vr-studio-cover.js": "e02e67697c8549d6284a9b2f66cb64948c2f55e9f9fd520865f30141d8904d88",
-    "void-runner/vr-studio-idle.js": "71234829761c1697a21f0549442bea280030579995d4fb11f8cac264b403948a",
+    "void-runner/vr-studio-idle.js": "b056077ace0ffc0f2fc94be00251064da31953434c4c9b247cde9a88bf54ecdf",
     "void-runner/vr-studio-script.js": "1c6d6feb19dcb25657d24654b18572a1615762ef7e4ba1e019de501fbbba6bec",
-    "void-runner/vr-studio.js": "21fcf742925ab500065a2526c49d668d74014c67689af8d564ad467497d503f2",
-    "void-runner/vr-suite-environments.js": "e6fd3e1de50bcaa067f5c6f1121ac7d43f524fd81e33c2d7fd32560423bc90d7",
+    "void-runner/vr-studio.js": "d543665684c1bde20165d24fce9465aded62f94ce94721b42961d73f6839f3aa",
+    "void-runner/vr-suite-environments.js": "2adcb3b0464d012842d43a8a7c66e1e2119e8aa094762ce0b23192e9ad1ba575",
     "void-runner/vr-suite-room.js": "5dbd0afc03b79d0390aacb50e4a343c30bd962b6935c699032e5df5962a59508",
-    "void-runner/vr-suite.js": "826f3f336bb2af90ded202181b3f9a54013212798e010e64e79bae00e0039d54",
+    "void-runner/vr-suite.js": "214083162278420b01a7368c46a449ad46fd531612cbe2ebc6ca34119edfaad8",
     "void-runner/vr-tropical.js": "3b143450b358cf0c0f918c3afff0498ca13459c603459ef9bdfd68d868d68cdf",
     "void-runner/wardrobe-layers.js": "1e08d0519ef832995cea6f1fff78bae255c4ad1f9ebae3401cb4042dbd3bb15f",
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
