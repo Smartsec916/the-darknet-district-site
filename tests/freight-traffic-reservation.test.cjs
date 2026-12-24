@@ -183,7 +183,20 @@ test('actual taxi teardown and ensure preserve an opt-in Freight claim before re
  const old=c.world;api.teardown();assert.equal(api.freightClear(handle,o),false);
  g.VoidAccount.user={uid:'test-account'};assert.equal(api.ensure(),false);assert.equal(c.world,null);
  g.VoidAccount.user=user;c.state={};assert.equal(api.ensure(),false);assert.equal(c.world,null);
- c.state=session;assert.equal(api.ensure(),true);assert.notEqual(c.world,old);
+ c.state=session;
+ // Unrelated quarters may run ordinary taxis, but must not inherit the retained Old Town claim.
+ c.quarterNow=()=> 'avenue';assert.equal(api.ensure(),true);const avenue=c.world;
+ assert.equal(avenue.quarter,'avenue');T.stepWorld(avenue,.05,null,[],175);
+ assert.equal(api.freightClear(handle,o),false);
+ assert.equal(T.reserveFreightCrossing(avenue,owner(),175),null);
+ c.quarterNow=()=> 'far-south';assert.equal(api.ensure(),true);const south=c.world;
+ assert.equal(south.quarter,'far-south');assert.notEqual(south,avenue);
+ T.stepWorld(south,.05,null,[],180);assert.equal(api.freightClear(handle,o),false);
+ // Returning with a substituted account must not consume the retained claim.
+ c.quarterNow=()=> 'oldtown';g.VoidAccount.user={uid:'other-account'};
+ assert.equal(api.ensure(),false);assert.equal(c.world,null);
+ assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),false);
+ g.VoidAccount.user=user;assert.equal(api.ensure(),true);assert.notEqual(c.world,old);
  assert.equal(api.freightClear(handle,o),false);tick(200);assert.equal(api.freightClear(handle,o),true);
  assert.equal(T.reserveFreightCrossing(c.world,owner(),200),null);
  assert.equal(api.releaseFreight(handle,owner(),{x:15.1,z:-120}),false);
