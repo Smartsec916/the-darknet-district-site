@@ -63,7 +63,7 @@ test('live taxi clock requires current scene-owned roots',()=>{
  assert.ok(start>=0&&end>start);
  const engine={scenes:[]},sc={isDisposed:false,getEngine:()=>engine},other={};engine.scenes.push(sc);
  const root={isDisposed:()=>false,getScene:()=>sc},w={quarter:'oldtown',taxis:[{mesh:{root}}]};
- const c={world:w,crossing:false,inCity:()=>true,quarterNow:()=> 'oldtown',scene:()=>sc,performance:{now:()=>123}};
+ const c={world:w,freightClaim:null,crossing:false,inCity:()=>true,quarterNow:()=> 'oldtown',scene:()=>sc,performance:{now:()=>123}};
  vm.createContext(c);vm.runInContext(src.slice(start,end),c);
  const tick=()=>vm.runInContext('freightTickTime()',c);
  assert.equal(tick(),123);
@@ -173,13 +173,30 @@ test('actual taxi teardown and ensure preserve an opt-in Freight claim before re
  assert.ok(start>=0&&end>start);
  const engine={scenes:[]},sc={isDisposed:false,getEngine:()=>engine};engine.scenes.push(sc);
  const user={uid:'test-account'},session={},g={VoidAccount:{user},VoidGraphics:{quality:'low'}};
- const c={R:T,globalThis:g,state:session,world:null,own:[],signTex:null,mats:null,van:null,visual:{},exitDoor:null,crossing:false,walkingLocation:{interactions:[]},inCity:()=>true,scene:()=>sc,quarterNow:()=> 'oldtown',makeMats:()=>({own:[]}),buildCab:()=>({root:{dispose(){}}}),disposeCab:()=>{},freightTickTime:()=>c.now,now:100};
+ const c={R:T,globalThis:g,state:session,world:null,own:[],signTex:null,mats:null,van:null,visual:{},exitDoor:null,crossing:false,walkingLocation:{interactions:[]},inCity:()=>true,scene:()=>sc,quarterNow:()=> 'oldtown',makeMats:()=>({own:[]}),buildCab:()=>({root:{dispose(){},isDisposed:()=>false,getScene:()=>sc}}),disposeCab:()=>{},performance:{now:()=>c.now},now:100};
  vm.createContext(c);vm.runInContext(src.slice(start,end),c);
- const api=vm.runInContext('({ensure,teardown,reserveFreight,freightClear,releaseFreight})',c);
+ const clockStart=src.indexOf(' function freightTickTime(){'),clockEnd=src.indexOf(' const taxiUpdate=update;',clockStart);
+ assert.ok(clockStart>=0&&clockEnd>clockStart);vm.runInContext(src.slice(clockStart,clockEnd),c);
+ const api=vm.runInContext('({ensure,teardown,reserveFreight,freightClear,releaseFreight,freightTickTime})',c);
  const park=w=>{for(const t of w.taxis)Object.assign(t,{x:35,z:-118.5,phase:'parked',speed:0});};
- const tick=now=>{c.now=now;park(c.world);T.stepWorld(c.world,.05,null,[],now);};
+ const tick=now=>{c.now=now;park(c.world);T.stepWorld(c.world,.05,null,[],api.freightTickTime());};
  assert.equal(api.ensure(),true);tick(100);const o=owner(),handle=api.reserveFreight(o);assert.ok(handle);
  tick(150);assert.equal(api.freightClear(handle,o),true);
+ // A same-world account switch must invalidate existing evidence and cannot stamp a new tick.
+ g.VoidAccount.user={uid:'test-account'};
+ assert.equal(api.freightClear(handle,o),false);
+ g.VoidAccount.user=user;assert.equal(api.freightClear(handle,o),false);
+ tick(151);assert.equal(api.freightClear(handle,o),true);
+ g.VoidAccount.user={uid:'other-account'};c.now=152;
+ assert.equal(api.freightTickTime(),undefined);tick(152);
+ assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),false);
+ g.VoidAccount.user=user;assert.equal(api.freightClear(handle,o),false);
+ tick(153);assert.equal(api.freightClear(handle,o),true);
+ // Campaign substitution must similarly retain the claim but invalidate the observation.
+ c.state={};c.now=154;assert.equal(api.freightTickTime(),undefined);tick(154);
+ c.state=session;assert.equal(api.freightClear(handle,o),false);
+ assert.equal(api.reserveFreight(owner()),null);
+ tick(155);assert.equal(api.freightClear(handle,o),true);
  const old=c.world;api.teardown();assert.equal(api.freightClear(handle,o),false);
  g.VoidAccount.user={uid:'test-account'};assert.equal(api.ensure(),false);assert.equal(c.world,null);
  g.VoidAccount.user=user;c.state={};assert.equal(api.ensure(),false);assert.equal(c.world,null);

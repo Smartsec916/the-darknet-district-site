@@ -60,6 +60,12 @@
  function freightScopeCurrent(c){
   return !!c&&globalThis.VoidAccount?.user===c.user&&c.user.uid===c.account&&state===c.session;
  }
+ // A scope loss invalidates traffic evidence, never the retained crossing claim.
+ function freightClaimScopeCurrent(c){
+  if(!c||c!==freightClaim)return false;
+  if(freightScopeCurrent(c))return true;
+  R.invalidateFreightTrafficFeed(c.world);return false;
+ }
  function reserveFreight(owner){
   const user=globalThis.VoidAccount?.user,account=user?.uid,session=state,w=world;
   if(freightClaim||!owner||typeof owner!=='object'||typeof account!=='string'||!account.trim()||!session)return null;
@@ -70,20 +76,20 @@
  }
  function freightClear(handle,owner){
   const c=freightClaim;
-  if(!c||c.handle!==handle||c.owner!==owner||!freightScopeCurrent(c)||c.world!==world)return false;
+  if(!c||c.handle!==handle||c.owner!==owner||!freightClaimScopeCurrent(c)||c.world!==world)return false;
   const now=freightTickTime();
-  return Number.isFinite(now)&&freightClaim===c&&freightScopeCurrent(c)&&c.world===world&&R.freightCrossingClear(world,c.token,owner,now);
+  return Number.isFinite(now)&&freightClaim===c&&freightClaimScopeCurrent(c)&&c.world===world&&R.freightCrossingClear(world,c.token,owner,now);
  }
  // Caller must independently attest the exact retained actor at the physical safe point.
  function releaseFreight(handle,owner,point){
   const c=freightClaim;
-  if(!c||c.handle!==handle||c.owner!==owner||!freightScopeCurrent(c)||!R.releaseFreightCrossing(c.world,c.token,owner,point))return false;
+  if(!c||c.handle!==handle||c.owner!==owner||!freightClaimScopeCurrent(c)||!R.releaseFreightCrossing(c.world,c.token,owner,point))return false;
   freightClaim=null;return true;
  }
  function restoreFreight(candidate,sc){
   const c=freightClaim;
   if(!c||candidate.quarter!=='oldtown')return true;
-  if(!freightScopeCurrent(c)||scene()!==sc||sc.isDisposed||!sc.getEngine?.()?.scenes?.includes(sc))return false;
+  if(!freightClaimScopeCurrent(c)||scene()!==sc||sc.isDisposed||!sc.getEngine?.()?.scenes?.includes(sc))return false;
   if(!R.transferFreightCrossing(c.world,candidate,c.token,c.owner))return false;
   c.world=candidate;return true;
  }
@@ -247,9 +253,11 @@
  // This clock supplies traffic evidence, not actor travel authorization.
  function freightTickTime(){
   const sc=scene(),w=world;
+  if(freightClaim&&freightClaim.world===w&&!freightClaimScopeCurrent(freightClaim))return undefined;
   if(!w||crossing||!inCity()||w.quarter!=='oldtown'||quarterNow()!==w.quarter||!sc||sc.isDisposed||!sc.getEngine?.()?.scenes?.includes(sc))return undefined;
   if(!w.taxis.length||!w.taxis.every(t=>{const root=t.mesh?.root;return root&&!root.isDisposed()&&root.getScene()===sc;}))return undefined;
   if(world!==w||scene()!==sc||crossing||!inCity()||quarterNow()!==w.quarter||sc.isDisposed||!sc.getEngine?.()?.scenes?.includes(sc))return undefined;
+  if(freightClaim&&freightClaim.world===w&&!freightClaimScopeCurrent(freightClaim))return undefined;
   return performance.now();
  }
  const taxiUpdate=update;update=function(dt){taxiUpdate(dt);
