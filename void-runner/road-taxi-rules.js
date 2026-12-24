@@ -205,6 +205,14 @@
  function invalidateFreightTrafficFeed(world){const s=freightWorlds.get(world);if(s)s.feed=null;}
  // Terminal retirement cannot be undone by a late tick. Keep any claim for exact-owner safe release.
  function retireFreightTrafficWorld(world){const s=freightWorlds.get(world);if(s){s.retired=true;s.feed=null;}}
+ // Move only the exact retained claim into a pristine replacement world before its first traffic step.
+ // This is a rules-level handoff, not permission to move an actor or attest renderer ownership.
+ function transferFreightCrossing(from,to,token,owner){
+  const a=freightWorlds.get(from),b=freightWorlds.get(to),c=a?.claim;
+  if(!a?.retired||!b||b.retired||b.stepped||b.claim||!c||c.token!==token||c.owner!==owner||
+   from.quarter!=='oldtown'||to.quarter!=='oldtown'||from.net!==a.net||to.net!==b.net)return false;
+  b.claim={token,owner,after:b.serial};a.claim=null;return true;
+ }
  function reserveFreightCrossing(world,owner,now){
   const s=freightWorlds.get(world);
   if(!s||s.claim||!owner||typeof owner!=='object'||!freightSnapshot(world,now))return null;
@@ -230,7 +238,7 @@
  }
  function createTraffic(count,seed,quarter){
   const net=network(quarter),taxis=[],world={net,quarter:net.quarter,taxis,job:null,seed:seed||1};
-  freightWorlds.set(world,{net,serial:0,lastTick:-Infinity,feed:null,claim:null,retired:false});
+  freightWorlds.set(world,{net,serial:0,lastTick:-Infinity,feed:null,claim:null,retired:false,stepped:false});
   if(net.none)return world;
   if(!net.loop.length){const t={id:'cab-1'};park(world,t);taxis.push(t);return world;}
   const L=pathLength(net.loop),n=Math.max(1,count|0);
@@ -264,7 +272,7 @@
  function stepWorld(world,dt,player,peds,now){
   const s=freightWorlds.get(world);
   if(s?.retired)return world;
-  if(s)s.feed=null;
+  if(s){s.stepped=true;s.feed=null;}
   const result=stepTrafficWorld(world,dt,player,peds);
   if(s&&world.quarter==='oldtown'&&world.net===s.net&&Number.isFinite(now)&&
    now>s.lastTick&&Number.isFinite(dt)&&dt>0&&
@@ -348,6 +356,6 @@
   return DRIVE.some(id=>{const r=S[id];return r&&x>=r[0]-m&&x<=r[1]+m&&z>=r[2]-m&&z<=r[3]+m;});
  }
 
- const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,invalidateFreightTrafficFeed,retireFreightTrafficWorld,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,onRoad,snap};
+ const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,invalidateFreightTrafficFeed,retireFreightTrafficWorld,transferFreightCrossing,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,onRoad,snap};
  if(node)module.exports=api;else root.VoidRoadTaxiRules=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

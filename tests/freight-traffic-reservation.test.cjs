@@ -132,3 +132,37 @@ test('retired traffic worlds cannot move or issue new clearance and retain exact
  assert.equal(T.reserveFreightCrossing(w,o,300),null);
  assert.deepEqual([t.x,t.z,t.yaw,t.speed,t.s],before);
 });
+
+test('retired Freight claim transfers only to a pristine exact-quarter replacement before traffic moves',()=>{
+ const {w:old}=fixture(35,0),{w:next,t:nextTaxi}=fixture(35,0),o=owner();
+ T.stepWorld(old,.05,null,[],100);
+ const token=T.reserveFreightCrossing(old,o,100);assert.ok(token);
+ assert.equal(T.transferFreightCrossing(old,next,token,o),false);
+ T.retireFreightTrafficWorld(old);
+ assert.equal(T.transferFreightCrossing(old,next,token,owner()),false);
+ assert.equal(T.transferFreightCrossing(old,next,{},o),false);
+ assert.equal(T.transferFreightCrossing(old,T.createTraffic(1,1,'avenue'),token,o),false);
+ const {w:stepped}=fixture(35,0);
+ T.stepWorld(stepped,.05,null,[]); // No timestamp is still a traffic step.
+ assert.equal(T.transferFreightCrossing(old,stepped,token,o),false);
+ const {w:retired}=fixture(35,0);T.retireFreightTrafficWorld(retired);
+ assert.equal(T.transferFreightCrossing(old,retired,token,o),false);
+ assert.equal(T.transferFreightCrossing(old,next,token,o),true);
+ assert.equal(T.transferFreightCrossing(old,fixture(35,0).w,token,o),false);
+ assert.equal(T.releaseFreightCrossing(old,token,o,{x:15.1,z:-120}),false);
+ assert.equal(T.freightCrossingClear(next,token,o,100),false);
+ T.stepWorld(next,.05,null,[],150);
+ assert.equal(T.reserveFreightCrossing(next,owner(),150),null);
+ assert.equal(T.freightCrossingClear(next,token,o,150),true);
+ assert.equal(T.freightCrossingClear(next,token,owner(),150),false);
+ assert.equal(T.releaseFreightCrossing(next,token,o,{x:15.1,z:-119.7}),false);
+ T.retireFreightTrafficWorld(next);
+ const {w:third}=fixture(35,0);
+ assert.equal(T.transferFreightCrossing(next,third,token,o),true);
+ assert.equal(T.releaseFreightCrossing(next,token,o,{x:15.1,z:-120}),false);
+ assert.equal(T.freightCrossingClear(third,token,o,150),false);
+ T.stepWorld(third,.05,null,[],200);
+ assert.equal(T.freightCrossingClear(third,token,o,200),true);
+ assert.equal(T.releaseFreightCrossing(third,token,o,{x:15.1,z:-120}),true);
+ assert.ok(T.reserveFreightCrossing(third,owner(),200));
+});
