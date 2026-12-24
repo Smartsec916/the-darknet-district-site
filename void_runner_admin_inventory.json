@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "aabc2b63f26bb4b6",
+  "revision": "0cfadbe456e2a8a5",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -119208,31 +119208,31 @@
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 155,
+      "line": 158,
       "text": "else q.push({spoken:{w:line.w,text:line.text,tag:line.tag},move:beat});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 294,
+      "line": 297,
       "text": "const places=[cmd[0],cmd[16]],greetings=[cmd[14],cmd[15],cmd[20]],notes=[cmd[17],cmd[18],cmd[19],cmd[21],cmd[22]];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 303,
+      "line": 306,
       "text": "else q.push({text:[part[role]+' '+movies[movie].line,'Plot twist. I own this building.','Are you neon? You light up my district.','*Strikes a dramatic pose*','Is this thing live?','You can thank me at the premiere.','Dinner after the credits?'][i],move:'player'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 322,
+      "line": 325,
       "text": "clear();auto=false;phase='casting';q.push(cue(pick(greetings),'welcome'));cueExtra(extra.greet,'welcome');q.push(films);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-studio.js",
-      "line": 344,
+      "line": 347,
       "text": "const l=next.direction!=null?book.lines[next.direction]:next.spoken||(next.text?{w:3,text:next.text}:D.lines[next.id]);",
       "kind": "source-reference"
     },
@@ -120153,9 +120153,10 @@
     "void-runner/vr-future-rig.js": "652ff0d050ee27640284a6b08ad8613f0081eeb4d0b3135f8b311244b6af907d",
     "void-runner/vr-future.js": "32bc8be3c39c1216ab5b2fe3f94728fa12a86661f02908d71aa0d8d07de9fb3e",
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
+    "void-runner/vr-studio-cover.js": "e02e67697c8549d6284a9b2f66cb64948c2f55e9f9fd520865f30141d8904d88",
     "void-runner/vr-studio-idle.js": "71234829761c1697a21f0549442bea280030579995d4fb11f8cac264b403948a",
     "void-runner/vr-studio-script.js": "1c6d6feb19dcb25657d24654b18572a1615762ef7e4ba1e019de501fbbba6bec",
-    "void-runner/vr-studio.js": "3ee6b7670521fe3537a3267a4d934c57d04c916c6dd3b598381ef8aad167101a",
+    "void-runner/vr-studio.js": "21fcf742925ab500065a2526c49d668d74014c67689af8d564ad467497d503f2",
     "void-runner/vr-suite-environments.js": "e6fd3e1de50bcaa067f5c6f1121ac7d43f524fd81e33c2d7fd32560423bc90d7",
     "void-runner/vr-suite-room.js": "5dbd0afc03b79d0390aacb50e4a343c30bd962b6935c699032e5df5962a59508",
     "void-runner/vr-suite.js": "826f3f336bb2af90ded202181b3f9a54013212798e010e64e79bae00e0039d54",

@@ -23,7 +23,7 @@ if(path.startsWith('/assets/')&&fs.existsSync(assets+path))return r.fulfill({pat
 console.log('miss',path);return r.abort();
 });
 await p.goto('http://localhost/');
-for(const file of ['vendor/babylon-8.26.0','vendor/babylonjs-loaders-8.26.0.min','vr-suite-room','vr-suite-environments','vr-studio-script','vr-studio-idle','vr-studio'])await p.addScriptTag({content:fs.readFileSync('void-runner/'+file+'.js','utf8')});
+for(const file of ['vendor/babylon-8.26.0','vendor/babylonjs-loaders-8.26.0.min','vr-suite-room','vr-suite-environments','vr-studio-script','vr-studio-cover','vr-studio-idle','vr-studio'])await p.addScriptTag({content:fs.readFileSync('void-runner/'+file+'.js','utf8')});
 await p.evaluate(async()=>{
 const B=BABYLON,V=B.Vector3,canvas=document.querySelector('canvas'),engine=new B.Engine(canvas,true,{preserveDrawingBuffer:true}),scene=new B.Scene(engine);
 const parent=new B.TransformNode('suite',scene),cam=new B.FreeCamera('test',new V(0,1,-2),scene);
