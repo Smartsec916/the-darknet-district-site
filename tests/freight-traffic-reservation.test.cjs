@@ -222,3 +222,54 @@ test('actual taxi teardown and ensure preserve an opt-in Freight claim before re
  assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),true);
  assert.ok(api.reserveFreight(owner()));
 });
+
+test('bounded Freight approach pauses on stale traffic evidence and retains crossing ownership',()=>{
+ const {createDestinationApproach,createDestinationApproachCursor}=require('../void-runner/ncz-npc-destination.js');
+ const scope=Object.freeze({from:'industrial',to:'oldtown',lane:'freight-entry:foot',link:'gate:freight-entry:foot'});
+ // Synthetic geometry and actor; actual cursor and taxi reservation rules.
+ const lane={key:scope.lane,kind:'foot',gate:'freight',mid:[9,-118.5],rect:[5,13,-119,-118],doors:{hi:{id:'door',x:13,z:-118.5}}};
+ const gate={axis:'x',shut:false};
+ const Q={lane:()=>lane,gate:()=>gate,valid:q=>q===scope.from||q===scope.to,endOf:(g,q)=>q===scope.from?'lo':'hi',beyond:()=>({quarter:scope.to})};
+ const entry={x:15.1,z:-119.7,yaw:0};
+ const area=Object.freeze({quarter:scope.to,floors:[{x0:9,x1:16,z0:-121,z1:-118}],no:[],obstacles:[],posts:[],roads:[]});
+ const areas={get:()=>area,check:p=>({ok:p.z<=entry.z,area:'street',kind:'road'}),areaOf:()=> 'street',groundY:()=>.18};
+ const escort={areaOfQuarter:()=> 'street',linkById:()=>({kind:'gate',ends:{street:{ahead:entry}}})};
+ const solids=[{id:'door',open:true}];
+ const w=T.createTraffic(1,1,'oldtown'),t=w.taxis[0],actor={},rival={};
+ Object.assign(t,{x:35,z:-118.5,yaw:-Math.PI/2,speed:0,phase:'parked'});
+ let now=100;
+ const tick=()=>T.stepWorld(w,.05,null,[],now);
+ tick();const token=T.reserveFreightCrossing(w,actor,now);assert.ok(token);
+ now=150;tick();
+ const clear=()=>T.freightCrossingClear(w,token,actor,now);
+ const plan=createDestinationApproach({Q,areas,escort,blocked:()=>false,groundAt:p=>p.expected,crossingClear:clear})(scope,solids);
+ assert.ok(plan);
+ let pos={x:plan.samples[0].x,y:plan.samples[0].y,z:plan.samples[0].z},writes=0;
+ const cursor=createDestinationApproachCursor({scope,plan,actor,observe:()=>({identity:actor,...pos}),
+  isCurrent:(s,a)=>s===scope&&a===actor,
+  validateStep:r=>clear()?r.toSample.y:null,
+  move:r=>{writes++;pos={...r.target};return true;}});
+ assert.ok(cursor);
+ for(let i=0;i<300&&pos.x<=13.2;i++)assert.ok(cursor.advance(.08,2));
+ assert.ok(pos.x>13.2&&pos.x<14.2);
+ const stopped={...pos},count=writes;
+ now+=1000;
+ assert.equal(clear(),false);
+ assert.equal(cursor.advance(.08,2),null);
+ assert.deepEqual(pos,stopped);assert.equal(writes,count);
+ assert.equal(cursor.status(),'moving');assert.equal(cursor.arrived(),false);
+ assert.equal(T.releaseFreightCrossing(w,token,actor,pos),false);
+ tick();assert.equal(T.reserveFreightCrossing(w,rival,now),null);
+ assert.equal(clear(),true);assert.ok(cursor.advance(.08,2));
+ assert.equal(writes,count+1);
+ for(let i=0;i<300&&!cursor.arrived();i++)assert.ok(cursor.advance(.08,2));
+ assert.equal(cursor.arrived(),true);
+ assert.deepEqual(pos,{x:entry.x,y:.18,z:entry.z});
+ // Canonical arrival is not sufficient evidence of safe crossing release.
+ assert.equal(T.releaseFreightCrossing(w,token,actor,pos),false);
+ assert.equal(T.reserveFreightCrossing(w,rival,now),null);
+ // Simulate independent physical movement to safe pavement in this fixture only.
+ pos={x:15.1,y:.18,z:-120};
+ assert.equal(T.releaseFreightCrossing(w,token,actor,pos),true);
+ assert.ok(T.reserveFreightCrossing(w,rival,now));
+});
