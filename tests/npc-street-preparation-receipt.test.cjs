@@ -380,3 +380,25 @@ test('committed sweep rejects scope or floor loss during its last route callback
   assert.equal(f.options().readCompletedMountGeneration(),null);
  }
 });
+
+for(const change of ['provider','method','final ray'])test('committed arrival collision refuses '+change+' replacement during measurement',()=>{
+ const f=groundFixture();f.commit();
+ const original=f.root.VoidExplorer,ray=f.floor.hit;
+ let rays=0;
+ const provider={...original,blocked(...args){
+  const result=original.blocked(...args);
+  if(change==='provider')f.root.VoidExplorer={...original};
+  if(change==='method')provider.blocked=(...p)=>original.blocked(...p);
+  return result;
+ }};
+ f.root.VoidExplorer=provider;
+ if(change==='final ray')f.floor.hit=origin=>{
+  const hit=ray(origin);
+  if(++rays===2)f.root.VoidExplorer={...original};
+  return hit;
+ };
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+ f.root.VoidExplorer=original;f.floor.hit=ray;
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),true);
+ assert.equal(f.options().readCompletedMountGeneration(),null);
+});

@@ -1722,10 +1722,16 @@
       if(!current()||!layoutCurrent())return false;
       // Use the same collision policy and live solid objects as player walking.
       // Do not substitute a freshly generated layout or ignore a blocking door.
-      if(root.VoidExplorer?.blocked?.(target.x,target.z,def)!==false||!current()||!layoutCurrent())return false;
+      const explorer=root.VoidExplorer,collision=explorer?.blocked;
+      if(typeof collision!=='function'||!current()||!layoutCurrent()||
+        root.VoidExplorer!==explorer||explorer.blocked!==collision)return false;
+      if(collision.call(explorer,target.x,target.z,def)!==false||!current()||!layoutCurrent()||
+        root.VoidExplorer!==explorer||explorer.blocked!==collision)return false;
       // Collision callbacks can invalidate canonical route or physical floor evidence.
+      // A replacement provider cannot inherit evidence measured by the old one.
       return probeCommittedStreetArrivalGround(scope,target)===height&&
-        current()&&layoutCurrent()&&walkingLocation===def;
+        current()&&layoutCurrent()&&root.VoidExplorer===explorer&&
+        explorer.blocked===collision&&walkingLocation===def;
     }catch{return false;}
   }
   // Read-only swept geometry for a bounded cursor segment on the exact
