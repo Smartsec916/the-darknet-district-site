@@ -223,3 +223,24 @@ test('dual-scene ground preserves exact lane and street hits and rejects invalid
   for(let i=0;i<200&&!c.arrived();i++)assert.ok(c.advance(.016,2));
   assert.equal(c.arrived(),true);assert.equal(f.state.position.x,f.entry.x);
  });
+
+test('cursor rejects a starting position changed by the final scope check',()=>{
+ const f=fixture();let checks=0;
+ const c=createDestinationApproachCursor({...f.args,isCurrent:()=>{if(++checks===2)f.state.position.x=.02;return true;}});
+ assert.equal(c,null);assert.equal(f.state.writes,0);
+});
+test('cursor refuses a stale write when final scope check displaces its actor',()=>{
+ const f=fixture();let armed=false,checks=0;
+ const c=createDestinationApproachCursor({...f.args,validateStep:r=>{armed=true;return f.args.validateStep(r);},
+  isCurrent:()=>{if(armed&&++checks===2)f.state.position.x=.02;return true;}});
+ assert.ok(c);assert.equal(c.advance(.08,2),null);assert.equal(f.state.writes,0);
+ assert.equal(f.state.position.x,.02);assert.equal(c.status(),'invalid');
+ assert.equal(c.advance(.08,2),null);assert.equal(f.state.writes,0);
+});
+test('cursor denies arrival when the final scope check displaces its actor',()=>{
+ const f=fixture();let armed=false,checks=0;
+ const c=createDestinationApproachCursor({...f.args,isCurrent:()=>{if(armed&&++checks===2)f.state.position.x+=.02;return true;}});
+ for(let i=0;i<200&&c.status()==='moving';i++)assert.ok(c.advance(.016,2));
+ assert.equal(c.arrived(),true);armed=true;
+ assert.equal(c.arrived(),false);assert.equal(c.status(),'invalid');assert.equal(c.arrived(),false);
+});

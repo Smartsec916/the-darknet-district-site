@@ -271,7 +271,7 @@
   const same=(p,q)=>p?.identity===actor&&[p.x,p.y,p.z].every(finite)&&
    Math.abs(p.x-q.x)<=eps&&Math.abs(p.y-q.y)<=eps&&Math.abs(p.z-q.z)<=eps;
   function currentAt(point){
-   try{return isCurrent(scope,actor)===true&&same(observe(),point)&&isCurrent(scope,actor)===true;}
+   try{return isCurrent(scope,actor)===true&&same(observe(),point)&&isCurrent(scope,actor)===true&&same(observe(),point);}
    catch{return false;}
   }
   if(!currentAt(last))return null;
