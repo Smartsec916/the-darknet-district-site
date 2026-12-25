@@ -163,7 +163,7 @@
  // Geometry preflight for a canonical gate arrival. This is not ownership,
  // renderer authorization, or movement. The renderer must attest real ground
  // and recheck the exact actor, door and scene during every actual step.
- const approachPlans=new WeakMap();
+ const approachPlans=new WeakMap(),activeApproachSteps=new WeakMap();
  function createDestinationApproach({Q,areas,escort,blocked,groundAt,crossingClear}={}){
   const finite=Number.isFinite,eps=1e-6;
   const inside=(p,r)=>p.x>=r[0]-eps&&p.x<=r[1]+eps&&p.z>=r[2]-eps&&p.z<=r[3]+eps;
@@ -210,15 +210,8 @@
     };
     const context={quarter:to,solids},open=()=>scope.from===from&&scope.to===to&&scope.lane===lane&&scope.link===link&&
      routeCurrent()&&solids.filter(s=>s.id===door.id).length===1&&solids.find(s=>s.id===door.id).open===true;
-    const samples=[],crossings=[];
-    let crossingProbe=null;
-    // A plan is only a preflight snapshot, never a reservation. Recheck traffic
-    // across external callbacks and after reaching pavement; actual movement
-    // must independently attest current traffic, ground and actor ownership.
-    const trafficCurrent=()=>!crossingProbe||(crossingClear(crossingProbe)===true&&open());
-    for(const p of points){
-     Object.freeze(p);
-     if(!open()||blocked(p.x,p.z,context)!==false||!open())return null;
+    const classify=p=>{
+     if(!p||![p.x,p.z].every(finite))return null;
      let kind='lane',expected=.035;
      if(!inside(p,l.rect)){
       const c=areas.check(p,area);
@@ -241,6 +234,20 @@
        }
       }
      }
+     return {kind,expected};
+    };
+    const samples=[],crossings=[];
+    let crossingProbe=null;
+    // A plan is only a preflight snapshot, never a reservation. Recheck traffic
+    // across external callbacks and after reaching pavement; actual movement
+    // must independently attest current traffic, ground and actor ownership.
+    const trafficCurrent=()=>!crossingProbe||(crossingClear(crossingProbe)===true&&open());
+    for(const p of points){
+     Object.freeze(p);
+     if(!open()||blocked(p.x,p.z,context)!==false||!open())return null;
+     const surface=classify(p);
+     if(!surface)return null;
+     const {kind,expected}=surface;
      const probe=Object.freeze({scope,point:p,kind,expected});
      if(kind==='crossing'){crossingProbe=probe;crossings.push(probe);}
      if(!trafficCurrent())return null;
@@ -254,8 +261,43 @@
     // leaving the last one clear. Check the whole crossing before returning.
     for(const probe of crossings)if(crossingClear(probe)!==true||!open())return null;
     const plan=Object.freeze({entry:Object.freeze({x:entry.x,z:entry.z,yaw:entry.yaw}),samples:Object.freeze(samples)});
-    approachPlans.set(plan,Object.freeze({scope,routeCurrent}));return plan;
+    approachPlans.set(plan,Object.freeze({scope,routeCurrent,classify}));return plan;
    }catch{return null;}
+  };
+ }
+ // Physical ground sampling for the exact active bounded step. Classify each
+ // position by its authored surface, not the next sample's class: a partial
+ // step toward pavement can still be on the lane floor. This helper does not
+ // establish collision clearance, traffic authority, or movement permission.
+ function createDestinationApproachStepGround({scope,plan,actor,groundAt,isCurrent}={}){
+  const issued=approachPlans.get(plan),finite=Number.isFinite;
+  if(!scope||issued?.scope!==scope||!Object.isFrozen(scope)||!actor||
+   typeof groundAt!=='function'||typeof isCurrent!=='function')return ()=>null;
+  let busy=false;
+  return request=>{
+   if(busy||!request||activeApproachSteps.get(request)!==plan||
+    request.scope!==scope||request.actor!==actor)return null;
+   busy=true;
+   try{
+    const current=()=>activeApproachSteps.get(request)===plan&&
+     isCurrent(scope,actor)===true&&issued.routeCurrent()===true;
+    const {from,point,fromSample:a,toSample:b}=request;
+    if(!current())return null;
+    const points=[from,Object.freeze({x:(from.x+point.x)/2,z:(from.z+point.z)/2}),point];
+    let prior=from.y;
+    for(let i=0;i<points.length;i++){
+     const p=points[i],surface=issued.classify(p);
+     if(!surface||!current())return null;
+     const query=Object.freeze({scope,point:p,kind:surface.kind,expected:surface.expected});
+     const y=groundAt(query),after=issued.classify(p);
+     if(!finite(y)||!after||after.kind!==surface.kind||after.expected!==surface.expected||
+      (surface.expected!==null&&Math.abs(y-surface.expected)>.03)||
+      y<Math.min(a.y,b.y)-.03||y>Math.max(a.y,b.y)+.03||
+      Math.abs(y-prior)>(i===0?.03:.2)||!current())return null;
+     prior=y;
+    }
+    return current()?prior:null;
+   }catch{return null;}finally{busy=false;}
   };
  }
  // Opt-in, bounded movement adapter for an exact preflight plan. It does
@@ -293,7 +335,9 @@
     // Include both sample classes at a boundary. The renderer must validate
     // the whole segment, not just its endpoint, especially at a road/kerb.
     const request=Object.freeze({scope,actor,from:last,point,fromSample:a,toSample:b});
-    const y=validateStep(request);
+    let y;
+    activeApproachSteps.set(request,plan);
+    try{y=validateStep(request);}finally{activeApproachSteps.delete(request);}
     if(!currentAt(last)){invalid=true;return null;}
     if(!finite(y)||Math.abs(y-last.y)>.2||
      y<Math.min(a.y,b.y)-.03||y>Math.max(a.y,b.y)+.03||
@@ -1449,6 +1493,6 @@
   }
   return Object.freeze({register,confirm,confirmGuardObservers});
  }
- const api={createDestinationGround,createDestinationStreetArrivalGround,createDestinationCollision,createDestinationApproach,createDestinationApproachCursor,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
+ const api={createDestinationGround,createDestinationStreetArrivalGround,createDestinationCollision,createDestinationApproach,createDestinationApproachStepGround,createDestinationApproachCursor,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

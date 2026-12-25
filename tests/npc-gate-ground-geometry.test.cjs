@@ -52,7 +52,7 @@ for(const quarter of new Set(routes.map(r=>r.g.ends[r.end].quarter))){
 
 test('Freight to Old Town uses the merged lane, access road and south sidewalk in their own scenes',()=>{
  const city=require('../void-runner/neochinatown.js'),areas=require('../void-runner/npc-areas.js'),escort=require('../void-runner/npc-escort.js');
- const {createDestinationGround,createDestinationStreetArrivalGround,createDestinationApproach,createDestinationApproachCursor,createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
+ const {createDestinationGround,createDestinationStreetArrivalGround,createDestinationApproach,createDestinationApproachStepGround,createDestinationApproachCursor,createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
  const {blocked:collision,blockedSegment:sweep}=require('../void-runner/exploration-controller.js');
  const src=fs.readFileSync(require.resolve('../void-runner/neochinatown.js'),'utf8');
  const line=part=>{const s=src.split('\n').find(l=>l.includes(part));assert.ok(s,part);return s;};
@@ -99,9 +99,11 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
   const actor=new B.TransformNode('bounded freight test actor',gateScene);
   actor.position.set(p.samples[0].x,p.samples[0].y,p.samples[0].z);
   let traffic=false,crossingAttempt=false,writes=0;
+  const isCurrent=(s,a)=>current&&s===scope&&a===actor&&!actor.isDisposed()&&actor.getScene()===gateScene;
+  const stepGround=createDestinationApproachStepGround({scope,plan:p,actor,groundAt,isCurrent});
   const cursor=createDestinationApproachCursor({scope,plan:p,actor,
    observe:()=>({identity:actor,x:actor.position.x,y:actor.position.y,z:actor.position.z}),
-   isCurrent:(s,a)=>current&&s===scope&&a===actor&&!actor.isDisposed()&&actor.getScene()===gateScene,
+   isCurrent,
    validateStep:r=>{
     const crossing=r.fromSample.kind==='crossing'||r.toSample.kind==='crossing';
     if(crossing){crossingAttempt=true;if(!traffic)return null;}
@@ -109,9 +111,7 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
     // Native ground and the actual isolated swept adapter must agree on every
     // bounded request; endpoint-only collision cannot certify this crossing.
     if(blocked.segment(r.from,r.point,context)!==false)return null;
-    const fromY=groundAt({scope,point:r.from,kind:r.fromSample.kind});
-    if(fromY===null||Math.abs(fromY-r.from.y)>1e-5)return null;
-    return groundAt({scope,point:r.point,kind:r.toSample.kind});
+    return stepGround(r);
    },
    move:r=>{writes++;actor.position.set(r.target.x,r.target.y,r.target.z);return true;}
   });
@@ -185,7 +185,7 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
    assert.equal(scenes[index],detachedScene);
   }
   assert.ok(advance(.08));
-  for(let i=0;i<200&&cursor.status()==='moving';i++)assert.ok(advance(.08));
+  for(let i=0;i<600&&cursor.status()==='moving';i++)assert.ok(advance(i%2===0?.016:.08));
   assert.equal(cursor.arrived(),true);
   assert.equal(actor.position.x,p.entry.x);assert.equal(actor.position.z,p.entry.z);
   assert.ok(Math.abs(actor.position.y-.18)<1e-5);

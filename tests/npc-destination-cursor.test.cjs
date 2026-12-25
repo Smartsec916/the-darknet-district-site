@@ -273,3 +273,56 @@ test('cursor rejects a completed route revoked before arrival observation',()=>{
  assert.equal(c.arrived(),false);assert.equal(c.status(),'invalid');
  f.gate.shut=false;assert.equal(c.arrived(),false);
 });
+
+test('plan-bound step ground classifies fractional boundary points by actual position',()=>{
+ const f=fixture(),g=dualGroundFixture(f.scope),requests=[],queries=[];
+ const lane=g.laneFloor.hit,street=g.streetFloor.hit;
+ g.laneFloor.hit=p=>p.x<=1?lane():{hit:false};
+ g.streetFloor.hit=p=>p.x>1?street():{hit:false};
+ const ground=g.ground(g.args);
+ const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+ const validate=stepGround({...f.args,groundAt:q=>{queries.push(q);return ground(q);}});
+ const c=createDestinationApproachCursor({...f.args,validateStep:r=>{requests.push(r);return validate(r);}});
+ for(let i=0;i<200&&!c.arrived();i++)assert.ok(c.advance(.016,2));
+ assert.equal(c.arrived(),true);
+ assert.ok(requests.some(r=>r.fromSample.kind==='lane'&&r.toSample.kind==='walk'&&r.point.x<1));
+ assert.ok(queries.some(q=>q.point.x<1&&q.kind==='lane'));
+ assert.ok(queries.some(q=>q.point.x>1&&q.kind==='walk'));
+ assert.equal(queries.length,requests.length*3);
+ for(const q of queries)assert.equal(q.kind,q.point.x<=1?'lane':'walk');
+ assert.equal(f.state.position.x,f.entry.x);
+});
+test('plan-bound step ground rejects missing intermediate physical support and retries without moving',()=>{
+ const f=fixture(),g=dualGroundFixture(f.scope),ground=g.ground(g.args);
+ const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+ let gap=true;
+ const validate=stepGround({...f.args,groundAt:q=>gap&&q.point.x>.01&&q.point.x<.02?null:ground(q)});
+ const c=createDestinationApproachCursor({...f.args,validateStep:validate});
+ assert.equal(c.advance(.016,2),null);assert.equal(f.state.writes,0);assert.equal(c.status(),'moving');
+ gap=false;assert.ok(c.advance(.016,2));assert.equal(f.state.writes,1);
+});
+test('plan-bound step ground refuses copied, foreign and expired requests',()=>{
+ const f=fixture(),other=fixture(),g=dualGroundFixture(f.scope),ground=g.ground(g.args);
+ const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+ const validate=stepGround({...f.args,groundAt:ground}),foreign=stepGround({...other.args,groundAt:ground});
+ let saved;
+ const c=createDestinationApproachCursor({...f.args,validateStep:r=>{
+  saved=r;assert.equal(validate({...r}),null);assert.equal(foreign(r),null);return validate(r);
+ }});
+ assert.ok(c.advance(.016,2));assert.equal(validate(saved),null);
+ assert.equal(f.state.writes,1);
+});
+test('plan-bound step ground denies route revocation and physical scene loss during sampling',()=>{
+ for(const revoke of ['route','scene']){
+  const f=fixture(),g=dualGroundFixture(f.scope),ground=g.ground(g.args);
+  const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+  let calls=0;
+  const validate=stepGround({...f.args,groundAt:q=>{
+   if(++calls===2){if(revoke==='route')f.gate.shut=true;else g.engine.scenes.pop();}
+   return ground(q);
+  }});
+  const c=createDestinationApproachCursor({...f.args,validateStep:validate});
+  assert.equal(c.advance(.016,2),null);assert.equal(f.state.writes,0);
+  assert.equal(c.status(),revoke==='route'?'invalid':'moving');
+ }
+});
