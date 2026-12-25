@@ -22,11 +22,11 @@ function fixture(){
  }};
  const api=new Function('root','state','VoidNeoChinatown','performance','engine','scene','B',
   'let districtHandle=null,room=null,roomRoot=null,walkingLocation=null;'+source.slice(a,b)+
-  'return {open(def,parent){room=def;roomRoot=parent;districtHandle=buildDistrictWithStreetOwnership(def,{state,parent});return districtHandle;},captureStreetPreparation,commitStreetPreparation,probeCommittedStreetArrivalGround,probeCommittedStreetArrivalCollision:typeof probeCommittedStreetArrivalCollision==="function"?probeCommittedStreetArrivalCollision:null,probeCommittedStreetSegmentCollision:typeof probeCommittedStreetSegmentCollision==="function"?probeCommittedStreetSegmentCollision:null,setWalking:value=>{walkingLocation=value;},revokeStreetAdmission,replaceScene:value=>{scene=value;},replaceRoot:value=>{roomRoot=value;}};'
+  'return {open(def,parent){room=def;roomRoot=parent;districtHandle=buildDistrictWithStreetOwnership(def,{state,parent});return districtHandle;},captureStreetPreparation,commitStreetPreparation,probeCommittedStreetArrivalGround,probeCommittedStreetArrivalCollision:typeof probeCommittedStreetArrivalCollision==="function"?probeCommittedStreetArrivalCollision:null,probeCommittedStreetSegmentCollision:typeof probeCommittedStreetSegmentCollision==="function"?probeCommittedStreetSegmentCollision:null,setWalking:value=>{walkingLocation=value;},revokeStreetAdmission,replaceScene:value=>{scene=value;},replaceRoot:value=>{roomRoot=value;},replaceCampaign:value=>{state=value;},replaceEngine:value=>{engine=value;}};'
  )(root,state,builder,{now:()=>0},engine,scene,()=>babylon);
  const def={id:'avenue',area:'street',quarter:'avenue',bounds:[50,50],solids:[{id:'remote',position:[20,1,20],size:[1,2,1]}]},parent={isDisposed:()=>false,getScene:()=>scene},task={signal:{aborted:false}};
  const handle=api.open(def,parent);
- return {...api,root,user,def,parent,scene,engine,floor,task,handle,options:()=>optionsSeen};
+ return {...api,root,user,state,def,parent,scene,engine,floor,task,handle,options:()=>optionsSeen};
 }
 test('renderer street preparation receipt is exact, single-use and grants no generation',()=>{
  const f=fixture(),receipt=f.captureStreetPreparation(f.handle,f.def,f.task);
@@ -401,4 +401,45 @@ for(const change of ['provider','method','final ray'])test('committed arrival co
  f.root.VoidExplorer=original;f.floor.hit=ray;
  assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),true);
  assert.equal(f.options().readCompletedMountGeneration(),null);
+});
+
+test('committed renderer evidence stays revoked after observed account logout and return',()=>{
+ const f=groundFixture();f.commit();
+ assert.equal(f.probeCommittedStreetArrivalGround(f.scope,f.point),.18);
+ f.root.VoidAccount.user=null;
+ assert.equal(f.probeCommittedStreetArrivalGround(f.scope,f.point),null);
+ f.root.VoidAccount.user=f.user;
+ assert.equal(f.probeCommittedStreetArrivalGround(f.scope,f.point),null);
+ assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+ const a=Object.freeze({x:.43,z:.49}),b=Object.freeze({x:.49,z:.43});
+ assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),false);
+ assert.equal(f.options().readCompletedMountGeneration(),null);
+});
+test('committed renderer evidence stays revoked after observed UID or campaign change and return',()=>{
+ for(const change of [
+  f=>{f.user.uid='other';return ()=>{f.user.uid='pilot';};},
+  f=>{f.replaceCampaign({});return ()=>f.replaceCampaign(f.state);}
+ ]){
+  const f=groundFixture();f.commit();
+  const restore=change(f);
+  assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+  restore();
+  assert.equal(f.probeCommittedStreetArrivalGround(f.scope,f.point),null);
+  assert.equal(f.probeCommittedStreetArrivalCollision(f.scope,f.point),false);
+ }
+});
+test('committed renderer evidence stays revoked after observed scene or engine replacement and return',()=>{
+ for(const change of [
+  f=>{f.replaceScene({});return ()=>f.replaceScene(f.scene);},
+  f=>{f.replaceEngine({});return ()=>f.replaceEngine(f.engine);}
+ ]){
+  const f=groundFixture();f.commit();
+  const a=Object.freeze({x:.43,z:.49}),b=Object.freeze({x:.49,z:.43});
+  assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),true);
+  const restore=change(f);
+  assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),false);
+  restore();
+  assert.equal(f.probeCommittedStreetSegmentCollision(f.scope,a,b),false);
+  assert.equal(f.probeCommittedStreetArrivalGround(f.scope,f.point),null);
+ }
 });

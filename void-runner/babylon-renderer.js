@@ -1577,7 +1577,17 @@
       return VoidNeoChinatown.build(options);
     streetOwnership ||= root.VoidNpcOwnership.createStreetOwnershipLifecycle({createDestinationRegistry:root.VoidNpcDestination?.createSessionDestinationRegistry});
     const mountedScene=scene,mountedEngine=engine;
-    const scopeCurrent=()=>root.VoidAccount?.user===user&&user.uid===account&&state===session&&scene===mountedScene&&engine===mountedEngine;
+    // An observed owner/scene change terminally invalidates this mount's evidence.
+    // Returning to the same account or campaign must not revive old admission.
+    let scopeRevoked=false;
+    const scopeCurrent=()=>{
+      if(scopeRevoked)return false;
+      try{
+        if(root.VoidAccount?.user!==user||user.uid!==account||state!==session||
+           scene!==mountedScene||engine!==mountedEngine)scopeRevoked=true;
+      }catch{scopeRevoked=true;}
+      return !scopeRevoked;
+    };
     sweepStreetOwnership(true);
     let pair=null,handle=null;
     try{
