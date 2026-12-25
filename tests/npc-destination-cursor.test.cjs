@@ -326,3 +326,53 @@ test('plan-bound step ground denies route revocation and physical scene loss dur
   assert.equal(c.status(),revoke==='route'?'invalid':'moving');
  }
 });
+
+test('write-bound ground recheck accepts only the live exact transaction and expires immediately',()=>{
+ const f=fixture(),g=dualGroundFixture(f.scope),ground=g.ground(g.args);
+ const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+ const validate=stepGround({...f.args,groundAt:ground});
+ let request,transaction;
+ const c=createDestinationApproachCursor({...f.args,validateStep:r=>{request=r;return validate(r);},move:t=>{
+  transaction=t;
+  assert.equal(validate(request),null);
+  assert.equal(validate({...t}),null);
+  assert.equal(validate(t),t.target.y);
+  return f.args.move(t);
+ }});
+ assert.ok(c.advance(.016,2));assert.equal(f.state.writes,1);
+ assert.equal(validate(transaction),null);
+});
+test('write-bound ground recheck rejects a newly missing midpoint before the physical write',()=>{
+ const f=fixture(),g=dualGroundFixture(f.scope),ground=g.ground(g.args);
+ const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+ let inWrite=false,rechecked=false;
+ const validate=stepGround({...f.args,groundAt:q=>{
+  if(inWrite){rechecked=true;if(q.point.x>.01&&q.point.x<.02)return null;}
+  return ground(q);
+ }});
+ const c=createDestinationApproachCursor({...f.args,validateStep:validate,move:t=>{
+  inWrite=true;
+  if(validate(t)!==t.target.y)return false;
+  return f.args.move(t);
+ }});
+ assert.equal(c.advance(.016,2),null);assert.equal(rechecked,true);
+ assert.equal(f.state.writes,0);assert.equal(c.status(),'invalid');
+ inWrite=false;assert.equal(c.advance(.016,2),null);assert.equal(f.state.writes,0);
+});
+test('write-bound ground recheck rejects a changed target height even inside tolerance',()=>{
+ const f=fixture(),g=dualGroundFixture(f.scope),ground=g.ground(g.args);
+ const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+ let inWrite=false,rechecked=false;
+ const validate=stepGround({...f.args,groundAt:q=>{
+  const y=ground(q);
+  if(inWrite&&q.point.x>.03){rechecked=true;return y+.01;}
+  return y;
+ }});
+ const c=createDestinationApproachCursor({...f.args,validateStep:validate,move:t=>{
+  inWrite=true;
+  if(validate(t)!==t.target.y)return false;
+  return f.args.move(t);
+ }});
+ assert.equal(c.advance(.016,2),null);assert.equal(rechecked,true);
+ assert.equal(f.state.writes,0);assert.equal(c.status(),'invalid');
+});

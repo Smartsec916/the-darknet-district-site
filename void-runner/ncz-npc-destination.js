@@ -296,6 +296,9 @@
       Math.abs(y-prior)>(i===0?.03:.2)||!current())return null;
      prior=y;
     }
+    // A write-bound probe must independently agree with the exact height
+    // already chosen by the cursor. It cannot authorize a different target.
+    if(request.target&&Math.abs(prior-request.target.y)>1e-6)return null;
     return current()?prior:null;
    }catch{return null;}finally{busy=false;}
   };
@@ -345,7 +348,12 @@
     const target=Object.freeze({x:point.x,y,z:point.z});
     const transaction=Object.freeze({...request,target});
     // A refused or ambiguous write cannot be retried as though nothing moved.
-    if(move(transaction)!==true||!currentAt(target)){invalid=true;return null;}
+    // Expose only this exact synchronous write transaction to the physical
+    // ground probe, never a retained validation request or copied object.
+    let moved;
+    activeApproachSteps.set(transaction,plan);
+    try{moved=move(transaction);}finally{activeApproachSteps.delete(transaction);}
+    if(moved!==true||!currentAt(target)){invalid=true;return null;}
     last=target;if(reaches)index++;
     return last;
    }catch{invalid=true;return null;}finally{busy=false;}
