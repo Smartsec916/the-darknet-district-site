@@ -1,4 +1,4 @@
-/* VR experience: Play in a Bedroom. A private apartment bedroom high above NeoChinatown at night, with an original adult
+/* VR experience: Private Escapes. A private apartment bedroom high above NeoChinatown at night, with an original adult
    companion chosen at the terminal (Female or Male, then a model from the companion registry in vr-companions.js; Seren
    and Kai to begin with). The companion keeps you in view wherever you go (head, neck and chest turn toward you; the
    body turns when you go round), has their own initiative (comes over, talks, invites you to sit, dance or lie back,
@@ -33,7 +33,7 @@
     interactions:[...field.interactions,...(id==='chamber'?[spot('chamber-exit','EXIT VR',1.45,-4.8,1.8)]:[]),...(id==='office'?[spot('office-exit','EXIT VR',4.95,-4.48,1.8)]:[]),...(id==='studio'&&standaloneVisit(opts)?[{...spot('studio-director','TALK TO DIRECTOR',directorX,directorZ,2.6),targetSolid:'studio-director'}]:[]),...(id==='college'?[...(globalThis.VoidClassroom?.spots(spot)||[]),spot('chalkboard','DRAW ON THE CHALKBOARD',0,4.45,2)]:[]),...(id==='future'&&standaloneVisit(opts)?[spot('luma','TALK TO LUMA',-.55,-.6,3.1)]:[]),...(id==='chamber'&&standaloneVisit(opts)?[spot('agnes','TALK TO AGNES',-.65,-.6,2.65)]:[]),...(standaloneVisit(opts)?[]:[spot('companion','TALK',0,0,6)]),...(C.party(opts).length>1?[spot('companion-2','TALK',0,0,6)]:[]),
      ...(sets.isCastle(id)?[]:[spot('sit-sofa','TAKE A SEAT',-3.8,-1.2,1.8)]),...(sets.hasBed(id)?[spot('sit-bed','SIT ON THE BED',1.9,3.2,1.8)]:[])]};
   }
-  return {id:'vr-suite',name:'VR · PLAY IN A BEDROOM',bounds:[11,7],spawn:[-3,1.7,-3.9],yaw:.5,music:null,signs:[],
+  return {id:'vr-suite',name:'VR · PRIVATE ESCAPES · NEOCHINATOWN APARTMENT',bounds:[11,7],spawn:[-3,1.7,-3.9],yaw:.5,music:null,signs:[],
    solids:[wall('p-cart',3.25,-4.5,.9,.6),wall('p-vanity',-5.55,2.55,.6,1.3),wall('p-sculpture',-5.2,4.2,.7,.7),wall('p-seat',7.75,-1.35,.9,1.6),wall('w-n',0,5.1,12.4,.3),wall('w-s',0,-5.1,12.4,.3),wall('w-w',-6.1,0,.3,10),wall('w-e1',6.1,-3.1,.3,3.8),wall('w-e2',6.1,3.1,.3,3.8),
     {id:'vr-rail',position:[8.95,.55,0],size:[.2,1.1,5.4]},{id:'vr-rail-n',position:[7.5,.55,2.75],size:[3,1.1,.2]},{id:'vr-rail-s',position:[7.5,.55,-2.75],size:[3,1.1,.2]},
     {id:'vr-bed',position:[0,.4,3.55],size:[3,.8,2.75]},{id:'vr-nightstand-l',position:[-2.15,.4,4.72],size:[.66,.8,.5]},{id:'vr-nightstand-r',position:[2.15,.4,4.72],size:[.66,.8,.5]},
@@ -492,11 +492,14 @@
  }
  // Offered in the VR arcade and shareable as a public or private session (owner's decision, 2026-11-12). What is shared is which companions are in the room and
  // where each player stands; every player's game runs the companions itself, so what a companion is doing at a given moment can differ between players.
- const registered={id:'suite',shared:true,title:'Play in a Bedroom',status:'ready',station:1,tint:'linear-gradient(135deg,#1a0820,#ff2d96)',preview:'void-runner/assets/vr/preview-suite.jpg',
-  description:'Choose a companion and an environment, from the original NeoChinatown apartment to a Roman arena. Talk, sit together, dance, or simply enjoy the room. Romance is optional and never explicit.',
+ const escapes={id:'escapes',label:'Private Escapes',description:'Choose a room. Pick your apartment companion or meet Luma or Agnes in their own worlds.'};
+ const apartment={id:'apartment',label:'NeoChinatown Apartment',description:'Choose your company for an evening of music, conversation and city views.',preview:'void-runner/assets/vr/preview-suite.jpg'};
+ const registered={id:'suite',shared:true,title:escapes.label,status:'ready',station:1,tint:'linear-gradient(135deg,#1a0820,#ff2d96)',preview:'void-runner/assets/vr/preview-suite.jpg',
+  description:'Spend an evening in a city apartment, a futuristic suite or a medieval chamber.',
   picker:{
-   destinations:sets.choices.map(d=>({...d,launchOptions:roomOpts(d.id),
-    group:sets.isCastle(d.id)?{id:'castle',label:'Castle Siege',description:'2 vs 2 · Three lives each. Open the rear chest or defend it. NPCs fill open slots.',preview:d.preview}:null})),
+   homeGroup:escapes,
+   destinations:[{...apartment,group:escapes},...sets.choices.map(d=>({...d,launchOptions:roomOpts(d.id),
+    group:['future','chamber'].includes(d.id)?escapes:sets.isCastle(d.id)?{id:'castle',label:'Castle Siege',description:'2 vs 2 · Three lives each. Open the rear chest or defend it. NPCs fill open slots.',preview:d.preview}:null}))],
    // Model files are checked when the picker opens; a missing one is shown but can't be chosen. Only companions
    // offered here are checked (Una's file isn't published, so asking for it would only log a 404).
    installed:{},
@@ -518,7 +521,7 @@
      initial([sex]){const ids=lastParty(),id=C.pairs.find(p=>p.companions.join()===ids.join())?.id||(ids.length===1?ids[0]:null);
       return id&&this.choices([sex]).some(c=>c.id===id&&c.usable!==false)?id:null;}},
     {title:'ENVIRONMENT',prompt:'Where would you like to meet?',initial:()=>'apartment',confirmLabel:'ENTER ENVIRONMENT',
-     choices:()=>[{id:'apartment',label:'NeoChinatown apartment',preview:'void-runner/assets/vr/preview-suite.jpg'},...sets.choices]}],
+     choices:()=>[apartment,...sets.choices]}],
    options:([,sel,environment])=>{const p=C.pairs.find(x=>x.id===sel),ids=p?p.companions:[sel];rememberParty(ids);return {...(ids.length>1?{companions:ids}:{companion:ids[0]}),...roomOpts(environment)};}},
   // The session's options as the hub carries them (plain short text): the companions' ids joined with ':'. fromShare turns that back into the picker's own options.
   shareOpts:opts=>standaloneVisit(opts)?roomOpts(opts.environment):({party:C.party(opts).map(e=>e.id).join(':').slice(0,40),...roomOpts(opts?.environment)}),

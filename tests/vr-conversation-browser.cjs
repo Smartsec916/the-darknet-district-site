@@ -15,7 +15,7 @@ const tier=process.argv[2]==='high'?'high':'low',base=process.env.SITE_TEST_URL|
    Object.assign(state.story.flags,{metAdmin:true,metIris:true,districtDoor:true,districtBadge:true});await enterWalking('sacramento');Object.assign(walker,{x:61,z:-65,yaw:0,pitch:0});});
   await page.waitForFunction(()=>VoidAssets.pending===0&&walkingLocation?.id==='neochinatown',null,{timeout:180000});
   // Open the real VR menu and its bedroom picker (this checks which companion model files are installed), then launch.
-  await page.evaluate(()=>VoidVR.openMenu());await page.click('[data-vr="pick:suite"]');await page.waitForTimeout(2500);
+  await page.evaluate(()=>VoidVR.openMenu());await page.click('[data-vr="pick:suite"]');await page.click('[data-vr="pick:suite:apartment"]');await page.waitForTimeout(2500);
   // Some companion models are licensed and absent from the open repository (Ava, Eva): use the first one that is installed.
   const who=await page.evaluate(async()=>{for(const id of ['kai','seren','ava','eva','una']){if(await VoidVR.launch('suite',{companion:id}))return id;}return null;});
   assert(who,'a companion model is installed');

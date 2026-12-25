@@ -1,4 +1,4 @@
-/* VR experience: Relax in a Forest. Woodland paths, a stream with a waterfall, a sunlit clearing, birds and
+/* VR experience: Botanical Sanctuary. Woodland paths, a stream with a waterfall, a sunlit clearing, birds and
    butterflies, and places to sit, rest, watch wildlife and touch the water. Photoscanned plants and rocks
    (Poly Haven, CC0), painted-leaf trees, generated ambience. */
 (function(){
@@ -17,7 +17,7 @@
  const spots={bench:[-30,18],log:[19.4,10],water:[20.2,-2],clearing:[0,6],chimes:[-6.5,12.5],hide:[-30,18]};
  function layout(){
   const trunk=(x,z)=>({id:'vr-tree',position:[x,1,z],size:[.7,2,.7]});
-  return {id:'vr-forest',name:'VR · RELAX IN A FOREST',bounds:[R,R],spawn:[0,1.7,-38],yaw:0,music:null,signs:[],
+  return {id:'vr-forest',name:'VR · BOTANICAL SANCTUARY',bounds:[R,R],spawn:[0,1.7,-38],yaw:0,music:null,signs:[],
    solids:[...trees().filter(t=>Math.abs(t.x)<R&&Math.abs(t.z)<R).map(t=>trunk(t.x,t.z)),{id:'vr-falls',position:[24,2,43],size:[14,4,4]},{id:'vr-bench',position:[-30,.5,19],size:[2.2,1,.8]}],
    interactions:[spot('bench','SIT ON THE BENCH',-30,17.8),spot('log','SIT ON THE LOG BY THE STREAM',19.4,10),spot('water','TOUCH THE WATER',20.2,-2),spot('clearing','LIE DOWN IN THE CLEARING',0,6,3),spot('chimes','RING THE WIND CHIMES',-6.5,12.5),spot('hide','WATCH WILDLIFE',-30,21,2.2)]};}
  // Tree positions: denser toward the edges, never on the paths, the clearing, the stream or the start.
@@ -100,8 +100,8 @@
     else if(id==='chimes'){k.ring=4;[1568,1760,2093,2349,2637].forEach((f,i)=>setTimeout(()=>api.sfx(f,1.6,'sine',.05),i*180));}},
    setOption(key,val){if(key==='birds')api.audioSet('birdLevel',val==='off'?0:val==='low'?.4:1);if(key==='water')k.waterLevel=val==='soft'?.4:1;if(key==='beams')k.beams=val==='on';}};
  }
- VoidVR.register({id:'forest',shared:true,title:'Relax in a Forest',status:'ready',station:1,tint:'linear-gradient(135deg,#1d3b22,#5c8a3a)',preview:'void-runner/assets/vr/sky/forest.jpg',
-  description:'A quiet forest with woodland paths, a stream and a waterfall, a sunlit clearing, birds and butterflies. Sit, rest, listen.',
+ VoidVR.register({id:'forest',shared:true,title:'Botanical Sanctuary',status:'ready',station:1,tint:'linear-gradient(135deg,#1d3b22,#5c8a3a)',preview:'void-runner/assets/vr/sky/forest.jpg',
+  description:'Follow a woodland stream to a waterfall, or rest among butterflies in a sunlit clearing.',
   defaults:{birds:'high',water:'normal',beams:'on'},settings:[{key:'birds',label:'Birdsong',values:[['high','Lively'],['low','Quiet'],['off','Off']]},{key:'water',label:'Stream',values:[['normal','Clear'],['soft','Soft']]},{key:'beams',label:'Sunbeams',values:[['on','On'],['off','Off']]}],
   ambience:()=>({wind:.05,leaves:.02,water:true,birds:true,music:'vr-forest',musicLevel:.3}),layout,build});
 })();

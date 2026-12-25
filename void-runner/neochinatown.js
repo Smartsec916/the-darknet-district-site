@@ -1652,7 +1652,7 @@ ${lampFunctions}`,
      const screen=B.MeshBuilder.CreatePlane('kiosk-screen',{width:.98,height:.74},scene);screen.material=sm;screen.parent=head;screen.isPickable=false;
      screen.position.set(.102,.02,0);screen.rotation.y=face;
      // The terminal's own list (hidden experiences such as the Combat Simulator never appear).
-     const items=(root.VoidVR?.listed?.()||[]).map(e=>e.title.toUpperCase()).slice(0,4);if(!items.length)items.push('RELAX IN A FOREST','TROPICAL ESCAPE','PLAY IN A BEDROOM');let clock=0,redraw=0;
+     const items=(root.VoidVR?.listed?.()||[]).map(e=>e.title.toUpperCase()).slice(0,4);if(!items.length)items.push('BOTANICAL SANCTUARY','TROPICAL ESCAPE','PRIVATE ESCAPES');let clock=0,redraw=0;
      function draw(){const g=t.getContext();g.fillStyle='#04060b';g.fillRect(0,0,W,H);
       g.strokeStyle='rgba(56,232,255,.55)';g.lineWidth=2;g.strokeRect(9,9,W-18,H-18);
       g.fillStyle='#8dedff';g.font='bold 34px monospace';g.fillText('VR // ARCADE',29,58);

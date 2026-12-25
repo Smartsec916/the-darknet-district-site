@@ -174,9 +174,9 @@
   // the two empty store alcoves (the owner's label "Unidentified Store"; he decides what goes there): each its own exact location, entered at the alcove's middle
   ...((LQ&&LQ.STORES)||[]).map(st=>{const [a0,a1,c0,c1]=st.rect,x=(a0+a1)/2,z=(c0+c1)/2;return P({id:st.id,name:st.name,parent:'low-quay',scene:'planet-low-quay',rects:[st.rect],enter:{location:'low-quay',spawn:[x,1.7,z],yaw:Math.PI},target:[x,1.7,z],src:'the owner ("Unidentified Store", concept map 28 Nov 2026)',where:'The empty recessed alcove in the south block '+(st.side==='east'?'east':'west')+' of the main walk, on the canal path.'});}),
   // ---- VR: each simulation is a room (scene) of its own, entered from the District's VR play area ----
-  P({id:'vr-suite',name:'Play in a Bedroom',parent:'vr',scene:'vr-suite',whole:true,src:'VR menu title',where:'The bedroom suite simulation.'}),
+  P({id:'vr-suite',name:'Private Escapes',parent:'vr',scene:'vr-suite',whole:true,src:'VR menu title',where:'The apartment and other VR suite environments.'}),
   P({id:'vr-tropical',name:'Tropical Escape',parent:'vr',scene:'vr-tropical',whole:true,src:'VR menu title',where:'The beach simulation.'}),
-  P({id:'vr-forest',name:'Relax in a Forest',parent:'vr',scene:'vr-forest',whole:true,src:'VR menu title',where:'The forest simulation.'}),
+  P({id:'vr-forest',name:'Botanical Sanctuary',parent:'vr',scene:'vr-forest',whole:true,src:'VR menu title',where:'The forest simulation.'}),
   P({id:'vr-combat',name:'Combat Simulator',parent:'vr',scene:'vr-combat',whole:true,src:'VR title',where:'The combat range (not listed in the VR menu).'}),
   // ---- Vesper (Erebus System): the Ward Repair yard and the road out through the pass (vesper-world.js; docs/development/VESPER_ROAD.md). Scene 'vesper'.
   //      enter: draft play lands at the workshop (location 'vesper'); target: a checked point on the road (ground + eye height) the guide arrow leads to. ----

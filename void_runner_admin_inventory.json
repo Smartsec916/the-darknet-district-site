@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "0119e08ac6052082",
+  "revision": "606f6a41e9e0b418",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -118494,7 +118494,7 @@
     },
     {
       "source": "void-runner/vr-core.js",
-      "line": 443,
+      "line": 462,
       "text": "if(policy.name==='conversation'&&policy.camera&&walkKey){stand();return;}",
       "kind": "source-reference"
     },
@@ -119454,7 +119454,13 @@
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 511,
+      "line": 496,
+      "text": "const apartment={id:'apartment',label:'NeoChinatown Apartment',description:'Choose your company for an evening of music, conversation and city views.',preview:'void-runner/assets/vr/preview-suite.jpg'};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/vr-suite.js",
+      "line": 514,
       "text": "{title:'CHOOSE A COMPANION',prompt:'Pick who you would like to meet: one companion alone, or two together where a card says so. You can change your mind by leaving the simulation and choosing again.',",
       "kind": "source-reference"
     },
@@ -120046,7 +120052,7 @@
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
     "void-runner/ncz-underground-integration.js": "6aaedd8a183476f21bc9cd17f2da07ed25cdccb0f6bd78b132835e2cb44b62fb",
     "void-runner/ncz-underground.js": "966d3701132f364f9168614fc99d374d1de582bf09a5251f6d03bce9803214d1",
-    "void-runner/neochinatown.js": "6db85d5d10fcfd86db4f45ab0d524680086949582bd50c9df0c1684e2dd00764",
+    "void-runner/neochinatown.js": "1e48e728f98206e490785bf13de06fdc80ea88b386b327d6c3c617a1747c4651",
     "void-runner/network.js": "d48afd15501c869708857ae72525e238eef01cb3b0508cf159e1c3a8f2636f0a",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",
@@ -120084,7 +120090,7 @@
     "void-runner/personal-hud.js": "8880cc7d8976db8a5b3f692c4eb273835ce21310e96b881a19f94f2e37f51a2e",
     "void-runner/pilot-flight.js": "81d1478343c5cb3b0d4db602b75e8103811c811fa692e0ec0be3ac3d185a30cb",
     "void-runner/pixel-neon.js": "6ee67f953375dfe1d461c5b3ba682ce3422d0c61aeedacd16e989f7a049532e9",
-    "void-runner/places.js": "09b6cf1f376ac2c4c85efa95fd3072e7f3d99ded03b52e4668be5d52a982b92c",
+    "void-runner/places.js": "d1d307bdcbc9284cabd78c0b43d0615a23b0987805d187d1ff966fc129d9db05",
     "void-runner/planet-landing.js": "df426f89bf3cdb65fe9141bc3897cb16ed374e231fac8286fa9c4b6c88bf5456",
     "void-runner/planets.js": "98465ff2ac156094fbfe251e5f01b5fd757aa1769b77679e20d0be28373ebe1b",
     "void-runner/pod-music.js": "133d8bbe8e94332eb6a51bbb73ea3c3a170ca7cd4aa18474e1607635c5e03a89",
@@ -120183,8 +120189,8 @@
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",
     "void-runner/vr-companion-studio.js": "b6a0040c7ad15531e04a867ed4ea126b4f4e587ffc4010171d2fdcfbc7aae31d",
     "void-runner/vr-companions.js": "3dab8a7458516b470cd82369f6d05ebbbe0e99e1c8d4fbb40779e5ad6a1460c1",
-    "void-runner/vr-core.js": "6d125263daaa1f3cc89951d26dac9d63e9b313032b04999f4bba75ce3a7e3aac",
-    "void-runner/vr-forest.js": "01b2b3bd52543e4d00e9ff3e87f1dd7422b586342adfeb5d5721f155afd2f9c8",
+    "void-runner/vr-core.js": "420211ebbd05a96d4e95e979dae2653defeb85dc043ab8a87172f2b85df9dcb6",
+    "void-runner/vr-forest.js": "fda67b9746fe2ae32e3af9fbc7c066207da77df8266afa8fe10d6ad8ca444b6c",
     "void-runner/vr-future-lines.js": "c48f0c97668b7c4bb9a88a4d8eb827060eaa2931a258bb8d3efa069cb44152ff",
     "void-runner/vr-future-rig.js": "652ff0d050ee27640284a6b08ad8613f0081eeb4d0b3135f8b311244b6af907d",
     "void-runner/vr-future.js": "32bc8be3c39c1216ab5b2fe3f94728fa12a86661f02908d71aa0d8d07de9fb3e",
@@ -120192,10 +120198,10 @@
     "void-runner/vr-studio-idle.js": "b056077ace0ffc0f2fc94be00251064da31953434c4c9b247cde9a88bf54ecdf",
     "void-runner/vr-studio-script.js": "1c6d6feb19dcb25657d24654b18572a1615762ef7e4ba1e019de501fbbba6bec",
     "void-runner/vr-studio.js": "d543665684c1bde20165d24fce9465aded62f94ce94721b42961d73f6839f3aa",
-    "void-runner/vr-suite-environments.js": "2adcb3b0464d012842d43a8a7c66e1e2119e8aa094762ce0b23192e9ad1ba575",
+    "void-runner/vr-suite-environments.js": "22965aceb3487164bf5c5f59a7deb8a2d4d013286a9bff05e08e3f8ba3cd49f4",
     "void-runner/vr-suite-room.js": "5dbd0afc03b79d0390aacb50e4a343c30bd962b6935c699032e5df5962a59508",
-    "void-runner/vr-suite.js": "214083162278420b01a7368c46a449ad46fd531612cbe2ebc6ca34119edfaad8",
-    "void-runner/vr-tropical.js": "3b143450b358cf0c0f918c3afff0498ca13459c603459ef9bdfd68d868d68cdf",
+    "void-runner/vr-suite.js": "bec74c0d508e3462de729c827c48a08f20395b14c2306d7adacf10006337251d",
+    "void-runner/vr-tropical.js": "a610fd1456d8530e079325dbc4a45343c96dcb8ab85a1650917e79d05731b5d6",
     "void-runner/wardrobe-layers.js": "1e08d0519ef832995cea6f1fff78bae255c4ad1f9ebae3401cb4042dbd3bb15f",
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
     "void-runner/warflying-scan.js": "8596be1118995ad2d20e46302cbeb005cecc416a0e0015ed37eb6030a34063d2",
