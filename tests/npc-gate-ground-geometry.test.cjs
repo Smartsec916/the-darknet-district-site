@@ -88,17 +88,31 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
   let current=true;
   const args={B,scope,gateScene,streetScene,gate:{quarter:scope.to,laneFloor},street:{quarter:scope.to,streetFloors},isCurrent:()=>current};
   const groundAt=createDestinationGround(args);
-  const plan=createDestinationApproach({Q,areas,escort,blocked,groundAt,crossingClear:()=>true});
+  // Compose the actual taxi reservation rules with the native geometry. The
+  // stationary cab is a synthetic traffic fixture, not a live gameplay feed.
+  const T=require('../void-runner/road-taxi-rules.js');
+  const world=T.createTraffic(1,1,'oldtown'),cab=world.taxis[0],rival={};
+  Object.assign(cab,{x:35,z:-118.5,yaw:-Math.PI/2,speed:0,phase:'parked'});
+  let trafficNow=100;
+  const tick=()=>T.stepWorld(world,.05,null,[],trafficNow);
+  const actor=new B.TransformNode('bounded freight test actor',gateScene);
+  tick();
+  const claim=T.reserveFreightCrossing(world,actor,trafficNow);
+  assert.ok(claim);
+  const trafficClear=()=>T.freightCrossingClear(world,claim,actor,trafficNow);
+  assert.equal(trafficClear(),false);
+  trafficNow+=50;tick();assert.equal(trafficClear(),true);
+  const plan=createDestinationApproach({Q,areas,escort,blocked,groundAt,crossingClear:trafficClear});
   const p=plan(scope,solids);
   assert.ok(p);
   assert.ok(Math.abs(p.samples.at(-1).y-.18)<1e-5);
 
-  // Drive a real Babylon TransformNode through the exact issued route using
-  // the actual merged floor triangles and authored collision adapter. The
-  // traffic switch here is a test double, not a live traffic reservation.
-  const actor=new B.TransformNode('bounded freight test actor',gateScene);
+  // Drive the exact actor through actual merged floor triangles and authored
+  // collision, with real reservation rules. Withhold the traffic observation
+  // after preflight; the plan must not be treated as current clearance.
   actor.position.set(p.samples[0].x,p.samples[0].y,p.samples[0].z);
-  let traffic=false,crossingAttempt=false,writes=0;
+  T.invalidateFreightTrafficFeed(world);
+  let crossingAttempt=false,writes=0;
   const isCurrent=(s,a)=>current&&s===scope&&a===actor&&!actor.isDisposed()&&actor.getScene()===gateScene;
   const stepGround=createDestinationApproachStepGround({scope,plan:p,actor,groundAt,isCurrent});
   const cursor=createDestinationApproachCursor({scope,plan:p,actor,
@@ -106,7 +120,7 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
    isCurrent,
    validateStep:r=>{
     const crossing=r.fromSample.kind==='crossing'||r.toSample.kind==='crossing';
-    if(crossing){crossingAttempt=true;if(!traffic)return null;}
+    if(crossing){crossingAttempt=true;if(!trafficClear())return null;}
     const context={quarter:scope.to,solids};
     // Native ground and the actual isolated swept adapter must agree on every
     // bounded request; endpoint-only collision cannot certify this crossing.
@@ -130,7 +144,7 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
    return next;
   };
   // Start with a genuinely partial lane segment; then stop exactly before
-  // the first crossing segment when the simulated clearance is unavailable.
+  // the first crossing segment when the retained claim has no fresh clearance.
   assert.ok(advance(.016));
   // Revoke the actual private gate exit before the actor reaches it. The
   // actor may approach the closed door, but must stop short without skipping
@@ -155,7 +169,8 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
   assert.equal(crossingAttempt,true);assert.equal(cursor.arrived(),false);
   assert.equal(cursor.status(),'moving');
   assert.equal(advance(.08),null);
-  traffic=true;
+  assert.equal(T.reserveFreightCrossing(world,rival,trafficNow),null);
+  trafficNow+=50;tick();assert.equal(trafficClear(),true);
   // Losing the actual destination pavement must still block a permitted road crossing.
   streetFloors[1].setEnabled(false);assert.equal(advance(.08),null);
   streetFloors[1].setEnabled(true);
@@ -185,13 +200,26 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
    assert.equal(scenes[index],detachedScene);
   }
   assert.ok(advance(.08));
+  // A live feed that goes stale during traversal must pause this actor, not
+  // drop the reservation or permit a rival to acquire it. A fresh tick
+  // permits continuation of the same bounded cursor.
+  trafficNow+=1000;
+  assert.equal(trafficClear(),false);
+  assert.equal(advance(.08),null);
+  assert.equal(cursor.status(),'moving');
+  assert.equal(T.reserveFreightCrossing(world,rival,trafficNow),null);
+  tick();assert.equal(trafficClear(),true);
   for(let i=0;i<600&&cursor.status()==='moving';i++)assert.ok(advance(i%2===0?.016:.08));
   assert.equal(cursor.arrived(),true);
   assert.equal(actor.position.x,p.entry.x);assert.equal(actor.position.z,p.entry.z);
   assert.ok(Math.abs(actor.position.y-.18)<1e-5);
   assert.equal(advance(.08),null);
+  // The authored arrival is not the independent safe pavement release point.
+  assert.equal(T.releaseFreightCrossing(world,claim,actor,actor.position),false);
+  assert.equal(T.reserveFreightCrossing(world,rival,trafficNow),null);
   current=false;assert.equal(cursor.arrived(),false);current=true;
   actor.dispose();
+  T.retireFreightTrafficWorld(world);
 
   const probe={scope,point:p.entry,kind:'walk'};
   assert.equal(groundAt({...probe,scope:{...scope}}),null);
