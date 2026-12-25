@@ -254,7 +254,7 @@
     // leaving the last one clear. Check the whole crossing before returning.
     for(const probe of crossings)if(crossingClear(probe)!==true||!open())return null;
     const plan=Object.freeze({entry:Object.freeze({x:entry.x,z:entry.z,yaw:entry.yaw}),samples:Object.freeze(samples)});
-    approachPlans.set(plan,scope);return plan;
+    approachPlans.set(plan,Object.freeze({scope,routeCurrent}));return plan;
    }catch{return null;}
   };
  }
@@ -264,14 +264,19 @@
  // the synchronous, exact-actor move. Never use the plan alone as live proof.
  function createDestinationApproachCursor({scope,plan,actor,observe,isCurrent,validateStep,move}={}){
   const finite=Number.isFinite,eps=1e-6;
-  if(!scope||!Object.isFrozen(scope)||approachPlans.get(plan)!==scope||
+  const issued=approachPlans.get(plan);
+  if(!scope||!Object.isFrozen(scope)||issued?.scope!==scope||
    !actor||typeof actor!=='object'||[observe,isCurrent,validateStep,move].some(f=>typeof f!=='function'))return null;
   const samples=plan.samples;
   let index=0,last=Object.freeze({x:samples[0].x,y:samples[0].y,z:samples[0].z}),busy=false,invalid=false;
   const same=(p,q)=>p?.identity===actor&&[p.x,p.y,p.z].every(finite)&&
    Math.abs(p.x-q.x)<=eps&&Math.abs(p.y-q.y)<=eps&&Math.abs(p.z-q.z)<=eps;
   function currentAt(point){
-   try{return isCurrent(scope,actor)===true&&same(observe(),point)&&isCurrent(scope,actor)===true&&same(observe(),point);}
+   // The preflight is bound to the authored route, not merely the actor.
+   // Structural route revocation is terminal; temporary live door/traffic
+   // waits remain the responsibility of validateStep and the renderer.
+   try{return isCurrent(scope,actor)===true&&issued.routeCurrent()===true&&same(observe(),point)&&
+    isCurrent(scope,actor)===true&&issued.routeCurrent()===true&&same(observe(),point);}
    catch{return false;}
   }
   if(!currentAt(last))return null;

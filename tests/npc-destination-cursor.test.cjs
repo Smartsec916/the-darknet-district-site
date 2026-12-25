@@ -21,7 +21,7 @@ function fixture(){
   isCurrent:(s,a)=>s===scope&&a===actor&&state.current,
   validateStep:r=>state.valid?(r.point.x>1?.18:.035):null,
   move:r=>{state.writes++;state.position={...r.target};return true;}};
- return {scope,plan,actor,state,args,entry};
+ return {scope,plan,actor,state,args,entry,lane,gate};
 }
 test('cursor accepts only the exact issued plan, scope and starting actor',()=>{
  const f=fixture();
@@ -243,4 +243,33 @@ test('cursor denies arrival when the final scope check displaces its actor',()=>
  for(let i=0;i<200&&c.status()==='moving';i++)assert.ok(c.advance(.016,2));
  assert.equal(c.arrived(),true);armed=true;
  assert.equal(c.arrived(),false);assert.equal(c.status(),'invalid');assert.equal(c.arrived(),false);
+});
+
+test('cursor rejects a preflight whose exact route changed before construction',()=>{
+ const f=fixture();f.gate.shut=true;
+ assert.equal(createDestinationApproachCursor(f.args),null);
+ assert.equal(f.state.writes,0);
+});
+test('cursor terminally invalidates a revised entry even when the actor remains current',()=>{
+ const f=fixture(),c=createDestinationApproachCursor(f.args);
+ assert.ok(c.advance(.016,2));const before={...f.state.position},writes=f.state.writes;
+ f.entry.x+=.1;
+ assert.equal(c.advance(.016,2),null);assert.equal(c.status(),'invalid');
+ f.entry.x-=.1;
+ assert.equal(c.advance(.016,2),null);assert.equal(c.arrived(),false);
+ assert.deepEqual(f.state.position,before);assert.equal(f.state.writes,writes);
+});
+test('cursor refuses a write when the lane is revoked inside step validation',()=>{
+ const f=fixture(),c=createDestinationApproachCursor({...f.args,validateStep:r=>{
+  f.lane.kind='vehicle';return f.args.validateStep(r);
+ }});
+ assert.ok(c);assert.equal(c.advance(.016,2),null);assert.equal(c.status(),'invalid');
+ assert.equal(f.state.writes,0);assert.equal(f.state.position.x,0);
+});
+test('cursor rejects a completed route revoked before arrival observation',()=>{
+ const f=fixture(),c=createDestinationApproachCursor(f.args);
+ for(let i=0;i<200&&c.status()==='moving';i++)assert.ok(c.advance(.016,2));
+ assert.equal(c.arrived(),true);f.gate.shut=true;
+ assert.equal(c.arrived(),false);assert.equal(c.status(),'invalid');
+ f.gate.shut=false;assert.equal(c.arrived(),false);
 });
