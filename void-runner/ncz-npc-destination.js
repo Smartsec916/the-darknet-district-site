@@ -62,11 +62,16 @@
  }
  // The gate and street can belong to different scenes. Capture the exact
  // builder-owned meshes once. Picking by name or material could hit a decoy.
- function createDestinationGround({B,scope,gateScene,streetScene,gate,street,isCurrent}={}){
+ const liveGroundAudits=new WeakMap();
+ function createDestinationGround({B,scope,gateScene,streetScene,gate,street,isCurrent,rendererSceneEvidence}={}){
+
   const deny=()=>null;
   try{
    if(!scope||!Object.isFrozen(scope)||typeof isCurrent!=='function'||gateScene===streetScene)return deny;
    const {from,to,lane,link}=scope,engine=gateScene.getEngine();
+   // Only an audit issued by this module may admit an intentionally virtual gate.
+   const privateAudit=rendererSceneEvidence===undefined?null:liveGroundAudits.get(rendererSceneEvidence);
+   if(rendererSceneEvidence!==undefined&&!privateAudit)return deny;
    const laneFloor=gate.laneFloor,floors=street.streetFloors;
    if(!laneFloor||!Array.isArray(floors)||!Object.isFrozen(floors)||!floors.length||
     new Set(floors).size!==floors.length||floors.includes(laneFloor))return deny;
@@ -76,7 +81,8 @@
     gate.laneFloor===laneFloor&&street.streetFloors===floors&&scope.from===from&&scope.to===to&&scope.lane===lane&&
     scope.link===link&&gateScene.isDisposed===false&&streetScene.isDisposed===false&&
     gateScene.getEngine()===engine&&streetScene.getEngine()===engine&&
-    Array.isArray(engine.scenes)&&engine.scenes.includes(gateScene)&&engine.scenes.includes(streetScene)&&
+    Array.isArray(engine.scenes)&&engine.scenes.includes(streetScene)&&
+    (privateAudit?privateAudit(scope,gateScene,gate,laneFloor)===true:engine.scenes.includes(gateScene))&&
     live(laneFloor,gateScene)&&floors.every(m=>live(m,streetScene));
    return probe=>{
     try{
@@ -1435,7 +1441,7 @@
     // The gate array itself is mutable; preserve its original member identities and roles.
     const guardMembers=privateGuardObservers?Array.from(gate.guards,guard=>Object.freeze({guard,kind:guard?.kind})):null;
     if(guardMembers?.some(({guard})=>!guard||typeof guard!=='object'))return false;
-    const record={scope,resources,gate,scene,parent,observable,sceneNodes:scene.transformNodes,
+    const record={scope,resources,gate,scene,parent,laneFloor:gate.laneFloor,observable,sceneNodes:scene.transformNodes,
      sourceNodes:sourceScene.transformNodes,engineScenes:engine.scenes,event:false,registered:false,observer:null,
      guardList:privateGuardObservers?gate.guards:null,guardMembers:guardMembers&&Object.freeze(guardMembers),guardProof:null};
     // Bind exact identities before observing, and never replace a failed record.
@@ -1499,7 +1505,25 @@
     return engine.scenes.every(s=>Array.isArray(s.transformNodes)&&!s.transformNodes.includes(rec.parent));
    }catch{return false;}
   }
-  return Object.freeze({register,confirm,confirmGuardObservers});
+  // Live evidence is distinct from the historical disposal verdict. It is
+  // usable only for the exact registered scope, gate, virtual scene and floor.
+  const audit=Object.freeze({register,confirm,confirmGuardObservers});
+  liveGroundAudits.set(audit,(scope,scene,gate,floor)=>{
+   try{
+    const rec=records.get(scope);
+    return !!rec&&rec.registered&&!rec.event&&rec.scene===scene&&rec.gate===gate&&
+     !!floor&&rec.laneFloor===floor&&gate.laneFloor===floor&&gate.quarter===scope.to&&
+     rec.resources.scene===scene&&rec.resources.parent===rec.parent&&
+     scene.isDisposed===false&&scene.getEngine()===engine&&
+     sourceScene.isDisposed===false&&sourceScene.getEngine()===engine&&
+     engine.scenes===rec.engineScenes&&engine.scenes.includes(sourceScene)&&!engine.scenes.includes(scene)&&
+     rec.parent.getScene()===scene&&rec.parent.isDisposed()===false&&scene.transformNodes.includes(rec.parent)&&
+     floor.getScene()===scene&&floor.isDisposed()===false&&floor.isEnabled()===true&&scene.meshes.includes(floor)&&
+     engine.scenes.every(s=>Array.isArray(s.transformNodes)&&!s.transformNodes.includes(rec.parent)&&
+      Array.isArray(s.meshes)&&!s.meshes.includes(floor));
+   }catch{return false;}
+  });
+  return audit;
  }
  const api={createDestinationGround,createDestinationStreetArrivalGround,createDestinationCollision,createDestinationApproach,createDestinationApproachStepGround,createDestinationApproachCursor,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;

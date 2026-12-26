@@ -261,3 +261,55 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
   streetScene.addMesh(streetFloors[1]);closeToPavement();
  }finally{streetScene.dispose();if(!gateScene.isDisposed)gateScene.dispose();engine.dispose();}
 });
+
+test('native factory virtual lane ground requires the exact registered renderer audit',()=>{
+ const {createDestinationGround,createIsolatedSceneFactory,createRendererSceneDisposalEvidence}=require('../void-runner/ncz-npc-destination.js');
+ const engine=new B.NullEngine(),sourceScene=new B.Scene(engine),streetScene=new B.Scene(engine);
+ let resources;
+ try{
+  const scope=Object.freeze({sourceScene,from:'industrial',to:'oldtown',lane:'freight-entry:foot',link:'gate:freight-entry:foot'});
+  const factory=createIsolatedSceneFactory({B,engine});
+  resources=factory.makeScene(scope);
+  const gateScene=resources.scene,initial=engine.scenes.slice();
+  assert.equal(initial.includes(gateScene),false);
+  const [laneFloor]=buildFloors(B,gateScene,resources.parent,Q,scope.to,new B.StandardMaterial('private lane',gateScene));
+  const lane=Q.lane(scope.lane),point={x:lane.mid[0],z:lane.mid[1]};
+  const pavement=B.MeshBuilder.CreateGround('street probe pavement',{width:1,height:1},streetScene);
+  pavement.position.set(point.x,.18,point.z);
+  const gate={quarter:scope.to,laneFloor},street={quarter:scope.to,streetFloors:Object.freeze([pavement])};
+  const audit=createRendererSceneDisposalEvidence({engine,sourceScene});
+  let current=true;
+  const args={B,scope,gateScene,streetScene,gate,street,isCurrent:()=>current};
+  const laneProbe={scope,point,kind:'lane'},streetProbe={scope,point,kind:'walk'};
+  assert.ok(new B.Ray(new B.Vector3(point.x,1,point.z),new B.Vector3(0,-1,0),2).intersectsMesh(laneFloor).hit);
+  assert.equal(createDestinationGround(args)(laneProbe),null);
+  assert.equal(createDestinationGround({...args,rendererSceneEvidence:audit})(laneProbe),null);
+  assert.equal(audit.register({scope,resources,gate}),true);
+  const ground=createDestinationGround({...args,rendererSceneEvidence:audit});
+  const height=(p,y)=>{const actual=ground(p);assert.notEqual(actual,null);assert.ok(Math.abs(actual-y)<1e-5);};
+  height(laneProbe,.035);height(streetProbe,.18);
+  assert.deepEqual(engine.scenes,initial);
+  assert.equal(createDestinationGround({...args,rendererSceneEvidence:{...audit}})(laneProbe),null);
+  assert.equal(createDestinationGround({...args,gate:{...gate},rendererSceneEvidence:audit})(laneProbe),null);
+  const decoy=B.MeshBuilder.CreateGround('private decoy',{width:1,height:1},gateScene);
+  decoy.position.set(point.x,.035,point.z);
+  gate.laneFloor=decoy;
+  assert.equal(ground(laneProbe),null);
+  assert.equal(createDestinationGround({...args,rendererSceneEvidence:audit})(laneProbe),null);
+  gate.laneFloor=laneFloor;decoy.dispose();height(laneProbe,.035);
+  current=false;assert.equal(ground(laneProbe),null);current=true;
+  engine.scenes.push(gateScene);
+  try{assert.equal(ground(laneProbe),null);assert.equal(ground(streetProbe),null);}
+  finally{engine.scenes.splice(engine.scenes.indexOf(gateScene),1);}
+  height(streetProbe,.18);
+  laneFloor.setEnabled(false);assert.equal(ground(laneProbe),null);laneFloor.setEnabled(true);
+  height(laneProbe,.035);
+  const compute=laneFloor.computeWorldMatrix;
+  laneFloor.computeWorldMatrix=function(...a){current=false;return compute.apply(this,a);};
+  try{assert.equal(ground(laneProbe),null);}finally{laneFloor.computeWorldMatrix=compute;current=true;}
+  height(laneProbe,.035);
+  assert.equal(resources.dispose(),true);
+  assert.equal(ground(laneProbe),null);assert.equal(ground(streetProbe),null);
+  assert.deepEqual(engine.scenes,initial);
+ }finally{if(resources&&!resources.scene.isDisposed)resources.dispose();streetScene.dispose();sourceScene.dispose();engine.dispose();}
+});
