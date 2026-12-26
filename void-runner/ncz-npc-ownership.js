@@ -561,7 +561,7 @@
  // replacements, including a previous login's unresolved cleanup. A mount
  // lease is opaque and exact; acquisition remains off until settlement and
  // destination activation are integrated by a trusted gameplay caller.
- function createStreetOwnershipLifecycle({createDestinationRegistry,authorizeDestinationMount}={}){
+ function createStreetOwnershipLifecycle({createDestinationRegistry,authorizeDestinationMount,authorizeCompletedMount}={}){
   const ledger=createOwnershipLedger(),retained=new Set(),registries=new WeakMap(),usedEvidence=new WeakSet();
   let slot=null,busy=false,lastGeneration=0;
   const validMount=m=>object(m)&&typeof m.isGateSourceDisposed==='function'&&
@@ -601,8 +601,15 @@
       sourceGeneration=++lastGeneration;
      }
     }catch{} // No positive generation on absent, denied or failed authority.
-    const lease=Object.freeze({account,session,options:Object.freeze({sourceLedger:ledger,sourceGeneration,destinationRegistry})});
-    slot={lease,mount:null};return lease;
+    // A mount-local reader exposes only the lifecycle's checked late generation.
+    // The start factory cannot substitute another mount's reader via options.
+    let record=null;
+    const readCompletedMountGeneration=()=>{
+     const grant=record?.late?.grant;
+     return grant?.current()===true?grant.generation:null;
+    };
+    const lease=Object.freeze({account,session,options:Object.freeze({sourceLedger:ledger,sourceGeneration,destinationRegistry,readCompletedMountGeneration})});
+    record={lease,mount:null,pair:null,late:null,closing:false};slot=record;return lease;
    }finally{busy=false;}
   }
   function begin(account,session){return beginMount(account,session,null);}
@@ -625,6 +632,7 @@
    busy=true;
    try{
     if(mount.isGateSourceDisposed()!==true)return false;
+    if(slot.late)slot.late.revoked=true;
     retained.add(mount);slot=null;return true;
    }catch{return false;}finally{busy=false;}
   }
@@ -658,9 +666,11 @@
     if(!pair?.made){abort(lease);return pair;}
     const mount=pair.made,dispose=pair.dispose;
     if(typeof dispose!=='function'||!attach(lease,mount))throw Error('NPC street ownership attachment failed');
+    slot.pair=pair;
     let retired=false;
     pair.dispose=function(){
      if(retired)return;
+     if(slot?.lease===lease){slot.closing=true;if(slot.late)slot.late.revoked=true;}
      try{return dispose.apply(this,arguments);}
      finally{if(retire(lease,mount)){retired=true;sweep();}}
     };
@@ -671,7 +681,50 @@
     throw error;
    }
   }
-  return Object.freeze({begin,attach,abort,retire,sweep,mountPair,retainedCount:()=>retained.size});
+  // Optional second-phase authority for a completed renderer mount. The
+  // trusted policy is injected by its owner, never by the calling pair.
+  // This grant is deliberately separate from the legacy start generation:
+  // the scheduler must explicitly consume current() before enabling travel.
+  // Geometry teardown must revoke the exact mount before any dependent cleanup.
+  // This closes admission without disposing the scheduler or settling its leases.
+  function revokeMountedPair(pair){
+   const record=slot;
+   if(!record||!object(pair)||record.pair!==pair)return false;
+   record.closing=true;
+   if(record.late)record.late.revoked=true;
+   return true;
+  }
+  function authorizeMountedPair(pair,evidence){
+   const record=slot;
+   if(busy||!record||!object(pair)||record.pair!==pair||!record.mount||pair.made!==record.mount||record.closing||record.late||
+      record.lease.options.sourceGeneration!==null||!record.lease.options.destinationRegistry||
+      retained.size||typeof authorizeCompletedMount!=='function'||!object(evidence)||
+      usedEvidence.has(evidence)||lastGeneration>=Number.MAX_SAFE_INTEGER)return null;
+   usedEvidence.add(evidence);
+   const late={revoked:false,checking:false};
+   record.late=late;
+   const scope=Object.freeze({account:record.lease.account,session:record.lease.session,
+    destinationRegistry:record.lease.options.destinationRegistry,pair,mount:record.mount,evidence});
+   const same=()=>slot===record&&record.pair===pair&&pair.made===record.mount&&record.late===late&&!record.closing&&!late.revoked&&retained.size===0;
+   function check(){
+    if(late.checking)return false;
+    late.checking=true;
+    try{
+     if(!same()||record.mount.isGateSourceDisposed()!==false||!same()||
+        authorizeCompletedMount(scope)!==true||!same()||
+        record.mount.isGateSourceDisposed()!==false||!same()){
+      late.revoked=true;return false;
+     }
+     return true;
+    }catch{late.revoked=true;return false;}finally{late.checking=false;}
+   }
+   if(!check())return null;
+   const generation=++lastGeneration;
+   const grant=Object.freeze({generation,current:check,revoke(){late.revoked=true;}});
+   late.grant=grant;
+   return grant;
+  }
+  return Object.freeze({begin,attach,abort,retire,sweep,mountPair,authorizeMountedPair,revokeMountedPair,retainedCount:()=>retained.size});
  }
  const api={createOwnershipLedger,createSourceLeaseCoordinator,createMountedSourceOwnership,createStreetOwnershipLifecycle};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcOwnership=api;

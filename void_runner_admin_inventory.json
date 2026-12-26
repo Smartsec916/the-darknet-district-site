@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "1fc6d2cb365c2f86",
+  "revision": "b12e1f2b3e9a0dbd",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -107460,31 +107460,31 @@
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 175,
+      "line": 177,
       "text": "if (escortShip && current?.kind === 'escort' && ['arrival','dialogue'].includes(mode) && state.location === current.destination && !state.contract) escortShip.status = 'complete';",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 176,
+      "line": 178,
       "text": "if(wasFlying && ['arrival','dialogue'].includes(mode)) {ambientTraffic.contacts=[];VoidFlightSession.end();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 273,
+      "line": 285,
       "text": "speech = null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 314,
+      "line": 328,
       "text": "screen.querySelector('.speech-controls,.cinematic-space')?.insertAdjacentHTML('beforeend', button('RETURN TO EXPLORATION', 'walk-resume', true));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 366,
+      "line": 380,
       "text": "if(walkKey&&policy.name==='conversation'&&policy.camera&&globalThis.VoidTeaDuo?.standPlayer?.()){",
       "kind": "source-reference"
     },
@@ -115290,61 +115290,61 @@
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 318,
+      "line": 327,
       "text": "const s={who:id,mode:'plan-go',x:t.x,z:t.z,dir:1,left:0,step:null,yaw:resumed?resumed.yaw:Number.isFinite(P&&P.yaw)?P.yaw:0,clip:'idle',once:false,device:null,face:null,sub:null,seatBack:SEAT_BACK_STREET};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 336,
+      "line": 346,
       "text": "const convo=()=>!!root.VoidConversationUI?.isOpen||(typeof mode!=='undefined'&&mode==='dialogue');let chatSeen=false,chatWho=null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 339,
+      "line": 349,
       "text": "const speaker=preferred=>{try{if(typeof speech==='undefined'||!speech||!Array.isArray(speech.lines))return undefined;const ids=speech.lines.map(x=>x?.who).filter(id=>typeof id==='string'&&id.trim());if(!ids.length)return undefined;const cs=chars();return ids.includes(preferred)&&Object.hasOwn(cs,preferred)?preferred:ids.find(id=>Object.hasOwn(cs,id))||null;}catch{return undefined;}};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 372,
+      "line": 382,
       "text": "if(!p.near){p.near=true;p.nearTarget=null;const last=p.lastRemark??-Infinity;if(clock-last>=(traits.remarkCooldown??30)){p.lastRemark=clock;const lines=rel?.r.lines.length?[rel.r.lines[Math.floor(rnd()*rel.r.lines.length)]]:conversationLines(p.c,rnd);if(lines[0]!=='…'&&rnd()<(rel?rel.r.affection:traits.initiative??.5)&&(!rel||rel.r.target==='player'||player&&Math.hypot(player.x-origin.x,player.z-origin.z)<8)){try{if(typeof announce==='function')announce(p.c.name+(rel&&rel.r.target!=='player'?' → '+rel.r.target:'')+' · '+lines[0]);}catch{}}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 675,
+      "line": 696,
       "text": "if(near&&!p.wasNear&&!talk)root.VoidNPCServices?.greet?.(p.c.residence?.vendorShift?.greetingCooldown??root.VoidDistrictLife.PATCH_SHIFT.greetingCooldown);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 703,
+      "line": 724,
       "text": "else{if(P&&P.mode==='escort'){/* talked to during the step: she stops for the conversation */}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 791,
+      "line": 844,
       "text": "const plan=JSON.parse(signature),s={who:id,mode:'plan-go',x:owner.x,z:owner.z,dir:1,left:0,step:null,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 1045,
+      "line": 1175,
       "text": "/* Name cards for the dialogue window (as mission-givers do for their speakers). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 1122,
+      "line": 1252,
       "text": "const contextual=root.VoidNPCServices?.conversation?.(id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 1123,
+      "line": 1253,
       "text": "talk('',(contextual?[contextual]:conversationLines(chars()[id])).map(text=>({who:id,text})),()=>{try{resumeWalking();}catch{}},'CLOSE');",
       "kind": "source-reference"
     },
@@ -116106,7 +116106,7 @@
     },
     {
       "source": "void-runner/road-taxi.js",
-      "line": 201,
+      "line": 241,
       "text": "if(globalThis.VoidPersonalDevice?.isOpen||globalThis.VoidCharacterCreator?.isOpen||globalThis.VoidVR?.active||document.querySelector('#screen.conversation-live'))return;e.preventDefault();callList();});",
       "kind": "source-reference"
     },
@@ -119834,7 +119834,7 @@
     "void-runner/ad-screens.js": "4c71b7c478c2df20828b3207c75833b4c7993398f74503fdbae5d0dc4fec90fc",
     "void-runner/admin-warflying.js": "b5f93995ff3f95e747e4957d6cd0b8a4d6037dcf847aea556f50260d55115a1b",
     "void-runner/anchorage.js": "d14cb16e54a7d807696eed2f4a1492168e66b62aff9fe46e121283caee54570c",
-    "void-runner/anim-library.js": "3c8856db93b375570f00f37993ae04571ae0bdc93dfd66aa609e1b9beedbfa74",
+    "void-runner/anim-library.js": "ef876e414f7adec84bb0100470a1afc6420c2a428ff052683318d8c6db8e6c17",
     "void-runner/animation-library.js": "99c052d646d975d912741b99dda7972234fa03a614600cf9cdc7b5c2957281c3",
     "void-runner/apartment-build.js": "c0566647b7b84908ab1515a11f155722c9651bb1a4241d498dc4ce99be298ff3",
     "void-runner/apartment-editor.js": "e6244ad88fdde7f787c0b88a83d5f1653e7f780e18d9f95e4c5519b0b42a1a9e",
@@ -119846,8 +119846,8 @@
     "void-runner/asset-pipeline.js": "8dc25c2bfd7f201e81c9491381a951a831278c5197fbe32f101676fa3da1f837",
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
-    "void-runner/babylon-integration.js": "808b52c25dca3b63e7b9ea6e7c591d3aaeb785a534c0229337fb24d864afea10",
-    "void-runner/babylon-renderer.js": "38d9b433e09d8328c3cacaf8e48645075f22a76ac91c53f8c08964e291e668e8",
+    "void-runner/babylon-integration.js": "325ab0f9c8481fe945ecb08b37aaa33e249e92cd255ec00b15602baef5d5541f",
+    "void-runner/babylon-renderer.js": "3a3e2ba7ab38cf2f80f3ff505920fa551675b5f53b4b4cb7d7ced1af7ad2573a",
     "void-runner/balance-data.js": "5ed58ffd5b55659268fbff3235df196a2483a899014764b64a9752270b8363b2",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "9e9ce55b2e058aa8700cfacb7ad9b6063a3db19c098b5bd05e06a56e8d69e58f",
@@ -119936,7 +119936,7 @@
     "void-runner/equipment-studio.js": "d8e835d4b4bf141a327f649f0d5818d655b3983c2f25d9a4a26bf7191fb8438b",
     "void-runner/escort.js": "0d8213a1b25b4748f954d1e1e86fecd14c22429682ec1f5f36a8b46b81bd8ec2",
     "void-runner/expansion.js": "edb1612b5e4827242edb349e40c600fbd37c8cee15bb23f8f7c259812cce9cf8",
-    "void-runner/exploration-controller.js": "d83f8a17c6da38455231ae767540595b06a53cc5f7b85f3295d292c3a967da7d",
+    "void-runner/exploration-controller.js": "92c78ba1781ae26f5589e756bc06a80d8d3a89d2e2a9fa585efd977f162f083a",
     "void-runner/exploration-data.js": "1a7f311dd37ddf545a0d83423848a7959f66976456f8dfbdcb7c1e6c56e6c638",
     "void-runner/face-patches.js": "c4bdb67130fb2a8c8503614cf17c29e8a2c72d41d77c2f99cc7551f18443908a",
     "void-runner/faction-battle.js": "3566336f27e8a33636ec164fd2a31c2d3c2d1473bbdac3ca02df176432d3887a",
@@ -120039,12 +120039,12 @@
     "void-runner/ncz-food-interactions.js": "e345a296de348a9bddfc6f32732504e62711b6286795ca789f415e49fd598b93",
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
     "void-runner/ncz-gate-transit.js": "25c9ed0ea85304b03bb81a20a5323ec8c3835def426609d9c45b773ce9e44809",
-    "void-runner/ncz-gates.js": "1ef9e30df40248b10a36c2bb3a6038d27fbb0f8aac86b4dd71acb46a9beb078b",
+    "void-runner/ncz-gates.js": "190135dcbfd22e4785162e9b826e821430f1439e7fe74093ad9a189fd2009cd3",
     "void-runner/ncz-industrial.js": "9ce9e2c02a9e91d727917a4966f7863a0081251160c45290e2179c6c46903081",
     "void-runner/ncz-nightclub.js": "7f7e2c683b26b7d364d3ed134e6f6923fcff41da3399d9160906fb3c572f21f3",
     "void-runner/ncz-nightlife.js": "294624d5e52ae2ac2537fcee76f9a9814a9c6206efaaaf64ceaff8d8f081eea3",
-    "void-runner/ncz-npc-destination.js": "ea492a065a6113870acddf0b1ac83c718a464e1b9fccdde70ffe5e87fa8b76ea",
-    "void-runner/ncz-npc-ownership.js": "af37fc82530d3d45062e40de30cd67894181e09fc7234fc427cd29b3d1447883",
+    "void-runner/ncz-npc-destination.js": "2ff0d39bee6f3e5439d9dc3f63b4d2767f0c60dd6a9cd995e1a0252793e57d2a",
+    "void-runner/ncz-npc-ownership.js": "36cd17f13ccd6bb48d2d03c7cce044a983ab3f0e0343618f9fb426c0aec650f0",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
     "void-runner/ncz-quarters.js": "d12ded5622bb6571c6829135042be53a6e57f20cdda605785187eac47d066e8e",
     "void-runner/ncz-rooftop-signs.js": "c9f7ed074eec8ef818999e1e359a36d2378907fab0b57c9b0623575655f619f1",
@@ -120052,7 +120052,7 @@
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
     "void-runner/ncz-underground-integration.js": "6aaedd8a183476f21bc9cd17f2da07ed25cdccb0f6bd78b132835e2cb44b62fb",
     "void-runner/ncz-underground.js": "966d3701132f364f9168614fc99d374d1de582bf09a5251f6d03bce9803214d1",
-    "void-runner/neochinatown.js": "13d6ce919d6224553a8e572e8b3f0ce81ac535695986ad0d8a406e93a31b31c9",
+    "void-runner/neochinatown.js": "1e48e728f98206e490785bf13de06fdc80ea88b386b327d6c3c617a1747c4651",
     "void-runner/network.js": "d48afd15501c869708857ae72525e238eef01cb3b0508cf159e1c3a8f2636f0a",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",
@@ -120071,9 +120071,9 @@
     "void-runner/npc-lip-sync.js": "7851f293a1729c222b5e421e35f3ff34d774a8005d9b9bc45535a18bf6b9502b",
     "void-runner/npc-look.js": "6d45eeb6217966bc8ac3a2a719303a5bfe1604126dceca66fc77bb81ee2d97bd",
     "void-runner/npc-looks.js": "41818cd45e667d46c2db50742460c8d476476e2eab1456c1b2afc4ad53116a1c",
-    "void-runner/npc-made.js": "264b2431a03e87f792e51f3f29cc85749bc8825aaa8e94d98f9b42d7bfcdb03b",
+    "void-runner/npc-made.js": "d9ca7efcf9b44f56f7ab648fb60ef4eb5e7d37f665350fc765c1166881831dd1",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
-    "void-runner/npc-paths.js": "07dbc9dd1340ba7e6a0e39ee6b65f0edf8ff3c0faa7f9bced005188da2f56f95",
+    "void-runner/npc-paths.js": "be10858fb643e00aa05c1f67d4d4352e7af47e8124747def6c8cc0adedeca81f",
     "void-runner/npc-preview.js": "09e42df9a74f8f733ce539447f17f04d84fe2d9f723b4b203923e974f7516761",
     "void-runner/npc-return.js": "7f268e19526c5d41b4ff39e1b2f1b6e6803b0589d2332c1aea9c91f122cf399c",
     "void-runner/npc-services.js": "ec01fef0ad24936e739ec6962157cd39af3c1959f04c4765514c19b749e23c66",
@@ -120120,9 +120120,9 @@
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",
     "void-runner/relay.js": "9d6ddf78aba19d66545431c4eb87d23e974991792851191548039b80f2097b3f",
     "void-runner/remote-players.js": "7df42ccfde3c878acf1b1fd4f96d3f9cb4809400a3f1052b94eb034a64646d02",
-    "void-runner/road-taxi-rules.js": "98532d396bd554ee823666087a394473eb62b5f60aebc793336de1db6b6cd6fd",
+    "void-runner/road-taxi-rules.js": "5a504dc235a7bb1668c3f2a8c11325234144057bb7d1d46143b53caed82629ed",
     "void-runner/road-taxi-van.js": "0d484de1dd381dc188627395b2292ff33b87b1effd47336759d31064799eb1c3",
-    "void-runner/road-taxi.js": "5e7b80fbf781337cb26e82ed5251f7315ac2dfd99a8b486451a555f871a34f12",
+    "void-runner/road-taxi.js": "ef71ff6839ab4854ed7e537cf058bf09ca767d1d7c177fb3ef1f54a2f1d85139",
     "void-runner/rook-cargo-gen.js": "a2514420a7ba1ed8f07997d6e0df4a3d6897d6370d0f9219d21dd7e5db2d98e1",
     "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
     "void-runner/room-acoustics.js": "c792aeac5153a782f2c5f3106fe311ae08b4d99629c7a31405e1d65fd7cd5a72",

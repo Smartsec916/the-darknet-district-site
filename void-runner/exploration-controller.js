@@ -7,6 +7,52 @@
     return location.solids.some(s => s.id!==ignoreId && !s.open && Math.abs(x - s.position[0]) < s.size[0] / 2 + radius && Math.abs(z - s.position[2]) < s.size[2] / 2 + radius);
   }
 
+  // Conservative swept collision for a bounded NPC step. Endpoints alone
+  // miss a diagonal that clips an expanded solid between two free points.
+  // This deliberately refuses optional out-of-bounds walkable extensions;
+  // those need their own continuous proof. No ignored solid or unstick rule.
+  function blockedSegment(from, to, location) {
+    try {
+      const finite = Number.isFinite;
+      if (!from || !to || ![from.x, from.z, to.x, to.z].every(finite) ||
+          !Array.isArray(location?.bounds) || location.bounds.length !== 2 ||
+          !location.bounds.every(v => finite(v) && v > radius) ||
+          !Array.isArray(location.solids) || !location.solids.length) return true;
+      const dx = to.x - from.x, dz = to.z - from.z;
+      if (Math.hypot(dx, dz) > .100001 ||
+          [from, to].some(p => Math.abs(p.x) > location.bounds[0] - radius ||
+                               Math.abs(p.z) > location.bounds[1] - radius)) return true;
+      const ids = new Set();
+      for (const s of location.solids) {
+        if (!s || typeof s.id !== 'string' || !s.id || ids.has(s.id) ||
+            !Array.isArray(s.position) || s.position.length !== 3 || !s.position.every(finite) ||
+            !Array.isArray(s.size) || s.size.length !== 3 || !s.size.every(finite) ||
+            s.size[0] <= 0 || s.size[2] <= 0 ||
+            (s.open !== undefined && typeof s.open !== 'boolean')) return true;
+        ids.add(s.id);
+        if (s.open === true) continue;
+        let low = 0, high = 1, intersects = true;
+        // Slab intersection with the same X/Z clearance as blocked().
+        // Tangencies are conservatively denied rather than rounding through.
+        for (const [p, d, axis] of [[from.x, dx, 0], [from.z, dz, 2]]) {
+          const extent = s.size[axis] / 2 + radius;
+          const min = s.position[axis] - extent, max = s.position[axis] + extent;
+          if (![min, max].every(finite)) return true;
+          if (d === 0) {
+            if (p < min || p > max) { intersects = false; break; }
+          } else {
+            const u = (min - p) / d, v = (max - p) / d;
+            low = Math.max(low, Math.min(u, v));
+            high = Math.min(high, Math.max(u, v));
+            if (low > high) { intersects = false; break; }
+          }
+        }
+        if (intersects) return true;
+      }
+      return false;
+    } catch { return true; }
+  }
+
   /* NEVER STUCK IN A SOLID (the owner, 20 Nov 2026: "look for reasons you might get stuck in a housing room and can't move once you enter. maybe stuck in the couch"):
      - depth(): how far the player's circle reaches into the solids at (x, z) (0: standing free). A move that is blocked is still allowed when the player already
        overlaps something and the move takes him further out of it, so a spawn, a door closing or a collision box placed on him can never hold him in place
@@ -122,7 +168,7 @@
   const api = {
     step,config,
     select, isTalk, TALK,
-    blocked,
+    blocked, blockedSegment,
     depth, free, watch,
     radius
   };

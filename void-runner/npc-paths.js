@@ -126,9 +126,9 @@
   const m=/^([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(a||'');const M=MOVABLE[id],C=node?require('./crowd.js'):root.VoidCrowd;if(!m||!M)return 'unknown animation';
   if(!(C&&C.clips&&(C.clips[m[1]]||[]).includes(m[2])))return 'unknown animation';return '';}
  /* Put added clips on a figure (the game): library clips, and clips of other public crowd files through the same runtime retarget. */
- function applyAnims(n,look,ids){const L=AL();if(!L||!L.apply||!ids||!ids.length)return Promise.resolve([]);const by=new Map();
+ function applyAnims(n,look,ids,{isCurrent=null}={}){const L=AL();let allowed=false;try{allowed=!isCurrent||isCurrent()===true;}catch{}if(!allowed||!L||!L.apply||!ids||!ids.length)return Promise.resolve([]);const by=new Map();
   for(const a of ids){const m=/^([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(a);const lib=m?'crowd:'+m[1]:(L.clip(a)?.library||'actorcore');if(m&&L.register)L.register(lib,'assets/models/crowd/'+m[1]+'.glb',[{id:a,clip:m[2]}]);if(!by.has(lib))by.set(lib,[]);by.get(lib).push(a);}
-  return Promise.all([...by].map(([library,only])=>Promise.resolve(L.apply(n,look,{library,only})).catch(()=>[]))).then(r=>r.flat());}
+  return Promise.all([...by].map(([library,only])=>Promise.resolve(L.apply(n,look,{library,only,...(isCurrent?{isCurrent}:{})})).catch(()=>[]))).then(r=>r.flat());}
  /* Models whose licence says No AI (docs/VOID_RUNNER_ASSET_LICENSES.md): an animation request for them is a local retarget only (Blender, tools/animation-pipeline), never Meshy or any AI tool. */
  const NO_AI=/^(vr-companion|studio-warrior|npc-dax|dax|ava|eva|yuki|dex)/i;
  const noAI=(asset,id)=>NO_AI.test(String(asset||''))||NO_AI.test(String(id||''))&&!/^milked-eva$/.test(String(id||''));

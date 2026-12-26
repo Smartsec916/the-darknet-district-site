@@ -4,9 +4,10 @@ const source=require('node:fs').readFileSync(require.resolve('../void-runner/npc
 const start=source.indexOf('  let mountedGateStepping=false;'),end=source.indexOf('  function step(p,dt,cam)',start);
 assert.ok(start>=0&&end>start);
 const body=source.slice(start,end);
-function fixture({optIn=true,realCoordinator=false}={}){
+function fixture({optIn=true,realCoordinator=false,lateGeneration,earlyGeneration=null}={}){
+ let grant=lateGeneration;
  const scene={},self={},session={},user={uid:'pilot'},token={},g={quarter:'oldtown'};
- let scope=true,pin=true,enabled=true,dead=false,hook=()=>{},leaseHook=()=>{},calls=0,cancels=0,leaseCalls=0;
+ let scope=true,pin=true,enabled=true,dead=false,hook=()=>{},leaseHook=()=>{},groundHook=()=>{},calls=0,cancels=0,leaseCalls=0;
  const n={getScene:()=>scene,isEnabled:()=>enabled,isDisposed:()=>dead,position:{x:4,y:1,z:5,set(x,y,z){Object.assign(this,{x,y,z});}},rotation:{y:0}};
  const p={id:'iris',node:n,c:{},s:{itineraryRoute:'keep'},y:1,clip:'idle',anim:{setActive(){},play(){}}},people=new Map([['iris',p]]),item={position:[4,1,5]},items=new Map([['iris',item]]);
  let proposal={phase:'entry',identity:n,movement:{clip:'walk',x:4.08,z:5,yaw:1}};
@@ -24,9 +25,9 @@ function fixture({optIn=true,realCoordinator=false}={}){
  }
  const sourceOwnership=optIn?{sourceLeaseFor(q){leaseCalls++;assert.equal(q.identity,n);assert.equal(q.controller,g);assert.equal(q.session,session);leaseHook();if(realCoordinator)return coordinator.sourceLeaseFor(q);assert.equal(q.user,'pilot');return token;}}:null;
  if(realCoordinator&&sourceOwnership)sourceOwnership.cancel=t=>coordinator.cancel(t);
- const deps={sourceOwnership,root,self,scene,retirementScopeCurrent:()=>scope,sourceSuppressed:()=>false,people,items,where:{quarter:'oldtown'},mountedSession:session,mountedUser:user,gatePinned:()=>pin,cfg:{speed:1},yAt:()=>2};
+ const deps={sourceOwnership,sourceGeneration:earlyGeneration,readCompletedMountGeneration:lateGeneration===undefined?null:()=>grant,root,self,scene,retirementScopeCurrent:()=>scope,sourceSuppressed:()=>false,people,items,where:{quarter:'oldtown'},mountedSession:session,mountedUser:user,gatePinned:()=>pin,cfg:{speed:1},yAt:()=>{groundHook();return 2;}};
  const advance=new Function(...Object.keys(deps),body+'return advanceMountedGateSource;')(...Object.values(deps));
- return {n,p,item,root,people,user,reclaim,setPending:v=>pending=v,leaseCalls:()=>leaseCalls,advance:()=>advance(p,.08),calls:()=>calls,cancels:()=>cancels,hook:f=>hook=f,leaseHook:f=>leaseHook=f,scope:v=>scope=v,pin:v=>pin=v,enabled:v=>enabled=v,dead:v=>dead=v,proposal:v=>proposal=v};
+ return {n,p,item,root,people,user,reclaim,setGrant:v=>grant=v,setPending:v=>pending=v,leaseCalls:()=>leaseCalls,advance:()=>advance(p,.08),calls:()=>calls,cancels:()=>cancels,hook:f=>hook=f,leaseHook:f=>leaseHook=f,groundHook:f=>groundHook=f,scope:v=>scope=v,pin:v=>pin=v,enabled:v=>enabled=v,dead:v=>dead=v,proposal:v=>proposal=v};
 }
 test('opt-in mounted frame applies the controller proposal and preserves itinerary',()=>{
  const f=fixture();assert.equal(f.advance(),true);assert.equal(f.n.position.x,4.08);assert.equal(f.n.position.y,2);assert.equal(f.n.rotation.y,1);assert.equal(f.p.s.x,4.08);assert.equal(f.p.s.itineraryRoute,'keep');assert.equal(f.item.position[0],4.08);assert.equal(f.p.clip,'walk');assert.equal(f.calls(),1);
@@ -82,25 +83,47 @@ test('refused owned cancellation never falls back to raw controller release',()=
 });
 
 
-function stagedDestinationFixture(sourceText,{registry=true,evidence=true,generation=1}={}){
+test('source ground callback revocation cannot commit a physical checkpoint step',()=>{
+ for(const change of [f=>f.scope(false),f=>f.user.uid='other',f=>f.pin(false),f=>f.people.set('iris',{node:{}})]){
+  const f=fixture();f.groundHook(()=>change(f));assert.equal(f.advance(),false);
+  assert.equal(f.calls(),1);assert.equal(f.cancels(),1);assert.equal(f.n.position.x,4);
+  assert.equal(f.n.position.y,1);assert.equal(f.n.rotation.y,0);assert.equal(f.item.position[0],4);
+ }
+});
+test('source ground callback must not overwrite a competing physical position',()=>{
+ const f=fixture();f.groundHook(()=>{f.n.position.x=4.02;});
+ assert.equal(f.advance(),false);assert.equal(f.cancels(),1);assert.equal(f.n.position.x,4.02);
+ assert.equal(f.n.position.y,1);assert.equal(f.n.rotation.y,0);assert.equal(f.item.position[0],4);
+});
+test('source ground revocation preserves a settlement that refuses cancellation',()=>{
+ const f=fixture({realCoordinator:true});f.groundHook(()=>{f.setPending(true);f.pin(false);});
+ assert.equal(f.advance(),false);assert.equal(f.calls(),1);assert.equal(f.cancels(),0);
+ assert.equal(f.n.position.x,4);assert.equal(f.reclaim(),null);
+});
+
+
+function stagedDestinationFixture(sourceText,{registry=true,evidence=true,generation=1,lateGeneration=null}={}){
  const a=sourceText.indexOf('  let stagingGateDestination=false,'),b=sourceText.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
- const ownedDriver={},self={},session={},user={uid:'pilot'},engine={},B={},A={},looks={},destinationRegistry=registry?{}:null;
+ let outstanding=false,retained=null;
+ const ownedDriver={hasOutstandingSourceWork:()=>outstanding},self={},session={},user={uid:'pilot'},engine={},B={},A={},looks={},destinationRegistry=registry?{retainedOwner:()=>retained}:null;
  let actualSession=session,actualUser=user,active=true,controllerCalls=0,transferCalls=0,stops=0,controllerHook=()=>{},transferHook=()=>{};
- const owner={account:'pilot',actor:'monk',session},sourceLedger={read:(account,actor)=>account==='pilot'&&actor==='monk'?owner:null};
+ const owner={account:'pilot',actor:'monk',session};let row=owner;
+ const sourceLedger={read:(account,actor)=>account==='pilot'&&actor==='monk'?row:null};
  let controllerOptions,transferOptions,phase='waiting',advanceHook=()=>phase;
  const frames=[];
- const controller={},transfer={requestStop(){stops++;},status:()=>phase,advance(dt,time){frames.push([dt,time]);return advanceHook();}};
- const api={createReservedDestinationController(o){controllerCalls++;controllerOptions=o;controllerHook();return controller;},
-  createReservedDestinationTransfer(o){transferCalls++;transferOptions=o;transferHook();return transfer;}};
+ const controller={},transfer={requestStop(){stops++;},status:()=>phase,retainedOwner:()=>phase==='retained'?owner:null,advance(dt,time){frames.push([dt,time]);return advanceHook();}};
+ const api={createReservedDestinationController(o){controllerCalls++;controllerOptions=o;controllerHook();return controllerCalls===1?controller:{};},
+  createReservedDestinationTransfer(o){transferCalls++;transferOptions=o;transferHook();return transferCalls===1?transfer:{requestStop(){stops++;},status:()=> 'waiting',advance(dt,time){frames.push([dt,time]);return 'waiting';}};}};
  const root={VoidNpcDestination:api},scene={getEngine:()=>engine};
  const rendererSceneEvidence=evidence?Object.freeze({register:()=>true,confirm:()=>true}):null;
  const dependencies={ownedDriver,sourceLedger,destinationRegistry,rendererSceneEvidence,root,gateSourcePolicy:()=>active?ownedDriver:null,scene,NPL:()=>looks,
-  sessionNow:()=>actualSession,userNow:()=>actualUser,mountedSession:session,mountedUser:user,mountedAccount:'pilot',B,A,quality:'medium',self,sourceGeneration:generation,disposed:false};
- const {stage,ready,frame}=new Function(...Object.keys(dependencies),sourceText.slice(a,b)+'return {stage:stageGateDestinationTransfer,ready:stagedGateMayAcquire,frame:advanceStagedGateDestination};')(...Object.values(dependencies));
- return {stage,ready,frame,frames,phase:v=>phase=v,advanceHook:f=>advanceHook=f,ownedDriver,self,sourceLedger,destinationRegistry,rendererSceneEvidence,controller,transfer,engine,B,A,looks,owner,root,user,
+  sessionNow:()=>actualSession,userNow:()=>actualUser,mountedSession:session,mountedUser:user,mountedAccount:'pilot',B,A,quality:'medium',self,sourceGeneration:generation,readCompletedMountGeneration:()=>lateGeneration,disposed:false};
+ const {stage,ready,frame,setGeneration}=new Function(...Object.keys(dependencies),sourceText.slice(a,b)+'return {stage:stageGateDestinationTransfer,ready:stagedGateMayAcquire,frame:advanceStagedGateDestination,setGeneration:v=>sourceGeneration=v};')(...Object.values(dependencies));
+ return {stage,ready,frame,setGeneration,setLateGrant:v=>lateGeneration=v,frames,phase:v=>phase=v,advanceHook:f=>advanceHook=f,ownedDriver,self,sourceLedger,destinationRegistry,rendererSceneEvidence,controller,transfer,engine,B,A,looks,owner,root,user,
   controllerOptions:()=>controllerOptions,transferOptions:()=>transferOptions,counts:()=>[controllerCalls,transferCalls,stops],
-  controllerHook:f=>controllerHook=f,transferHook:f=>transferHook=f,active:v=>active=v,session:v=>actualSession=v,userNow:v=>actualUser=v};
+  controllerHook:f=>controllerHook=f,transferHook:f=>transferHook=f,active:v=>active=v,session:v=>actualSession=v,userNow:v=>actualUser=v,
+  retained:v=>retained=v,row:v=>row=v,outstanding:v=>outstanding=v};
 }
 test('mounted destination staging binds the actual source actor, driver, registry and scene assets',()=>{
  const f=stagedDestinationFixture(source),fake={},Q={},buildGate=()=>{};
@@ -187,8 +210,149 @@ test('staged destination frame prevents reentry and stops on rejected work',asyn
 test('mounted scheduler polls admission only with a waiting staged pump and drives it after actor frames',()=>{
  const a=source.indexOf('  function tick(dt){if(disposed)return;'),b=source.indexOf('  const ownedDriver=',a);
  const tick=source.slice(a,b);
- assert.ok(tick.includes('sync();cleanupGateSources();if(stagedGateMayAcquire())tryAcquireGateDeparture();'));
+ assert.ok(tick.includes('discardVisibleArrivals(true);sync();cleanupGateSources();const pump=stagedGateDestination;if(stagedGateMayAcquire(pump))tryAcquireGateDeparture(()=>stagedGateMayAcquire(pump));'));
  assert.ok(tick.indexOf('step(p,dt,cam)')<tick.indexOf('advanceStagedGateDestination(dt,clock)'));
+});
+
+test('completed mounted transfer can be explicitly rearmed with exact retained ownership after its frame settles',async()=>{
+ const f=stagedDestinationFixture(source);assert.equal(f.stage({}),f.transfer);
+ let resolve;f.advanceHook(()=>new Promise(r=>resolve=r));
+ assert.equal(f.frame(.08,1),true);f.phase('retained');f.retained(f.owner);
+ assert.equal(f.stage({}),null);assert.deepEqual(f.counts(),[1,1,0]);
+ resolve('retained');await Promise.resolve();
+ assert.equal(f.ready(),false);
+ const next=f.stage({});assert.ok(next);assert.notEqual(next,f.transfer);assert.equal(f.ready(),true);
+ assert.deepEqual(f.counts(),[2,2,0]);assert.equal(f.frame(.08,2),true);await Promise.resolve();
+ assert.deepEqual(f.frames,[[.08,1],[.08,2]]);
+});
+test('mounted transfer cannot rearm a nonterminal or blocked pump or an uncertain retained owner',()=>{
+ for(const phase of ['waiting','crossing','settling','blocked']){
+  const f=stagedDestinationFixture(source);f.stage({});f.phase(phase);f.retained(f.owner);
+  assert.equal(f.stage({}),null);assert.deepEqual(f.counts(),[1,1,0]);
+ }
+ for(const reject of [f=>f.retained(null),f=>f.retained({...f.owner}),f=>f.row({...f.owner}),f=>f.outstanding(true),f=>f.active(false),f=>f.root.VoidNpcDestination={}]){
+  const f=stagedDestinationFixture(source);f.stage({});f.phase('retained');f.retained(f.owner);reject(f);
+  assert.equal(f.stage({}),null);assert.deepEqual(f.counts(),[1,1,0]);
+ }
+ const ordinary=stagedDestinationFixture(source,{generation:null});ordinary.stage({});ordinary.phase('retained');ordinary.retained(ordinary.owner);
+ assert.equal(ordinary.stage({}),null);assert.deepEqual(ordinary.counts(),[1,1,0]);
+});
+test('rearming revalidates retained ownership across factories and preserves the old terminal pump on refusal',()=>{
+ const f=stagedDestinationFixture(source);f.stage({});f.phase('retained');f.retained(f.owner);
+ f.controllerHook(()=>{assert.equal(f.stage({}),null);f.row({...f.owner});});
+ assert.equal(f.stage({}),null);assert.deepEqual(f.counts(),[2,1,0]);assert.equal(f.ready(),false);
+ f.row(f.owner);f.controllerHook(()=>{});
+ f.transferHook(()=>f.outstanding(true));
+ assert.equal(f.stage({}),null);assert.deepEqual(f.counts(),[3,2,1]);assert.equal(f.ready(),false);
+ f.outstanding(false);f.transferHook(()=>{});
+ assert.ok(f.stage({}));assert.deepEqual(f.counts(),[4,3,1]);assert.equal(f.ready(),true);
+});
+
+
+test('staged movement authority is exact-pump scoped and ignores caller substitution',()=>{
+ const f=stagedDestinationFixture(source);let duringFactory;
+ f.transferHook(()=>{duringFactory=f.transferOptions().movementCurrent?.();});
+ assert.equal(f.stage({movementCurrent:()=>true}),f.transfer);
+ assert.equal(duringFactory,false);
+ const current=f.transferOptions().movementCurrent;
+ assert.equal(current(),true);
+ f.active(false);assert.equal(current(),false);
+ f.active(true);f.user.uid='foreign';assert.equal(current(),false);
+ f.user.uid='pilot';f.session({});assert.equal(current(),false);
+});
+test('staged movement authority refuses an unstaged generation and replaced module',()=>{
+ const a=stagedDestinationFixture(source,{generation:null});a.stage({});
+ assert.equal(a.transferOptions().movementCurrent(),false);
+ const b=stagedDestinationFixture(source);b.stage({});const current=b.transferOptions().movementCurrent;
+ b.root.VoidNpcDestination={};assert.equal(current(),false);
+});
+test('retired transfer cannot borrow its replacement movement authority',()=>{
+ const f=stagedDestinationFixture(source);f.stage({});const old=f.transferOptions().movementCurrent;
+ f.phase('retained');f.retained(f.owner);assert.ok(f.stage({}));
+ assert.equal(old(),false);assert.equal(f.transferOptions().movementCurrent(),true);
+});
+test('failed staged frame revokes movement before any further pump work',async()=>{
+ const f=stagedDestinationFixture(source);f.stage({});const current=f.transferOptions().movementCurrent;
+ f.advanceHook(()=>Promise.reject(Error('test stop')));
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();
+ assert.equal(current(),false);assert.equal(f.frame(.08,2),false);
+});
+
+
+test('revoked movement grant does not strand the exact staged settlement',async()=>{
+ const f=stagedDestinationFixture(source);f.stage({});
+ f.advanceHook(()=>{f.phase('settling');return 'settling';});
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();
+ f.setGeneration(null);assert.equal(f.ready(),false);
+ assert.equal(f.transferOptions().movementCurrent(),false);
+ f.advanceHook(()=>{f.phase('retained');return 'retained';});
+ assert.equal(f.frame(.08,2),true);await Promise.resolve();
+ assert.deepEqual(f.frames,[[.08,1],[.08,2]]);
+ assert.deepEqual(f.counts(),[1,1,0]);assert.equal(f.frame(.08,3),false);
+});
+test('revoked crossing stops without advancing another movement frame',async()=>{
+ const f=stagedDestinationFixture(source);f.stage({});
+ f.advanceHook(()=>{f.phase('crossing');return 'crossing';});
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();
+ f.setGeneration(null);assert.equal(f.transferOptions().movementCurrent(),false);
+ assert.equal(f.frame(.08,2),false);assert.deepEqual(f.frames,[[.08,1]]);
+ assert.deepEqual(f.counts(),[1,1,1]);f.setGeneration(1);
+ assert.equal(f.frame(.08,3),false);assert.deepEqual(f.counts(),[1,1,1]);
+});
+test('revoked settlement authority cannot override loss of the exact mounted scope',async()=>{
+ const f=stagedDestinationFixture(source);f.stage({});
+ f.advanceHook(()=>{f.phase('settling');return 'settling';});
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();
+ f.setGeneration(null);f.active(false);
+ assert.equal(f.frame(.08,2),false);assert.deepEqual(f.frames,[[.08,1]]);
+ assert.deepEqual(f.counts(),[1,1,1]);
+});
+
+
+test('late completed mount grant authorizes the exact staged transfer',async()=>{
+ const f=stagedDestinationFixture(source,{generation:null,lateGeneration:7});
+ assert.ok(f.stage({}));assert.equal(f.ready(),true);assert.equal(f.transferOptions().movementCurrent(),true);
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();
+ assert.deepEqual(f.frames,[[.08,1]]);
+});
+test('inert staged transfer cannot borrow a future mount grant',()=>{
+ const f=stagedDestinationFixture(source,{generation:null});
+ assert.ok(f.stage({}));f.setLateGrant(7);
+ assert.equal(f.ready(),false);assert.equal(f.transferOptions().movementCurrent(),false);
+ assert.equal(f.frame(.08,1),false);assert.deepEqual(f.frames,[]);
+});
+test('replacement mount grant during either destination factory rejects staging',()=>{
+ for(const boundary of ['controllerHook','transferHook']){
+  const f=stagedDestinationFixture(source,{generation:null,lateGeneration:7});
+  f[boundary](()=>f.setLateGrant(8));assert.equal(f.stage({}),null);
+  assert.deepEqual(f.counts(),boundary==='controllerHook'?[1,0,0]:[1,1,1]);
+ }
+});
+test('revoked or substituted late grant cannot reactivate the old destination pump',()=>{
+ for(const next of [null,8]){
+  const f=stagedDestinationFixture(source,{generation:null,lateGeneration:7});
+  assert.ok(f.stage({}));assert.equal(f.ready(),true);f.setLateGrant(next);
+  assert.equal(f.ready(),false);f.setLateGrant(7);
+  assert.equal(f.ready(),false);assert.equal(f.transferOptions().movementCurrent(),false);
+  assert.equal(f.frame(.08,1),false);assert.deepEqual(f.frames,[]);
+ }
+});
+test('late grant revocation preserves mandatory exact settlement',async()=>{
+ const f=stagedDestinationFixture(source,{generation:null,lateGeneration:7});assert.ok(f.stage({}));
+ f.advanceHook(()=>{f.phase('settling');return 'settling';});
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();f.setLateGrant(null);
+ assert.equal(f.transferOptions().movementCurrent(),false);
+ f.advanceHook(()=>{f.phase('retained');return 'retained';});
+ assert.equal(f.frame(.08,2),true);await Promise.resolve();
+ assert.deepEqual(f.frames,[[.08,1],[.08,2]]);assert.deepEqual(f.counts(),[1,1,0]);
+});
+test('late grant revocation while crossing work is pending prevents more movement',async()=>{
+ const f=stagedDestinationFixture(source,{generation:null,lateGeneration:7});assert.ok(f.stage({}));
+ let resolve;f.advanceHook(()=>new Promise(r=>resolve=r));
+ assert.equal(f.frame(.08,1),true);f.phase('crossing');f.setLateGrant(8);
+ assert.equal(f.transferOptions().movementCurrent(),false);
+ resolve('crossing');await Promise.resolve();f.setLateGrant(7);
+ assert.equal(f.frame(.08,2),false);assert.deepEqual(f.frames,[[.08,1]]);assert.deepEqual(f.counts(),[1,1,1]);
 });
 
 function mountedDisposalFixture(sourceText,{pump=true,stopResult=true,throwOnStop=false}={}){
@@ -197,7 +361,7 @@ function mountedDisposalFixture(sourceText,{pump=true,stopResult=true,throwOnSto
  assert.ok(start>=0&&end>start);
  const method=sourceText.slice(start,end),events=[],people=new Map([['monk',{}]]),liveFn=()=>{};
  const root={VoidMadeNPCs:{live:liveFn}};
- const discardStart=sourceText.indexOf('  function discardVisibleArrivals(){'),discardEnd=sourceText.indexOf('  function stageVisibleArrival(',discardStart);
+ const discardStart=sourceText.indexOf('  function discardVisibleArrivals(rejectedOnly=false){'),discardEnd=sourceText.indexOf('  function stageVisibleArrival(',discardStart);
  assert.ok(discardStart>=0&&discardEnd>discardStart);
  const discard=sourceText.slice(discardStart,discardEnd);
  const factory=new Function('people','root','liveFn','events','pump','stopResult','throwOnStop',
@@ -227,4 +391,30 @@ test('ordinary unbound mounted source disposal keeps its existing cleanup',()=>{
  const f=mountedDisposalFixture(source,{pump:false});f.dispose();
  assert.deepEqual(f.events,['clear-retired',['leave','monk'],'reconcile']);
  assert.equal(f.isDisposed(),true);assert.equal(f.root.VoidMadeNPCs.live,null);
+});
+
+test('late source frame requires a grant before lease lookup',()=>{
+ const a=fixture({lateGeneration:null});assert.equal(a.advance(),false);assert.equal(a.leaseCalls(),0);
+ const b=fixture({lateGeneration:7});assert.equal(b.advance(),true);assert.equal(b.n.position.x,4.08);
+ const c=fixture({lateGeneration:null,earlyGeneration:7});assert.equal(c.advance(),true);
+});
+test('late grant revocation or substitution during controller or ground prevents physical write',()=>{
+ for(const change of [f=>f.setGrant(null),f=>f.setGrant(8)]){
+  for(const boundary of ['hook','groundHook']){
+   const f=fixture({lateGeneration:7});f[boundary](()=>change(f));assert.equal(f.advance(),false);
+   assert.equal(f.calls(),1);assert.equal(f.cancels(),1);assert.equal(f.n.position.x,4);assert.equal(f.n.position.y,1);assert.equal(f.item.position[0],4);
+  }
+ }
+ const f=fixture({lateGeneration:7});f.leaseHook(()=>f.setGrant(null));assert.equal(f.advance(),false);assert.equal(f.calls(),0);
+});
+test('late grant revocation during ground preserves a pending exact settlement',()=>{
+ const f=fixture({lateGeneration:7,realCoordinator:true});f.groundHook(()=>{f.setPending(true);f.setGrant(null);});
+ assert.equal(f.advance(),false);assert.equal(f.calls(),1);assert.equal(f.cancels(),0);assert.equal(f.n.position.x,4);assert.equal(f.reclaim(),null);
+});
+
+test('stale waiting-pump admission cannot use a replacement pump after explicit rearm',()=>{
+ const f=stagedDestinationFixture(source);assert.ok(f.stage({}));const original=f.transfer;
+ assert.equal(f.ready(original),true);f.phase('retained');f.retained(f.owner);
+ const next=f.stage({});assert.ok(next);assert.notEqual(next,original);
+ assert.equal(f.ready(original),false);assert.equal(f.ready(next),true);
 });

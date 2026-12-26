@@ -1559,6 +1559,11 @@
   // One renderer-owned ledger spans gameplay street replacements. Preview,
   // guest, interior and unpartitioned builds keep their original behavior.
   let streetOwnership=null,lastStreetSweep=0;
+  const districtAdmissionRevokers=new WeakMap(),districtMountPreparations=new WeakMap();
+  // Revoke only the exact outgoing mount; no scheduler disposal or settlement here.
+  function revokeStreetAdmission(handle=districtHandle){
+    districtAdmissionRevokers.get(handle)?.();
+  }
   function sweepStreetOwnership(force=false){
     if(!streetOwnership?.retainedCount())return;
     const now=performance.now();
@@ -1571,11 +1576,23 @@
        !root.VoidNpcOwnership?.createStreetOwnershipLifecycle)
       return VoidNeoChinatown.build(options);
     streetOwnership ||= root.VoidNpcOwnership.createStreetOwnershipLifecycle({createDestinationRegistry:root.VoidNpcDestination?.createSessionDestinationRegistry});
+    const mountedScene=scene,mountedEngine=engine;
+    // An observed owner/scene change terminally invalidates this mount's evidence.
+    // Returning to the same account or campaign must not revive old admission.
+    let scopeRevoked=false;
+    const scopeCurrent=()=>{
+      if(scopeRevoked)return false;
+      try{
+        if(root.VoidAccount?.user!==user||user.uid!==account||state!==session||
+           scene!==mountedScene||engine!==mountedEngine)scopeRevoked=true;
+      }catch{scopeRevoked=true;}
+      return !scopeRevoked;
+    };
     sweepStreetOwnership(true);
     let pair=null,handle=null;
     try{
       handle=VoidNeoChinatown.build({...options,startStreetPair:o=>{
-        if(pair||root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+        if(pair||!scopeCurrent())throw Error('NPC street mount scope changed');
         // Only the actual renderer can bind the source scene to its audit.
         // A missing audit must not break ordinary walking, but cannot stage travel.
         let rendererSceneEvidence=null;
@@ -1583,28 +1600,190 @@
           if(o.scene===scene&&scene?.getEngine?.()===engine)
             rendererSceneEvidence=root.VoidNpcDestination?.createRendererSceneDisposalEvidence?.({engine,sourceScene:scene})||null;
         }catch{}
-        if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+        if(!scopeCurrent())throw Error('NPC street mount scope changed');
         pair=streetOwnership.mountPair(account,session,p=>{
           // Registry initialization is a synchronous callback boundary too.
-          if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+          if(!scopeCurrent())throw Error('NPC street mount scope changed');
           return root.VoidStreetPair.start(p);
         },{...o,rendererSceneEvidence});
         // A factory can change scope while constructing the exact mounted pair.
         // The outer catch retires this attached pair before returning to gameplay.
-        if(root.VoidAccount?.user!==user||user.uid!==account||state!==session)throw Error('NPC street mount scope changed');
+        if(!scopeCurrent())throw Error('NPC street mount scope changed');
         return pair;
       }});
+      // Revoke exact NPC admission before district disposal touches gate geometry.
+      // Keep the original disposal and mandatory settlement order unchanged.
+      if(pair&&typeof handle?.dispose==='function'){
+        const owner=streetOwnership,mounted=pair,dispose=handle.dispose;
+        const preparation={def,id:def.id,quarter:def.quarter,parent:options.parent,pair,mount:pair.made,floors:handle.streetFloors,scopeCurrent,revoked:false,issued:false,receipt:null,task:null,committed:false};
+        const revoke=()=>{
+          preparation.revoked=true;preparation.receipt=null;preparation.committed=false;
+          return owner.revokeMountedPair(mounted);
+        };
+        districtMountPreparations.set(handle,preparation);
+        districtAdmissionRevokers.set(handle,revoke);
+        handle.dispose=function(){revoke();return dispose.apply(this,arguments);};
+      }
       // The builder may run more callbacks after attaching the street pair.
       // Do not publish the returned district handle if its owner has changed.
-      if(pair&&(root.VoidAccount?.user!==user||user.uid!==account||state!==session))throw Error('NPC street mount scope changed');
+      if(pair&&(!scopeCurrent()))throw Error('NPC street mount scope changed');
       return handle;
     }catch(error){
       // Retire the returned district first if it exists; its disposal normally
       // retires the pair. Fall back to the exact pair if the builder or cleanup fails.
+      if(pair)streetOwnership.revokeMountedPair(pair);
       try{handle?.dispose?.();}catch{}
       try{pair?.dispose?.();}catch{}
       throw error;
     }
+  }
+  // Bind successful preparation to the exact authenticated renderer mount.
+  // This receipt records readiness/commit identity only; it grants no travel
+  // generation and does not certify collision, physical ground or traffic.
+  function streetPreparationScope(record,handle,def){
+    return !!record&&!record.revoked&&districtHandle===handle&&room===def&&record.def===def&&
+      def.area==='street'&&typeof record.id==='string'&&!!record.id&&def.id===record.id&&
+      !!record.quarter&&def.quarter===record.quarter&&record.scopeCurrent()&&
+      !!record.parent&&roomRoot===record.parent&&handle.streetPair===record.pair&&
+      handle.quarter===record.quarter&&handle.streetFloors===record.floors&&
+      record.pair.made===record.mount&&!!record.mount&&
+      record.task?.signal?.aborted===false&&Array.isArray(engine.scenes)&&engine.scenes.includes(scene);
+  }
+  // Check membership of the exact builder-owned post-merge surfaces. This is
+  // not a triangle/height probe, walkability, collision or traffic clearance.
+  function streetPreparationFloors(record){
+    const floors=record.floors;
+    return Array.isArray(floors)&&Object.isFrozen(floors)&&floors.length>0&&
+      new Set(floors).size===floors.length&&Array.isArray(scene.meshes)&&
+      floors.every(m=>m.getScene()===scene&&m.isDisposed()===false&&
+        m.isEnabled()===true&&scene.meshes.includes(m));
+  }
+  function streetPreparationLive(record,handle,def){
+    try{
+      return streetPreparationScope(record,handle,def)&&record.parent.isDisposed()===false&&
+        record.parent.getScene()===scene&&scene.isDisposed===false&&scene.getEngine()===engine&&
+        streetPreparationFloors(record)&&record.mount.isGateSourceDisposed()===false&&
+        streetPreparationScope(record,handle,def)&&streetPreparationFloors(record)&&streetPreparationScope(record,handle,def);
+    }catch{return false;}
+  }
+  function captureStreetPreparation(handle,def,task){
+    const record=districtMountPreparations.get(handle);
+    if(!record||record.issued||record.revoked)return null;
+    record.issued=true;record.task=task;
+    if(!streetPreparationLive(record,handle,def))return null;
+    const receipt=Object.freeze({});
+    record.receipt=receipt;
+    return receipt;
+  }
+  function commitStreetPreparation(def,receipt){
+    const handle=districtHandle,record=districtMountPreparations.get(handle);
+    if(!record||!receipt||record.receipt!==receipt)return false;
+    // Consume before any callback; a reentrant or stale attempt cannot replay it.
+    record.receipt=null;
+    if(!streetPreparationLive(record,handle,def))return false;
+    record.committed=true;
+    return true;
+  }
+  // Read-only physical ground evidence for a canonical gate arrival in the
+  // exact committed street mount. It does not grant movement authority or
+  // attest actor ownership, collision clearance, traffic or a completed leg.
+  function probeCommittedStreetArrivalGround(scope,point){
+    const handle=districtHandle,def=room,record=districtMountPreparations.get(handle);
+    const current=s=>s===scope&&record?.committed===true&&s?.to===record.quarter&&
+      streetPreparationLive(record,handle,def)&&record.committed===true;
+    try{
+      if(!current(scope))return null;
+      const target=Object.freeze({x:point?.x,z:point?.z});
+      if(!Number.isFinite(target.x)||!Number.isFinite(target.z))return null;
+      const ground=root.VoidNpcDestination?.createDestinationStreetArrivalGround?.({
+        B:B(),Q:root.VoidQuarters,areas:root.VoidNPCAreas,escort:root.VoidNPCEscort,
+        scope,streetScene:scene,street:handle,isCurrent:current
+      });
+      const y=ground?.({scope,point:target});
+      return Number.isFinite(y)&&current(scope)?y:null;
+    }catch{return null;}
+  }
+  // Read-only collision evidence at the canonical arrival point, evaluated
+  // against the exact live walking layout (including current door state).
+  // This is neither route-wide clearance, traffic reservation nor authority.
+  function probeCommittedStreetArrivalCollision(scope,point){
+    const handle=districtHandle,def=room,record=districtMountPreparations.get(handle);
+    const current=()=>typeof walkingLocation!=='undefined'&&walkingLocation===def&&
+      record?.committed===true&&scope?.to===record.quarter&&
+      streetPreparationLive(record,handle,def)&&record.committed===true&&walkingLocation===def;
+    try{
+      if(!current())return false;
+      const target=Object.freeze({x:point?.x,z:point?.z});
+      const height=probeCommittedStreetArrivalGround(scope,target);
+      if(!Number.isFinite(height)||!current())return false;
+      const bounds=def.bounds,solids=def.solids;
+      const shape=s=>s&&typeof s.id==='string'&&
+        Array.isArray(s.position)&&s.position.length===3&&s.position.every(Number.isFinite)&&
+        Array.isArray(s.size)&&s.size.length===3&&s.size.every(Number.isFinite)&&
+        s.size[0]>0&&s.size[2]>0&&(s.open===undefined||typeof s.open==='boolean');
+      if(!Array.isArray(bounds)||bounds.length!==2||!bounds.every(v=>Number.isFinite(v)&&v>0)||
+         !Array.isArray(solids)||!solids.length||!solids.every(shape))return false;
+      const limits=bounds.slice(),snapshot=solids.map(s=>({solid:s,id:s.id,position:s.position.slice(),size:s.size.slice(),open:s.open}));
+      const layoutCurrent=()=>def.bounds===bounds&&def.solids===solids&&bounds.length===2&&
+        bounds.every((v,i)=>v===limits[i])&&solids.length===snapshot.length&&
+        snapshot.every((prior,i)=>{const s=solids[i];return s===prior.solid&&shape(s)&&
+          s.id===prior.id&&s.open===prior.open&&s.position.every((v,j)=>v===prior.position[j])&&
+          s.size.every((v,j)=>v===prior.size[j]);});
+      if(!current()||!layoutCurrent())return false;
+      // Use the same collision policy and live solid objects as player walking.
+      // Do not substitute a freshly generated layout or ignore a blocking door.
+      const explorer=root.VoidExplorer,collision=explorer?.blocked;
+      if(typeof collision!=='function'||!current()||!layoutCurrent()||
+        root.VoidExplorer!==explorer||explorer.blocked!==collision)return false;
+      if(collision.call(explorer,target.x,target.z,def)!==false||!current()||!layoutCurrent()||
+        root.VoidExplorer!==explorer||explorer.blocked!==collision)return false;
+      // Collision callbacks can invalidate canonical route or physical floor evidence.
+      // A replacement provider cannot inherit evidence measured by the old one.
+      return probeCommittedStreetArrivalGround(scope,target)===height&&
+        current()&&layoutCurrent()&&root.VoidExplorer===explorer&&
+        explorer.blocked===collision&&walkingLocation===def;
+    }catch{return false;}
+  }
+  // Read-only swept geometry for a bounded cursor segment on the exact
+  // committed walking mount. This is not ground, traffic, route-plan,
+  // actor-ownership or movement authorization. Ordinary travel stays off.
+  function probeCommittedStreetSegmentCollision(scope,from,point){
+    const handle=districtHandle,def=room,record=districtMountPreparations.get(handle);
+    try{
+      if(!scope||!Object.isFrozen(scope)||!from||!point||
+         !Object.isFrozen(from)||!Object.isFrozen(point))return false;
+      const Q=root.VoidQuarters,l=Q?.lane(scope.lane),g=l&&Q.gate(l.gate);
+      const routeCurrent=()=>!!(l&&g&&root.VoidQuarters===Q&&Q.lane(scope.lane)===l&&
+        Q.gate(l.gate)===g&&l.kind==='foot'&&!g.shut&&scope.from!==scope.to&&
+        Q.valid(scope.from)&&Q.valid(scope.to)&&scope.link==='gate:'+l.key&&
+        Q.endOf(g,scope.from)&&Q.beyond(g,scope.from)?.quarter===scope.to);
+      const current=()=>typeof walkingLocation!=='undefined'&&walkingLocation===def&&
+        record?.committed===true&&scope.to===record.quarter&&routeCurrent()&&
+        streetPreparationLive(record,handle,def)&&record.committed===true&&
+        walkingLocation===def&&routeCurrent()&&
+        streetPreparationScope(record,handle,def)&&streetPreparationFloors(record)&&
+        streetPreparationScope(record,handle,def)&&record.committed===true&&walkingLocation===def;
+      const start=Object.freeze({x:from.x,z:from.z}),end=Object.freeze({x:point.x,z:point.z});
+      if(![start.x,start.z,end.x,end.z].every(Number.isFinite)||
+         Math.hypot(end.x-start.x,end.z-start.z)>.100001||!current())return false;
+      const bounds=def.bounds,solids=def.solids;
+      const shape=s=>s&&typeof s.id==='string'&&!!s.id&&
+        Array.isArray(s.position)&&s.position.length===3&&s.position.every(Number.isFinite)&&
+        Array.isArray(s.size)&&s.size.length===3&&s.size.every(Number.isFinite)&&
+        s.size[0]>0&&s.size[2]>0&&(s.open===undefined||typeof s.open==='boolean');
+      if(!Array.isArray(bounds)||bounds.length!==2||!bounds.every(v=>Number.isFinite(v)&&v>0)||
+         !Array.isArray(solids)||!solids.length||!solids.every(shape))return false;
+      const limits=bounds.slice(),snapshot=solids.map(s=>({solid:s,id:s.id,position:s.position.slice(),size:s.size.slice(),open:s.open}));
+      const layoutCurrent=()=>def.bounds===bounds&&def.solids===solids&&bounds.length===2&&
+        bounds.every((v,i)=>v===limits[i])&&solids.length===snapshot.length&&
+        snapshot.every((prior,i)=>{const s=solids[i];return s===prior.solid&&shape(s)&&
+          s.id===prior.id&&s.open===prior.open&&s.position.every((v,j)=>v===prior.position[j])&&
+          s.size.every((v,j)=>v===prior.size[j]);});
+      const explorer=root.VoidExplorer,sweep=explorer?.blockedSegment;
+      if(typeof sweep!=='function'||!current()||!layoutCurrent())return false;
+      return sweep(start,end,def)===false&&current()&&layoutCurrent()&&
+        root.VoidExplorer===explorer&&explorer.blockedSegment===sweep&&walkingLocation===def;
+    }catch{return false;}
   }
   async function prepareRoom(def, task) {
     if(!task)return VoidPreparation.run(t=>prepareRoom(def,t));
@@ -1648,6 +1827,7 @@
       const request=podEntry?id=>{if(deferred[id])VoidAssets.requestModel(id,deferred[id],scene);}:null;
       await task.wait('assets',()=>VoidAssets.prepare(scene,definitions,task),'district models');
       districtHandle=buildDistrictWithStreetOwnership(def,{scene,parent:roomRoot,quality,characterModel,shipModel,request,kiosks:def.kiosks,state:typeof state!=='undefined'?state:{},area:def.area||'all',quarter:def.quarter||null,instance:(id,parent,only)=>VoidAssets.instance(id,parent,only)});landBoarding(def);
+      const preparedDistrict=districtHandle;
       await districtHandle.prepare?.();   // NULL and the street's light slots, behind the loading screen (neochinatown.js prepare; bounded, never throws)
       if(task.checkpointExit&&def.area==='street'&&def.quarter==='oldtown'){
         // The player arrives between the closed doors. Distant scenery and NPC textures
@@ -1660,7 +1840,8 @@
       }else if(task.gateSpawn)await waitForGate(task,arrivalMeshes(task.gateSpawn),false);
       else if(task.streetArrival)await waitForStreet(task,task.streetArrival);
       else await task.wait('scene',()=>scene.whenReadyAsync(),'neochinatown');
-      diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
+      diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;
+      return captureStreetPreparation(preparedDistrict,def,task);
     }
     if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();
       const quayModels=root.VoidLowQuay?.models(def.planet,quality)||{};
@@ -1845,6 +2026,8 @@
     handGun.setEnabled(drawn);handGun.position.set(aim?0:.21,reloading?-.40:aim?-.07:-.23,aim?.5:.55);handGun.rotation.set(reloading?.65:0,0,reloading?.4:0);
   }
   function clearRoom() {
+    // Close admission before any shared room cleanup, which may throw or reenter.
+    revokeStreetAdmission(districtHandle);
     root.VoidRelayScreens?.release();
     handGun?.dispose();handGun=null;
     roomRoot?.metadata?.art?.dispose?.();
@@ -1954,6 +2137,11 @@
     wardPistol,
     prepareSpace,
     prepareRoom,
+    commitStreetPreparation,
+    probeCommittedStreetArrivalGround,
+    probeCommittedStreetArrivalCollision,
+    probeCommittedStreetSegmentCollision,
+    revokeStreetAdmission:()=>revokeStreetAdmission(),
     renderFlight,
     renderRoom,
     release,

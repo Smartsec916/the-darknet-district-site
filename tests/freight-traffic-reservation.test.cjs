@@ -1,0 +1,296 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const T=require('../void-runner/road-taxi-rules.js');
+const X=require('../void-runner/crosswalks.js');
+const owner=()=>({});
+function fixture(x=30,speed=8){
+ const w=T.createTraffic(1,1,'oldtown'),t=w.taxis[0],path=[{x,z:-118.5},{x:9,z:-118.5}];
+ Object.assign(t,{x,z:-118.5,yaw:-Math.PI/2,speed,phase:'to-dest',loop:false,path,pathLen:T.pathLength(path),s:0});
+ return {w,t};
+}
+test('Freight crossing uses an explicit reservation outside painted crossings',()=>{
+ assert.equal(X.at(14.2,-118.5,'oldtown'),null);
+ const net=T.network('oldtown');
+ assert.ok(net.edges.every(e=>e.pts.every(p=>p.x>14.2+T.SPEC.taxiR)));
+ const {w,t}=fixture(),o=owner();
+ assert.equal(T.reserveFreightCrossing(w,o,100),null);
+ T.stepWorld(w,.01,null,[],100);
+ const token=T.reserveFreightCrossing(w,o,100);assert.ok(token);
+ assert.equal(T.reserveFreightCrossing(w,owner(),100),null);
+ assert.equal(T.freightCrossingClear(w,token,o,100),false);
+ assert.equal(T.freightCrossingClear(w,token,owner(),100),false);
+ for(let i=1;i<=120;i++)T.stepWorld(w,.05,null,[],100+i*50);
+ assert.ok(t.x>14.2+T.SPEC.taxiR);assert.ok(t.speed<.05);
+ assert.equal(T.freightCrossingClear(w,token,o,6100),true);
+ assert.equal(T.freightCrossingClear(w,token,o,6400),false);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:14.2,z:-118.5}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,owner(),{x:11,z:-118.5}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
+ for(let i=1;i<=120;i++)T.stepWorld(w,.05,null,[],6100+i*50);
+ assert.ok(t.x<14.2);
+});
+test('reservation fails closed for an occupied crossing, stale feed, replaced taxi or wrong world',()=>{
+ const {w,t}=fixture(14,0),o=owner();
+ t.phase='parked';T.stepWorld(w,.05,null,[],100);
+ const token=T.reserveFreightCrossing(w,o,100);assert.ok(token);
+ T.stepWorld(w,.05,null,[],150);assert.equal(T.freightCrossingClear(w,token,o,150),false);
+ t.x=30;T.stepWorld(w,.05,null,[],200);assert.equal(T.freightCrossingClear(w,token,o,200),true);
+ assert.equal(T.freightCrossingClear(T.createTraffic(1,1,'oldtown'),token,o,200),false);
+ t.x=14;assert.equal(T.freightCrossingClear(w,token,o,200),false);
+ t.x=30;w.taxis=[{...t}];assert.equal(T.freightCrossingClear(w,token,o,200),false);
+ T.stepWorld(w,.05,null,[]);assert.equal(T.freightCrossingClear(w,token,o,200),false);
+ T.stepWorld(w,.05,null,[],150);assert.equal(T.freightCrossingClear(w,token,o,150),false);
+ assert.equal(T.reserveFreightCrossing(w,owner(),200),null);
+});
+
+test('invalidating live traffic retains ownership until safe release',()=>{
+ const {w}=fixture(35,0),o=owner();
+ T.stepWorld(w,.05,null,[],100);
+ const token=T.reserveFreightCrossing(w,o,100);assert.ok(token);
+ T.stepWorld(w,.05,null,[],150);assert.equal(T.freightCrossingClear(w,token,o,150),true);
+ T.invalidateFreightTrafficFeed(w);
+ assert.equal(T.freightCrossingClear(w,token,o,150),false);
+ assert.equal(T.reserveFreightCrossing(w,owner(),150),null);
+ T.stepWorld(w,.05,null,[],200);
+ assert.equal(T.reserveFreightCrossing(w,owner(),200),null);
+ assert.equal(T.freightCrossingClear(w,token,o,200),true);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:14.2,z:-118.5}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
+ assert.ok(T.reserveFreightCrossing(w,owner(),200));
+});
+test('live taxi clock requires current scene-owned roots',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),src=fs.readFileSync(require.resolve('../void-runner/road-taxi.js'),'utf8');
+ const start=src.indexOf(' function freightTickTime(){'),end=src.indexOf(' const taxiUpdate=update;',start);
+ assert.ok(start>=0&&end>start);
+ const engine={scenes:[]},sc={isDisposed:false,getEngine:()=>engine},other={};engine.scenes.push(sc);
+ const root={isDisposed:()=>false,getScene:()=>sc},w={quarter:'oldtown',taxis:[{mesh:{root}}]};
+ const c={world:w,freightClaim:null,crossing:false,inCity:()=>true,quarterNow:()=> 'oldtown',scene:()=>sc,performance:{now:()=>123}};
+ vm.createContext(c);vm.runInContext(src.slice(start,end),c);
+ const tick=()=>vm.runInContext('freightTickTime()',c);
+ assert.equal(tick(),123);
+ root.getScene=()=>other;assert.equal(tick(),undefined);
+ root.getScene=()=>sc;engine.scenes.length=0;assert.equal(tick(),undefined);
+ engine.scenes.push(sc);root.isDisposed=()=>true;assert.equal(tick(),undefined);
+ root.isDisposed=()=>false;c.crossing=true;assert.equal(tick(),undefined);
+ c.crossing=false;c.quarterNow=()=> 'avenue';assert.equal(tick(),undefined);
+ c.quarterNow=()=> 'oldtown';c.inCity=()=>false;assert.equal(tick(),undefined);
+ c.inCity=()=>true;assert.equal(tick(),123);
+ assert.ok(src.includes('R.stepWorld(world,dt,player,globalThis.VoidCrosswalks?.peds?.()||[],freightTickTime())'));
+ assert.ok(src.includes('function teardown(){\n  R.retireFreightTrafficWorld(world);'));
+});
+
+test('Freight reservation waits for all three taxis and survives an occupied crossing',()=>{
+ const w=T.createTraffic(3,1,'oldtown'),[westbound,eastbound,parked]=w.taxis,o=owner();
+ const moving=(t,x,to)=>{
+  const path=[{x,z:-118.5},{x:to,z:-118.5}];
+  Object.assign(t,{x,z:-118.5,yaw:Math.sign(to-x)*Math.PI/2,speed:8,phase:'to-dest',loop:false,path,pathLen:T.pathLength(path),s:0});
+ };
+ // Synthetic opposing approaches: the authored network does not reach this crossing.
+ moving(westbound,33,8);moving(eastbound,-6,25);
+ Object.assign(parked,{x:14.2,z:-118.5,speed:0,phase:'parked'});
+ T.stepWorld(w,.05,null,[],100);
+ const token=T.reserveFreightCrossing(w,o,100);assert.ok(token);
+ const tick=(now)=>{T.stepWorld(w,.05,null,[],now);
+  assert.ok(westbound.x>14.2+T.SPEC.taxiR);
+  assert.ok(eastbound.x<14.2-T.SPEC.taxiR);
+ };
+ for(let i=1;i<=120;i++){tick(100+i*50);assert.equal(T.freightCrossingClear(w,token,o,100+i*50),false);}
+ assert.ok(westbound.speed<.05&&eastbound.speed<.05);
+ assert.equal(T.reserveFreightCrossing(w,owner(),6100),null);
+ // Move the fixture's stationary obstruction off the crossing: the old observation is invalid.
+ Object.assign(parked,{x:60,z:-90});
+ assert.equal(T.freightCrossingClear(w,token,o,6100),false);
+ tick(6150);assert.equal(T.freightCrossingClear(w,token,o,6150),false);
+ for(let i=1;i<=120;i++)tick(6150+i*50);
+ assert.ok(westbound.speed<.05&&eastbound.speed<.05);
+ assert.equal(T.freightCrossingClear(w,token,o,12150),true);
+ T.invalidateFreightTrafficFeed(w);
+ assert.equal(T.freightCrossingClear(w,token,o,12150),false);
+ assert.equal(T.reserveFreightCrossing(w,owner(),12150),null);
+ tick(12200);assert.equal(T.freightCrossingClear(w,token,o,12200),true);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:14.2,z:-118.5}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
+ assert.ok(T.reserveFreightCrossing(w,owner(),12200));
+});
+
+test('retired traffic worlds cannot move or issue new clearance and retain exact-owner safe release',()=>{
+ const {w,t}=fixture(35,0),o=owner();
+ T.stepWorld(w,.05,null,[],100);
+ const token=T.reserveFreightCrossing(w,o,100);assert.ok(token);
+ T.stepWorld(w,.05,null,[],150);assert.equal(T.freightCrossingClear(w,token,o,150),true);
+ T.retireFreightTrafficWorld(w);
+ const before=[t.x,t.z,t.yaw,t.speed,t.s];
+ T.stepWorld(w,.05,null,[],200);
+ T.invalidateFreightTrafficFeed(w);T.stepWorld(w,.05,null,[],250);
+ assert.deepEqual([t.x,t.z,t.yaw,t.speed,t.s],before);
+ assert.equal(T.freightCrossingClear(w,token,o,250),false);
+ assert.equal(T.reserveFreightCrossing(w,owner(),250),null);
+ // Canonical arrival is not the verified south pavement release point.
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-119.7}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,owner(),{x:15.1,z:-120}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
+ T.retireFreightTrafficWorld(w);T.stepWorld(w,.05,null,[],300);
+ assert.equal(T.reserveFreightCrossing(w,o,300),null);
+ assert.deepEqual([t.x,t.z,t.yaw,t.speed,t.s],before);
+});
+
+test('retired Freight claim transfers only to a pristine exact-quarter replacement before traffic moves',()=>{
+ const {w:old}=fixture(35,0),{w:next,t:nextTaxi}=fixture(35,0),o=owner();
+ T.stepWorld(old,.05,null,[],100);
+ const token=T.reserveFreightCrossing(old,o,100);assert.ok(token);
+ assert.equal(T.transferFreightCrossing(old,next,token,o),false);
+ T.retireFreightTrafficWorld(old);
+ assert.equal(T.transferFreightCrossing(old,next,token,owner()),false);
+ assert.equal(T.transferFreightCrossing(old,next,{},o),false);
+ assert.equal(T.transferFreightCrossing(old,T.createTraffic(1,1,'avenue'),token,o),false);
+ const {w:stepped}=fixture(35,0);
+ T.stepWorld(stepped,.05,null,[]); // No timestamp is still a traffic step.
+ assert.equal(T.transferFreightCrossing(old,stepped,token,o),false);
+ const {w:retired}=fixture(35,0);T.retireFreightTrafficWorld(retired);
+ assert.equal(T.transferFreightCrossing(old,retired,token,o),false);
+ assert.equal(T.transferFreightCrossing(old,next,token,o),true);
+ assert.equal(T.transferFreightCrossing(old,fixture(35,0).w,token,o),false);
+ assert.equal(T.releaseFreightCrossing(old,token,o,{x:15.1,z:-120}),false);
+ assert.equal(T.freightCrossingClear(next,token,o,100),false);
+ T.stepWorld(next,.05,null,[],150);
+ assert.equal(T.reserveFreightCrossing(next,owner(),150),null);
+ assert.equal(T.freightCrossingClear(next,token,o,150),true);
+ assert.equal(T.freightCrossingClear(next,token,owner(),150),false);
+ assert.equal(T.releaseFreightCrossing(next,token,o,{x:15.1,z:-119.7}),false);
+ T.retireFreightTrafficWorld(next);
+ const {w:third}=fixture(35,0);
+ assert.equal(T.transferFreightCrossing(next,third,token,o),true);
+ assert.equal(T.releaseFreightCrossing(next,token,o,{x:15.1,z:-120}),false);
+ assert.equal(T.freightCrossingClear(third,token,o,150),false);
+ T.stepWorld(third,.05,null,[],200);
+ assert.equal(T.freightCrossingClear(third,token,o,200),true);
+ assert.equal(T.releaseFreightCrossing(third,token,o,{x:15.1,z:-120}),true);
+ assert.ok(T.reserveFreightCrossing(third,owner(),200));
+});
+
+test('actual taxi teardown and ensure preserve an opt-in Freight claim before replacement traffic steps',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),src=fs.readFileSync(require.resolve('../void-runner/road-taxi.js'),'utf8');
+ const start=src.indexOf(' let freightClaim=null;'),end=src.indexOf(' function context(){',start);
+ assert.ok(start>=0&&end>start);
+ const engine={scenes:[]},sc={isDisposed:false,getEngine:()=>engine};engine.scenes.push(sc);
+ const user={uid:'test-account'},session={},g={VoidAccount:{user},VoidGraphics:{quality:'low'}};
+ const c={R:T,globalThis:g,state:session,world:null,own:[],signTex:null,mats:null,van:null,visual:{},exitDoor:null,crossing:false,walkingLocation:{interactions:[]},inCity:()=>true,scene:()=>sc,quarterNow:()=> 'oldtown',makeMats:()=>({own:[]}),buildCab:()=>({root:{dispose(){},isDisposed:()=>false,getScene:()=>sc}}),disposeCab:()=>{},performance:{now:()=>c.now},now:100};
+ vm.createContext(c);vm.runInContext(src.slice(start,end),c);
+ const clockStart=src.indexOf(' function freightTickTime(){'),clockEnd=src.indexOf(' const taxiUpdate=update;',clockStart);
+ assert.ok(clockStart>=0&&clockEnd>clockStart);vm.runInContext(src.slice(clockStart,clockEnd),c);
+ const api=vm.runInContext('({ensure,teardown,reserveFreight,freightClear,releaseFreight,freightTickTime})',c);
+ const park=w=>{for(const t of w.taxis)Object.assign(t,{x:35,z:-118.5,phase:'parked',speed:0});};
+ const tick=now=>{c.now=now;park(c.world);T.stepWorld(c.world,.05,null,[],api.freightTickTime());};
+ assert.equal(api.ensure(),true);tick(100);const o=owner(),handle=api.reserveFreight(o);assert.ok(handle);
+ tick(150);assert.equal(api.freightClear(handle,o),true);
+ // A same-world account switch must invalidate existing evidence and cannot stamp a new tick.
+ g.VoidAccount.user={uid:'test-account'};
+ assert.equal(api.freightClear(handle,o),false);
+ g.VoidAccount.user=user;assert.equal(api.freightClear(handle,o),false);
+ tick(151);assert.equal(api.freightClear(handle,o),true);
+ g.VoidAccount.user={uid:'other-account'};c.now=152;
+ assert.equal(api.freightTickTime(),undefined);tick(152);
+ assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),false);
+ g.VoidAccount.user=user;assert.equal(api.freightClear(handle,o),false);
+ tick(153);assert.equal(api.freightClear(handle,o),true);
+ // Campaign substitution must similarly retain the claim but invalidate the observation.
+ c.state={};c.now=154;assert.equal(api.freightTickTime(),undefined);tick(154);
+ c.state=session;assert.equal(api.freightClear(handle,o),false);
+ assert.equal(api.reserveFreight(owner()),null);
+ tick(155);assert.equal(api.freightClear(handle,o),true);
+ const old=c.world;api.teardown();assert.equal(api.freightClear(handle,o),false);
+ g.VoidAccount.user={uid:'test-account'};assert.equal(api.ensure(),false);assert.equal(c.world,null);
+ g.VoidAccount.user=user;c.state={};assert.equal(api.ensure(),false);assert.equal(c.world,null);
+ c.state=session;
+ // Unrelated quarters may run ordinary taxis, but must not inherit the retained Old Town claim.
+ c.quarterNow=()=> 'avenue';assert.equal(api.ensure(),true);const avenue=c.world;
+ assert.equal(avenue.quarter,'avenue');T.stepWorld(avenue,.05,null,[],175);
+ assert.equal(api.freightClear(handle,o),false);
+ assert.equal(T.reserveFreightCrossing(avenue,owner(),175),null);
+ c.quarterNow=()=> 'far-south';assert.equal(api.ensure(),true);const south=c.world;
+ assert.equal(south.quarter,'far-south');assert.notEqual(south,avenue);
+ T.stepWorld(south,.05,null,[],180);assert.equal(api.freightClear(handle,o),false);
+ // Returning with a substituted account must not consume the retained claim.
+ c.quarterNow=()=> 'oldtown';g.VoidAccount.user={uid:'other-account'};
+ assert.equal(api.ensure(),false);assert.equal(c.world,null);
+ assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),false);
+ g.VoidAccount.user=user;assert.equal(api.ensure(),true);assert.notEqual(c.world,old);
+ assert.equal(api.freightClear(handle,o),false);tick(200);assert.equal(api.freightClear(handle,o),true);
+ assert.equal(T.reserveFreightCrossing(c.world,owner(),200),null);
+ assert.equal(api.releaseFreight(handle,owner(),{x:15.1,z:-120}),false);
+ assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-119.7}),false);
+ api.teardown();assert.equal(api.ensure(),true);tick(250);assert.equal(api.freightClear(handle,o),true);
+ assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),true);
+ assert.ok(api.reserveFreight(owner()));
+});
+
+for(const revoked of [false,true])test(revoked?'Freight cursor cannot resume a revoked actor after traffic clearance recovers':'bounded Freight approach pauses on stale traffic evidence and retains crossing ownership',()=>{
+ const {createDestinationApproach,createDestinationApproachCursor}=require('../void-runner/ncz-npc-destination.js');
+ const scope=Object.freeze({from:'industrial',to:'oldtown',lane:'freight-entry:foot',link:'gate:freight-entry:foot'});
+ // Synthetic geometry and actor; actual cursor and taxi reservation rules.
+ const lane={key:scope.lane,kind:'foot',gate:'freight',mid:[9,-118.5],rect:[5,13,-119,-118],doors:{hi:{id:'door',x:13,z:-118.5}}};
+ const gate={axis:'x',shut:false};
+ const Q={lane:()=>lane,gate:()=>gate,valid:q=>q===scope.from||q===scope.to,endOf:(g,q)=>q===scope.from?'lo':'hi',beyond:()=>({quarter:scope.to})};
+ const entry={x:15.1,z:-119.7,yaw:0};
+ const area=Object.freeze({quarter:scope.to,floors:[{x0:9,x1:16,z0:-121,z1:-118}],no:[],obstacles:[],posts:[],roads:[]});
+ const areas={get:()=>area,check:p=>({ok:p.z<=entry.z,area:'street',kind:'road'}),areaOf:()=> 'street',groundY:()=>.18};
+ const escort={areaOfQuarter:()=> 'street',linkById:()=>({kind:'gate',ends:{street:{ahead:entry}}})};
+ const solids=[{id:'door',open:true}];
+ const w=T.createTraffic(1,1,'oldtown'),t=w.taxis[0],actor={},rival={};
+ Object.assign(t,{x:35,z:-118.5,yaw:-Math.PI/2,speed:0,phase:'parked'});
+ let now=100;
+ const tick=()=>T.stepWorld(w,.05,null,[],now);
+ tick();const token=T.reserveFreightCrossing(w,actor,now);assert.ok(token);
+ now=150;tick();
+ const clear=()=>T.freightCrossingClear(w,token,actor,now);
+ const plan=createDestinationApproach({Q,areas,escort,blocked:()=>false,groundAt:p=>p.expected,crossingClear:clear})(scope,solids);
+ assert.ok(plan);
+ let pos={x:plan.samples[0].x,y:plan.samples[0].y,z:plan.samples[0].z},writes=0,current=true;
+ const cursor=createDestinationApproachCursor({scope,plan,actor,observe:()=>({identity:actor,...pos}),
+  isCurrent:(s,a)=>current&&s===scope&&a===actor,
+  validateStep:r=>clear()?r.toSample.y:null,
+  move:r=>{writes++;pos={...r.target};return true;}});
+ assert.ok(cursor);
+ for(let i=0;i<300&&pos.x<=13.2;i++)assert.ok(cursor.advance(.08,2));
+ assert.ok(pos.x>13.2&&pos.x<14.2);
+ const stopped={...pos},count=writes;
+ now+=1000;
+ assert.equal(clear(),false);
+ assert.equal(cursor.advance(.08,2),null);
+ assert.deepEqual(pos,stopped);assert.equal(writes,count);
+ assert.equal(cursor.status(),'moving');assert.equal(cursor.arrived(),false);
+ assert.equal(T.releaseFreightCrossing(w,token,actor,pos),false);
+ tick();assert.equal(T.reserveFreightCrossing(w,rival,now),null);
+ assert.equal(clear(),true);
+ if(revoked){
+  // A new traffic tick is not a new actor/mount authorization. Simulate
+  // permanent scope revocation while the exact actor still occupies the road.
+  current=false;
+  assert.equal(cursor.advance(.08,2),null);
+  assert.equal(cursor.status(),'invalid');assert.equal(cursor.arrived(),false);
+  assert.deepEqual(pos,stopped);assert.equal(writes,count);
+  // Even if the caller's scope appears current again, the old cursor is terminal.
+  current=true;now+=50;tick();assert.equal(clear(),true);
+  assert.equal(cursor.advance(.08,2),null);assert.equal(cursor.arrived(),false);
+  assert.deepEqual(pos,stopped);assert.equal(writes,count);
+  assert.equal(T.reserveFreightCrossing(w,rival,now),null);
+  assert.equal(T.releaseFreightCrossing(w,token,rival,{x:15.1,z:-120}),false);
+  assert.equal(T.releaseFreightCrossing(w,token,actor,pos),false);
+  // Simulated independently verified safe cleanup, not a renderer attestation.
+  pos={x:15.1,y:.18,z:-120};
+  assert.equal(T.releaseFreightCrossing(w,token,actor,pos),true);
+  assert.ok(T.reserveFreightCrossing(w,rival,now));
+  return;
+ }
+ assert.ok(cursor.advance(.08,2));
+ assert.equal(writes,count+1);
+ for(let i=0;i<300&&!cursor.arrived();i++)assert.ok(cursor.advance(.08,2));
+ assert.equal(cursor.arrived(),true);
+ assert.deepEqual(pos,{x:entry.x,y:.18,z:entry.z});
+ // Canonical arrival is not sufficient evidence of safe crossing release.
+ assert.equal(T.releaseFreightCrossing(w,token,actor,pos),false);
+ assert.equal(T.reserveFreightCrossing(w,rival,now),null);
+ // Simulate independent physical movement to safe pavement in this fixture only.
+ pos={x:15.1,y:.18,z:-120};
+ assert.equal(T.releaseFreightCrossing(w,token,actor,pos),true);
+ assert.ok(T.reserveFreightCrossing(w,rival,now));
+});

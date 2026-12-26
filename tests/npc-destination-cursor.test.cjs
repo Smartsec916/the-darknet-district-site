@@ -1,0 +1,378 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {createDestinationApproach,createDestinationApproachCursor}=require('../void-runner/ncz-npc-destination.js');
+// Controlled synthetic geometry: exercises the real preflight and cursor,
+// not Babylon, traffic reservation, renderer authorization or publication.
+function fixture(){
+ const scope=Object.freeze({from:'a',to:'b',lane:'gate:foot',link:'gate:gate:foot'});
+ const lane={key:scope.lane,kind:'foot',gate:'g',mid:[0,0],rect:[-1,1,-.5,.5],doors:{hi:{id:'door',x:1,z:0}}};
+ const gate={axis:'x',shut:false};
+ const Q={lane:()=>lane,gate:()=>gate,valid:q=>q==='a'||q==='b',endOf:(g,q)=>q==='a'?'lo':'hi',beyond:()=>({quarter:'b'})};
+ const entry={x:1.25,z:0,yaw:0};
+ // The production area registry returns a stable authored area object.
+ const streetArea=Object.freeze({quarter:'b'});
+ const areas={get:()=>streetArea,check:p=>({ok:p.x>1,area:'street'}),areaOf:()=> 'street',groundY:()=>.18};
+ const escort={areaOfQuarter:()=> 'street',linkById:()=>({kind:'gate',ends:{street:{ahead:entry}}})};
+ const solids=[{id:'door',open:true}];
+ const plan=createDestinationApproach({Q,areas,escort,blocked:()=>false,groundAt:p=>p.expected})(scope,solids);
+ assert.ok(plan);
+ const actor={},state={position:{x:0,y:.035,z:0},current:true,writes:0,valid:true};
+ const args={scope,plan,actor,observe:()=>({identity:actor,...state.position}),
+  isCurrent:(s,a)=>s===scope&&a===actor&&state.current,
+  validateStep:r=>state.valid?(r.point.x>1?.18:.035):null,
+  move:r=>{state.writes++;state.position={...r.target};return true;}};
+ return {scope,plan,actor,state,args,entry,lane,gate};
+}
+test('cursor accepts only the exact issued plan, scope and starting actor',()=>{
+ const f=fixture();
+ assert.ok(createDestinationApproachCursor(f.args));
+ assert.equal(createDestinationApproachCursor({...f.args,plan:{...f.plan}}),null);
+ assert.equal(createDestinationApproachCursor({...f.args,scope:Object.freeze({...f.scope})}),null);
+ assert.equal(createDestinationApproachCursor({...f.args,actor:{}}),null);
+ f.state.position.x=.01;assert.equal(createDestinationApproachCursor(f.args),null);
+});
+test('cursor traverses all samples without skipping or exceeding frame budget',()=>{
+ const f=fixture(),c=createDestinationApproachCursor(f.args);
+ let i=0;
+ while(!c.arrived()&&i++<200){
+  const before={...f.state.position},p=c.advance(.016,100);
+  assert.ok(p);assert.ok(Math.hypot(p.x-before.x,p.z-before.z)<=.032001);
+ }
+ assert.equal(c.arrived(),true);assert.equal(f.state.position.x,f.entry.x);
+ assert.equal(f.state.position.z,f.entry.z);assert.equal(c.advance(1,2),null);
+ assert.equal(c.status(),'at-end');
+});
+test('large frame is capped and a denied live segment does not advance',()=>{
+ const f=fixture(),c=createDestinationApproachCursor(f.args);
+ f.state.valid=false;assert.equal(c.advance(10,100),null);assert.equal(f.state.writes,0);
+ f.state.valid=true;assert.ok(c.advance(10,100));assert.ok(f.state.position.x<=.100001);
+});
+test('revocation during segment validation prevents the write',()=>{
+ const f=fixture(),c=createDestinationApproachCursor({...f.args,validateStep:()=>{f.state.current=false;return .035;}});
+ assert.equal(c.advance(.08,2),null);assert.equal(f.state.writes,0);assert.equal(c.status(),'invalid');
+});
+test('external displacement invalidates rather than snapping the actor',()=>{
+ const f=fixture(),c=createDestinationApproachCursor(f.args);
+ f.state.position.x=.01;assert.equal(c.advance(.08,2),null);
+ assert.equal(f.state.writes,0);assert.equal(c.status(),'invalid');
+});
+test('ambiguous movement callback cannot retry or claim arrival',()=>{
+ const f=fixture(),c=createDestinationApproachCursor({...f.args,move:r=>{f.args.move(r);return false;}});
+ assert.equal(c.advance(.08,2),null);assert.equal(c.status(),'invalid');
+ assert.equal(c.advance(.08,2),null);assert.equal(c.arrived(),false);assert.equal(f.state.writes,1);
+});
+test('callback reentrancy cannot consume another segment',()=>{
+ const f=fixture();let c;
+ c=createDestinationApproachCursor({...f.args,validateStep:r=>{assert.equal(c.advance(.08,2),null);assert.equal(c.arrived(),false);return f.args.validateStep(r);}});
+ assert.ok(c.advance(.08,2));assert.equal(f.state.writes,1);
+});
+test('arrival is not reported after the exact actor loses ownership',()=>{
+ const f=fixture(),c=createDestinationApproachCursor(f.args);
+ for(let i=0;i<100&&c.status()==='moving';i++)assert.ok(c.advance(.08,2));
+ assert.equal(c.arrived(),true);f.state.current=false;assert.equal(c.arrived(),false);assert.equal(c.status(),'invalid');
+});
+
+// Renderer integration contract: a partial step across a surface boundary
+// carries both immutable sample classes and the exact observed prior point.
+test('cursor passes both surface classes for every bounded boundary step',()=>{
+ const f=fixture(),requests=[],writes=[];
+ const c=createDestinationApproachCursor({...f.args,
+  validateStep:r=>{requests.push(r);return f.args.validateStep(r);},
+  move:r=>{writes.push(r);return f.args.move(r);}
+ });
+ for(let i=0;i<200&&!c.arrived();i++)assert.ok(c.advance(.016,2));
+ assert.equal(c.arrived(),true);
+ const boundary=requests.filter(r=>r.fromSample.kind!==r.toSample.kind);
+ assert.ok(boundary.length>1);
+ for(const r of boundary){
+  assert.equal(r.fromSample.kind,'lane');assert.equal(r.toSample.kind,'walk');
+  assert.equal(r.scope,f.scope);assert.equal(r.actor,f.actor);
+  assert.ok(Object.isFrozen(r)&&Object.isFrozen(r.from)&&Object.isFrozen(r.point));
+  assert.ok(Object.isFrozen(r.fromSample)&&Object.isFrozen(r.toSample));
+  assert.ok(Math.hypot(r.point.x-r.from.x,r.point.z-r.from.z)<=.032001);
+ }
+ assert.equal(requests.length,writes.length);
+ for(let i=0;i<writes.length;i++){
+  assert.equal(writes[i].from,requests[i].from);
+  assert.equal(writes[i].point,requests[i].point);
+  if(i)assert.equal(writes[i].from,writes[i-1].target);
+ }
+});
+test('cursor denies a height outside the sampled envelope without writing or skipping',()=>{
+ const f=fixture();let height=.3;
+ const c=createDestinationApproachCursor({...f.args,validateStep:()=>height});
+ for(const bad of [.3,-.1,NaN,Infinity,null,Promise.resolve(.035)]){
+  height=bad;assert.equal(c.advance(.016,2),null);
+  assert.equal(f.state.writes,0);assert.equal(c.status(),'moving');
+ }
+ height=.035;assert.ok(c.advance(.016,2));
+ assert.equal(f.state.writes,1);assert.ok(f.state.position.x<=.032001);
+});
+test('cursor refuses to publish arrival if the final write replaces the observed actor',()=>{
+ const f=fixture();let identity=f.actor;
+ const c=createDestinationApproachCursor({...f.args,
+  observe:()=>({identity,...f.state.position}),
+  move:r=>{const ok=f.args.move(r);if(r.target.x===f.entry.x)identity={};return ok;}
+ });
+ for(let i=0;i<200&&c.status()==='moving';i++)c.advance(.016,2);
+ assert.equal(c.status(),'invalid');assert.equal(c.arrived(),false);
+ const count=f.state.writes;
+ assert.equal(c.advance(.016,2),null);assert.equal(f.state.writes,count);
+});
+
+
+// Controlled dual-scene geometry fixtures: validate exact physical membership
+// and stable query identity, not a Babylon or live traffic integration test.
+function dualGroundFixture(scope=Object.freeze({from:'a',to:'b',lane:'gate:foot',link:'gate:gate:foot'})){
+ const engine={scenes:[]};
+ const makeScene=()=>({isDisposed:false,getEngine:()=>engine,meshes:[]});
+ const gateScene=makeScene(),streetScene=makeScene();engine.scenes.push(gateScene,streetScene);
+ const makeFloor=(scene,y)=>{
+  const mesh={getScene:()=>scene,isDisposed:()=>false,isEnabled:()=>true,
+   computeWorldMatrix(){},hit:()=>({hit:true,pickedMesh:mesh,pickedPoint:{y}})};
+  scene.meshes.push(mesh);return mesh;
+ };
+ const laneFloor=makeFloor(gateScene,.035),streetFloor=makeFloor(streetScene,.18);
+ const B={Vector3:class{constructor(x,y,z){Object.assign(this,{x,y,z});}},
+  Ray:class{constructor(origin){this.origin=origin;}intersectsMesh(mesh){return mesh.hit(this.origin);}}};
+ const gate={quarter:'b',laneFloor},street={quarter:'b',streetFloors:Object.freeze([streetFloor])};
+ const args={B,scope,gateScene,streetScene,gate,street,isCurrent:()=>true};
+ const ground=require('../void-runner/ncz-npc-destination.js').createDestinationGround;
+ const probe={scope,point:{x:1,z:2},kind:'walk'};
+ return {args,ground,probe,engine,gateScene,streetScene,streetFloor,laneFloor,street};
+}
+test('dual-scene ground refuses an engine-detached gate or street before and during the ray',()=>{
+ for(const which of ['gateScene','streetScene']){
+  const f=dualGroundFixture(),ground=f.ground(f.args),remove=()=>{f.engine.scenes=f.engine.scenes.filter(s=>s!==f[which]);};
+  assert.equal(ground(f.probe),.18);
+  remove();assert.equal(ground(f.probe),null);
+  f.engine.scenes.push(f[which]);assert.equal(ground(f.probe),.18);
+  const original=f.streetFloor.hit;f.streetFloor.hit=()=>{remove();return original();};
+  assert.equal(ground(f.probe),null);
+ }
+});
+test('dual-scene ground refuses duplicate physical floor membership',()=>{
+ const f=dualGroundFixture();
+ f.street.streetFloors=Object.freeze([f.streetFloor,f.streetFloor]);
+ assert.equal(f.ground(f.args)(f.probe),null);
+});
+test('dual-scene ground refuses a query replaced during ownership check or ray',()=>{
+ for(const mutate of [p=>{p.point.x+=.1;},p=>{p.point={...p.point};},p=>{p.kind='lane';}]){
+  const f=dualGroundFixture(),original=f.streetFloor.hit,ground=f.ground(f.args);
+  assert.equal(ground(f.probe),.18);
+  f.streetFloor.hit=()=>{mutate(f.probe);return original();};
+  assert.equal(ground(f.probe),null);
+  const next=dualGroundFixture();
+  let checks=0;
+  const check=next.ground({...next.args,isCurrent:()=>{if(++checks===1)mutate(next.probe);return true;}});
+  assert.equal(check(next.probe),null);
+ }
+});
+test('dual-scene ground preserves exact lane and street hits and rejects invalid scope',()=>{
+ const f=dualGroundFixture(),ground=f.ground(f.args);
+ assert.equal(ground(f.probe),.18);
+ assert.equal(ground({...f.probe,kind:'lane'}),.035);
+ assert.equal(ground({...f.probe,scope:{...f.probe.scope}}),null);
+ assert.equal(ground({...f.probe,point:{x:NaN,z:2}}),null);
+});
+
+ // Compose the issued bounded cursor with exact dual-scene ground evidence.
+ // Synthetic ray geometry only; no live traffic or renderer authorization.
+ for(const detached of ['gateScene','streetScene'])test('cursor pauses on late '+detached+' detachment during a physical boundary step',()=>{
+  const f=fixture(),g=dualGroundFixture(f.scope);
+  const ground=g.ground(g.args),surface=p=>p.x>1?'walk':'lane';
+  const originalLane=g.laneFloor.hit,originalStreet=g.streetFloor.hit;
+  g.laneFloor.hit=p=>p.x<=1?originalLane():{hit:false};
+  g.streetFloor.hit=p=>p.x>1?originalStreet():{hit:false};
+  let inject=false,detachedOnce=false,deniedRequest=null,lastRequest=null;
+  const streetHit=g.streetFloor.hit;
+  g.streetFloor.hit=p=>{
+   const hit=streetHit(p);
+   if(inject&&hit.hit&&!detachedOnce){
+    detachedOnce=true;g.engine.scenes=g.engine.scenes.filter(s=>s!==g[detached]);
+   }
+   return hit;
+  };
+  const c=createDestinationApproachCursor({...f.args,validateStep:r=>{
+   lastRequest=r;
+   const start=ground({scope:r.scope,point:r.from,kind:surface(r.from)});
+   if(start===null||Math.abs(start-r.from.y)>1e-6)return null;
+   return ground({scope:r.scope,point:r.point,kind:surface(r.point)});
+  }});
+  assert.ok(c);
+  for(let i=0;i<200&&f.state.position.x<=1;i++){
+   const before={...f.state.position},count=f.state.writes;
+   inject=true;
+   const result=c.advance(.016,2);
+   if(detachedOnce){
+    deniedRequest=lastRequest;
+    assert.equal(result,null);assert.equal(f.state.writes,count);
+    assert.deepEqual(f.state.position,before);break;
+   }
+   assert.ok(result);
+  }
+  assert.equal(detachedOnce,true);
+  assert.ok(deniedRequest&&deniedRequest.from.x<=1&&deniedRequest.point.x>1);
+  assert.equal(c.status(),'moving');assert.equal(c.arrived(),false);
+  const count=f.state.writes;
+  assert.equal(c.advance(.016,2),null);assert.equal(f.state.writes,count);
+  g.engine.scenes.push(g[detached]);inject=false;
+  assert.ok(c.advance(.016,2));assert.equal(f.state.writes,count+1);
+  assert.deepEqual(lastRequest.point,deniedRequest.point);
+  assert.equal(lastRequest.from,deniedRequest.from);
+  for(let i=0;i<200&&!c.arrived();i++)assert.ok(c.advance(.016,2));
+  assert.equal(c.arrived(),true);assert.equal(f.state.position.x,f.entry.x);
+ });
+
+test('cursor rejects a starting position changed by the final scope check',()=>{
+ const f=fixture();let checks=0;
+ const c=createDestinationApproachCursor({...f.args,isCurrent:()=>{if(++checks===2)f.state.position.x=.02;return true;}});
+ assert.equal(c,null);assert.equal(f.state.writes,0);
+});
+test('cursor refuses a stale write when final scope check displaces its actor',()=>{
+ const f=fixture();let armed=false,checks=0;
+ const c=createDestinationApproachCursor({...f.args,validateStep:r=>{armed=true;return f.args.validateStep(r);},
+  isCurrent:()=>{if(armed&&++checks===2)f.state.position.x=.02;return true;}});
+ assert.ok(c);assert.equal(c.advance(.08,2),null);assert.equal(f.state.writes,0);
+ assert.equal(f.state.position.x,.02);assert.equal(c.status(),'invalid');
+ assert.equal(c.advance(.08,2),null);assert.equal(f.state.writes,0);
+});
+test('cursor denies arrival when the final scope check displaces its actor',()=>{
+ const f=fixture();let armed=false,checks=0;
+ const c=createDestinationApproachCursor({...f.args,isCurrent:()=>{if(armed&&++checks===2)f.state.position.x+=.02;return true;}});
+ for(let i=0;i<200&&c.status()==='moving';i++)assert.ok(c.advance(.016,2));
+ assert.equal(c.arrived(),true);armed=true;
+ assert.equal(c.arrived(),false);assert.equal(c.status(),'invalid');assert.equal(c.arrived(),false);
+});
+
+test('cursor rejects a preflight whose exact route changed before construction',()=>{
+ const f=fixture();f.gate.shut=true;
+ assert.equal(createDestinationApproachCursor(f.args),null);
+ assert.equal(f.state.writes,0);
+});
+test('cursor terminally invalidates a revised entry even when the actor remains current',()=>{
+ const f=fixture(),c=createDestinationApproachCursor(f.args);
+ assert.ok(c.advance(.016,2));const before={...f.state.position},writes=f.state.writes;
+ f.entry.x+=.1;
+ assert.equal(c.advance(.016,2),null);assert.equal(c.status(),'invalid');
+ f.entry.x-=.1;
+ assert.equal(c.advance(.016,2),null);assert.equal(c.arrived(),false);
+ assert.deepEqual(f.state.position,before);assert.equal(f.state.writes,writes);
+});
+test('cursor refuses a write when the lane is revoked inside step validation',()=>{
+ const f=fixture(),c=createDestinationApproachCursor({...f.args,validateStep:r=>{
+  f.lane.kind='vehicle';return f.args.validateStep(r);
+ }});
+ assert.ok(c);assert.equal(c.advance(.016,2),null);assert.equal(c.status(),'invalid');
+ assert.equal(f.state.writes,0);assert.equal(f.state.position.x,0);
+});
+test('cursor rejects a completed route revoked before arrival observation',()=>{
+ const f=fixture(),c=createDestinationApproachCursor(f.args);
+ for(let i=0;i<200&&c.status()==='moving';i++)assert.ok(c.advance(.016,2));
+ assert.equal(c.arrived(),true);f.gate.shut=true;
+ assert.equal(c.arrived(),false);assert.equal(c.status(),'invalid');
+ f.gate.shut=false;assert.equal(c.arrived(),false);
+});
+
+test('plan-bound step ground classifies fractional boundary points by actual position',()=>{
+ const f=fixture(),g=dualGroundFixture(f.scope),requests=[],queries=[];
+ const lane=g.laneFloor.hit,street=g.streetFloor.hit;
+ g.laneFloor.hit=p=>p.x<=1?lane():{hit:false};
+ g.streetFloor.hit=p=>p.x>1?street():{hit:false};
+ const ground=g.ground(g.args);
+ const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+ const validate=stepGround({...f.args,groundAt:q=>{queries.push(q);return ground(q);}});
+ const c=createDestinationApproachCursor({...f.args,validateStep:r=>{requests.push(r);return validate(r);}});
+ for(let i=0;i<200&&!c.arrived();i++)assert.ok(c.advance(.016,2));
+ assert.equal(c.arrived(),true);
+ assert.ok(requests.some(r=>r.fromSample.kind==='lane'&&r.toSample.kind==='walk'&&r.point.x<1));
+ assert.ok(queries.some(q=>q.point.x<1&&q.kind==='lane'));
+ assert.ok(queries.some(q=>q.point.x>1&&q.kind==='walk'));
+ assert.equal(queries.length,requests.length*3);
+ for(const q of queries)assert.equal(q.kind,q.point.x<=1?'lane':'walk');
+ assert.equal(f.state.position.x,f.entry.x);
+});
+test('plan-bound step ground rejects missing intermediate physical support and retries without moving',()=>{
+ const f=fixture(),g=dualGroundFixture(f.scope),ground=g.ground(g.args);
+ const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+ let gap=true;
+ const validate=stepGround({...f.args,groundAt:q=>gap&&q.point.x>.01&&q.point.x<.02?null:ground(q)});
+ const c=createDestinationApproachCursor({...f.args,validateStep:validate});
+ assert.equal(c.advance(.016,2),null);assert.equal(f.state.writes,0);assert.equal(c.status(),'moving');
+ gap=false;assert.ok(c.advance(.016,2));assert.equal(f.state.writes,1);
+});
+test('plan-bound step ground refuses copied, foreign and expired requests',()=>{
+ const f=fixture(),other=fixture(),g=dualGroundFixture(f.scope),ground=g.ground(g.args);
+ const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+ const validate=stepGround({...f.args,groundAt:ground}),foreign=stepGround({...other.args,groundAt:ground});
+ let saved;
+ const c=createDestinationApproachCursor({...f.args,validateStep:r=>{
+  saved=r;assert.equal(validate({...r}),null);assert.equal(foreign(r),null);return validate(r);
+ }});
+ assert.ok(c.advance(.016,2));assert.equal(validate(saved),null);
+ assert.equal(f.state.writes,1);
+});
+test('plan-bound step ground denies route revocation and physical scene loss during sampling',()=>{
+ for(const revoke of ['route','scene']){
+  const f=fixture(),g=dualGroundFixture(f.scope),ground=g.ground(g.args);
+  const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+  let calls=0;
+  const validate=stepGround({...f.args,groundAt:q=>{
+   if(++calls===2){if(revoke==='route')f.gate.shut=true;else g.engine.scenes.pop();}
+   return ground(q);
+  }});
+  const c=createDestinationApproachCursor({...f.args,validateStep:validate});
+  assert.equal(c.advance(.016,2),null);assert.equal(f.state.writes,0);
+  assert.equal(c.status(),revoke==='route'?'invalid':'moving');
+ }
+});
+
+test('write-bound ground recheck accepts only the live exact transaction and expires immediately',()=>{
+ const f=fixture(),g=dualGroundFixture(f.scope),ground=g.ground(g.args);
+ const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+ const validate=stepGround({...f.args,groundAt:ground});
+ let request,transaction;
+ const c=createDestinationApproachCursor({...f.args,validateStep:r=>{request=r;return validate(r);},move:t=>{
+  transaction=t;
+  assert.equal(validate(request),null);
+  assert.equal(validate({...t}),null);
+  assert.equal(validate(t),t.target.y);
+  return f.args.move(t);
+ }});
+ assert.ok(c.advance(.016,2));assert.equal(f.state.writes,1);
+ assert.equal(validate(transaction),null);
+});
+test('write-bound ground recheck rejects a newly missing midpoint before the physical write',()=>{
+ const f=fixture(),g=dualGroundFixture(f.scope),ground=g.ground(g.args);
+ const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+ let inWrite=false,rechecked=false;
+ const validate=stepGround({...f.args,groundAt:q=>{
+  if(inWrite){rechecked=true;if(q.point.x>.01&&q.point.x<.02)return null;}
+  return ground(q);
+ }});
+ const c=createDestinationApproachCursor({...f.args,validateStep:validate,move:t=>{
+  inWrite=true;
+  if(validate(t)!==t.target.y)return false;
+  return f.args.move(t);
+ }});
+ assert.equal(c.advance(.016,2),null);assert.equal(rechecked,true);
+ assert.equal(f.state.writes,0);assert.equal(c.status(),'invalid');
+ inWrite=false;assert.equal(c.advance(.016,2),null);assert.equal(f.state.writes,0);
+});
+test('write-bound ground recheck rejects a changed target height even inside tolerance',()=>{
+ const f=fixture(),g=dualGroundFixture(f.scope),ground=g.ground(g.args);
+ const stepGround=require('../void-runner/ncz-npc-destination.js').createDestinationApproachStepGround;
+ let inWrite=false,rechecked=false;
+ const validate=stepGround({...f.args,groundAt:q=>{
+  const y=ground(q);
+  if(inWrite&&q.point.x>.03){rechecked=true;return y+.01;}
+  return y;
+ }});
+ const c=createDestinationApproachCursor({...f.args,validateStep:validate,move:t=>{
+  inWrite=true;
+  if(validate(t)!==t.target.y)return false;
+  return f.args.move(t);
+ }});
+ assert.equal(c.advance(.016,2),null);assert.equal(rechecked,true);
+ assert.equal(f.state.writes,0);assert.equal(c.status(),'invalid');
+});
