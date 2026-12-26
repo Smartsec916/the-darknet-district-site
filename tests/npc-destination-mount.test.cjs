@@ -1198,6 +1198,28 @@ test('reserved controller accepts only the original scanner proof and waits for 
  assert.equal(x.sourceScene.isDisposed,false);
 });
 
+
+test('reserved controller never writes movement after final permission callback revokes source scope',async()=>{
+ for(const swept of [false,true]){
+  const blocked=()=>false;
+  if(swept)blocked.segment=()=>false;
+  const x=reservedControllerFixture({blocked});
+  assert.ok(x.claim());assert.equal(x.scan(),true);
+  const m=await x.controller.prepareReserved();assert.ok(m);
+  assert.equal(m.authorizeExit(x.driver.reservedEvidence()),true);
+  assert.equal(m.tick(.08,1),true);
+  const node=x.people().get('monk').node,before={x:node.position.x,z:node.position.z};
+  let calls=0;
+  assert.equal(m.stepExit(.08,2,()=>{if(++calls===2)x.invalidate();return true;}),null);
+  assert.equal(calls,2);
+  assert.equal(node.position.x,before.x);assert.equal(node.position.z,before.z);
+  assert.equal(m.issueArrivalReceipt(),null);
+  assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+  await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+  assert.equal(x.sourceScene.isDisposed,false);
+ }
+});
+
 test('reserved controller rejects a field-identical but unreserved scanner proof without releasing the door',async()=>{
  const x=reservedControllerFixture();assert.ok(x.claim());assert.equal(x.scan(),true);
  const m=await x.controller.prepareReserved();assert.ok(m);
