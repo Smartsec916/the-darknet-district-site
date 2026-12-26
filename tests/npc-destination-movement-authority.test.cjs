@@ -259,3 +259,20 @@ test('physical destination step refuses stale actor or position after final move
   assert.equal(p.x,expected,mode);
  }
 });
+
+test('physical destination step pauses if the final permission callback closes the exit and resumes when reopened',()=>{
+ for(const swept of [false,true]){
+  const p={x:0,z:0},rec={node:{position:p}},observe=()=>({...p});
+  let open=true,calls=0;
+  const collision=()=>false;
+  if(swept)collision.segment=()=>false;
+  const start=source.indexOf('    function stepExit('),end=source.indexOf('    // The trusted scheduler must arm',start);
+  assert.ok(start>=0&&end>start);
+  const factory=new Function('rec','checkedPosition','exitOpen','blocked','observe','near',
+   "let authorized=true,stepping=false,invalidMotion=false,goal={x:1,z:0},axis='x',end='hi',scope={to:'q'},solids=[],movement={arrived:false};const close=()=>{};"+source.slice(start,end)+";return stepExit;");
+  const step=factory(rec,observe,()=>open,collision,observe,(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<1e-9);
+  assert.equal(step(.08,2,()=>{if(++calls===2)open=false;return true;}),null);
+  assert.equal(calls,2);assert.equal(p.x,0);assert.equal(p.z,0);
+  open=true;assert.ok(step(.08,2,()=>true));assert.equal(p.x,swept?.1:.12);assert.equal(p.z,0);
+ }
+});

@@ -591,7 +591,8 @@
       const context={quarter:scope.to,solids};
       // Opt-in swept providers must never silently fall back to endpoints.
       if((sweep===undefined?blocked(next.x,next.z,context):sweep(Object.freeze({x:p.x,z:p.z}),Object.freeze({...next}),context))!==false)return null;
-      const before=checkedPosition();if(!before||!exitOpen()||!mayStep()||blocked.segment!==sweep||
+      // The final permission callback can invalidate the earlier door observation.
+      const before=checkedPosition();if(!before||!exitOpen()||!mayStep()||!exitOpen()||blocked.segment!==sweep||
        rec.closed||rec.owner||rec.retirement||invalidMotion||rec.node!==node||node.position!==position||
        !near(before,p)||!near(position,p))return null;
       position.x=next.x;position.z=next.z;
