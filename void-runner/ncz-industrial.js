@@ -184,7 +184,7 @@
    const [x,y,z]=p.position,[w,h,d]=p.size,key=[p.id,p.mat,Math.floor(x/32),Math.floor(z/32),w,h,d].join('/');
    if(!batches.has(key))batches.set(key,{p,positions:[]});batches.get(key).positions.push([x,y,z]);
   }
-  const singles=new Map();
+  const singles=new Map(),streetFloors=[];
   for(const {p,positions} of batches.values()){
    const [w,h,d]=p.size,face=(a,b)=>new B.Vector4(0,0,a/3,b/3);
    const wheel=p.id==='tyre',drum=p.id==='wrapped drums';
@@ -194,7 +194,9 @@
    else{const matrices=new Float32Array(positions.length*16);positions.forEach((v,i)=>(wheel?B.Matrix.RotationZ(Math.PI/2).setTranslation(new B.Vector3(...v)):B.Matrix.Translation(...v)).copyToArray(matrices,16*i));mesh.thinInstanceSetBuffer('matrix',matrices,16,true);}
    if(['corrugation','pressed rib','paperwork','shutter slat','window mullion'].includes(p.id))mesh.addLODLevel(quality==='low'?36:76,null);
    if(p.id==='tractor'||p.id==='windscreen')rigFallback.push(mesh);
-   if(positions.length===1&&!mesh.getLODLevels().length&&!rigFallback.includes(mesh)){
+   // Keep the exact authored road floor out of mixed material batches for ground evidence.
+   if(p.id==='floor'&&p.mat==='road'&&positions.length===1)streetFloors.push(mesh);
+   else if(positions.length===1&&!mesh.getLODLevels().length&&!rigFallback.includes(mesh)){
     const key=[p.mat,Math.floor(positions[0][0]/32),Math.floor(positions[0][2]/32)].join('/');
     if(!singles.has(key))singles.set(key,[]);singles.get(key).push(mesh);
    }
@@ -238,7 +240,7 @@
    }
    if(retry<=0)retry=1;
   }
-  return {quarter,gates,bladeWords:[],wallScreens:[],tick,prepare,dispose(){if(disposed)return;disposed=true;gates.dispose();for(const w of data.workers)w.anim?.dispose?.();
+  return {quarter,gates,streetFloors:Object.freeze(streetFloors),bladeWords:[],wallScreens:[],tick,prepare,dispose(){if(disposed)return;disposed=true;gates.dispose();for(const w of data.workers)w.anim?.dispose?.();
    group.dispose();for(const l of lights)l.dispose();for(const m of mats.values())m.dispose();for(const t of textures)t.dispose();}};
  }
  if(typeof document!=='undefined'){
