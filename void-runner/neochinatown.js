@@ -563,7 +563,7 @@ ${lampFunctions}`,
     const QK=area==='street'?QT.valid(quarter):null;let free=false;
     const mountStreetPair=options=>startStreetPair?startStreetPair(options):root.VoidStreetPair.start(options);
     // The underground (ncz-underground.js): only the tunnel network is built in its quarter (no city above, no crowd, no weather); the handle has the street's shape.
-    if(industrial.quarters[QK])return industrial.build({scene,parent,quality,instance:modelInstance,quarter:QK});
+    if(industrial.quarters[QK])return industrial.build({scene,parent,quality,instance:modelInstance,quarter:QK,startStreetPair:root.VoidStreetPair?mountStreetPair:null});
     if(QK==='underground'&&UGM()){if(root.VoidNeoChinatown)for(const k of ['city','nightclub','booths','podPick','podHover'])root.VoidNeoChinatown[k]=undefined;const h=UGM().build({scene,parent,quality,instance:modelInstance,state});
       if(h){let last=null;const pair=root.VoidStreetPair&&modelInstance?mountStreetPair({B:root.BABYLON,scene,parent,quality,where:{scene:'street',quarter:QK}}):null;
         return {bladeWords:[],rooftop:null,wallScreens:[],city:null,nightlife:null,alleyLife:null,streetPair:pair,streetGlow:null,crosswalks:null,backAlleys:null,sight:null,doors:null,etiquette:null,gates:null,adScreens:null,quarter:QK,underground:h,

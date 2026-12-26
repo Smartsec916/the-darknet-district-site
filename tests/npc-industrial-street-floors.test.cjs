@@ -44,3 +44,72 @@ for(const quarter of ['industrial','industrial-rail'])test('industrial builder e
   assert.equal(gateDisposed,1);
  }finally{scene.dispose();engine.dispose();}
 });
+
+
+for(const quarter of ['industrial','industrial-rail']){
+ test('industrial quarter mounts exact street pair and binds gate actors: '+quarter,()=>{
+ // The actual early dispatch in NeoChinatown must forward the renderer-owned
+ // mount factory instead of bypassing it. Isolated direct builds stay opt-in.
+ const nc=fs.readFileSync(require.resolve('../void-runner/neochinatown.js'),'utf8');
+ const start=nc.indexOf('  function build({scene,parent,quality,characterModel:makeCharacter');
+ const stop=nc.indexOf("    if(QK==='underground'",start);
+ assert.ok(start>=0&&stop>start);
+ const dispatch=new Function('root','QT','industrial','configuredKiosks',nc.slice(start,stop)+'return null;} return build;');
+ const modelInstance=()=>null;
+ for(const withOwner of [true,false]){
+  const engine=new Native.NullEngine(),scene=new Native.Scene(engine);
+  try{
+   const parent=new Native.TransformNode('industrial lifecycle',scene);
+   const tex=()=>{const t=Native.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,scene,false,false);
+    t.getContext=()=>({fillRect(){},fillText(){}});t.update=()=>{};return t;};
+   const B={...Native,Texture:class{constructor(){return tex();}},DynamicTexture:class{constructor(){return tex();}}};
+   let actorPeople,gateDisposed=0,mounted=0,disposed=0;
+   const events=[],people=new Map(),pair={made:{people},tick(dt){events.push(['pair',dt]);},dispose(){disposed++;events.push(['pair-dispose']);}};
+   const root={BABYLON:B,VoidGates:{build(o){actorPeople=o.actorPeople;return {tick(dt){events.push(['gate',dt,actorPeople?.()]);},dispose(){gateDisposed++;events.push(['gate-dispose']);}};}},VoidStreetPair:{start(){throw Error('wrong mount factory');}}};
+   const m={exports:{}};
+   new Function('module','globalThis','URL',source)(m,root,function(p){this.href=p;});
+   if(!withOwner)delete root.VoidStreetPair;
+   const build=dispatch(root,{valid:q=>q},m.exports,()=>[]);
+   const factory=o=>{mounted++;assert.equal(o.B,B);assert.equal(o.scene,scene);assert.equal(o.parent,parent);
+    assert.equal(o.quality,'low');assert.deepEqual(o.where,{scene:'street',quarter});return pair;};
+   const handle=build({scene,parent,quality:'low',area:'street',quarter,instance:modelInstance,startStreetPair:factory});
+   assert.equal(mounted,withOwner?1:0);
+   assert.equal(handle.streetPair,withOwner?pair:null);
+   assert.equal(typeof actorPeople,'function');
+   assert.equal(actorPeople(),withOwner?people:undefined);
+   handle.tick(10);handle.tick(10.08);
+   assert.equal(events.length,withOwner?4:2);
+   assert.equal(events[0][0],withOwner?'pair':'gate');
+   assert.equal(events[events.length-1][0],'gate');
+   assert.equal(events[events.length-1][2],withOwner?people:undefined);
+   assert.ok(Math.abs(events[events.length-1][1]-.08)<1e-8);
+   const floor=handle.streetFloors[0];
+   handle.dispose();handle.dispose();handle.tick(11);
+   assert.equal(disposed,withOwner?1:0);assert.equal(gateDisposed,1);
+   assert.equal(actorPeople(),null);assert.equal(floor.isDisposed(),true);
+   assert.equal(events[events.length-1][0],'gate-dispose');
+   if(withOwner)assert.equal(events[events.length-2][0],'pair-dispose');
+  }finally{scene.dispose();engine.dispose();}
+ }
+
+ });
+ test('industrial quarter cleans its geometry after rejected mount: '+quarter,()=>{
+ const engine=new Native.NullEngine(),scene=new Native.Scene(engine);
+ try{
+  const parent=new Native.TransformNode('industrial failed mount',scene);
+  const tex=()=>{const t=Native.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,scene,false,false);
+   t.getContext=()=>({fillRect(){},fillText(){}});t.update=()=>{};return t;};
+  const B={...Native,Texture:class{constructor(){return tex();}},DynamicTexture:class{constructor(){return tex();}}};
+  let gateDisposed=0,actors;
+  const root={BABYLON:B,VoidGates:{build(o){actors=o.actorPeople;return {tick(){},dispose(){gateDisposed++;}};}}};
+  const m={exports:{}};
+  new Function('module','globalThis','URL',source)(m,root,function(p){this.href=p;});
+  const error=new Error('mount rejected');
+  assert.throws(()=>m.exports.build({scene,parent,quality:'low',quarter,startStreetPair(){throw error;}}),e=>e===error);
+  assert.equal(gateDisposed,1);assert.equal(actors(),null);
+  assert.equal(parent.getChildMeshes(false).length,0);
+  assert.equal(parent.isDisposed(),false);
+ }finally{scene.dispose();engine.dispose();}
+
+ });
+}

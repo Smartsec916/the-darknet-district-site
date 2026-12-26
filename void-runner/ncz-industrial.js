@@ -164,7 +164,7 @@
   return {parts,solids,workers,signs,interactions};
  }
  const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
- function build({scene,parent,quality,instance,quarter}){
+ function build({scene,parent,quality,instance,quarter,startStreetPair=null}){
   const B=root.BABYLON,data=layout(quarter),group=new B.TransformNode('freight-'+quarter,scene);group.parent=parent;
   const rigFallback=[],rigs=[];
   const mats=new Map(),batches=new Map(),textures=[],lights=[];
@@ -215,8 +215,11 @@
   for(const [x,y,z] of quarter===yard?[[-69,5,-144],[-25,5,-144],[-8,2.8,-106],[-53,8,-119]]:[[-120,5,-135],[-120,5,-108]]){
    const light=new B.PointLight('industrial-worklight',new B.Vector3(x,y,z),scene);light.diffuse=new B.Color3(1,.86,.66);light.range=22;light.intensity=105;light.radius=.7;lights.push(light);
   }
-  const gates=root.VoidGates.build({B,scene,parent,quality,quarter,instance});
-  let previous=null,elapsed=0,retry=0,disposed=false;
+  // Same quarter-owned actor registry as the ordinary city gates. No private
+  // geometry build mounts actors unless the district builder requests it.
+  let streetPair=null,disposed=false;
+  const gates=root.VoidGates.build({B,scene,parent,quality,quarter,instance,actorPeople:()=>disposed?null:streetPair?.made?.people});
+  let previous=null,elapsed=0,retry=0;
   function prepare(){
    if(quarter===yard){
     const model=root.VoidVehicleRules?.RIG_MODEL;
@@ -224,7 +227,8 @@
    }
   }
   function tick(time){
-   const dt=previous===null?0:Math.max(0,Math.min(.12,time-previous));previous=time;elapsed+=dt;retry-=dt;gates.tick(dt,time);
+   if(disposed)return;
+   const dt=previous===null?0:Math.max(0,Math.min(.12,time-previous));previous=time;elapsed+=dt;retry-=dt;streetPair?.tick(dt);gates.tick(dt,time);
    const model=root.VoidVehicleRules?.RIG_MODEL;
    if(quarter===yard&&!rigs.length&&retry<=0&&model&&root.VoidAssets?.container(model.id)){
     for(const x of [-68,-47,-26]){const rig=instance(model.id,group);if(rig){rig.position.set(x,0,-81.6);if(model.headlights)root.VoidVehicleLights?.headlights(B,scene,rig,model.headlights);rigs.push(rig);}}
@@ -240,8 +244,11 @@
    }
    if(retry<=0)retry=1;
   }
-  return {quarter,gates,streetFloors:Object.freeze(streetFloors),bladeWords:[],wallScreens:[],tick,prepare,dispose(){if(disposed)return;disposed=true;gates.dispose();for(const w of data.workers)w.anim?.dispose?.();
-   group.dispose();for(const l of lights)l.dispose();for(const m of mats.values())m.dispose();for(const t of textures)t.dispose();}};
+  function dispose(){if(disposed)return;disposed=true;try{streetPair?.dispose();}catch{}gates.dispose();for(const w of data.workers)w.anim?.dispose?.();
+   group.dispose();for(const l of lights)l.dispose();for(const m of mats.values())m.dispose();for(const t of textures)t.dispose();}
+  try{streetPair=startStreetPair?.({B,scene,parent,quality,where:{scene:'street',quarter}})||null;}
+  catch(error){try{dispose();}catch{}throw error;}
+  return {quarter,gates,streetPair,streetFloors:Object.freeze(streetFloors),bladeWords:[],wallScreens:[],tick,prepare,dispose};
  }
  if(typeof document!=='undefined'){
   const timer=setInterval(()=>{
