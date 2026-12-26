@@ -780,7 +780,7 @@
 
  // Trusted isolated Babylon scene resources. No player scene exchange, global
  // asset-cache mutation or automatic NPC activation occurs in this adapter.
- function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false,privateHumanGuardModels=false,privateGuardTextureAudit=false}={}){
+ function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,placementGround,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false,privateHumanGuardModels=false,privateGuardTextureAudit=false}={}){
   if(typeof B?.Scene!=='function'||typeof B?.TransformNode!=='function'||!engine)throw new TypeError('Missing isolated scene dependencies');
   if(privateHumanGuardModels&&!privateGuardModels)throw new TypeError('Private human guards require private guard models');
   if(typeof privateGuardTextureAudit!=='boolean'||(privateGuardTextureAudit&&!privateGuardModels))throw new TypeError('Private texture audit requires private guard models');
@@ -908,7 +908,7 @@
   // The trusted scene owner supplies the canonical quarter map and floor query.
   // No arbitrary coordinates, door authorization or activation are accepted.
   function positionActor(rec,node){
-   if(!Q||typeof groundY!=='function'||rec.closeRequested||rec.positioning||rec.animating||
+   if(!Q||(placementGround===undefined?typeof groundY!=='function':typeof placementGround!=='function')||rec.closeRequested||rec.positioning||rec.animating||
       rec.positionAttempted||rec.styling||rec.inspecting||!node||node!==rec.actorNode)return null;
    const intact=()=>!rec.closeRequested&&rec.scene.isDisposed===false&&
     rec.scope.sourceScene.isDisposed===false&&node===rec.actorNode&&
@@ -924,11 +924,13 @@
        !Q.endOf(g,s.to)||!Array.isArray(l.mid)||l.mid.length!==2||
        !l.mid.every(Number.isFinite))throw new Error('Invalid destination checkpoint');
     const [x,z]=l.mid,yaw=Q.yawInto(g.id,s.to);
-    const y=groundY(Object.freeze({x,z,quarter:s.to}));
+    const point=Object.freeze({x,z,quarter:s.to});
+    const request=Object.freeze({scope:s,resources:rec.resources,node,point});
+    const y=placementGround===undefined?groundY(point):placementGround(request);
     if(!Number.isFinite(y)||!Number.isFinite(yaw)||!intact())
      throw new Error('Unconfirmed destination floor or actor');
     node.position.set(x,y,z);node.rotation.y=yaw;
-    if(!intact()||node.position.x!==x||node.position.y!==y||node.position.z!==z||
+    if((placementGround!==undefined&&placementGround(request)!==y)||!intact()||node.position.x!==x||node.position.y!==y||node.position.z!==z||
        node.rotation.y!==yaw)throw new Error('Unconfirmed destination position');
     rec.preparedPosition=Object.freeze({x,y,z,yaw,quarter:s.to});
     return rec.preparedPosition;
@@ -1192,15 +1194,41 @@
   // Optional trusted renderer proof complements historical and external cleanup.
   if(rendererSceneEvidence!==undefined&&(!rendererSceneEvidence||typeof rendererSceneEvidence.register!=='function'||typeof rendererSceneEvidence.confirm!=='function'||typeof confirmGateDisposed!=='function'||(privateGuardModels&&typeof rendererSceneEvidence.confirmGuardObservers!=='function')))
    throw new TypeError('Invalid renderer disposal evidence dependencies');
-  const registeredScopes=new WeakSet();
+  const registeredScopes=new WeakSet(),placementContexts=new WeakMap();
+  const physicalAudit=liveGroundAudits.get(rendererSceneEvidence);
   const registerDisposalEvidence=rendererSceneEvidence===undefined?undefined:context=>{
    if(registeredScopes.has(context.scope)||rendererSceneEvidence.register(privateGuardModels?Object.freeze({...context,privateGuardObservers:true}):context)!==true)return false;
-   registeredScopes.add(context.scope);return true;
+   registeredScopes.add(context.scope);
+   if(physicalAudit)placementContexts.set(context.scope,context);
+   return true;
   };
   const verifyGate=rendererSceneEvidence===undefined?confirmGateDisposed:context=>registeredScopes.has(context.scope)&&rendererSceneEvidence.confirm(context)===true&&confirmGateDisposed(context)===true;
   let preparing=false,cancelled=false;
   const current=s=>!cancelled&&sourceDriver.destinationScopeCurrent(s)===true&&!cancelled;
-  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed:verifyGate,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,privateGuardTextureAudit:privateGuardModels&&rendererSceneEvidence!==undefined,
+  // Initial placement happens before the destination street exists. For the
+  // actual renderer audit, use only the registered private lane, not an
+  // authored height or a probe against the player's source district.
+  const placementGround=physicalAudit?request=>{
+   try{
+    const {scope,resources,node,point}=request,context=placementContexts.get(scope);
+    const scene=resources.scene,gate=context?.gate,floor=gate?.laneFloor;
+    const canonical=()=>{
+     const l=Q.lane(scope.lane),g=l&&Q.gate(l.gate);
+     return l?.kind==='foot'&&g&&!g.shut&&Q.valid(scope.from)&&Q.valid(scope.to)&&scope.from!==scope.to&&
+      Q.endOf(g,scope.from)&&Q.endOf(g,scope.to)&&Q.beyond(g,scope.from)?.quarter===scope.to&&
+      l.mid?.[0]===point.x&&l.mid?.[1]===point.z&&point.quarter===scope.to;
+    };
+    const intact=()=>current(scope)&&context?.resources===resources&&canonical()&&
+     physicalAudit(scope,scene,gate,floor)===true&&node!==scope.sourceIdentity&&
+     node.getScene()===scene&&node.parent===resources.parent&&node.isDisposed()===false&&node.isEnabled(false)===false;
+    if(!intact())return null;
+    const ray=new B.Ray(new B.Vector3(point.x,1,point.z),new B.Vector3(0,-1,0),2);
+    floor.computeWorldMatrix(true);
+    const hit=ray.intersectsMesh(floor),y=hit.pickedPoint?.y;
+    return hit.hit&&hit.pickedMesh===floor&&Number.isFinite(y)&&Math.abs(y-.035)<=.03&&intact()?y:null;
+   }catch{return null;}
+  }:undefined;
+  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,placementGround,confirmGateDisposed:verifyGate,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,privateGuardTextureAudit:privateGuardModels&&rendererSceneEvidence!==undefined,
    authorizeActivation:request=>current(request.scope)&&request.actor===request.scope.actor&&
     sourceDriver.resolveDestinationPreparation(request.scope)?.clip===request.pose.clip&&current(request.scope)});
   const captureGateCleanup=context=>{

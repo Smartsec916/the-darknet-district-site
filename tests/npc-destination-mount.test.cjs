@@ -1035,8 +1035,8 @@ test('trusted mount preparation cannot bypass resolver via legacy attachment and
 
 // Compose the actual isolated factory and mount against the actual source
 // ownership driver; engine, scanner and assets are deterministic fixtures.
-function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession,privateGuardModels=false,privateHumanGuardModels=false,guardProviderFactory,verifyGate=()=>true,onGateBuild=()=>{},rendererSceneEvidence,nativeBabylon}={}){
- const {createReservedDestinationController}=require('../void-runner/ncz-npc-destination.js');
+function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession,privateGuardModels=false,privateHumanGuardModels=false,guardProviderFactory,verifyGate=()=>true,onGateBuild=()=>{},rendererSceneEvidence,nativeBabylon,nativePlacementAudit=false,placementFloor=()=>null}={}){
+ const {createReservedDestinationController,createRendererSceneDisposalEvidence}=require('../void-runner/ncz-npc-destination.js');
  const {createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
   gate:()=>({id:'north',axis:'x',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}}}),
@@ -1079,7 +1079,7 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGate
  const assets={keepTrim(){},async loadContainer(def,scene,task,id){loads++;assert.equal(def.src,'elder.glb');assert.equal(id,'crowd:elder');await onLoad();return {scene,dispose(){},instantiateModelsToScene(){const child=nativeBabylon?new TransformNode('fixture-clone',scene):{getScene:()=>scene};return {rootNodes:[child],animationGroups:[group],skeletons:[],dispose(){if(nativeBabylon)child.dispose();}};}};}};
  const looks={lookFor:(model,actor)=>{assert.equal(model,'elder');assert.equal(actor,'monk');return {};},applyLookReady:async()=>{await onLook();return true;},reset(){},async disposeSceneTemplates(){}};
  if(guardProviderFactory)assets.createSceneModelProvider=guardProviderFactory;
- const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:o=>(independentOwner||active)&&allowOwner(o),Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:verifyGate,privateGuardModels,privateHumanGuardModels,rendererSceneEvidence,
+ const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:o=>(independentOwner||active)&&allowOwner(o),Q,B:{Scene,TransformNode,Ray:nativeBabylon?.Ray,Vector3:nativeBabylon?.Vector3},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:verifyGate,privateGuardModels,privateHumanGuardModels,rendererSceneEvidence:nativePlacementAudit?createRendererSceneDisposalEvidence({engine,sourceScene}):rendererSceneEvidence,
   buildGate:o=>{
    onGateBuild(o);
    people=o.actorPeople();const sensor={id:'exit',can:false,open:0},solid=o.doorContext.solids()[0];
@@ -1088,7 +1088,7 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGate
     releaseCalls++;sensor.can=true;onExitRelease();return true;
    }};
    let evidence=null;
-   return {quarter:o.quarter,doors,dispose(){evidence=completeGateEvidence();},cleanupSnapshot:()=>evidence,tick(){onGateTick();if(sensor.can){sensor.open=1;solid.open=true;}},
+   return {quarter:o.quarter,laneFloor:nativePlacementAudit?placementFloor(o):undefined,doors,dispose(){evidence=completeGateEvidence();},cleanupSnapshot:()=>evidence,tick(){onGateTick();if(sensor.can){sensor.open=1;solid.open=true;}},
     actorOwnsLane:(id,node,lane)=>id==='monk'&&lane===candidate.lane&&people.get(id)?.node===node,
     actorPosition(id){const node=people.get(id)?.node;return node?{x:node.position.x,z:node.position.z,quarter:o.quarter,identity:node}:null;}};
   }});
@@ -2095,4 +2095,34 @@ test('visible arrival rebind refuses private retirement with an onward reservati
  assert.equal(f.registry.adoptVisibleArrival(o,c,()=>true),null);await flushStyle();
  const next=f.registry.adoptVisibleArrival(o,c,()=>true);assert.ok(next);assert.equal(next.leg,o.leg);
  c.identity.dispose();assert.equal(f.x.ledger.releaseDisposedRebound(next),true);
+});
+
+// Exercise the real controller placement path with a genuine renderer audit.
+for(const mode of ['exact','missing','elevated','off-centre','revoked'])test('native audited private placement: '+mode,async()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ let floor;
+ const x=reservedControllerFixture({nativeBabylon:B,nativePlacementAudit:true,
+  placementFloor(o){
+   if(mode==='missing')return null;
+   floor=B.MeshBuilder.CreateGround('registered private floor',{width:1,height:1},o.scene);
+   floor.parent=o.parent;floor.position.set(mode==='off-centre'?55:52.8,mode==='elevated'?.18:.035,-23);
+   return floor;
+  },onLoad(){if(mode==='revoked'){
+   const compute=floor.computeWorldMatrix;
+   floor.computeWorldMatrix=function(...a){x.invalidate();return compute.apply(this,a);};
+  }}
+ });
+ try{
+  assert.ok(x.claim());assert.equal(x.scan(),true);
+  const m=await x.controller.prepareReserved();
+  if(mode==='exact'){
+   assert.ok(m);const actor=x.people().get('monk').node;
+   assert.equal(actor.isEnabled(),true);assert.ok(Math.abs(actor.position.y-.035)<1e-5);
+   assert.deepEqual(x.engine.scenes,[x.sourceScene]);m.close();
+  }else{
+   assert.equal(m,null);assert.equal(x.people().has('monk'),false);
+  }
+  assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+  await flushStyle();
+ }finally{if(x.last()&&!x.last().isDisposed)x.last().dispose();x.sourceScene.dispose();x.engine.dispose();}
 });
