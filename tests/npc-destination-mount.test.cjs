@@ -1423,6 +1423,20 @@ test('staged transfer waits for collision clearance and refuses mismatched sourc
  assert.equal(t.status(),'retained');assert.equal(x.retirements(),1);
  const owner=t.retainedOwner();assert.equal(registry.dispose(owner),false);await flushStyle();assert.equal(registry.dispose(owner),true);
 });
+test('staged transfer terminates after displaced private actor without retiring source',async()=>{
+ const {createReservedDestinationTransfer,createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const x=reservedControllerFixture(),registry=createSessionDestinationRegistry({account:'pilot',session:x.owner.session,ledger:x.ledger});
+ const t=createReservedDestinationTransfer({sourceDriver:x.driver,controller:x.controller,registry,sourceActors:x.sourceActors});
+ assert.ok(x.claim());assert.equal(x.scan(),true);assert.equal(await t.advance(.08,1),'crossing');
+ const node=x.people().get('monk').node;
+ node.position.x+=.25;
+ assert.equal(await t.advance(.08,2),'blocked');
+ assert.equal(await t.advance(.08,3),'blocked');
+ assert.equal(x.retirements(),0);assert.equal(x.ledger.read('pilot','monk'),x.owner);
+ assert.equal(x.source.isEnabled(),true);assert.equal(registry.retainedOwner('monk'),null);
+ await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+ assert.equal(x.last().isDisposed,true);assert.equal(x.sourceScene.isDisposed,false);
+});
 test('staged transfer blocks foreign session before importing or changing ownership',async()=>{
  const {createReservedDestinationTransfer,createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
  const x=reservedControllerFixture(),registry=createSessionDestinationRegistry({account:'pilot',session:{},ledger:x.ledger});

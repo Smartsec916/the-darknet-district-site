@@ -749,6 +749,7 @@
       }catch{close(rec);return false;}finally{attaching=false;}
      },
      observe,authorizeExit,stepExit,observeArrival,issueArrivalReceipt,consumeArrivalReceipt,promoteOwner,prepareRetirement,
+     movementInvalid:()=>invalidMotion,
      tick(dt,time){
       if(!live(rec)||!Number.isFinite(dt)||dt<0||!Number.isFinite(time))return false;
       try{gate.tick(dt,time);return live(rec);}catch{close(rec);return false;}
@@ -1407,7 +1408,7 @@
      if(!mayMove())return stopBeforeSettlement();
      const arrival=mount.observeArrival();
      if(!mayMove())return stopBeforeSettlement();
-     if(!arrival){if(!mount.observe()||!mayMove())return stopBeforeSettlement();return phase;}
+     if(!arrival){if(mount.movementInvalid?.()===true||!mount.observe()||!mayMove())return stopBeforeSettlement();return phase;}
      const receipt=mount.issueArrivalReceipt();
      if(!receipt||!mayMove())return stopBeforeSettlement();
      // From this point the receipt cannot be retried; retain ambiguous
