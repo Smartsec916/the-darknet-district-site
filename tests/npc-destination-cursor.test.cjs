@@ -376,3 +376,34 @@ test('write-bound ground recheck rejects a changed target height even inside tol
  assert.equal(c.advance(.016,2),null);assert.equal(rechecked,true);
  assert.equal(f.state.writes,0);assert.equal(c.status(),'invalid');
 });
+
+test('cursor denies a write if the last position observation revokes exact ownership',()=>{
+ const f=fixture();let armed=false,observations=0;
+ const c=createDestinationApproachCursor({...f.args,
+  validateStep:r=>{armed=true;return f.args.validateStep(r);},
+  observe:()=>{const p=f.args.observe();if(armed&&++observations===2)f.state.current=false;return p;}
+ });
+ assert.ok(c);assert.equal(c.advance(.08,2),null);assert.equal(f.state.writes,0);
+ assert.equal(c.status(),'invalid');f.state.current=true;
+ assert.equal(c.advance(.08,2),null);assert.equal(f.state.writes,0);
+});
+test('cursor denies a write if the last position observation revokes the canonical route',()=>{
+ const f=fixture();let armed=false,observations=0;
+ const c=createDestinationApproachCursor({...f.args,
+  validateStep:r=>{armed=true;return f.args.validateStep(r);},
+  observe:()=>{const p=f.args.observe();if(armed&&++observations===2)f.gate.shut=true;return p;}
+ });
+ assert.ok(c);assert.equal(c.advance(.08,2),null);assert.equal(f.state.writes,0);
+ assert.equal(c.status(),'invalid');f.gate.shut=false;
+ assert.equal(c.advance(.08,2),null);assert.equal(f.state.writes,0);
+});
+test('cursor denies arrival if the final position observation revokes ownership',()=>{
+ const f=fixture();let armed=false,observations=0;
+ const c=createDestinationApproachCursor({...f.args,
+  observe:()=>{const p=f.args.observe();if(armed&&++observations===2)f.state.current=false;return p;}
+ });
+ for(let i=0;i<200&&c.status()==='moving';i++)assert.ok(c.advance(.016,2));
+ assert.equal(c.arrived(),true);armed=true;
+ assert.equal(c.arrived(),false);assert.equal(c.status(),'invalid');
+ f.state.current=true;assert.equal(c.arrived(),false);
+});

@@ -327,7 +327,8 @@
    // Structural route revocation is terminal; temporary live door/traffic
    // waits remain the responsibility of validateStep and the renderer.
    try{return isCurrent(scope,actor)===true&&issued.routeCurrent()===true&&same(observe(),point)&&
-    isCurrent(scope,actor)===true&&issued.routeCurrent()===true&&same(observe(),point);}
+    isCurrent(scope,actor)===true&&issued.routeCurrent()===true&&same(observe(),point)&&
+    isCurrent(scope,actor)===true&&issued.routeCurrent()===true;}
    catch{return false;}
   }
   if(!currentAt(last))return null;
