@@ -217,9 +217,21 @@
   }
   // A static destination owns only authored geometry. The renderer must mount
   // its own gate/collision authority and actor separately in its private scene.
-  let geometryDisposed=false;
-  function disposeGeometry(){if(geometryDisposed)return;geometryDisposed=true;
-   group.dispose();for(const l of lights)l.dispose();for(const m of mats.values())m.dispose();for(const t of textures)t.dispose();}
+  // Keep failed resources pending; never report successful cleanup just because
+  // disposal started. The caller still needs independent scene/actor evidence.
+  let pendingGeometry=null,disposingGeometry=false;
+  function disposeGeometry(){
+   if(disposingGeometry)throw new Error('Industrial geometry disposal already in progress');
+   if(!pendingGeometry)pendingGeometry=new Set([group,...lights,...mats.values(),...textures]);
+   if(!pendingGeometry.size)return;
+   const errors=[];disposingGeometry=true;
+   try{
+    for(const resource of pendingGeometry){
+     try{resource.dispose();pendingGeometry.delete(resource);}catch(error){errors.push(error);}
+    }
+   }finally{disposingGeometry=false;}
+   if(errors.length)throw new AggregateError(errors,'Industrial geometry disposal incomplete');
+  }
   if(staticOnly)return Object.freeze({quarter,streetFloors:Object.freeze(streetFloors),dispose:disposeGeometry});
   // Same quarter-owned actor registry as the ordinary city gates. No private
   // geometry build mounts actors unless the district builder requests it.

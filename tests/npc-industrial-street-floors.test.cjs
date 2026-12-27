@@ -148,3 +148,31 @@ for(const quarter of ['industrial','industrial-rail'])test('static industrial de
   assert.ok(lights.every(l=>l.isDisposed()));
  }finally{scene.dispose();otherScene.dispose();engine.dispose();}
 });
+
+for(const quarter of ['industrial','industrial-rail'])test('static industrial disposal retries exact failed resource: '+quarter,()=>{
+ const engine=new Native.NullEngine(),scene=new Native.Scene(engine);
+ try{
+  const parent=new Native.TransformNode('private destination root',scene);
+  const decoy=Native.MeshBuilder.CreateGround('unrelated floor',{width:1,height:1},scene);
+  const tex=()=>{const t=Native.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,scene,false,false);
+   t.getContext=()=>({fillRect(){},fillText(){}});t.update=()=>{};return t;};
+  const B={...Native,Texture:class{constructor(){return tex();}},DynamicTexture:class{constructor(){return tex();}}};
+  const m={exports:{}};
+  new Function('module','globalThis','URL',source)(m,{BABYLON:B},function(p){this.href=p;});
+  const handle=m.exports.buildStaticDestination({scene,parent,quality:'low',quarter});
+  const floor=handle.streetFloors[0],lights=scene.lights.slice();
+  const failed=lights[0],other=lights[1],disposeFailed=failed.dispose.bind(failed),disposeOther=other.dispose.bind(other);
+  let attempts=0,otherAttempts=0;
+  const fault=new Error('transient light disposal failure');
+  failed.dispose=()=>{attempts++;if(attempts===1)throw fault;disposeFailed();};
+  other.dispose=()=>{otherAttempts++;disposeOther();};
+  assert.throws(()=>handle.dispose(),e=>e instanceof AggregateError&&e.errors.includes(fault));
+  assert.equal(attempts,1);assert.equal(otherAttempts,1);
+  assert.equal(failed.isDisposed(),false);assert.ok(lights.slice(1).every(l=>l.isDisposed()));
+  assert.equal(floor.isDisposed(),true);assert.equal(parent.getChildMeshes(false).length,0);
+  assert.equal(decoy.isDisposed(),false);assert.equal(parent.isDisposed(),false);
+  handle.dispose();handle.dispose();
+  assert.equal(attempts,2);assert.equal(otherAttempts,1);
+  assert.equal(failed.isDisposed(),true);assert.equal(decoy.isDisposed(),false);
+ }finally{scene.dispose();engine.dispose();}
+});
