@@ -313,3 +313,94 @@ test('native factory virtual lane ground requires the exact registered renderer 
   assert.deepEqual(engine.scenes,initial);
  }finally{if(resources&&!resources.scene.isDisposed)resources.dispose();streetScene.dispose();sourceScene.dispose();engine.dispose();}
 });
+
+
+// Both directions of the industrial rail checkpoint, using the real authored
+// industrial floor and real Babylon lane triangles in independent scenes.
+// The actor and gate animation providers are fixtures: this is not live
+// renderer admission, traffic reservation or authenticated multiplayer.
+for(const end of ['lo','hi'])test('rail continuous native destination floor: '+end,()=>{
+ const city=require('../void-runner/neochinatown.js'),areas=require('../void-runner/npc-areas.js'),escort=require('../void-runner/npc-escort.js');
+ const {createDestinationGround,createDestinationApproach,createDestinationApproachStepGround,createDestinationApproachCursor,createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
+ const {blocked:collision,blockedSegment:sweep}=require('../void-runner/exploration-controller.js');
+ const industrial=fs.readFileSync(require.resolve('../void-runner/ncz-industrial.js'),'utf8');
+ const engine=new B.NullEngine(),gateScene=new B.Scene(engine),streetScene=new B.Scene(engine);
+ try{
+  const lane=Q.lane('freight-rail:foot'),gate=Q.gate(lane.gate),to=gate.ends[end].quarter,from=gate.ends[end==='lo'?'hi':'lo'].quarter;
+  const scope=Object.freeze({from,to,lane:lane.key,link:'gate:'+lane.key});
+  const solids=Q.solids(to),door=solids.find(s=>s.id===lane.doors[end].id);
+  assert.ok(door);door.open=true;
+  const [laneFloor]=buildFloors(B,gateScene,new B.TransformNode('rail lane root',gateScene),Q,to,new B.StandardMaterial('rail lane floor',gateScene));
+  assert.ok(laneFloor);
+  const tex=()=>{const t=B.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,streetScene,false,false);
+   t.getContext=()=>({fillRect(){},fillText(){}});t.update=()=>{};return t;};
+  const fixtureB={...B,Texture:class{constructor(){return tex();}},DynamicTexture:class{constructor(){return tex();}}};
+  const root={BABYLON:fixtureB,VoidGates:{build:()=>({tick(){},dispose(){}})}};
+  const m={exports:{}};
+  new Function('module','globalThis','URL',industrial)(m,root,function(p){this.href=p;});
+  const street=m.exports.build({scene:streetScene,parent:new B.TransformNode('rail street root',streetScene),quality:'low',quarter:to});
+  assert.equal(street.streetFloors.length,1);
+  const floor=street.streetFloors[0];
+  const groundAt=createDestinationGround({B,scope,gateScene,streetScene,gate:{quarter:to,laneFloor},street,isCurrent:s=>s===scope});
+  const blocked=createDestinationCollision({Q,layoutFor:q=>city.layout('street',q),collision,sweep});
+  const plan=createDestinationApproach({Q,areas,escort,blocked,groundAt})(scope,solids);
+  assert.ok(plan,'native rail route must have continuous authored floor support');
+  assert.ok(plan.samples.some(s=>s.kind==='walk'));
+  const context={quarter:to,solids};
+  const clear=req=>door.open===true&&blocked.segment(req.from,req.point,context)===false;
+  function mount(fault){
+   const actor=new B.TransformNode('rail fixture actor',gateScene),start=plan.samples[0];
+   actor.position.set(start.x,start.y,start.z);
+   let writes=0,deniedAtWrite=false;
+   const isCurrent=(s,a)=>s===scope&&a===actor&&!actor.isDisposed()&&actor.getScene()===gateScene;
+   const stepGround=createDestinationApproachStepGround({scope,plan,actor,groundAt,isCurrent});
+   const cursor=createDestinationApproachCursor({scope,plan,actor,isCurrent,
+    observe:()=>({identity:actor,x:actor.position.x,y:actor.position.y,z:actor.position.z}),
+    validateStep:req=>clear(req)?stepGround(req):null,
+    move:req=>{
+     if(fault&&req.toSample.kind==='walk'){
+      floor.setEnabled(false);
+      try{deniedAtWrite=stepGround(req)===null;return false;}finally{floor.setEnabled(true);}
+     }
+     if(!clear(req)||stepGround(req)!==req.target.y||!isCurrent(req.scope,req.actor))return false;
+     actor.position.set(req.target.x,req.target.y,req.target.z);writes++;return true;
+    }});
+   assert.ok(cursor);
+   const advance=()=>{
+    const before=actor.position.clone(),count=writes,result=cursor.advance(.016,2);
+    if(result){
+     assert.equal(writes,count+1);
+     assert.ok(Math.hypot(actor.position.x-before.x,actor.position.z-before.z)<=.032001);
+     assert.deepEqual([actor.position.x,actor.position.y,actor.position.z],[result.x,result.y,result.z]);
+    }else{
+     assert.equal(writes,count);
+     assert.deepEqual([actor.position.x,actor.position.y,actor.position.z],[before.x,before.y,before.z]);
+    }
+    return result;
+   };
+   return {actor,cursor,advance,get writes(){return writes;},get deniedAtWrite(){return deniedAtWrite;}};
+  }
+  const healthy=mount(false);
+  door.open=false;
+  assert.equal(healthy.advance(),null);assert.equal(healthy.cursor.status(),'moving');
+  door.open=true;
+  for(let i=0;i<512&&!healthy.cursor.arrived();i++)assert.ok(healthy.advance());
+  assert.equal(healthy.cursor.arrived(),true);
+  const entry=plan.entry;
+  assert.equal(healthy.actor.position.x,entry.x);assert.equal(healthy.actor.position.z,entry.z);
+  assert.ok(Math.abs(healthy.actor.position.y-areas.groundY(entry,escort.areaOfQuarter(to)))<1e-5);
+  healthy.actor.dispose();
+  const revoked=mount(true);
+  for(let i=0;i<512&&revoked.cursor.status()==='moving';i++){
+   const next=revoked.advance();
+   if(!next)break;
+  }
+  assert.equal(revoked.deniedAtWrite,true,'disabled physical floor must deny write-bound ground');
+  assert.equal(revoked.cursor.status(),'invalid');assert.equal(revoked.cursor.arrived(),false);
+  assert.equal(floor.isEnabled(),true);
+  const count=revoked.writes;
+  assert.equal(revoked.advance(),null);assert.equal(revoked.writes,count);
+  revoked.actor.dispose();
+  street.dispose();
+ }finally{gateScene.dispose();streetScene.dispose();engine.dispose();}
+});
