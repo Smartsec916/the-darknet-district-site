@@ -113,3 +113,38 @@ for(const quarter of ['industrial','industrial-rail']){
 
  });
 }
+
+for(const quarter of ['industrial','industrial-rail'])test('static industrial destination owns geometry without mounting gates or actors: '+quarter,()=>{
+ const engine=new Native.NullEngine(),scene=new Native.Scene(engine),otherScene=new Native.Scene(engine);
+ try{
+  const parent=new Native.TransformNode('private destination root',scene),otherParent=new Native.TransformNode('other owner',otherScene);
+  const unrelated=Native.MeshBuilder.CreateGround('unrelated floor',{width:1,height:1},otherScene);
+  const tex=()=>{const t=Native.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,scene,false,false);
+   t.getContext=()=>({fillRect(){},fillText(){}});t.update=()=>{};return t;};
+  const B={...Native,Texture:class{constructor(){return tex();}},DynamicTexture:class{constructor(){return tex();}}};
+  const root={BABYLON:B};
+  for(const key of ['VoidGates','VoidStreetPair','VoidAssets','VoidVehicleRules','VoidCrowd','VoidVehicleLights','VoidGateTransit','VoidAudio'])Object.defineProperty(root,key,{get(){throw Error('static destination touched '+key);}});
+  const m={exports:{}};
+  new Function('module','globalThis','URL',source)(m,root,function(p){this.href=p;});
+  assert.throws(()=>m.exports.buildStaticDestination({scene,parent:otherParent,quality:'low',quarter}),TypeError);
+  assert.throws(()=>m.exports.buildStaticDestination({scene,parent,quality:'low',quarter:'unknown'}),TypeError);
+  assert.equal(parent.getChildMeshes(false).length,0);
+  const handle=m.exports.buildStaticDestination({scene,parent,quality:'low',quarter});
+  assert.ok(Object.isFrozen(handle));
+  assert.equal(handle.quarter,quarter);
+  assert.equal(handle.gates,undefined);assert.equal(handle.streetPair,undefined);assert.equal(handle.tick,undefined);
+  assert.equal(handle.streetFloors.length,1);assert.ok(Object.isFrozen(handle.streetFloors));
+  const floor=handle.streetFloors[0];assert.equal(floor.getScene(),scene);
+  assert.ok(parent.getChildMeshes(false).includes(floor));
+  const authored=m.exports.layout(quarter).parts.find(p=>p.id==='floor'&&p.mat==='road');
+  const [x,,z]=authored.position;
+  floor.computeWorldMatrix(true);
+  const hit=new Native.Ray(new Native.Vector3(x,1,z),new Native.Vector3(0,-1,0),2).intersectsMesh(floor);
+  assert.ok(hit.hit);assert.equal(hit.pickedMesh,floor);assert.ok(Math.abs(hit.pickedPoint.y)<1e-5);
+  const lights=scene.lights.slice();assert.ok(lights.length>0);
+  handle.dispose();handle.dispose();
+  assert.equal(floor.isDisposed(),true);assert.equal(parent.getChildMeshes(false).length,0);
+  assert.equal(parent.isDisposed(),false);assert.equal(otherParent.isDisposed(),false);assert.equal(unrelated.isDisposed(),false);
+  assert.ok(lights.every(l=>l.isDisposed()));
+ }finally{scene.dispose();otherScene.dispose();engine.dispose();}
+});

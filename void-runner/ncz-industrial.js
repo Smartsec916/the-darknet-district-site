@@ -164,7 +164,7 @@
   return {parts,solids,workers,signs,interactions};
  }
  const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
- function build({scene,parent,quality,instance,quarter,startStreetPair=null}){
+ function build({scene,parent,quality,instance,quarter,startStreetPair=null},staticOnly=false){
   const B=root.BABYLON,data=layout(quarter),group=new B.TransformNode('freight-'+quarter,scene);group.parent=parent;
   const rigFallback=[],rigs=[];
   const mats=new Map(),batches=new Map(),textures=[],lights=[];
@@ -215,6 +215,12 @@
   for(const [x,y,z] of quarter===yard?[[-69,5,-144],[-25,5,-144],[-8,2.8,-106],[-53,8,-119]]:[[-120,5,-135],[-120,5,-108]]){
    const light=new B.PointLight('industrial-worklight',new B.Vector3(x,y,z),scene);light.diffuse=new B.Color3(1,.86,.66);light.range=22;light.intensity=105;light.radius=.7;lights.push(light);
   }
+  // A static destination owns only authored geometry. The renderer must mount
+  // its own gate/collision authority and actor separately in its private scene.
+  let geometryDisposed=false;
+  function disposeGeometry(){if(geometryDisposed)return;geometryDisposed=true;
+   group.dispose();for(const l of lights)l.dispose();for(const m of mats.values())m.dispose();for(const t of textures)t.dispose();}
+  if(staticOnly)return Object.freeze({quarter,streetFloors:Object.freeze(streetFloors),dispose:disposeGeometry});
   // Same quarter-owned actor registry as the ordinary city gates. No private
   // geometry build mounts actors unless the district builder requests it.
   let streetPair=null,disposed=false;
@@ -245,7 +251,7 @@
    if(retry<=0)retry=1;
   }
   function dispose(){if(disposed)return;disposed=true;try{streetPair?.dispose();}catch{}gates.dispose();for(const w of data.workers)w.anim?.dispose?.();
-   group.dispose();for(const l of lights)l.dispose();for(const m of mats.values())m.dispose();for(const t of textures)t.dispose();}
+   disposeGeometry();}
   try{streetPair=startStreetPair?.({B,scene,parent,quality,where:{scene:'street',quarter}})||null;}
   catch(error){try{dispose();}catch{}throw error;}
   return {quarter,gates,streetPair,streetFloors:Object.freeze(streetFloors),bladeWords:[],wallScreens:[],tick,prepare,dispose};
@@ -263,6 +269,11 @@
    });
   },300);
  }
- const api={addDestination,yard,station,quarters,gates,connections,layout,build};
+ // Geometry-only construction is deliberately not a street mount or travel grant.
+ function buildStaticDestination({scene,parent,quality,quarter}){
+  if(!Object.hasOwn(quarters,quarter)||!scene||parent?.getScene?.()!==scene||parent?.isDisposed?.()!==false)throw new TypeError('Invalid static industrial destination owner');
+  return build({scene,parent,quality,quarter},true);
+ }
+ const api={addDestination,yard,station,quarters,gates,connections,layout,build,buildStaticDestination};
  root.VoidIndustrial=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
