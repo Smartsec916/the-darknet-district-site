@@ -126,3 +126,46 @@ for(const mutation of ['closed gate','vehicle lane','changed destination','chang
  assert.equal(changed,true);assert.equal(p,null);
  changed=false;assert.ok(t.plan(t.groundAt,t.scope,blocked,()=>true,q,e));
 });
+
+
+const {createDestinationApproachCursor,createDestinationApproachStepGround}=require('../void-runner/ncz-npc-destination.js');
+const {blockedSegment}=require('../void-runner/exploration-controller.js');
+const swept=createDestinationCollision({Q,layoutFor:q=>city.layout('street',q),collision,sweep:blockedSegment});
+for(const end of ['lo','hi'])test('rail bounded destination approach and ownership revocation: '+end,()=>{
+ const route=routes.find(r=>r.l.key==='freight-rail:foot'&&r.end===end);
+ assert.ok(route);
+ const t=setup(route),scope=Object.freeze({...t.scope}),plan=t.plan(t.groundAt,scope,swept);
+ assert.ok(plan);
+ const context={quarter:t.to,solids:t.solids};
+ function mount(){
+  const actor={},start=plan.samples[0];
+  let pos={x:start.x,y:start.y,z:start.z},current=true,writes=0;
+  const isCurrent=(s,a)=>current&&s===scope&&a===actor;
+  const ground=createDestinationApproachStepGround({scope,plan,actor,groundAt:t.groundAt,isCurrent});
+  const clear=req=>t.door.open===true&&swept.segment(req.from,req.point,context)===false;
+  const cursor=createDestinationApproachCursor({scope,plan,actor,isCurrent,observe:()=>({identity:actor,...pos}),
+   validateStep:req=>clear(req)?ground(req):null,
+   move:req=>{
+    if(!clear(req)||ground(req)!==req.target.y||!isCurrent(req.scope,req.actor))return false;
+    assert.ok(Math.hypot(req.target.x-pos.x,req.target.z-pos.z)<=.032001);
+    pos={...req.target};writes++;return true;
+   }});
+  assert.ok(cursor);
+  return {cursor,get pos(){return pos;},get writes(){return writes;},setCurrent:v=>{current=v;}};
+ }
+ const m=mount();
+ t.door.open=false;
+ for(let i=0;i<4;i++)assert.equal(m.cursor.advance(.016,2),null);
+ assert.equal(m.writes,0);assert.equal(m.cursor.status(),'moving');
+ t.door.open=true;
+ for(let i=0;i<512&&!m.cursor.arrived();i++)assert.ok(m.cursor.advance(.016,2));
+ assert.equal(m.cursor.arrived(),true);assert.ok(m.writes>0);
+ assert.equal(m.pos.x,t.entry.x);assert.equal(m.pos.z,t.entry.z);
+ assert.equal(m.pos.y,t.groundAt({expected:null}));
+ const revoked=mount();
+ assert.ok(revoked.cursor.advance(.016,2));
+ const before=revoked.pos,writes=revoked.writes;
+ revoked.setCurrent(false);assert.equal(revoked.cursor.advance(.016,2),null);
+ revoked.setCurrent(true);assert.equal(revoked.cursor.advance(.016,2),null);
+ assert.equal(revoked.cursor.status(),'invalid');assert.equal(revoked.writes,writes);assert.equal(revoked.pos,before);
+});
