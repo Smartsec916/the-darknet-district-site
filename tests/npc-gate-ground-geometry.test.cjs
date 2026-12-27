@@ -317,8 +317,10 @@ test('native factory virtual lane ground requires the exact registered renderer 
 
 // Both directions of the industrial rail checkpoint, using the real authored
 // industrial floor and real Babylon lane triangles in independent scenes.
-// The actor and gate animation providers are fixtures: this is not live
-// renderer admission, traffic reservation or authenticated multiplayer.
+// Exercise the actual renderer preparation receipt and committed street probes
+// against that same authored floor/layout. The scheduler pair, actor and gate
+// animation providers are fixtures; this is not autonomous travel admission,
+// traffic reservation or authenticated multiplayer.
 for(const end of ['lo','hi'])test('rail continuous native destination floor: '+end,()=>{
  const city=require('../void-runner/neochinatown.js'),areas=require('../void-runner/npc-areas.js'),escort=require('../void-runner/npc-escort.js');
  const {createDestinationGround,createDestinationApproach,createDestinationApproachStepGround,createDestinationApproachCursor,createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
@@ -338,7 +340,33 @@ for(const end of ['lo','hi'])test('rail continuous native destination floor: '+e
   const root={BABYLON:fixtureB,VoidGates:{build:()=>({tick(){},dispose(){}})}};
   const m={exports:{}};
   new Function('module','globalThis','URL',industrial)(m,root,function(p){this.href=p;});
-  const street=m.exports.build({scene:streetScene,parent:new B.TransformNode('rail street root',streetScene),quality:'low',quarter:to});
+  // Run the real renderer's street ownership/preparation boundary around
+  // the actual industrial builder, not a replacement street handle.
+  const D=require('../void-runner/ncz-npc-destination.js'),O=require('../void-runner/ncz-npc-ownership.js');
+  const rendererSource=fs.readFileSync(require.resolve('../void-runner/babylon-renderer.js'),'utf8');
+  const start=rendererSource.indexOf('  let streetOwnership=null,lastStreetSweep=0;');
+  const finish=rendererSource.indexOf('  async function prepareRoom(def, task)',start);
+  assert.ok(start>=0&&finish>start);
+  const session={},def={...city.layout('street',to),id:'rail-regression-'+to};
+  const liveDoor=def.solids.find(s=>s.id===door.id);
+  assert.ok(liveDoor);liveDoor.open=true;
+  let mountOptions=null;
+  Object.assign(root,{VoidNpcOwnership:O,VoidNpcDestination:D,VoidQuarters:Q,VoidNPCAreas:areas,VoidNPCEscort:escort,
+   VoidExplorer:{blocked:collision,blockedSegment:sweep},VoidAccount:{user:{uid:'rail-fixture'}},
+   VoidStreetPair:{start(options){
+    mountOptions=options;
+    let disposed=false;
+    const made={isGateSourceDisposed:()=>disposed,disposedGateSourcesPending:()=>false,reconcileDisposedGateSources(){}};
+    return {made,dispose(){disposed=true;}};
+   }}});
+  const renderer=new Function('root','state','VoidNeoChinatown','performance','engine','scene','B',
+   'let districtHandle=null,room=null,roomRoot=null,walkingLocation=null;'+rendererSource.slice(start,finish)+
+   'return {open(def,parent){room=def;roomRoot=parent;districtHandle=buildDistrictWithStreetOwnership(def,{scene,parent,state,quality:"low",quarter:def.quarter});walkingLocation=def;return districtHandle;},captureStreetPreparation,commitStreetPreparation,probeCommittedStreetArrivalGround,probeCommittedStreetArrivalCollision,probeCommittedStreetSegmentCollision,revokeStreetAdmission};'
+  )(root,session,{build:m.exports.build},{now:()=>0},engine,streetScene,()=>B);
+  const street=renderer.open(def,new B.TransformNode('rail street root',streetScene));
+  assert.ok(mountOptions&&street.streetPair);
+  assert.equal(mountOptions.sourceGeneration,null);
+  assert.equal(mountOptions.readCompletedMountGeneration(),null);
   assert.equal(street.streetFloors.length,1);
   const floor=street.streetFloors[0];
   const groundAt=createDestinationGround({B,scope,gateScene,streetScene,gate:{quarter:to,laneFloor},street,isCurrent:s=>s===scope});
@@ -346,8 +374,26 @@ for(const end of ['lo','hi'])test('rail continuous native destination floor: '+e
   const plan=createDestinationApproach({Q,areas,escort,blocked,groundAt})(scope,solids);
   assert.ok(plan,'native rail route must have continuous authored floor support');
   assert.ok(plan.samples.some(s=>s.kind==='walk'));
+  assert.equal(renderer.probeCommittedStreetArrivalGround(scope,plan.entry),null);
+  const receipt=renderer.captureStreetPreparation(street,def,{signal:{aborted:false}});
+  assert.ok(receipt);assert.equal(renderer.commitStreetPreparation(def,receipt),true);
+  const height=renderer.probeCommittedStreetArrivalGround(scope,plan.entry);
+  assert.notEqual(height,null);
+  assert.ok(Math.abs(height-areas.groundY(plan.entry,escort.areaOfQuarter(to)))<1e-5);
+  assert.equal(renderer.probeCommittedStreetArrivalCollision(scope,plan.entry),true);
   const context={quarter:to,solids};
-  const clear=req=>door.open===true&&blocked.segment(req.from,req.point,context)===false;
+  let rendererSweeps=0;
+  const clear=req=>{
+   liveDoor.open=door.open;
+   if(door.open!==true||blocked.segment(req.from,req.point,context)!==false)return false;
+   // Lane and seam still require the separate private gate evidence. For
+   // street-only substeps also consult the actual committed renderer layout.
+   if(req.fromSample.kind==='walk'&&req.toSample.kind==='walk'){
+    rendererSweeps++;
+    return renderer.probeCommittedStreetSegmentCollision(req.scope,req.from,req.point);
+   }
+   return true;
+  };
   function mount(fault){
    const actor=new B.TransformNode('rail fixture actor',gateScene),start=plan.samples[0];
    actor.position.set(start.x,start.y,start.z);
@@ -386,6 +432,7 @@ for(const end of ['lo','hi'])test('rail continuous native destination floor: '+e
   door.open=true;
   for(let i=0;i<512&&!healthy.cursor.arrived();i++)assert.ok(healthy.advance());
   assert.equal(healthy.cursor.arrived(),true);
+  assert.ok(rendererSweeps>0,'the native cursor must exercise committed renderer street sweeps');
   const entry=plan.entry;
   assert.equal(healthy.actor.position.x,entry.x);assert.equal(healthy.actor.position.z,entry.z);
   assert.ok(Math.abs(healthy.actor.position.y-areas.groundY(entry,escort.areaOfQuarter(to)))<1e-5);
@@ -401,6 +448,17 @@ for(const end of ['lo','hi'])test('rail continuous native destination floor: '+e
   const count=revoked.writes;
   assert.equal(revoked.advance(),null);assert.equal(revoked.writes,count);
   revoked.actor.dispose();
+  // The canonical street proof is independent of the private gate scene.
+  gateScene.dispose();
+  assert.equal(renderer.probeCommittedStreetArrivalGround(scope,entry),height);
+  floor.setEnabled(false);
+  assert.equal(renderer.probeCommittedStreetArrivalGround(scope,entry),null);
+  assert.equal(renderer.probeCommittedStreetArrivalCollision(scope,entry),false);
+  floor.setEnabled(true);
+  assert.equal(renderer.probeCommittedStreetArrivalGround(scope,entry),height);
+  renderer.revokeStreetAdmission(street);
+  assert.equal(renderer.probeCommittedStreetArrivalGround(scope,entry),null);
+  assert.equal(mountOptions.readCompletedMountGeneration(),null);
   street.dispose();
- }finally{gateScene.dispose();streetScene.dispose();engine.dispose();}
+ }finally{if(!gateScene.isDisposed)gateScene.dispose();streetScene.dispose();engine.dispose();}
 });
