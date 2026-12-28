@@ -373,7 +373,7 @@
   }
   return Object.freeze({advance,arrived,status:()=>invalid?'invalid':index===samples.length-1?'at-end':'moving'});
  }
- function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup,registerDisposalEvidence}){
+ function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup,registerDisposalEvidence,prepareDestinationGeometry}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;const usedSourceProofs=new WeakSet();
   const object=v=>!!v&&typeof v==='object';
@@ -472,6 +472,13 @@
     if(registerDisposalEvidence!==undefined){
      if(typeof registerDisposalEvidence!=='function'||registerDisposalEvidence(Object.freeze({scope,resources,gate,factoryStarted:true}))!==true||!allowed(scope)||resources.scene.isDisposed!==false)
       throw new Error('Unconfirmed destination disposal registration');
+    }
+    // Retain and register the exact private scene and gate before fallible
+    // geometry construction. This is not movement authorization.
+    if(prepareDestinationGeometry!==undefined){
+     if(typeof registerDisposalEvidence!=='function'||typeof prepareDestinationGeometry!=='function'||
+      prepareDestinationGeometry(Object.freeze({scope,resources,gate,factoryStarted:true}))!==true||!allowed(scope)||resources.scene.isDisposed!==false)
+      throw Error('Unconfirmed private destination geometry');
     }
     const usable=node=>{try{return object(node)&&node!==scope.sourceIdentity&&node.getScene?.()===resources.scene&&node.isDisposed?.()!==true&&node.isEnabled?.()===true;}catch{return false;}};
     // A trusted driver must own source proof. Admission releases only the
@@ -783,11 +790,13 @@
 
  // Trusted isolated Babylon scene resources. No player scene exchange, global
  // asset-cache mutation or automatic NPC activation occurs in this adapter.
- function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,placementGround,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false,privateHumanGuardModels=false,privateGuardTextureAudit=false}={}){
+ function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,placementGround,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false,privateHumanGuardModels=false,privateGuardTextureAudit=false,buildDestinationGeometry}={}){
   if(typeof B?.Scene!=='function'||typeof B?.TransformNode!=='function'||!engine)throw new TypeError('Missing isolated scene dependencies');
   if(privateHumanGuardModels&&!privateGuardModels)throw new TypeError('Private human guards require private guard models');
   if(typeof privateGuardTextureAudit!=='boolean'||(privateGuardTextureAudit&&!privateGuardModels))throw new TypeError('Private texture audit requires private guard models');
   if(privateGuardModels&&(!requireGateCleanup||typeof assets?.createSceneModelProvider!=='function'))throw new TypeError('Private guards require strict gate cleanup and a scene model provider');
+  if(buildDestinationGeometry!==undefined&&(typeof buildDestinationGeometry!=='function'||!requireGateCleanup))
+   throw new TypeError('Private geometry requires strict gate cleanup');
   const records=new WeakMap();
   function sceneDisposed(rec){
    try{return !!rec.scene&&rec.scene!==rec.scope.sourceScene&&rec.scene.isDisposed===true;}catch{return false;}
@@ -800,7 +809,7 @@
    if(requireGateCleanup&&rec.resources&&(!rec.gateEvidence||rec.capturingGate))return false;
    // A late model import may still allocate detached resources. Do not
    // acknowledge cleanup or destroy its scene until that import settles.
-   if(rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining)return false;
+   if(rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining||rec.geometryPreparing)return false;
    rec.closing=true;
    try{
     // Gate disposal has already removed guard clones and subscriptions.
@@ -845,12 +854,46 @@
      if(rec.container.dispose()===false)return false;
      rec.container=null;
     }
+    if(rec.geometryCleanup){
+     if(rec.geometryCleanup()===false)return false;
+     rec.geometryCleanup=null;
+    }
     if(!sceneDisposed(rec))rec.scene.dispose();
-    return sceneDisposed(rec)&&!rec.assetUnconfirmed;
+    return sceneDisposed(rec)&&!rec.assetUnconfirmed&&!rec.geometryUnconfirmed;
    }catch{return false;}finally{rec.closing=false;}
   }
+  // Only the exact retained factory record can own this optional stage.
+  // Geometry is deliberately not used as collision or arrival evidence.
+  function prepareGeometry(context){
+   const rec=context?.scope&&records.get(context.scope);
+   if(!buildDestinationGeometry||!rec||!rec.resources||context.resources!==rec.resources||context.factoryStarted!==true||
+      context.gate?.quarter!==rec.scope.to||rec.geometryAttempted||rec.closeRequested||rec.scene.isDisposed!==false)return false;
+   rec.geometryAttempted=true;rec.geometryPreparing=true;
+   try{
+    let handle;
+    try{handle=buildDestinationGeometry(Object.freeze({scene:rec.scene,parent:rec.resources.parent,quality,quarter:rec.scope.to}));}
+    catch(error){
+     try{const retry=error?.retryCleanup;
+      if(typeof retry==='function')rec.geometryCleanup=()=>retry.call(error);
+      else if(retry!==undefined)rec.geometryUnconfirmed=true;
+     }catch{rec.geometryUnconfirmed=true;}
+     return false;
+    }
+    // Do not execute a foreign or ambiguous cleanup handle. The owned scene
+    // may be disposed, but its reservation cannot be released on that basis.
+    try{
+     const floors=handle?.streetFloors,cleanup=handle?.dispose;
+     if(!Object.isFrozen(handle)||handle.quarter!==rec.scope.to||typeof cleanup!=='function'||
+        !Array.isArray(floors)||!Object.isFrozen(floors)||!floors.length||new Set(floors).size!==floors.length||
+        !floors.every(f=>f!==context.gate.laneFloor&&f.getScene?.()===rec.scene&&f.isDisposed?.()===false&&rec.scene.meshes.includes(f))){rec.geometryUnconfirmed=true;return false;}
+     rec.geometryCleanup=()=>cleanup.call(handle);
+     rec.geometryReady=!rec.closeRequested&&rec.scene.isDisposed===false;
+     return rec.geometryReady;
+    }catch{rec.geometryUnconfirmed=true;return false;}
+   }finally{rec.geometryPreparing=false;if(rec.closeRequested)dispose(rec);}
+  }
   async function stageAsset(rec,src,id){
-   if(rec.closeRequested||rec.loading||rec.assetAttempted||rec.scene.isDisposed!==false||
+   if((buildDestinationGeometry&&!rec.geometryReady)||rec.closeRequested||rec.loading||rec.assetAttempted||rec.scene.isDisposed!==false||
       typeof assets?.loadContainer!=='function'||typeof src!=='string'||!src.trim()||
       typeof id!=='string'||!id.trim())return null;
    rec.assetAttempted=true;rec.loading=true;
@@ -1158,7 +1201,7 @@
      // without verified history only the existing private pool drain may retry.
      dispose(rec);
     }
-    if(!rec||context.factoryStarted!==true||rec.guardProvider||rec.closing||rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining||rec.poseGroup||rec.instance||rec.container||rec.verifying||
+    if(!rec||context.factoryStarted!==true||rec.guardProvider||rec.geometryPreparing||rec.geometryCleanup||rec.geometryUnconfirmed||rec.closing||rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining||rec.poseGroup||rec.instance||rec.container||rec.verifying||
        (context.resources&&context.resources!==rec.resources)||!sceneDisposed(rec))return false;
     // Check the original pre-disposal result, not current scene registries or
     // a replacement gate supplied during quarantine recovery.
@@ -1177,7 +1220,7 @@
     }finally{rec.verifying=false;}
    }catch{return false;}
   }
-  return Object.freeze({makeScene,confirmDisposed,captureGateCleanup});
+  return Object.freeze({makeScene,confirmDisposed,captureGateCleanup,prepareGeometry});
  }
 
  // Compose the isolated factory and reserved mount with the exact mounted
@@ -1185,7 +1228,7 @@
  // Still opt-in: the gameplay scheduler must own and tick this controller.
  const controllerMounts=new WeakMap();
  const registryBindings=new WeakMap();
- function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,privateGuardModels=false,privateHumanGuardModels=false,rendererSceneEvidence}={}){
+ function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,privateGuardModels=false,privateHumanGuardModels=false,rendererSceneEvidence,buildDestinationGeometry}={}){
   if(!['reservedDestinationScope','destinationScopeCurrent','resolveDestinationPreparation','reservedEvidence'].every(k=>typeof sourceDriver?.[k]==='function')||
      typeof ledger?.read!=='function'||typeof ledger.reserveDestination!=='function'||
      typeof ownerScopeCurrent!=='function')throw new TypeError('Missing trusted destination controller dependencies');
@@ -1198,6 +1241,8 @@
   // Optional trusted renderer proof complements historical and external cleanup.
   if(rendererSceneEvidence!==undefined&&(!rendererSceneEvidence||typeof rendererSceneEvidence.register!=='function'||typeof rendererSceneEvidence.confirm!=='function'||typeof confirmGateDisposed!=='function'||(privateGuardModels&&typeof rendererSceneEvidence.confirmGuardObservers!=='function')))
    throw new TypeError('Invalid renderer disposal evidence dependencies');
+  if(buildDestinationGeometry!==undefined&&(typeof buildDestinationGeometry!=='function'||rendererSceneEvidence===undefined))
+   throw new TypeError('Private geometry requires renderer disposal evidence');
   const registeredScopes=new WeakSet(),placementContexts=new WeakMap();
   const physicalAudit=liveGroundAudits.get(rendererSceneEvidence);
   const registerDisposalEvidence=rendererSceneEvidence===undefined?undefined:context=>{
@@ -1232,7 +1277,7 @@
     return hit.hit&&hit.pickedMesh===floor&&Number.isFinite(y)&&Math.abs(y-.035)<=.03&&intact()?y:null;
    }catch{return null;}
   }:undefined;
-  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,placementGround,confirmGateDisposed:verifyGate,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,privateGuardTextureAudit:privateGuardModels&&rendererSceneEvidence!==undefined,
+  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,placementGround,confirmGateDisposed:verifyGate,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,buildDestinationGeometry,privateGuardTextureAudit:privateGuardModels&&rendererSceneEvidence!==undefined,
    authorizeActivation:request=>current(request.scope)&&request.actor===request.scope.actor&&
     sourceDriver.resolveDestinationPreparation(request.scope)?.clip===request.pose.clip&&current(request.scope)});
   const captureGateCleanup=context=>{
@@ -1243,7 +1288,7 @@
    }
    return factory.captureGateCleanup(gateOK===context.gateOK?context:Object.freeze({...context,gateOK}));
   };
-  const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:context=>factory.confirmDisposed(context)===true&&(rendererSceneEvidence===undefined||registeredScopes.has(context.scope)),captureGateCleanup,registerDisposalEvidence,blocked,confirmRetirement,
+  const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:context=>factory.confirmDisposed(context)===true&&(rendererSceneEvidence===undefined||registeredScopes.has(context.scope)),captureGateCleanup,registerDisposalEvidence,prepareDestinationGeometry:buildDestinationGeometry===undefined?undefined:context=>registeredScopes.has(context.scope)&&current(context.scope)&&factory.prepareGeometry(context)===true&&current(context.scope),blocked,confirmRetirement,
    isCurrent:current,resolvePreparation:s=>sourceDriver.resolveDestinationPreparation(s),
    reserveDestination:s=>current(s)?ledger.reserveDestination(s):null,
    consumeSourceEvidence:(s,p)=>current(s)&&sourceDriver.reservedEvidence()===p&&current(s)?p:null,
