@@ -1,0 +1,8 @@
+Optional local face tracking
+MediaPipe Tasks Vision 0.10.21 from Google and the MediaPipe authors
+https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.21
+vision_bundle.mjs and vision_wasm_* are distributed unmodified.
+BlazeFace short-range face detector, float16 v1
+https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite
+Local filename face.tflite
+See Apache-2.0.txt for license terms.
