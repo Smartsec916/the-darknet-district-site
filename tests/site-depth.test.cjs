@@ -1,0 +1,53 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {pages} = require('../tools/site-navigation.cjs');
+
+const dir = 'assets/district-depth/';
+const script = '<script defer src="/assets/district-depth/depth.js"></script>';
+const read = file => fs.readFileSync(file, 'utf8');
+
+test('site scenery loads once per public page and stays outside private and game pages', () => {
+  for (const prefix of ['', 'static/']) {
+    for (const name of [...pages, 'access-granted.html']) {
+      const file = prefix + name;
+      if (!fs.existsSync(file) && prefix && ['404.html','access-granted.html'].includes(name)) continue;
+      const expected = ['404.html','sleeping_pod.html'].includes(name) ? 0 : 1;
+      assert.equal(read(file).split(script).length - 1, expected, file);
+    }
+    for (const name of fs.readdirSync(prefix || '.').filter(f => /^(iris-.*|void-runner|sleeping_pod)\.html$/.test(f))) {
+      assert(!read(prefix + name).includes('district-depth'), name);
+    }
+  }
+  assert.match(read('404.html'), /script-src 'none'/);
+  assert.match(read('404.html'), /perspective: 900px/);
+});
+
+test('the site and Flask mirror serve matching backgrounds and complete GLBs', () => {
+  for (const file of ['view.css','depth.js','tracking-worker.js','face.tflite','vision_bundle.mjs','vision_wasm_internal.js','vision_wasm_internal.wasm','vision_wasm_nosimd_internal.js','vision_wasm_nosimd_internal.wasm','archive.glb','harbor.glb','brdf.png','industrial.png']) {
+    const data = fs.readFileSync(dir + file);
+    assert(data.equals(fs.readFileSync('static/' + dir + file)), file);
+    if (file.endsWith('.glb')) {
+      assert.equal(data.toString('ascii',0,4), 'glTF');
+      assert.equal(data.readUInt32LE(8), data.length);
+    }
+  }
+});
+
+
+
+test('each interior has its own local texture in both site trees', () => {
+  const textures = new Set();
+  for (const name of [...pages, 'access-granted.html']) {
+    if (['index.html','404.html','sleeping_pod.html'].includes(name)) continue;
+    const key = name.slice(0,-5);
+    const path = dir + 'room-' + key + '.jpg';
+    const bytes = fs.readFileSync(path);
+    assert.equal(bytes.readUInt16BE(0),0xffd8,path);
+    assert(bytes.equals(fs.readFileSync('static/' + path)),path);
+    assert(read(dir + 'depth.js').includes(key),key);
+    const hash = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+    assert(!textures.has(hash),path);
+    textures.add(hash);
+  }
+});
