@@ -790,13 +790,15 @@
 
  // Trusted isolated Babylon scene resources. No player scene exchange, global
  // asset-cache mutation or automatic NPC activation occurs in this adapter.
- function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,placementGround,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false,privateHumanGuardModels=false,privateGuardTextureAudit=false,buildDestinationGeometry}={}){
+ function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,placementGround,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false,privateHumanGuardModels=false,privateGuardTextureAudit=false,buildDestinationGeometry,geometryRequired}={}){
   if(typeof B?.Scene!=='function'||typeof B?.TransformNode!=='function'||!engine)throw new TypeError('Missing isolated scene dependencies');
   if(privateHumanGuardModels&&!privateGuardModels)throw new TypeError('Private human guards require private guard models');
   if(typeof privateGuardTextureAudit!=='boolean'||(privateGuardTextureAudit&&!privateGuardModels))throw new TypeError('Private texture audit requires private guard models');
   if(privateGuardModels&&(!requireGateCleanup||typeof assets?.createSceneModelProvider!=='function'))throw new TypeError('Private guards require strict gate cleanup and a scene model provider');
   if(buildDestinationGeometry!==undefined&&(typeof buildDestinationGeometry!=='function'||!requireGateCleanup))
    throw new TypeError('Private geometry requires strict gate cleanup');
+  if(geometryRequired!==undefined&&(typeof geometryRequired!=='function'||!buildDestinationGeometry))
+   throw new TypeError('Private geometry selection requires a builder');
   const records=new WeakMap();
   function sceneDisposed(rec){
    try{return !!rec.scene&&rec.scene!==rec.scope.sourceScene&&rec.scene.isDisposed===true;}catch{return false;}
@@ -870,6 +872,9 @@
       context.gate?.quarter!==rec.scope.to||rec.geometryAttempted||rec.closeRequested||rec.scene.isDisposed!==false)return false;
    rec.geometryAttempted=true;rec.geometryPreparing=true;
    try{
+    const required=geometryRequired===undefined?true:geometryRequired(rec.scope);
+    if(typeof required!=='boolean'||rec.closeRequested||rec.scene.isDisposed!==false)return false;
+    if(!required){rec.geometryReady=true;return true;}
     let handle;
     try{handle=buildDestinationGeometry(Object.freeze({scene:rec.scene,parent:rec.resources.parent,quality,quarter:rec.scope.to}));}
     catch(error){
@@ -1228,7 +1233,7 @@
  // Still opt-in: the gameplay scheduler must own and tick this controller.
  const controllerMounts=new WeakMap();
  const registryBindings=new WeakMap();
- function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,privateGuardModels=false,privateHumanGuardModels=false,rendererSceneEvidence,buildDestinationGeometry}={}){
+ function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,privateGuardModels=false,privateHumanGuardModels=false,rendererSceneEvidence,buildDestinationGeometry,selectDestinationGeometry}={}){
   if(!['reservedDestinationScope','destinationScopeCurrent','resolveDestinationPreparation','reservedEvidence'].every(k=>typeof sourceDriver?.[k]==='function')||
      typeof ledger?.read!=='function'||typeof ledger.reserveDestination!=='function'||
      typeof ownerScopeCurrent!=='function')throw new TypeError('Missing trusted destination controller dependencies');
@@ -1243,6 +1248,11 @@
    throw new TypeError('Invalid renderer disposal evidence dependencies');
   if(buildDestinationGeometry!==undefined&&(typeof buildDestinationGeometry!=='function'||rendererSceneEvidence===undefined))
    throw new TypeError('Private geometry requires renderer disposal evidence');
+  if(selectDestinationGeometry!==undefined&&(typeof selectDestinationGeometry!=='function'||!buildDestinationGeometry))
+   throw new TypeError('Private geometry selection requires a builder');
+  // The mount copies the driver's scope. Pin selection to that exact frozen copy
+  // at admission, before any private scene or gate is allocated.
+  const geometrySelections=new WeakMap();
   const registeredScopes=new WeakSet(),placementContexts=new WeakMap();
   const physicalAudit=liveGroundAudits.get(rendererSceneEvidence);
   const registerDisposalEvidence=rendererSceneEvidence===undefined?undefined:context=>{
@@ -1277,7 +1287,7 @@
     return hit.hit&&hit.pickedMesh===floor&&Number.isFinite(y)&&Math.abs(y-.035)<=.03&&intact()?y:null;
    }catch{return null;}
   }:undefined;
-  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,placementGround,confirmGateDisposed:verifyGate,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,buildDestinationGeometry,privateGuardTextureAudit:privateGuardModels&&rendererSceneEvidence!==undefined,
+  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,placementGround,confirmGateDisposed:verifyGate,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,buildDestinationGeometry,geometryRequired:buildDestinationGeometry===undefined?undefined:s=>geometrySelections.get(s),privateGuardTextureAudit:privateGuardModels&&rendererSceneEvidence!==undefined,
    authorizeActivation:request=>current(request.scope)&&request.actor===request.scope.actor&&
     sourceDriver.resolveDestinationPreparation(request.scope)?.clip===request.pose.clip&&current(request.scope)});
   const captureGateCleanup=context=>{
@@ -1290,7 +1300,15 @@
   };
   const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:context=>factory.confirmDisposed(context)===true&&(rendererSceneEvidence===undefined||registeredScopes.has(context.scope)),captureGateCleanup,registerDisposalEvidence,prepareDestinationGeometry:buildDestinationGeometry===undefined?undefined:context=>registeredScopes.has(context.scope)&&current(context.scope)&&factory.prepareGeometry(context)===true&&current(context.scope),blocked,confirmRetirement,
    isCurrent:current,resolvePreparation:s=>sourceDriver.resolveDestinationPreparation(s),
-   reserveDestination:s=>current(s)?ledger.reserveDestination(s):null,
+   reserveDestination:s=>{
+    if(!current(s))return null;
+    if(!buildDestinationGeometry)return ledger.reserveDestination(s);
+    const required=selectDestinationGeometry===undefined?true:selectDestinationGeometry(s);
+    if(typeof required!=='boolean'||!current(s))return null;
+    const release=ledger.reserveDestination(s);
+    if(typeof release==='function')geometrySelections.set(s,required);
+    return release;
+   },
    consumeSourceEvidence:(s,p)=>current(s)&&sourceDriver.reservedEvidence()===p&&current(s)?p:null,
    isOwnerCurrent:o=>ledger.read(o.account,o.actor)===o&&ownerScopeCurrent(o)===true&&ledger.read(o.account,o.actor)===o});
   const state={sourceDriver,ledger,handle:null,revokePreparation:()=>{cancelled=true;}};
