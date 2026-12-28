@@ -5,34 +5,47 @@ window.addEventListener("load", () => {
     const mobileAgent = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
     if (touchDevice || mobileAgent) return;
 
-    // Only react when the browser passes a real shortcut through to this page
-    // and a panel then takes space on one axis inside the same desktop window.
+    // A web page cannot query DevTools directly. Prefer a shortcut, but some
+    // browsers consume it and send only a dock resize and a focus transfer.
     const measure = () => ({
         width: window.innerWidth, height: window.innerHeight,
         outerW: window.outerWidth, outerH: window.outerHeight,
         scale: window.devicePixelRatio, zoom: window.visualViewport?.scale
     });
     let lastReaction = -Infinity;
-    let pending;
-    function docked(before) {
+    let pending, previous = measure(), shortcut, dock, blurredAt = -Infinity;
+    function docked(before, panelOnly = false) {
         const now = measure();
         if (document.hidden || before.scale !== now.scale || before.zoom !== now.zoom ||
             before.outerW !== now.outerW || before.outerH !== now.outerH) return false;
         const dw = before.width - now.width, dh = before.height - now.height;
-        return (dw >= 220 && Math.abs(dh) <= 24) || (dh >= 150 && Math.abs(dw) <= 24);
+        // Without a shortcut, exclude ordinary narrow sidebars and small toolbars.
+        const width = panelOnly ? Math.max(400, before.width * .25) : 220;
+        const height = panelOnly ? Math.max(220, before.height * .23) : 150;
+        return (dw >= width && Math.abs(dh) <= 24) || (dh >= height && Math.abs(dw) <= 24);
     }
-    const checkDevTools = event => {
-        if (!event.isTrusted || event.repeat || event.defaultPrevented || document.hidden) return;
-        if (window.IrisIdentity && window.IrisIdentity.mode === 'owner') return;
-        const f12 = event.key === 'F12' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
-        const inspect = ['KeyI','KeyJ','KeyC'].includes(event.code) &&
-            ((event.ctrlKey && event.shiftKey && !event.metaKey && !event.altKey) ||
-             (event.metaKey && event.altKey && !event.ctrlKey && !event.shiftKey));
-        if ((!f12 && !inspect) || performance.now() - lastReaction < 5000) return;
-        const before = measure();
+    function reset(){
+        clearTimeout(pending);
+        shortcut = dock = null;
+        blurredAt = -Infinity;
+        previous = measure();
+    }
+    const checkDevTools = () => {
+        const now = performance.now();
+        if (!dock || now - lastReaction < 5000) return;
+        const before = dock.before;
+        const key = shortcut && dock.time - shortcut.time >= 0 && dock.time - shortcut.time <= 2500
+            ? shortcut.event : null;
+        const confirmed = () => {
+            if (!docked(before, !key)) return false;
+            if (key) return !key.defaultPrevented;
+            return Math.abs(blurredAt - dock.time) <= 1200 && !document.hasFocus() &&
+                document.activeElement?.tagName !== 'IFRAME';
+        };
+        if (!confirmed()) return;
         clearTimeout(pending);
         pending = setTimeout(() => {
-            if (event.defaultPrevented || !docked(before)) return;
+            if (!confirmed()) return;
             if (window.IrisIdentity && window.IrisIdentity.mode === 'owner') return;
             lastReaction = performance.now();
 
@@ -54,8 +67,8 @@ window.addEventListener("load", () => {
             for (let i = 0; i < 20; i++) console.log(" ");
 
             // Trigger Iris chat
-            setTimeout(() => {
-                if (!docked(before) || window.IrisIdentity?.mode === 'owner') return;
+            pending = setTimeout(() => {
+                if (!confirmed() || window.IrisIdentity?.mode === 'owner') return;
                 const chatContainer = document.getElementById('chatContainer');
                 if (chatContainer && chatContainer.style.display === 'none') {
                     toggleChat();
@@ -92,6 +105,31 @@ window.addEventListener("load", () => {
         }, 850);
     };
 
-    window.addEventListener('keydown', checkDevTools);
-    window.addEventListener('pagehide', () => clearTimeout(pending));
+    window.addEventListener('keydown', event => {
+        if (!event.isTrusted || event.repeat || event.defaultPrevented || document.hidden) return;
+        if (window.IrisIdentity && window.IrisIdentity.mode === 'owner') return;
+        const f12 = event.key === 'F12' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+        const inspect = ['KeyI','KeyJ','KeyC'].includes(event.code) &&
+            ((event.ctrlKey && event.shiftKey && !event.metaKey && !event.altKey) ||
+             (event.metaKey && event.altKey && !event.ctrlKey && !event.shiftKey));
+        if (f12 || inspect) shortcut = {event, time: performance.now()};
+    });
+    window.addEventListener('resize', event => {
+        if (!event.isTrusted) return;
+        const before = previous;
+        previous = measure();
+        if (dock && docked(dock.before)) return;
+        clearTimeout(pending);
+        dock = docked(before) ? {before, time: performance.now()} : null;
+        checkDevTools();
+    });
+    window.addEventListener('blur', event => {
+        if (!event.isTrusted || document.hidden) return;
+        blurredAt = performance.now();
+        checkDevTools();
+    });
+    window.addEventListener('focus', () => { blurredAt = -Infinity; });
+    window.addEventListener('pagehide', reset);
+    window.addEventListener('pageshow', reset);
+    document.addEventListener('visibilitychange', reset);
 });
