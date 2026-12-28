@@ -1,58 +1,40 @@
-/*
-==============================================================================
-DEVTOOLS DETECTOR
-
-Purpose: opens Iris flavor interactions when browser DevTools indicators are detected.
-Relationship: calls the Iris UI from script.js and optional same-origin API endpoints.
-==============================================================================
-*/
-
-// === DEVTOOLS DETECTOR – RE-ENABLED ===
-// Re-enabled to detect devtools opening and trigger Iris responses
-
-console.log("DevTools detector enabled");
-
+/* Iris homepage flavor interaction only. Browser geometry and console timing
+   alone cannot distinguish DevTools from zoom, sidebars or rendering load. */
 window.addEventListener("load", () => {
-    const heightThreshold = 300;
-    const widthThreshold = 400;
-    let devtoolsTriggered = false;
-
-    // Phones and tablets have no developer tools to open. Their browser toolbars, on-screen keyboard and slow timers
-    // look like an open console to the size and timing checks below, which made Iris react to ordinary visitors.
     const touchDevice = (navigator.maxTouchPoints || 0) > 0 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     const mobileAgent = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
     if (touchDevice || mobileAgent) return;
 
-    const checkDevTools = () => {
-        const heightDiff = window.outerHeight - window.innerHeight;
-        const widthDiff = window.outerWidth - window.innerWidth;
-
-        let consoleOpen = false;
-        const start = performance.now();
-        console.log('%c', '');
-        const end = performance.now();
-        if (end - start > 150) consoleOpen = true;
-
-        // More conservative screen mismatch check
-        const screenMismatch = window.outerWidth > (screen.availWidth + 50) || window.outerHeight > (screen.availHeight + 50);
-
-        // Require multiple indicators or very high thresholds
-        const indicators = [
-            heightDiff > heightThreshold,
-            widthDiff > widthThreshold,
-            consoleOpen,
-            screenMismatch
-        ].filter(Boolean).length;
-
-        const hasDevtools = indicators >= 2 || heightDiff > 500 || widthDiff > 600;
-
-        if (hasDevtools && !devtoolsTriggered) {
-            devtoolsTriggered = true;
-
-            // The signed-in site owner (confirmed by the server, see iris-account.js) opening developer tools
-            // is development, not an intrusion: no warning, no greeting. Visitors, and the owner while
-            // testing as a New or Returning Visitor, get the normal reaction.
+    // Only react when the browser passes a real shortcut through to this page
+    // and a panel then takes space on one axis inside the same desktop window.
+    const measure = () => ({
+        width: window.innerWidth, height: window.innerHeight,
+        outerW: window.outerWidth, outerH: window.outerHeight,
+        scale: window.devicePixelRatio, zoom: window.visualViewport?.scale
+    });
+    let lastReaction = -Infinity;
+    let pending;
+    function docked(before) {
+        const now = measure();
+        if (document.hidden || before.scale !== now.scale || before.zoom !== now.zoom ||
+            before.outerW !== now.outerW || before.outerH !== now.outerH) return false;
+        const dw = before.width - now.width, dh = before.height - now.height;
+        return (dw >= 220 && Math.abs(dh) <= 24) || (dh >= 150 && Math.abs(dw) <= 24);
+    }
+    const checkDevTools = event => {
+        if (!event.isTrusted || event.repeat || event.defaultPrevented || document.hidden) return;
+        if (window.IrisIdentity && window.IrisIdentity.mode === 'owner') return;
+        const f12 = event.key === 'F12' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+        const inspect = ['KeyI','KeyJ','KeyC'].includes(event.code) &&
+            ((event.ctrlKey && event.shiftKey && !event.metaKey && !event.altKey) ||
+             (event.metaKey && event.altKey && !event.ctrlKey && !event.shiftKey));
+        if ((!f12 && !inspect) || performance.now() - lastReaction < 5000) return;
+        const before = measure();
+        clearTimeout(pending);
+        pending = setTimeout(() => {
+            if (event.defaultPrevented || !docked(before)) return;
             if (window.IrisIdentity && window.IrisIdentity.mode === 'owner') return;
+            lastReaction = performance.now();
 
             // Clear and print messages once
             console.clear();
@@ -73,11 +55,12 @@ window.addEventListener("load", () => {
 
             // Trigger Iris chat
             setTimeout(() => {
+                if (!docked(before) || window.IrisIdentity?.mode === 'owner') return;
                 const chatContainer = document.getElementById('chatContainer');
                 if (chatContainer && chatContainer.style.display === 'none') {
                     toggleChat();
                 }
-                
+
                 // Get varied greeting from backend
                 fetch(`${window.IRIS_LEGACY_API_BASE ?? window.IRIS_API_BASE ?? ''}/api/chat/greeting`)
                     .then(response => response.json())
@@ -91,7 +74,7 @@ window.addEventListener("load", () => {
                             addMessage("Neural interface online. What brings you to the District today?", false);
                         }, 1000);
                     });
-                
+
                 // Get devtools message from backend
                 fetch(`${window.IRIS_LEGACY_API_BASE ?? window.IRIS_API_BASE ?? ''}/api/devtools/message`)
                     .then(response => response.json())
@@ -105,19 +88,10 @@ window.addEventListener("load", () => {
                             addMessage("I see you've opened the dev console. Curious minds make dangerous allies.", false);
                         }, 3000);
                     });
-            }, 1500);
-        }
-
-        // Allow retriggering after devtools have been closed for 5+ seconds
-        if (!hasDevtools && devtoolsTriggered) {
-            setTimeout(() => {
-                const stillClosed =
-                    (window.outerHeight - window.innerHeight) < heightThreshold &&
-                    (window.outerWidth - window.innerWidth) < widthThreshold;
-                if (stillClosed) devtoolsTriggered = false;
-            }, 5000);
-        }
+            }, 650);
+        }, 850);
     };
 
-    setInterval(checkDevTools, 1000);
+    window.addEventListener('keydown', checkDevTools);
+    window.addEventListener('pagehide', () => clearTimeout(pending));
 });
