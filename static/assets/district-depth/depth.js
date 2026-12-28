@@ -3,7 +3,8 @@
  if(document.querySelector('.depth-bg'))return;
  const assets = new URL('.',document.currentScript.src);
  const site = new URL('../../',assets);
- const file = name => new URL(name,assets).href;
+ const published=/* publish:depth */{};
+ const file = name => published[name]||new URL(name,assets).href;
  function loadScript(src){
   return new Promise((resolve,reject)=>{
    const script=document.createElement('script');
@@ -358,7 +359,7 @@
    surface.emissiveTexture=tex;shell.material=surface;
   }else{
   const industrial=new B.Texture(file('industrial.png'),scene);
-  const {meshes}=await B.SceneLoader.ImportMeshAsync('',assets.href,'harbor.glb',scene);
+  const {meshes}=await B.SceneLoader.ImportMeshAsync('',new URL('.',file('harbor.glb')).href,'harbor.glb',scene);
   const light=new B.HemisphericLight('Night',V(.25,1,.38),scene);
   light.diffuse=B.Color3.FromHexString('#799ec8');light.intensity=.56;
   for(const [xx,yy,zz,col,r] of [[-4,.4,-6,'#2bcbea',6],[3,.8,-10,'#ff498d',9],[.2,-1.8,-4,'#ff9e37',5]]){

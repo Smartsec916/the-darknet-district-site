@@ -7,6 +7,9 @@ self.onmessage=async({data})=>{
    const {FilesetResolver,FaceDetector}=await import('./vision_bundle.mjs');
    const directory=new URL('.',self.location.href).href.slice(0,-1);
    const files=await FilesetResolver.forVisionTasks(directory);
+   const published=/* publish:depth */{};
+   const wasm=files.wasmBinaryPath.split('/').pop();
+   if(published[wasm])files.wasmBinaryPath=published[wasm];
    detector=await FaceDetector.createFromOptions(files,{
     baseOptions:{modelAssetPath:directory+'/face.tflite',delegate:'CPU'},
     minDetectionConfidence:.54,runningMode:'VIDEO'

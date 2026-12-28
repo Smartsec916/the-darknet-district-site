@@ -51,3 +51,23 @@ test('each interior has its own local texture in both site trees', () => {
     textures.add(hash);
   }
 });
+
+test('Pages stages only public scenery binaries and rewrites generated URLs',()=>{
+ const {entries,prepare}=require('../tools/assets/district-depth-r2.cjs');
+ const path=require('node:path');
+ const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'depth-test-'));
+ try{
+  const out=path.join(tmp,'site'),route=prepare(tmp);
+  for(const name of ['depth.js','tracking-worker.js','view.css']){
+   assert.equal(typeof route(dir+name,out),'number');
+  }
+  assert.equal(route('sleeping_pod.html',out),false);
+  assert.equal(route(dir+'room-store-books.jpg',out),false);
+  for(const entry of entries()){
+   assert.equal(route(entry.file,out),true);
+   assert(fs.readFileSync(entry.file).equals(fs.readFileSync(path.join(tmp,entry.file))));
+   const target=entry.name.endsWith('.wasm')?'tracking-worker.js':entry.name.endsWith('.png')?'view.css':'depth.js';
+   assert(read(path.join(out,dir,target)).includes('https://assets.thedarknetdistrict.com/'+entry.key));
+  }
+ }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+});
