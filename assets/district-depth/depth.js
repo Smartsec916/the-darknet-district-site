@@ -43,11 +43,7 @@
  if(room)root.style.setProperty('--room-sign',signs[page]);
  if(!home&&!room)return;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- // Local interactive review can explicitly request direct controls without autoplay.
- const review=['localhost','127.0.0.1'].includes(location.hostname)&&
-  (document.currentScript.hasAttribute('data-interactive')||new URLSearchParams(location.search).get('motion')==='interactive');
- let direct=review||!reduced.matches;
- try{direct ||= sessionStorage.getItem('district-direct')==='on'}catch{}
+ // Reduced motion stops autonomous animation. Direct inputs work as in the preview.
  const host=document.createElement('div'),style=document.createElement('style');
  host.className='depth-bg';host.setAttribute('aria-hidden','true');
  host.dataset.location=page;
@@ -76,7 +72,7 @@
  }
  // Give the scene a foreground scale reference even during WebGL startup.
  const sheet=document.createElement('link');
- sheet.rel='stylesheet';sheet.href=file('view.css');document.head.append(sheet);
+ sheet.rel='stylesheet';sheet.href=file('view.css')+'?v=tilt1';document.head.append(sheet);
  const portal=document.createElement('div');
  portal.className='district-portal';portal.setAttribute('aria-hidden','true');
  portal.innerHTML='<canvas class="district-rain"></canvas><div class="truss"></div><div class="sill"></div><div class="truss"></div>';
@@ -105,8 +101,11 @@
   b.innerHTML=graphic;b.onclick=handler;look.append(b);return b;
  }
  let manual=null,paused=false,followingPointer=false,stillTime=0;
+ try{paused=sessionStorage.getItem('depth-paused')==='yes'}catch{}
  let wheelOffset=0;
  function lean(value){
+  if(tilting&&value===0){neutral=null;tx=ty=wheelOffset=0;queue();return}
+  stopTilt();
   if(tracking&&value===0){
    tracking.center=null;tx=ty=forward=0;say('Look straight ahead to re-center.');return;
   }
@@ -120,15 +119,17 @@
  control('Lean right',icon('M7 3l7 7-7 7'),()=>lean(1.16));
  const pause=control('Pause motion','',()=>{
   stopTracking();
-  if(!direct||paused){direct=true;paused=false;manual=null;start=performance.now()-stillTime*1000;queue()}
+  stopTilt();
+  if(paused){paused=false;manual=null;start=performance.now()-stillTime*1000;queue()}
   else{paused=true;stillTime=(performance.now()-start)/1000}
   updatePause();
  });
  function updatePause(){
-  const off=paused||!direct;
-  if(reduced.matches)try{sessionStorage.setItem('district-direct',off?'off':'on')}catch{}
-  root.classList.toggle('direct-depth',direct);
-  pause.title=!direct?'Enable mouse and scroll motion':paused?'Resume motion':'Pause motion';
+  const off=paused;
+  try{sessionStorage.setItem('depth-paused',paused?'yes':'no')}catch{}
+
+  root.classList.add('direct-depth');
+  pause.title=paused?'Resume motion':'Pause motion';
   pause.setAttribute('aria-label',pause.title);
   pause.innerHTML=icon(off?'M6 3L16 10 6 17Z':'M7 3V17M13 3V17');
  }
@@ -142,13 +143,86 @@
   notice.textContent=text;clearTimeout(messageTimer);
   if(ms)messageTimer=setTimeout(()=>notice.textContent='',ms);
  }
+ // Tilt uses only orientation samples. Keep the neutral pose local to this page.
+ let tiltButton,tilting=false,neutral=null,tiltTimer,tiltGeneration=0;
+ // A browser may already deliver events even when it exposes a permission API.
+ function firstPose(e){
+  if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma)||document.hidden||paused||tracking)return;
+  startTilt(false,true);
+  orient(e);
+ }
+ function stopTilt(){
+  removeEventListener('deviceorientation',firstPose);
+  tiltGeneration++;
+  clearTimeout(tiltTimer);
+  removeEventListener('deviceorientation',orient);
+  if(tilting){followingPointer=false;tx=ty=0;queue()}
+  tilting=false;neutral=null;
+  tiltButton?.setAttribute('aria-pressed','false');
+ }
+ function orient(e){
+  if(!tilting||paused||tracking||!active||document.hidden||
+     !Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
+  clearTimeout(tiltTimer);
+  const angle=screen.orientation?.angle??window.orientation??0;
+  const rad=angle*Math.PI/180;
+  if(!neutral||neutral.angle!==angle)neutral={angle,b:e.beta,g:e.gamma};
+  // Crossing vertical can swap the Euler representation by 180 degrees.
+  const wrap=d=>(d+540)%360-180;
+  let pitch=wrap(e.beta-neutral.b),roll=e.gamma-neutral.g;
+  if(Math.abs(roll)>90){
+   roll=wrap(e.gamma+180-neutral.g);
+   pitch=wrap(180-e.beta-neutral.b);
+  }
+  const axis=d=>Math.sign(d)*Math.min(1,Math.max(0,Math.abs(d)-.65)/16);
+  tx=axis(roll*Math.cos(rad)+pitch*Math.sin(rad));
+  ty=axis(pitch*Math.cos(rad)-roll*Math.sin(rad));
+  followingPointer=true;manual=null;queue();
+ }
+ async function startTilt(explicit,receiving=false){
+  removeEventListener('deviceorientation',firstPose);
+  const id=++tiltGeneration;
+  const sensor=window.DeviceOrientationEvent;
+  try{
+   if(!sensor||!window.isSecureContext)throw Error();
+   if(!receiving&&typeof sensor.requestPermission==='function'){
+    if(!explicit){
+     addEventListener('deviceorientation',firstPose,{passive:true});
+     return;
+    }
+    if(await sensor.requestPermission()!=='granted')throw Error();
+   }
+   if(id!==tiltGeneration||document.hidden)return;
+   stopTracking();
+   paused=false;manual=null;tilting=true;neutral=null;
+   updatePause();tiltButton.setAttribute('aria-pressed','true');
+   addEventListener('deviceorientation',orient,{passive:true});
+   if(explicit)say('Hold still to center, then tilt your phone.',2600);
+   tiltTimer=setTimeout(()=>{
+    stopTilt();
+    if(explicit)say('No tilt signal. Scroll to move the view.');
+   },4000);
+  }catch{
+   if(explicit&&id===tiltGeneration)say('Tilt unavailable. Scroll to move the view.');
+  }
+ }
+ if(navigator.maxTouchPoints>0&&window.DeviceOrientationEvent){
+  tiltButton=control('Phone tilt','TILT',()=>{
+   try{sessionStorage.setItem('depth-tilt',tilting?'off':'on')}catch{}
+   if(tilting){stopTilt();say('Tilt off',1400);return}
+   startTilt(true);
+  });
+  tiltButton.className='tilt-control';
+  tiltButton.setAttribute('aria-pressed','false');
+ }
+
  const ask=document.createElement('dialog');
  ask.className='depth-opt-in';
  ask.innerHTML='<h2>Head tracking</h2><p>Allow the camera to shift your view as you lean. Video stays on this device. No recording or upload.</p><p>Face the screen to center the view. Tracking stops when you leave this tab or turn it off.</p><form method="dialog"><button value="no">Cancel</button><button value="yes">Enable camera</button></form>';
  body.append(ask);
  const head=control('Head tracking',icon('M2 5h11v10H2zM13 8l5-3v10l-5-3')+'<span>HEAD TRACKING</span>',()=>{
   if(tracking){stopTracking();return}
-  ask.returnValue='';ask.showModal();
+  stopTilt();ask.returnValue='';ask.showModal();
  });
  head.className='head-control';head.setAttribute('aria-pressed','false');
  ask.addEventListener('close',()=>{if(ask.returnValue==='yes')beginTracking()});
@@ -194,7 +268,7 @@
     if(data.error){console.warn('Face detector',data.error);failed();return}
     if(data.ready){
      clearTimeout(session.deadline);
-     direct=true;paused=false;manual=null;updatePause();queue();
+     paused=false;manual=null;updatePause();queue();
      say('Look straight ahead to center the view.',0);
      session.timer=setInterval(async()=>{
       if(busy||!current()||video.readyState<2)return;
@@ -231,8 +305,8 @@
    if(current())stopTracking(error.name==='NotAllowedError'?'Camera permission was denied. Pointer and arrow controls still work.':'Camera unavailable. Try the local link in Edge or Chrome.');
   }
  }
- addEventListener('pagehide',()=>stopTracking());
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTracking()});
+ addEventListener('pagehide',()=>{stopTilt();stopTracking()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){neutral=null;stopTracking()}});
 
 
  const nav=document.querySelector('.district-nav');
@@ -263,8 +337,8 @@
   if(t-last<21){queue();return}
   const dt=Math.min(90,t-last);last=t;
   const elapsed=paused?stillTime:(t-start)/1000;
-  const interactive=!tracking&&direct&&manual===null;
-  const idle=home&&interactive&&!followingPointer&&!reduced.matches;
+  const interactive=!tracking&&manual===null;
+  const idle=home&&!tilting&&interactive&&!followingPointer&&!reduced.matches;
   const scroll=interactive?(Math.max(0,scrollY)+wheelOffset)/Math.max(innerHeight,1):0;
   // Cross the room on entry, then use the actual input as the primary view.
   const sweep=.73*Math.sin(elapsed*.94)+.98*Math.exp(-elapsed*.65)*Math.cos(elapsed*2.5);
@@ -284,20 +358,20 @@
   if(!paused&&(tracking||idle||(home&&!reduced.matches)||Math.abs(a-x)+Math.abs(b-y)+Math.abs(targetZoom-zoom)>.001))queue();
  }
  function enabled(on){
-  if(!on)stopTracking();
+  if(!on){stopTilt();stopTracking()}
   active=on;root.classList.toggle('show-depth',on);root.classList.remove('only-depth');
   if(on){start=performance.now();queue()}
  }
  addEventListener('pointermove',e=>{
-  if(paused||tracking||!direct||(manual!==null&&look.contains(e.target)))return;
+  if(tilting||paused||tracking||e.pointerType==="touch"||(manual!==null&&look.contains(e.target)))return;
   manual=null;followingPointer=true;
   tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;queue();
  },{passive:true,capture:true});
- document.addEventListener('pointerleave',()=>{if(!tracking){followingPointer=false;tx=ty=0;queue()}});
+ document.addEventListener('pointerleave',()=>{if(!tracking&&!tilting){followingPointer=false;tx=ty=0;queue()}});
  // A short catalog may fit entirely on screen. Give the wheel bounded travel
  // there without extending the document or consuming native scrolling.
  addEventListener('wheel',e=>{
-  if(!active||paused||tracking||!direct||e.ctrlKey||!e.deltaY||
+  if(!active||paused||tracking||e.ctrlKey||!e.deltaY||
      document.scrollingElement.scrollHeight>innerHeight)return;
   const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
   const limit=innerHeight*.85;
@@ -305,7 +379,7 @@
   manual=null;queue();
  },{passive:true});
  addEventListener('resize',()=>{wheelOffset=0;queue()});
- addEventListener('scroll',()=>{wheelOffset=0;if(direct&&!paused)manual=null;queue()},{passive:true});
+ addEventListener('scroll',()=>{wheelOffset=0;if(!paused)manual=null;queue()},{passive:true});
 
  addEventListener('keydown',e=>{
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('input,textarea,select,[contenteditable]'))return;
@@ -313,9 +387,12 @@
   if(e.code==='KeyH'&&['localhost','127.0.0.1'].includes(location.hostname)){if(!active)enabled(true);root.classList.toggle('only-depth')}
   if(e.code==='Escape')root.classList.remove('only-depth');
  });
- reduced.addEventListener('change',()=>{direct=!reduced.matches;manual=null;x=y=tx=ty=zoom=0;updatePause();queue()});
+ reduced.addEventListener('change',()=>{stopTilt();manual=null;x=y=tx=ty=zoom=0;updatePause();queue()});
  document.addEventListener('visibilitychange',queue);
  fallback();enabled(active);
+ let tiltPreference;
+ try{tiltPreference=sessionStorage.getItem('depth-tilt')}catch{}
+ if(tiltButton&&!paused&&tiltPreference!=='off'&&(!reduced.matches||tiltPreference==='on')&&matchMedia('(pointer:coarse)').matches)startTilt(false);
  try{
   // The fallback is already visible while the reusable engine and mesh load.
   if(!window.WebGLRenderingContext)return;
