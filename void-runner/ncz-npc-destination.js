@@ -1152,9 +1152,10 @@
   function confirmDisposed(context){
    try{
     const rec=context?.scope&&records.get(context.scope);
-    if(rec&&context.factoryStarted===true&&rec.closeRequested&&rec.guardProvider&&!rec.closing&&!rec.verifying&&!rec.capturingGate&&context.resources===rec.resources&&rec.gateEvidence&&context.gate===rec.gateEvidence.gate){
-     // A close can be deferred by private model imports. Recheck the exact
-     // gate and scope before polling the pool; historical failures stay sticky.
+    if(rec&&context.factoryStarted===true&&rec.closeRequested&&(rec.guardProvider||(!sceneDisposed(rec)&&rec.gateEvidence?.verified===true))&&!rec.closing&&!rec.verifying&&!rec.capturingGate&&context.resources===rec.resources&&rec.gateEvidence&&context.gate===rec.gateEvidence.gate){
+     // A close can be deferred by private model imports or transient scene
+     // cleanup failures. Retry only the exact retained resources and gate;
+     // without verified history only the existing private pool drain may retry.
      dispose(rec);
     }
     if(!rec||context.factoryStarted!==true||rec.guardProvider||rec.closing||rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining||rec.poseGroup||rec.instance||rec.container||rec.verifying||

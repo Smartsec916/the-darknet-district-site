@@ -1682,6 +1682,28 @@ test('strict factory accepts scene-only recovery before gate construction was at
  assert.equal(f.factory.captureGateCleanup(ctx),true);assert.equal(r.dispose(),true);
  assert.equal(f.factory.confirmDisposed(ctx),true);
 });
+
+for(const gateAttempted of [false,true])test('strict quarantine retries exact failed scene cleanup: '+gateAttempted,()=>{
+ let external=false,checks=0;
+ const f=isolatedSceneFixture({requireGateCleanup:true,confirmGateDisposed:()=>{checks++;return external;}}),r=f.factory.makeScene(f.scope);
+ const e=completeGateEvidence(),g=gateAttempted?{cleanupSnapshot:()=>e}:null;
+ const ctx={scope:f.scope,resources:r,gate:g,factoryStarted:true,gateAttempted,gateOK:true};
+ assert.equal(f.factory.captureGateCleanup(ctx),true);
+ f.fail(true);assert.equal(r.dispose(),false);assert.deepEqual(f.counts(),[1,1]);
+ assert.equal(f.factory.confirmDisposed({...ctx,scope:{...ctx.scope}}),false);
+ assert.equal(f.factory.confirmDisposed({...ctx,resources:{}}),false);
+ assert.equal(f.factory.confirmDisposed({...ctx,gate:{}}),false);
+ assert.deepEqual(f.counts(),[1,1]);
+ assert.equal(f.factory.confirmDisposed(ctx),false);assert.deepEqual(f.counts(),[1,2]);
+ assert.equal(r.scene.isDisposed,false);assert.equal(checks,0);
+ f.fail(false);
+ assert.equal(f.factory.confirmDisposed(ctx),!gateAttempted);
+ assert.deepEqual(f.counts(),[1,3]);assert.equal(r.scene.isDisposed,true);
+ assert.equal(checks,gateAttempted?1:0);
+ external=true;assert.equal(f.factory.confirmDisposed(ctx),true);
+ assert.deepEqual(f.counts(),[1,3]);assert.equal(f.sourceScene.isDisposed,false);
+});
+
 for(const fault of ['none','gate','scene','external'])test('trusted mount captures historical gate proof before actual isolated factory disposal: '+fault,()=>{
  let releases=0,checks=0,external=fault!=='external',resources=null,evidence=null,gateWasLive=false;
  const f=isolatedSceneFixture({requireGateCleanup:true,confirmGateDisposed:()=>{checks++;return external;}});
@@ -1696,7 +1718,9 @@ for(const fault of ['none','gate','scene','external'])test('trusted mount captur
  assert.equal(handle.close(),fault==='none');assert.equal(gateWasLive,true);
  assert.equal(releases,fault==='none'?1:0);
  if(fault!=='none'){
-  assert.equal(m.open(scope),null);f.fail(false);resources.dispose();external=true;
+  assert.equal(m.open(scope),null);
+  if(fault==='scene'){assert.equal(m.recoverQuarantine(),false);assert.equal(releases,0);}
+  f.fail(false);if(fault!=='scene')resources.dispose();external=true;
   if(fault==='gate')gate.cleanupSnapshot=()=>completeGateEvidence();
   assert.equal(m.recoverQuarantine(),fault!=='gate');assert.equal(releases,fault==='gate'?0:1);
  }
