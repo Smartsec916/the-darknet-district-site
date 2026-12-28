@@ -1658,12 +1658,16 @@
       floors.every(m=>m.getScene()===scene&&m.isDisposed()===false&&
         m.isEnabled()===true&&scene.meshes.includes(m));
   }
+  function streetPreparationScene(record){
+    return record.parent.isDisposed()===false&&record.parent.getScene()===scene&&
+      scene.isDisposed===false&&scene.getEngine()===engine;
+  }
   function streetPreparationLive(record,handle,def){
     try{
-      return streetPreparationScope(record,handle,def)&&record.parent.isDisposed()===false&&
-        record.parent.getScene()===scene&&scene.isDisposed===false&&scene.getEngine()===engine&&
+      return streetPreparationScope(record,handle,def)&&streetPreparationScene(record)&&
         streetPreparationFloors(record)&&record.mount.isGateSourceDisposed()===false&&
-        streetPreparationScope(record,handle,def)&&streetPreparationFloors(record)&&streetPreparationScope(record,handle,def);
+        streetPreparationScope(record,handle,def)&&streetPreparationFloors(record)&&
+        streetPreparationScene(record)&&streetPreparationScope(record,handle,def);
     }catch{return false;}
   }
   function captureStreetPreparation(handle,def,task){

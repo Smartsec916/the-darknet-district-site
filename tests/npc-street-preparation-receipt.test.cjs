@@ -107,6 +107,34 @@ test('renderer receipt rechecks live floor membership after scheduler callback',
  assert.equal(f.options().readCompletedMountGeneration(),null);
 });
 
+
+test('renderer preparation rejects parent or scene invalidated during scheduler readiness',()=>{
+ for(const invalidate of [
+  f=>{f.parent.isDisposed=()=>true;},
+  f=>{f.parent.getScene=()=>({});},
+  f=>{f.scene.isDisposed=true;},
+  f=>{f.scene.getEngine=()=>({});}
+ ]){
+  const f=fixture();f.handle.pair.setHook(()=>invalidate(f));
+  assert.equal(f.captureStreetPreparation(f.handle,f.def,f.task),null);
+  assert.equal(f.options().readCompletedMountGeneration(),null);
+ }
+});
+test('renderer commit rejects parent or scene invalidated during scheduler readiness',()=>{
+ for(const invalidate of [
+  f=>{f.parent.isDisposed=()=>true;},
+  f=>{f.parent.getScene=()=>({});},
+  f=>{f.scene.isDisposed=true;},
+  f=>{f.scene.getEngine=()=>({});}
+ ]){
+  const f=fixture(),receipt=f.captureStreetPreparation(f.handle,f.def,f.task);
+  assert.ok(receipt);f.handle.pair.setHook(()=>invalidate(f));
+  assert.equal(f.commitStreetPreparation(f.def,receipt),false);
+  assert.equal(f.commitStreetPreparation(f.def,receipt),false);
+  assert.equal(f.options().readCompletedMountGeneration(),null);
+ }
+});
+
 function groundFixture(){
  const f=fixture();f.root.VoidExplorer=require('../void-runner/exploration-controller.js');const scope=Object.freeze({from:'oldtown',to:'avenue',lane:'test:foot',link:'gate:test:foot'});
  const point={x:2,z:3},entry={...point,yaw:0},lane={key:scope.lane,kind:'foot',gate:'test'},gate={shut:false};
