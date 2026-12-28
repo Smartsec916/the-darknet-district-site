@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const {pages} = require('../tools/site-navigation.cjs');
 
 const dir = 'assets/district-depth/';
-const script = '<script defer src="/assets/district-depth/depth.js"></script>';
+const script = '<script defer src="/assets/district-depth/depth.js?v=tilt1"></script>';
 const read = file => fs.readFileSync(file, 'utf8');
 
 test('site scenery loads once per public page and stays outside private and game pages', () => {
@@ -70,4 +70,13 @@ test('Pages stages only public scenery binaries and rewrites generated URLs',()=
    assert(read(path.join(out,dir,target)).includes('https://assets.thedarknetdistrict.com/'+entry.key));
   }
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+});
+
+test('District scenery routes expanded public game packs without changing legacy companion storage',()=>{
+ const {offloadPack}=require('../tools/assets/build-pages.cjs');
+ const base='void-runner/assets/models/';
+ for(const f of ['apartment-library/770cd4d0afad4e1eb223bec30a6a6738','low-quay/street-tacos/dash','low-quay/visitors/lq-visitor-indie','ncz/building5']){
+  assert(offloadPack(base+f+'.vrpak',1048576),f);
+ }
+ assert(!offloadPack(base+'crowd/vr-companion-ava.vrpak',1048576));
 });

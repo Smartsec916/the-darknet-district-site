@@ -231,3 +231,10 @@ html.show-depth .district-nav .district-look button:nth-child(2) {
 html.show-depth body:is(.storefront,.directory-panels) :is(.category-card,.product-card,.product-cell,.district-panel)::after {
   border-color:var(--room-sign,#7ff0ff);
 }
+
+.district-look .tilt-control[aria-pressed=true]{background:#78ffe2;color:#061819}
+@media(max-width:420px){
+ .district-look:has(.tilt-control) button{min-width:27px;padding-inline:4px}
+ .district-look:has(.tilt-control){left:6px}
+ .district-nav>.district-look:has(.tilt-control){left:auto}
+}
