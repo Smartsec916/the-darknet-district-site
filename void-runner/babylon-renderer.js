@@ -1684,6 +1684,52 @@
     record.committed=true;
     return true;
   }
+  // Prepare optional static geometry dependencies for a future explicit
+  // renderer staging request. Neither callback issues a travel generation.
+  function createStreetPrivateGeometryDependencies(record,handle,def){
+    const provider=root.VoidIndustrial,build=provider?.buildStaticDestination;
+    const mountedScene=scene,mountedEngine=engine,mountedSession=typeof state==='undefined'?null:state;
+    const account=root.VoidAccount?.user?.uid;
+    const supported=q=>q==='industrial'||q==='industrial-rail';
+    let revoked=false;
+    const current=()=>{
+      if(revoked)return false;
+      try{
+        if(typeof build!=='function'||!record||!record.committed||
+           root.VoidIndustrial!==provider||provider.buildStaticDestination!==build||
+           scene!==mountedScene||engine!==mountedEngine||state!==mountedSession||
+           root.VoidAccount?.user?.uid!==account||typeof account!=='string'||!account.trim()||
+           !streetPreparationLive(record,handle,def)||!record.committed||
+           root.VoidIndustrial!==provider||provider.buildStaticDestination!==build||
+           scene!==mountedScene||engine!==mountedEngine||state!==mountedSession||
+           root.VoidAccount?.user?.uid!==account)revoked=true;
+      }catch{revoked=true;}
+      return !revoked;
+    };
+    if(!current())return null;
+    function selectDestinationGeometry(scope){
+      try{
+        if(!current()||!Object.isFrozen(scope)||scope.sourceScene!==mountedScene||
+           scope.account!==account||scope.session!==mountedSession||scope.from!==record.quarter||
+           typeof scope.to!=='string'||!scope.to.trim()||scope.to===scope.from)return null;
+        const required=supported(scope.to);
+        return current()?required:null;
+      }catch{return null;}
+    }
+    function buildDestinationGeometry(context){
+      const privateScene=context?.scene,parent=context?.parent,quarter=context?.quarter;
+      const privateCurrent=()=>Object.isFrozen(context)&&supported(quarter)&&
+        !!privateScene&&privateScene!==mountedScene&&privateScene.isDisposed===false&&
+        privateScene.getEngine?.()===mountedEngine&&mountedEngine.scenes.includes(privateScene)&&
+        parent?.getScene?.()===privateScene&&parent?.isDisposed?.()===false&&
+        Array.isArray(privateScene.transformNodes)&&privateScene.transformNodes.includes(parent);
+      if(!current()||!privateCurrent()||!current())throw new TypeError('Invalid renderer private geometry scope');
+      // Return the exact handle or propagate the builder error (including
+      // retryCleanup). The controller owns rollback after allocation begins.
+      return build.call(provider,context);
+    }
+    return Object.freeze({selectDestinationGeometry,buildDestinationGeometry});
+  }
   // Read-only physical ground evidence for a canonical gate arrival in the
   // exact committed street mount. It does not grant movement authority or
   // attest actor ownership, collision clearance, traffic or a completed leg.
