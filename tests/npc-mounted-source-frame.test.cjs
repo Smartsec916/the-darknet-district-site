@@ -418,3 +418,19 @@ test('stale waiting-pump admission cannot use a replacement pump after explicit 
  const next=f.stage({});assert.ok(next);assert.notEqual(next,original);
  assert.equal(f.ready(original),false);assert.equal(f.ready(next),true);
 });
+
+test('mounted staging forwards exact optional private geometry dependencies without granting movement',()=>{
+ const f=stagedDestinationFixture(source,{generation:null});
+ const builder=()=>{throw Error('must not build at staging');},selector=()=>{throw Error('must not select at staging');};
+ assert.equal(f.stage({buildDestinationGeometry:builder,selectDestinationGeometry:selector}),f.transfer);
+ const c=f.controllerOptions();assert.equal(c.buildDestinationGeometry,builder);assert.equal(c.selectDestinationGeometry,selector);
+ assert.equal(c.rendererSceneEvidence,f.rendererSceneEvidence);assert.equal(f.ready(),false);
+ assert.equal(f.frame(.08,1),false);assert.deepEqual(f.counts(),[1,1,0]);
+});
+test('mounted staging preserves optional geometry defaults and refuses missing mounted evidence',()=>{
+ const f=stagedDestinationFixture(source);assert.equal(f.stage({}),f.transfer);
+ assert.equal(f.controllerOptions().buildDestinationGeometry,undefined);assert.equal(f.controllerOptions().selectDestinationGeometry,undefined);
+ const missing=stagedDestinationFixture(source,{evidence:false});
+ assert.equal(missing.stage({buildDestinationGeometry:()=>{},selectDestinationGeometry:()=>true}),null);
+ assert.deepEqual(missing.counts(),[0,0,0]);
+});
