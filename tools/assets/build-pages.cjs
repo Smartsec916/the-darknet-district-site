@@ -109,9 +109,15 @@ function build(licensed,out,key){
   const staged=path.join(process.env.HARDWIRED_R2_STAGE,rel);
   fs.mkdirSync(path.dirname(staged),{recursive:true});fs.writeFileSync(staged,data);
  }
+ const routeDepth=process.env.HARDWIRED_R2_STAGE && fs.existsSync('assets/district-depth/depth.js') && require('./district-depth-r2.cjs').prepare(process.env.HARDWIRED_R2_STAGE);
  let bytes=0,files=0;const copy=(from,to)=>{fs.mkdirSync(path.dirname(to),{recursive:true});fs.copyFileSync(from,to);bytes+=fs.statSync(to).size;files++;};
  for(const f of execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0')){
   if(!f||!publishable(f)||!fs.existsSync(f))continue;
+  if(routeDepth){
+   const routed=routeDepth(f,out);
+   if(routed===true)continue;
+   if(typeof routed==='number'){bytes+=routed;files++;continue;}
+  }
   const remote=remoteAssets[f];
   if(remote){
    const hash=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');

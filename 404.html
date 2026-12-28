@@ -51,6 +51,34 @@
       text-align: center;
     }
 
+    /* Keep the error document script-free, even on nested missing URLs. */
+    .signal-lost {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      perspective: 900px;
+    }
+    .signal-lost::before, .signal-lost::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: inherit;
+      transform: translateZ(34px);
+    }
+    .signal-lost::after {
+      clip-path: polygon(0 17%, 21% 17%, 27% 35%, 27% 75%, 100% 75%, 100% 100%, 0 100%);
+      transform: translateZ(62px);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .signal-lost { animation: district-view 10s ease-in-out infinite alternate; }
+      @keyframes district-view {
+        from { perspective-origin: 18% 48%; }
+        to { perspective-origin: 82% 52%; }
+      }
+    }
+
     .error-code {
       font-family: 'Courier New', monospace;
       color: #ff3366;
