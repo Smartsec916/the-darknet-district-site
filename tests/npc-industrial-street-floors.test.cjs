@@ -176,3 +176,41 @@ for(const quarter of ['industrial','industrial-rail'])test('static industrial di
   assert.equal(failed.isDisposed(),true);assert.equal(decoy.isDisposed(),false);
  }finally{scene.dispose();engine.dispose();}
 });
+
+for(const quarter of ['industrial','industrial-rail'])for(const mode of ['early','late','retry'])test('static industrial construction rolls back returned resources: '+quarter+' / '+mode,()=>{
+ const engine=new Native.NullEngine(),scene=new Native.Scene(engine);
+ try{
+  const parent=new Native.TransformNode('private owner',scene);
+  const decoy=Native.MeshBuilder.CreateGround('unrelated floor',{width:1,height:1},scene);
+  // Warm the scene-owned Babylon default material and shared BRDF texture.
+  // They are not destination allocations and must survive rollback.
+  void scene.defaultMaterial;
+  const warm=new Native.PBRMaterial('warm shared defaults',scene);warm.dispose();
+  const fields=['meshes','transformNodes','materials','textures','lights'];
+  const before=Object.fromEntries(fields.map(k=>[k,scene[k].slice()]));
+  const fault=new Error('construction fault'),cleanupFault=new Error('cleanup fault');
+  let allocations=0,retryTexture=null,attempts=0;
+  const tex=()=>Native.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,scene,false,false);
+  const B={...Native,Texture:class{constructor(){
+   if(++allocations===2&&mode!=='late')throw fault;
+   const t=tex();
+   if(mode==='retry'&&allocations===1){retryTexture=t;const dispose=t.dispose.bind(t);t.dispose=()=>{if(++attempts===1)throw cleanupFault;dispose();};}
+   return t;
+  }},DynamicTexture:class{constructor(){const t=tex();t.getContext=()=>{throw fault;};t.update=()=>{};return t;}}};
+  const m={exports:{}};
+  new Function('module','globalThis','URL',source)(m,{BABYLON:B},function(p){this.href=p;});
+  let caught;
+  try{m.exports.buildStaticDestination({scene,parent,quality:'low',quarter});}catch(error){caught=error;}
+  if(mode==='retry'){
+   assert.ok(caught instanceof AggregateError);
+   assert.equal(caught.errors[0],fault);
+   assert.ok(caught.errors[1].errors.includes(cleanupFault));
+   assert.equal(typeof caught.retryCleanup,'function');
+   assert.equal(attempts,1);assert.ok(scene.textures.includes(retryTexture));
+   caught.retryCleanup();caught.retryCleanup();
+   assert.equal(attempts,2);
+  }else assert.equal(caught,fault);
+  for(const k of fields){assert.equal(scene[k].length,before[k].length,k);for(const item of before[k])assert.ok(scene[k].includes(item),k);}
+  assert.equal(decoy.isDisposed(),false);assert.equal(parent.isDisposed(),false);
+ }finally{scene.dispose();engine.dispose();}
+});
