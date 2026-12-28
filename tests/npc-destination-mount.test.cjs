@@ -2269,6 +2269,56 @@ test('retained geometry: explicit opt-in requires independent renderer evidence'
   }finally{if(x.last()&&!x.last().isDisposed)x.last().dispose();x.sourceScene.dispose();x.engine.dispose();}
  });
 
+// Compose the actual renderer dependency seam with the real retained geometry controller.
+ for(const quarter of ['industrial','industrial-rail'])test('native renderer-owned retained industrial geometry: '+quarter,async()=>{
+  const B=require('../void-runner/vendor/babylon-8.26.0.js'),fs=require('node:fs');
+  const source=fs.readFileSync(require.resolve('../void-runner/ncz-industrial.js'),'utf8');
+  let floor,handle,loads=0,deps,selected=0,built=0;
+  const x=reservedControllerFixture({destinationQuarter:quarter,nativeBabylon:B,nativePlacementAudit:true,
+   placementFloor(o){
+    floor=B.MeshBuilder.CreateGround('registered private gate floor',{width:1,height:1},o.scene);
+    floor.parent=o.parent;floor.position.set(52.8,.035,-23);return floor;
+   },
+   selectDestinationGeometry(scope){selected++;return deps.selectDestinationGeometry(scope);},
+   buildDestinationGeometry(opts){built++;return deps.buildDestinationGeometry(opts);},
+   onLoad(){loads++;assert.ok(handle);assert.equal(handle.streetFloors[0].isDisposed(),false);}
+  });
+  const provider={buildStaticDestination(opts){
+    assert.equal(opts.quarter,quarter);assert.equal(opts.scene,x.last());assert.notEqual(opts.scene,x.sourceScene);
+    const tex=()=>{const t=B.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,opts.scene,false,false);
+     t.getContext=()=>({fillRect(){},fillText(){}});t.update=()=>{};return t;};
+    const m={exports:{}},root={BABYLON:{...B,Texture:class{constructor(){return tex();}},DynamicTexture:class{constructor(){return tex();}}}};
+    new Function('module','globalThis','URL',source)(m,root,function(p){this.href=p;});
+    handle=m.exports.buildStaticDestination(opts);
+    const road=handle.streetFloors[0],part=m.exports.layout(quarter).parts.find(p=>p.id==='floor');
+    assert.notEqual(road,floor);assert.equal(road.getScene(),opts.scene);
+    road.computeWorldMatrix(true);
+    const hit=new B.Ray(new B.Vector3(part.position[0],1,part.position[2]),new B.Vector3(0,-1,0),2).intersectsMesh(road);
+    assert.equal(hit.hit,true);assert.equal(hit.pickedMesh,road);assert.ok(Math.abs(hit.pickedPoint.y)<1e-5);
+    return handle;
+   }};
+  const renderer=fs.readFileSync(require.resolve('../void-runner/babylon-renderer.js'),'utf8');
+  const a=renderer.indexOf('  function createStreetPrivateGeometryDependencies(');
+  const b=renderer.indexOf('  // Read-only physical ground evidence for a canonical gate arrival',a);
+  assert.ok(a>=0&&b>a);
+  const root={VoidAccount:{user:{uid:x.owner.account}},VoidIndustrial:provider};
+  const record={committed:true,quarter:x.owner.quarter},mountHandle={},def={};
+  const make=new Function('root','state','engine','scene','streetPreparationLive',renderer.slice(a,b)+'return createStreetPrivateGeometryDependencies;')(root,x.owner.session,x.engine,x.sourceScene,(r,h,d)=>r===record&&h===mountHandle&&d===def);
+  deps=make(record,mountHandle,def);assert.ok(deps);
+  try{
+   const decoy=B.MeshBuilder.CreateGround('untouched source floor',{width:1,height:1},x.sourceScene);
+   assert.ok(x.claim());assert.equal(x.scan(),true);
+   const scope=x.driver.reservedDestinationScope(),m=await x.controller.prepareReserved();
+   assert.ok(m);assert.equal(loads,1);assert.equal(selected,1);assert.equal(built,1);assert.equal(x.ledger.reserveDestination(scope),null);
+   assert.equal(x.source.isEnabled(),true);assert.deepEqual(x.engine.scenes,[x.sourceScene]);
+   m.close();await flushStyle();x.controller.recoverQuarantine();
+   assert.equal(handle.streetFloors[0].isDisposed(),true);assert.equal(x.last().isDisposed,true);
+   assert.equal(decoy.isDisposed(),false);assert.equal(x.sourceScene.isDisposed,false);
+   assert.equal(x.ledger.read('pilot','monk'),x.owner);
+   const release=x.ledger.reserveDestination(scope);assert.equal(typeof release,'function');assert.equal(release(),true);
+  }finally{if(x.last()&&!x.last().isDisposed)x.last().dispose();x.sourceScene.dispose();x.engine.dispose();}
+ });
+
 test('retained geometry selection: exact mount scope selects supported routes and preserves other routes',async()=>{
  for(const quarter of ['avenue','industrial','industrial-rail']){
   let selected=0,built=0,disposed=0,registered=0,selectedScope;
