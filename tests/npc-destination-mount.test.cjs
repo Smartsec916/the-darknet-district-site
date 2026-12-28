@@ -1035,11 +1035,11 @@ test('trusted mount preparation cannot bypass resolver via legacy attachment and
 
 // Compose the actual isolated factory and mount against the actual source
 // ownership driver; engine, scanner and assets are deterministic fixtures.
-function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession,privateGuardModels=false,privateHumanGuardModels=false,guardProviderFactory,verifyGate=()=>true,onGateBuild=()=>{},rendererSceneEvidence,buildDestinationGeometry,nativeBabylon,nativePlacementAudit=false,placementFloor=()=>null}={}){
+function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession,privateGuardModels=false,privateHumanGuardModels=false,guardProviderFactory,verifyGate=()=>true,onGateBuild=()=>{},rendererSceneEvidence,buildDestinationGeometry,nativeBabylon,nativePlacementAudit=false,placementFloor=()=>null,destinationQuarter='avenue'}={}){
  const {createReservedDestinationController,createRendererSceneDisposalEvidence}=require('../void-runner/ncz-npc-destination.js');
  const {createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
- const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
-  gate:()=>({id:'north',axis:'x',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}}}),
+ const Q={valid:q=>['oldtown',destinationQuarter].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
+  gate:()=>({id:'north',axis:'x',ends:{lo:{quarter:'oldtown'},hi:{quarter:destinationQuarter}}}),
   endOf:(g,q)=>Object.keys(g.ends).find(k=>g.ends[k].quarter===q),beyond:(g,q)=>g.ends[q==='oldtown'?'hi':'lo'],yawInto:()=>0,
   solids:()=>[{id:'exit',position:[53.8,0,-23],size:[1,2,3],open:false}]};
  const engine=nativeBabylon?new nativeBabylon.NullEngine():{};let built=0,loads=0,active=true,people=null,held=null,last=null,releaseCalls=0;
@@ -1055,7 +1055,7 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGate
   if(!driver.canRetire(q)||sourcePeople.get(id)?.node!==node)return null;
   retirements++;sourcePeople.delete(id);node.setEnabled(false);return Object.freeze({});
  },restoreSource(ticket,old){if(old!==owner)return false;source.setEnabled(true);sourcePeople.set('monk',{node:source});return true;}};
- const candidate=Object.freeze({actor:'monk',identity:source,from:'oldtown',to:'avenue',via:'north-link',lane:'north:foot-w',
+ const candidate=Object.freeze({actor:'monk',identity:source,from:'oldtown',to:destinationQuarter,via:'north-link',lane:'north:foot-w',
   position:Object.freeze({x:50,z:-23,quarter:'oldtown',identity:source}),sourcePolicyCurrent:()=>active&&source.isEnabled(),retiredPolicyCurrent:(o,n)=>active&&o===owner&&!source.isEnabled()&&ledger.read('pilot','monk')===n,
   entryPolicyCurrent:()=>true,scanPolicyCurrent:()=>true,destinationPreparation:()=>({actor:'monk',model:'elder',src:'elder.glb',clip:'idle'})});
  const token={},request={actor:'monk',identity:source,sourceController:owner.controller,sourceLease:token,lane:candidate.lane,from:candidate.from,to:candidate.to};
@@ -2227,3 +2227,44 @@ test('retained geometry: a foreign floor never authorizes foreign cleanup or res
 test('retained geometry: explicit opt-in requires independent renderer evidence',()=>{
  assert.throws(()=>reservedControllerFixture({buildDestinationGeometry:()=>null}),/renderer disposal evidence/);
 });
+
+ // Real authored geometry retained by the reserved controller; gate and actor
+ // assets remain controlled fixtures, not canonical travel authorization.
+ for(const quarter of ['industrial','industrial-rail'])test('native retained industrial geometry: '+quarter,async()=>{
+  const B=require('../void-runner/vendor/babylon-8.26.0.js'),fs=require('node:fs');
+  const source=fs.readFileSync(require.resolve('../void-runner/ncz-industrial.js'),'utf8');
+  let floor,handle,loads=0;
+  const x=reservedControllerFixture({destinationQuarter:quarter,nativeBabylon:B,nativePlacementAudit:true,
+   placementFloor(o){
+    floor=B.MeshBuilder.CreateGround('registered private gate floor',{width:1,height:1},o.scene);
+    floor.parent=o.parent;floor.position.set(52.8,.035,-23);return floor;
+   },
+   buildDestinationGeometry(opts){
+    assert.equal(opts.quarter,quarter);assert.equal(opts.scene,x.last());assert.notEqual(opts.scene,x.sourceScene);
+    const tex=()=>{const t=B.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,opts.scene,false,false);
+     t.getContext=()=>({fillRect(){},fillText(){}});t.update=()=>{};return t;};
+    const m={exports:{}},root={BABYLON:{...B,Texture:class{constructor(){return tex();}},DynamicTexture:class{constructor(){return tex();}}}};
+    new Function('module','globalThis','URL',source)(m,root,function(p){this.href=p;});
+    handle=m.exports.buildStaticDestination(opts);
+    const road=handle.streetFloors[0],part=m.exports.layout(quarter).parts.find(p=>p.id==='floor');
+    assert.notEqual(road,floor);assert.equal(road.getScene(),opts.scene);
+    road.computeWorldMatrix(true);
+    const hit=new B.Ray(new B.Vector3(part.position[0],1,part.position[2]),new B.Vector3(0,-1,0),2).intersectsMesh(road);
+    assert.equal(hit.hit,true);assert.equal(hit.pickedMesh,road);assert.ok(Math.abs(hit.pickedPoint.y)<1e-5);
+    return handle;
+   },
+   onLoad(){loads++;assert.ok(handle);assert.equal(handle.streetFloors[0].isDisposed(),false);}
+  });
+  try{
+   const decoy=B.MeshBuilder.CreateGround('untouched source floor',{width:1,height:1},x.sourceScene);
+   assert.ok(x.claim());assert.equal(x.scan(),true);
+   const scope=x.driver.reservedDestinationScope(),m=await x.controller.prepareReserved();
+   assert.ok(m);assert.equal(loads,1);assert.equal(x.ledger.reserveDestination(scope),null);
+   assert.equal(x.source.isEnabled(),true);assert.deepEqual(x.engine.scenes,[x.sourceScene]);
+   m.close();await flushStyle();x.controller.recoverQuarantine();
+   assert.equal(handle.streetFloors[0].isDisposed(),true);assert.equal(x.last().isDisposed,true);
+   assert.equal(decoy.isDisposed(),false);assert.equal(x.sourceScene.isDisposed,false);
+   assert.equal(x.ledger.read('pilot','monk'),x.owner);
+   const release=x.ledger.reserveDestination(scope);assert.equal(typeof release,'function');assert.equal(release(),true);
+  }finally{if(x.last()&&!x.last().isDisposed)x.last().dispose();x.sourceScene.dispose();x.engine.dispose();}
+ });
