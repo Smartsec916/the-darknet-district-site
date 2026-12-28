@@ -610,12 +610,13 @@
       // Check the local collision map, then recheck identity, scope and door
       // before committing a bounded step. No caller-supplied target position.
       const context={quarter:scope.to,solids};
+      const solidState=JSON.stringify(solids);
       // Opt-in swept providers must never silently fall back to endpoints.
       if((sweep===undefined?blocked(next.x,next.z,context):sweep(Object.freeze({x:p.x,z:p.z}),Object.freeze({...next}),context))!==false)return null;
       // The final permission callback can revoke the source scope or invalidate the earlier door observation.
       const before=checkedPosition();if(!before||!exitOpen()||!mayStep()||!checkedPosition()||!exitOpen()||blocked.segment!==sweep||
        rec.closed||rec.owner||rec.retirement||invalidMotion||rec.node!==node||node.position!==position||
-       !near(before,p)||!near(position,p))return null;
+       !near(before,p)||!near(position,p)||JSON.stringify(solids)!==solidState)return null;
       position.x=next.x;position.z=next.z;
       const after=observe();if(!after||!near(after,next)){invalidMotion=true;return null;}
       movement.last=after;movement.arrived=near(after,goal);

@@ -276,3 +276,33 @@ test('physical destination step pauses if the final permission callback closes t
   open=true;assert.ok(step(.08,2,()=>true));assert.equal(p.x,swept?.1:.12);assert.equal(p.z,0);
  }
 });
+
+test('physical destination step rejects private solid changes after clearance and retries on a fresh frame',()=>{
+ for(const swept of [false,true]){
+  for(const change of ['insert','move','resize','close']){
+   const p={x:0,z:0},rec={node:{position:p}},observe=()=>({...p});
+   const obstacle={id:'other-solid',position:[3,1,0],size:[1,2,1],open:true};
+   const solids=[obstacle];
+   const collision=()=>solids.length!==1||obstacle.position[0]!==3||obstacle.size[0]!==1||!obstacle.open;
+   if(swept)collision.segment=collision;
+   const start=source.indexOf('    function stepExit('),end=source.indexOf('    // The trusted scheduler must arm',start);
+   assert.ok(start>=0&&end>start);
+   const factory=new Function('rec','checkedPosition','exitOpen','blocked','observe','near','solids',
+    "let authorized=true,stepping=false,invalidMotion=false,goal={x:1,z:0},axis='x',end='hi',scope={to:'q'},movement={arrived:false};const close=()=>{};"+source.slice(start,end)+";return stepExit;");
+   const step=factory(rec,observe,()=>true,collision,observe,(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<1e-9,solids);
+   let calls=0;
+   assert.equal(step(.08,2,()=>{
+    if(++calls===2){
+     if(change==='insert')solids.push({id:'new-solid',position:[.05,1,0],size:[.1,2,1]});
+     else if(change==='move')obstacle.position[0]=.05;
+     else if(change==='resize')obstacle.size[0]=8;
+     else obstacle.open=false;
+    }
+    return true;
+   }),null,change);
+   assert.equal(calls,2);assert.deepEqual(p,{x:0,z:0});
+   solids.splice(1);obstacle.position[0]=3;obstacle.size[0]=1;obstacle.open=true;
+   assert.ok(step(.08,2,()=>true));assert.equal(p.x,swept?.1:.12);
+  }
+ }
+});
