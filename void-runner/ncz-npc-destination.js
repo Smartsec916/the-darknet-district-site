@@ -40,7 +40,20 @@
     return location;
    }catch{return null;}
   }
-  const check=(x,z,context)=>{try{const loc=resolve(x,z,context);return !loc||collision(x,z,loc)!==false;}catch{return true;}};
+  // Point clearance is also a callback boundary: the private door or authored
+  // layout may change while collision is evaluated. Do not publish stale clearance.
+  const check=(x,z,context)=>{
+   try{
+    const q=context?.quarter,live=context?.solids;
+    const sameRequest=()=>context?.quarter===q&&context.solids===live;
+    const loc=resolve(x,z,context);
+    if(!loc||!sameRequest())return true;
+    const snapshot=JSON.stringify(loc);
+    if(collision(x,z,loc)!==false||!sameRequest()||JSON.stringify(loc)!==snapshot)return true;
+    const after=resolve(x,z,context);
+    return !after||!sameRequest()||JSON.stringify(loc)!==snapshot||JSON.stringify(after)!==snapshot;
+   }catch{return true;}
+  };
   // The isolated gate must use its own live doors for the complete bounded
   // sweep, never the player's walking layout or endpoint-only checks.
   check.segment=(from,to,context)=>{

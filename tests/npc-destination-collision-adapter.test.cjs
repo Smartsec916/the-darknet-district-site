@@ -85,6 +85,30 @@ test('isolated sweep denies a door or geometry change during validation and miss
  assert.equal(safe.segment(a,{x:NaN,z:0},f.scope),true);
 });
 
+
+test('isolated point clearance rejects a private door closing during the collision callback',()=>{
+ const f=fixture();f.live[0].open=true;
+ const check=createDestinationCollision({Q:f.Q,layoutFor:()=>f.layout,
+  collision:(x,z,loc)=>{const result=blocked(x,z,loc);f.live[0].open=false;return result;}});
+ assert.equal(check(1,0,f.scope),true);
+ f.live[0].open=true;
+ assert.equal(f.check(1,0,f.scope),false);
+});
+test('isolated point clearance rejects a newly authored obstruction during the collision callback',()=>{
+ const f=fixture();f.live[0].open=true;
+ const check=createDestinationCollision({Q:f.Q,layoutFor:()=>f.layout,
+  collision:(x,z,loc)=>{const result=blocked(x,z,loc);f.layout.solids.push({id:'new-prop',position:[1,1,0],size:[1,1,1]});return result;}});
+ assert.equal(check(1,0,f.scope),true);
+ assert.equal(f.check(1,0,f.scope),true);
+});
+test('isolated point clearance rejects replacement private gate solids during collision callback',()=>{
+ const f=fixture();f.live[0].open=true;
+ const check=createDestinationCollision({Q:f.Q,layoutFor:()=>f.layout,
+  collision:(x,z,loc)=>{const result=blocked(x,z,loc);f.scope.solids=f.live.map(copy);return result;}});
+ assert.equal(check(1,0,f.scope),true);
+ assert.equal(f.check(1,0,f.scope),false);
+});
+
  // Exercise the real authored quarter layouts, not just the small synthetic fixture.
  const Q=require('../void-runner/ncz-quarters.js');
  const city=require('../void-runner/neochinatown.js');
