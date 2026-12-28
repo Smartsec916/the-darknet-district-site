@@ -138,4 +138,31 @@ test('isolated point clearance rejects replacement private gate solids during co
    gateDoor.open=false;
    assert.equal(check(door.x,door.z,scope),true,'reclosed exit must block');
   });
+  // Exercise continuous collision clearance, not only discrete point samples.
+  test('authored destination bounded sweep: '+l.key+' into '+quarter,()=>{
+   const {blockedSegment}=require('../void-runner/exploration-controller.js');
+   const solids=Q.solids(quarter),door=l.doors[end],scope={quarter,solids};
+   const check=createDestinationCollision({Q,layoutFor:q=>city.layout('street',q),collision:blocked,sweep:blockedSegment});
+   const gateDoor=solids.find(s=>s.id===door.id);
+   assert.ok(gateDoor);
+   const sign=end==='lo'?-1:1;
+   const start={x:l.mid[0],z:l.mid[1]};
+   const goal={x:door.x+(g.axis==='x'?1.1*sign:0),z:door.z+(g.axis==='z'?1.1*sign:0)};
+   const count=Math.ceil(Math.hypot(goal.x-start.x,goal.z-start.z)/.1);
+   assert.ok(count>1);
+   assert.equal(check.segment({x:door.x,z:door.z},{x:door.x,z:door.z},scope),true,'closed exit must deny a sweep');
+   gateDoor.open=true;
+   let previous=start;
+   for(let i=1;i<=count;i++){
+    const next={x:start.x+(goal.x-start.x)*i/count,z:start.z+(goal.z-start.z)*i/count};
+    assert.ok(Math.hypot(next.x-previous.x,next.z-previous.z)<=.100001);
+    assert.equal(check.segment(previous,next,scope),false,'blocked authored exit segment '+i+' of '+count);
+    previous=next;
+   }
+   const far=l.doors[end==='lo'?'hi':'lo'];
+   assert.equal(check.segment({x:far.x,z:far.z},{x:far.x,z:far.z},scope),true,'opposite door must remain closed');
+   gateDoor.open=false;
+   assert.equal(check.segment({x:door.x,z:door.z},{x:door.x,z:door.z},scope),true,'reclosed exit must deny a sweep');
+  });
+
  }
