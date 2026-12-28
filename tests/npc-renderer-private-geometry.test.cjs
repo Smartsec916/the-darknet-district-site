@@ -5,10 +5,11 @@ const a=source.indexOf('  function createStreetPrivateGeometryDependencies(');
 const b=source.indexOf('  // Read-only physical ground evidence for a canonical gate arrival',a);
 assert.ok(a>=0&&b>a);
 function fixture(){
- const state={},user={uid:'pilot'},engine={scenes:[]},scene={isDisposed:false,getEngine:()=>engine};
+ const state={},user={uid:'pilot'},engine={scenes:[]},scene={isDisposed:false,getEngine:()=>engine,transformNodes:[]};
  const privateScene={isDisposed:false,getEngine:()=>engine,transformNodes:[]};
  const parent={getScene:()=>privateScene,isDisposed:()=>false};
- privateScene.transformNodes.push(parent);engine.scenes.push(scene,privateScene);
+ // The actual reserved controller uses new B.Scene(engine,{virtual:true}).
+ privateScene.transformNodes.push(parent);engine.scenes.push(scene);
  let calls=[],live=true;
  const provider={buildStaticDestination(context){assert.equal(this,provider);calls.push(context);return context;}};
  const root={VoidAccount:{user},VoidIndustrial:provider};
@@ -37,7 +38,7 @@ test('renderer refuses precommit or revoked geometry dependencies',()=>{
  f.restore();assert.equal(d.selectDestinationGeometry(f.scope),null);
  assert.throws(()=>d.buildDestinationGeometry(f.context),TypeError);assert.equal(f.calls.length,0);
 });
-test('renderer builder uses exact private scene and refuses source, foreign and unregistered geometry',()=>{
+test('renderer builder accepts virtual scene and refuses source, foreign and unowned geometry',()=>{
  const f=fixture(),d=f.make();
  for(const change of [{scene:f.scene},{parent:{}},{quarter:'avenue'},{scene:{...f.privateScene}}])
   assert.throws(()=>d.buildDestinationGeometry(Object.freeze({...f.context,...change})),TypeError);
@@ -58,4 +59,19 @@ test('renderer preserves construction error and retry cleanup for controller rol
  const f=fixture(),failure=Object.assign(new Error('construction failed'),{retryCleanup(){return true;}});
  f.provider.buildStaticDestination=()=>{throw failure;};
  const d=f.make();assert.throws(()=>d.buildDestinationGeometry(f.context),e=>e===failure);
+});
+
+test('renderer rejects active destination scenes and virtual parents leaked into active scene membership',()=>{
+ const f=fixture(),d=f.make();
+ f.engine.scenes.push(f.privateScene);
+ assert.throws(()=>d.buildDestinationGeometry(f.context),TypeError);
+ f.engine.scenes.pop();
+ f.scene.transformNodes.push(f.parent);
+ assert.throws(()=>d.buildDestinationGeometry(f.context),TypeError);
+ f.scene.transformNodes.pop();
+ f.engine.scenes.splice(0,1);
+ assert.throws(()=>d.buildDestinationGeometry(f.context),TypeError);
+ f.engine.scenes.push(f.scene);
+ assert.equal(d.buildDestinationGeometry(f.context),f.context);
+ assert.deepEqual(f.calls,[f.context]);
 });

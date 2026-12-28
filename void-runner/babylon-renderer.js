@@ -1720,10 +1720,12 @@
       const privateScene=context?.scene,parent=context?.parent,quarter=context?.quarter;
       const privateCurrent=()=>Object.isFrozen(context)&&supported(quarter)&&
         !!privateScene&&privateScene!==mountedScene&&privateScene.isDisposed===false&&
-        privateScene.getEngine?.()===mountedEngine&&mountedEngine.scenes.includes(privateScene)&&
+        privateScene.getEngine?.()===mountedEngine&&Array.isArray(mountedEngine.scenes)&&
+        mountedEngine.scenes.includes(mountedScene)&&!mountedEngine.scenes.includes(privateScene)&&
         parent?.getScene?.()===privateScene&&parent?.isDisposed?.()===false&&
-        Array.isArray(privateScene.transformNodes)&&privateScene.transformNodes.includes(parent);
-      if(!current()||!privateCurrent()||!current())throw new TypeError('Invalid renderer private geometry scope');
+        Array.isArray(privateScene.transformNodes)&&privateScene.transformNodes.includes(parent)&&
+        mountedEngine.scenes.every(s=>Array.isArray(s.transformNodes)&&!s.transformNodes.includes(parent));
+      if(!current()||!privateCurrent()||!current()||!privateCurrent())throw new TypeError('Invalid renderer private geometry scope');
       // Return the exact handle or propagate the builder error (including
       // retryCleanup). The controller owns rollback after allocation begins.
       return build.call(provider,context);
