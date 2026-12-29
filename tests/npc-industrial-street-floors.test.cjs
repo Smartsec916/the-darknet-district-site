@@ -214,3 +214,64 @@ for(const quarter of ['industrial','industrial-rail'])for(const mode of ['early'
   assert.equal(decoy.isDisposed(),false);assert.equal(parent.isDisposed(),false);
  }finally{scene.dispose();engine.dispose();}
 });
+
+
+// Compose the real retained private scene factory and real authored industrial
+// street floor. Lane and decoy meshes are native Babylon test fixtures, not
+// renderer authorization, a live gate or a pedestrian traffic reservation.
+for(const quarter of ['industrial','industrial-rail'])test('retained private destination probes authored physical ground: '+quarter,()=>{
+ const {createIsolatedSceneFactory}=require('../void-runner/ncz-npc-destination.js');
+ const engine=new Native.NullEngine(),sourceScene=new Native.Scene(engine);
+ let resources,handle;
+ try{
+  const scope=Object.freeze({actor:'fixture-npc',sourceScene,to:quarter});
+  let industrial,authored;
+  const factory=createIsolatedSceneFactory({B:Native,engine,quality:'low',requireGateCleanup:true,
+   buildDestinationGeometry({scene,parent,quality,quarter}){
+    const tex=()=>{const t=Native.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,scene,false,false);
+     t.getContext=()=>({fillRect(){},fillText(){}});t.update=()=>{};return t;};
+    const B={...Native,Texture:class{constructor(){return tex();}},DynamicTexture:class{constructor(){return tex();}}};
+    const m={exports:{}};
+    new Function('module','globalThis','URL',source)(m,{BABYLON:B},function(p){this.href=p;});
+    industrial=m.exports;
+    authored=industrial.layout(quarter).parts.find(p=>p.id==='floor'&&p.mat==='road');
+    assert.ok(authored);
+    return handle=industrial.buildStaticDestination({scene,parent,quality,quarter});
+   }
+  });
+  resources=factory.makeScene(scope);
+  const scene=resources.scene;
+  assert.equal(engine.scenes.includes(scene),false);
+  const lane=Native.MeshBuilder.CreateGround('fixture lane',{width:1,height:1},scene);
+  lane.parent=resources.parent;
+  const gate={quarter,laneFloor:lane};
+  const probe=(kind,x,z,s=scope)=>resources.privateGroundAt({scope:s,kind,point:{x,z}});
+  assert.equal(probe('walk',0,0),null);
+  assert.equal(factory.prepareGeometry(Object.freeze({scope,resources,gate,factoryStarted:true})),true);
+  const floor=handle.streetFloors[0],[x,,z]=authored.position,edge=x+authored.size[0]/2+2;
+  lane.position.set(edge,.035,z);lane.isPickable=false;lane.computeWorldMatrix(true);
+  const decoy=Native.MeshBuilder.CreateGround('private decoy',{width:1,height:1},scene);
+  decoy.position.set(x,.8,z);decoy.computeWorldMatrix(true);
+  const sourceFloor=Native.MeshBuilder.CreateGround('player floor',{width:4,height:4},sourceScene);
+  sourceFloor.position.set(edge,.6,z);sourceFloor.computeWorldMatrix(true);
+  const hit=(mesh,u,v)=>new Native.Ray(new Native.Vector3(u,1,v),new Native.Vector3(0,-1,0),2).intersectsMesh(mesh);
+  assert.ok(hit(decoy,x,z).hit);assert.ok(hit(sourceFloor,edge,z).hit);
+  for(const kind of ['walk','connector','crossing']){
+   const y=probe(kind,x,z);assert.equal(typeof y,'number');assert.ok(Math.abs(y)<1e-5);
+   assert.equal(probe(kind,edge,z),null,'outside authored floor must not use lane or player ground');
+  }
+  const laneY=probe('lane',edge,z);assert.equal(typeof laneY,'number');assert.ok(Math.abs(laneY-.035)<1e-5);
+  assert.equal(probe('lane',edge+2,z),null);
+  assert.equal(probe('walk',x,z,Object.freeze({...scope})),null);
+  floor.setEnabled(false);assert.equal(probe('walk',x,z),null);
+  floor.setEnabled(true);
+  const restored=probe('walk',x,z);assert.equal(typeof restored,'number');assert.ok(Math.abs(restored)<1e-5);
+  // Closing the reservation revokes reads immediately, even if strict gate
+  // cleanup has not yet provided the required historical disposal evidence.
+  assert.equal(resources.dispose(),false);
+  assert.equal(probe('walk',x,z),null);assert.equal(probe('lane',edge,z),null);
+  assert.equal(sourceFloor.isDisposed(),false);
+ }finally{
+  handle?.dispose();resources?.scene.dispose();sourceScene.dispose();engine.dispose();
+ }
+});
