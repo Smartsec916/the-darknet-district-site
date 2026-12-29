@@ -306,3 +306,60 @@ test('physical destination step rejects private solid changes after clearance an
   }
  }
 });
+
+test('physical destination step consumes current authored collision evidence after permission callbacks',()=>{
+ const {createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
+ const {blocked,blockedSegment}=require('../void-runner/exploration-controller.js');
+ const start=source.indexOf('    function stepExit('),end=source.indexOf('    // The trusted scheduler must arm',start);
+ for(const swept of [false,true])for(const change of ['none','insert','move','resize','close','replace','revoke','swap-validator']){
+  const p={x:0,z:0},rec={node:{position:p}},observe=()=>({...p});
+  const gate={id:'g',gate:'north',door:true,open:true,position:[3,1,0],size:[.3,2,1]};
+  const copy=s=>({...s,position:[...s.position],size:[...s.size]});
+  const authored=[copy(gate)],solids=[copy(gate)];
+  const obstacle={id:'street-prop',position:[3,1,0],size:[.2,2,1],open:change==='close'};
+  let layout={area:'street',quarter:'q',bounds:[10,10],solids:[copy(gate),obstacle]};
+  if(change==='close')obstacle.position[0]=.05;
+  const Q={valid:q=>q==='q',inQuarter:(q,x,z)=>q==='q'&&Math.abs(x)<=8&&Math.abs(z)<=8,solids:()=>authored.map(copy)};
+  const check=createDestinationCollision({Q,layoutFor:()=>layout,collision:blocked,sweep:blockedSegment});
+  if(!swept)delete check.segment;
+  const original=check.clearanceCurrent;
+  const factory=new Function('rec','checkedPosition','exitOpen','blocked','observe','near','solids',
+   "let authorized=true,stepping=false,invalidMotion=false,goal={x:1,z:0},axis='x',end='hi',scope={to:'q'},movement={arrived:false};const close=()=>{};"+source.slice(start,end)+";return stepExit;");
+  const step=factory(rec,observe,()=>true,check,observe,(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<1e-9,solids);
+  let calls=0;
+  const value=step(.08,2,()=>{if(++calls===2){
+   if(change==='insert')layout.solids.push({id:'inserted',position:[.05,1,0],size:[.1,2,1]});
+   if(change==='move')obstacle.position[0]=.05;
+   if(change==='resize')obstacle.size[0]=8;
+   if(change==='close')obstacle.open=false;
+   if(change==='replace')layout={...layout,solids:[copy(gate),{id:'new',position:[.05,1,0],size:[.1,2,1]}]};
+   if(change==='revoke')return false;
+   if(change==='swap-validator')check.clearanceCurrent=()=>true;
+  }return true;});
+  const expected=change==='none';
+  assert.equal(!!value,expected,change);assert.equal(p.x,expected?(swept?.1:.12):0,change);assert.equal(calls,2);
+  // A new safe frame may retry, but cannot reuse the previous clearance.
+  if(!expected){
+   layout={area:'street',quarter:'q',bounds:[10,10],solids:[copy(gate)]};
+   check.clearanceCurrent=original;
+   assert.ok(step(.08,2,()=>true),change);assert.equal(p.x,swept?.1:.12);
+  }
+ }
+});
+
+test('destination collision evidence is exact-request, single-use and invalidated by denied clearance',()=>{
+ const {createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
+ const {blocked,blockedSegment}=require('../void-runner/exploration-controller.js');
+ const gate={id:'g',gate:'north',door:true,open:true,position:[3,1,0],size:[.3,2,1]};
+ const copy=s=>({...s,position:[...s.position],size:[...s.size]});
+ const solids=[copy(gate)],context={quarter:'q',solids};
+ const Q={valid:q=>q==='q',inQuarter:q=>q==='q',solids:()=>[copy(gate)]};
+ const check=createDestinationCollision({Q,layoutFor:()=>({area:'street',quarter:'q',bounds:[10,10],solids:[copy(gate)]}),collision:blocked,sweep:blockedSegment});
+ assert.equal(check(0,0,context),false);
+ assert.equal(check.clearanceCurrent({...context}),false);
+ assert.equal(check.clearanceCurrent(context),true);
+ assert.equal(check.clearanceCurrent(context),false);
+ assert.equal(check.segment({x:0,z:0},{x:.1,z:0},context),false);
+ assert.equal(check.segment({x:0,z:0},{x:1,z:0},context),true);
+ assert.equal(check.clearanceCurrent(context),false);
+});

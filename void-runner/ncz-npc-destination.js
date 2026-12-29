@@ -7,6 +7,7 @@
  // not the player's current walking location. This is collision only: it is
  // not ground, scene ownership, arrival publication or travel authorization.
  function createDestinationCollision({Q,layoutFor,collision,sweep}={}){
+  const clearances=new WeakMap();
   const finite=Number.isFinite;
   const shape=s=>!!s&&typeof s.id==='string'&&s.id.length>0&&
    Array.isArray(s.position)&&s.position.length===3&&s.position.every(finite)&&
@@ -43,6 +44,7 @@
   // Point clearance is also a callback boundary: the private door or authored
   // layout may change while collision is evaluated. Do not publish stale clearance.
   const check=(x,z,context)=>{
+   clearances.delete(context);
    try{
     const q=context?.quarter,live=context?.solids;
     const sameRequest=()=>context?.quarter===q&&context.solids===live;
@@ -51,12 +53,14 @@
     const snapshot=JSON.stringify(loc);
     if(collision(x,z,loc)!==false||!sameRequest()||JSON.stringify(loc)!==snapshot)return true;
     const after=resolve(x,z,context);
-    return !after||!sameRequest()||JSON.stringify(loc)!==snapshot||JSON.stringify(after)!==snapshot;
+    if(!after||!sameRequest()||JSON.stringify(loc)!==snapshot||JSON.stringify(after)!==snapshot)return true;
+    clearances.set(context,{q,live,x,z,loc,snapshot});return false;
    }catch{return true;}
   };
   // The isolated gate must use its own live doors for the complete bounded
   // sweep, never the player's walking layout or endpoint-only checks.
   check.segment=(from,to,context)=>{
+   clearances.delete(context);
    try{
     if(typeof sweep!=='function'||!from||!to||![from.x,from.z,to.x,to.z].every(finite))return true;
     const a=Object.freeze({x:from.x,z:from.z}),b=Object.freeze({x:to.x,z:to.z});
@@ -68,8 +72,19 @@
     const snapshot=JSON.stringify(loc);
     if(sweep(a,b,loc)!==false||!sameRequest()||JSON.stringify(loc)!==snapshot)return true;
     const after=resolve(a.x,a.z,context);
-    return !after||!Q.inQuarter(q,b.x,b.z)||!sameRequest()||JSON.stringify(after)!==snapshot;
+    if(!after||!Q.inQuarter(q,b.x,b.z)||!sameRequest()||JSON.stringify(loc)!==snapshot||JSON.stringify(after)!==snapshot)return true;
+    clearances.set(context,{q,live,x:a.x,z:a.z,loc,snapshot});return false;
    }catch{return true;}
+  };
+  // Consume only the exact request's last successful collision snapshot, after
+  // permission/door callbacks. Freshly resolved equal geometry is allowed.
+  check.clearanceCurrent=context=>{
+   const c=clearances.get(context);clearances.delete(context);
+   try{
+    if(!c||context.quarter!==c.q||context.solids!==c.live||JSON.stringify(c.loc)!==c.snapshot)return false;
+    const current=resolve(c.x,c.z,context);
+    return !!current&&context.quarter===c.q&&context.solids===c.live&&JSON.stringify(c.loc)===c.snapshot&&JSON.stringify(current)===c.snapshot;
+   }catch{return false;}
   };
   return check;
  }
@@ -597,9 +612,11 @@
      try{
       // Retain the exact collision mode/provider for this movement lifecycle,
       // including blocked frames. Never downgrade to endpoints between ticks.
-      if(!Object.prototype.hasOwnProperty.call(movement,'collisionSweep'))movement.collisionSweep=blocked.segment;
-      const sweep=movement.collisionSweep;
-      if((sweep!==undefined&&typeof sweep!=='function')||blocked.segment!==sweep)return null;
+      if(!Object.prototype.hasOwnProperty.call(movement,'collisionSweep')){
+       movement.collisionSweep=blocked.segment;movement.collisionCurrent=blocked.clearanceCurrent;
+      }
+      const sweep=movement.collisionSweep,current=movement.collisionCurrent;
+      if((sweep!==undefined&&typeof sweep!=='function')||(current!==undefined&&typeof current!=='function')||blocked.segment!==sweep||blocked.clearanceCurrent!==current)return null;
       if(!mayStep())return null;
       const p=checkedPosition();if(!p||movement.arrived)return null;
       const node=rec.node,position=node?.position;
@@ -617,6 +634,11 @@
       const before=checkedPosition();if(!before||!exitOpen()||!mayStep()||!checkedPosition()||!exitOpen()||blocked.segment!==sweep||
        rec.closed||rec.owner||rec.retirement||invalidMotion||rec.node!==node||node.position!==position||
        !near(before,p)||!near(position,p)||JSON.stringify(solids)!==solidState)return null;
+      // The adapter's final snapshot must include non-gate authored geometry.
+      // Do not call permission or door callbacks again after attesting it.
+      if(current!==undefined&&(blocked.clearanceCurrent!==current||current(context)!==true||blocked.clearanceCurrent!==current||blocked.segment!==sweep||
+       rec.closed||rec.owner||rec.retirement||invalidMotion||rec.node!==node||node.position!==position||
+       !near(position,p)||JSON.stringify(solids)!==solidState))return null;
       position.x=next.x;position.z=next.z;
       const after=observe();if(!after||!near(after,next)){invalidMotion=true;return null;}
       movement.last=after;movement.arrived=near(after,goal);
