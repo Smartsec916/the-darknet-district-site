@@ -1715,13 +1715,22 @@
       return !revoked;
     };
     if(!current())return null;
-    const layoutFor=q=>{
-      if(!current()||q===from||valid.call(Q,q)!==q||!current())return null;
-      const result=layout.call(city,'street',q);
-      return current()&&result?.area==='street'&&result.quarter===q?result:null;
+    // Recheck even after a denial or exception: a callback may invalidate the
+    // owner while returning blocked, and later restoration must not revive it.
+    const whileCurrent=fn=>{
+      if(!current())return false;
+      let accepted=false;
+      try{accepted=fn()===true;}catch{}
+      const stillCurrent=current();
+      return stillCurrent&&accepted;
     };
-    const collision=(x,z,location)=>!current()||point.call(explorer,x,z,location)!==false||!current();
-    const segment=(a,b,location)=>!current()||sweep.call(explorer,a,b,location)!==false||!current();
+    const layoutFor=q=>{
+      if(q===from||!whileCurrent(()=>valid.call(Q,q)===q))return null;
+      let result;
+      return whileCurrent(()=>{result=layout.call(city,'street',q);return result?.area==='street'&&result.quarter===q;})?result:null;
+    };
+    const collision=(x,z,location)=>!whileCurrent(()=>point.call(explorer,x,z,location)===false);
+    const segment=(a,b,location)=>!whileCurrent(()=>sweep.call(explorer,a,b,location)===false);
     try{
       const blocked=create.call(api,{Q,layoutFor,collision,sweep:segment});
       if(typeof blocked!=='function'||typeof blocked.segment!=='function'||
@@ -1729,9 +1738,9 @@
       // The adapter also calls quarter topology providers during its final
       // resolution. Recheck the exact mount after the entire adapter call,
       // including clearance consumption, not just the layout/sweep callbacks.
-      const guarded=(x,z,context)=>!current()||blocked(x,z,context)!==false||!current();
-      guarded.segment=(a,b,context)=>!current()||blocked.segment(a,b,context)!==false||!current();
-      guarded.clearanceCurrent=context=>current()&&blocked.clearanceCurrent(context)===true&&current();
+      const guarded=(x,z,context)=>!whileCurrent(()=>blocked(x,z,context)===false);
+      guarded.segment=(a,b,context)=>!whileCurrent(()=>blocked.segment(a,b,context)===false);
+      guarded.clearanceCurrent=context=>whileCurrent(()=>blocked.clearanceCurrent(context)===true);
       return Object.freeze({blocked:Object.freeze(guarded)});
     }catch{return null;}
   }

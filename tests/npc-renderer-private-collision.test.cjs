@@ -101,3 +101,33 @@ test('renderer private collision refuses provider substitution during clearance 
  f.city.layout=layout;substitute=false;
  assert.equal(d.blocked.segment(start,end,f.context),true);
 });
+
+for(const mode of ['point','sweep'])test('renderer permanently revokes owner lost inside already-blocked '+mode,()=>{
+ const f=fixture(),d=f.make(),owner=f.root.VoidAccount.user;
+ const replace=()=>{f.root.VoidAccount.user={uid:'pilot'};};
+ if(mode==='point')f.onPoint(replace);else f.onSweep(replace);
+ // The closed gate denies this check even without the owner change.
+ assert.equal(mode==='point'?d.blocked(1,0,f.context):d.blocked.segment(start,end,f.context),true);
+ f.onPoint(()=>{});f.onSweep(()=>{});f.root.VoidAccount.user=owner;
+ f.privateSolids[0].open=true;
+ assert.equal(d.blocked.segment(start,end,f.context),true);
+ assert.equal(d.blocked.clearanceCurrent(f.context),false);
+});
+test('renderer permanently revokes owner lost inside denied clearance topology',()=>{
+ const f=fixture(),owner=f.root.VoidAccount.user,original=f.Q.solids;let deny=false;
+ f.Q.solids=function(q){if(deny){f.root.VoidAccount.user={uid:'pilot'};return [];}return original(q);};
+ const d=f.make();f.privateSolids[0].open=true;
+ assert.equal(d.blocked.segment(start,end,f.context),false);
+ deny=true;assert.equal(d.blocked.clearanceCurrent(f.context),false);
+ deny=false;f.root.VoidAccount.user=owner;
+ assert.equal(d.blocked.segment(start,end,f.context),true);
+});
+test('renderer permanently revokes owner lost when a collision callback throws',()=>{
+ const f=fixture(),d=f.make(),owner=f.root.VoidAccount.user;
+ f.privateSolids[0].open=true;
+ f.onSweep(()=>{f.root.VoidAccount.user={uid:'pilot'};throw new Error('sweep aborted');});
+ assert.equal(d.blocked.segment(start,end,f.context),true);
+ f.onSweep(()=>{});f.root.VoidAccount.user=owner;
+ assert.equal(d.blocked.segment(start,end,f.context),true);
+ assert.equal(d.blocked.clearanceCurrent(f.context),false);
+});
