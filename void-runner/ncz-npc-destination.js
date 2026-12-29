@@ -441,7 +441,7 @@
      if(!permitted(t)||ground(t)!==t.target.y||!permitted(t)||!matches(t.from))return false;
      const context={quarter:scope.to,solids},solidState=JSON.stringify(solids);
      if(sweep(t.from,t.point,context)!==false||!current(scope,actor)||!matches(t.from)||
-      JSON.stringify(solids)!==solidState||clearance(context)!==true||!intact()||
+      JSON.stringify(solids)!==solidState||clearance(context)!==true||!permitted(t)||!intact()||
       !matches(t.from)||JSON.stringify(solids)!==solidState)return false;
      write.call(position,t.target.x,t.target.y,t.target.z);
      return intact()&&matches(t.target);

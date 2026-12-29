@@ -610,3 +610,18 @@ test('canonical mount denies ownership promotion after final physical height cha
  const receipt=p.m.issueArrivalReceipt();assert.ok(receipt);const arrival=p.m.consumeArrivalReceipt(receipt);assert.ok(arrival);
  p.node.position.y+=.01;assert.equal(p.promote(arrival),false);
 });
+
+for(const stage of ['sweep','clearance'])test('physical approach actor refuses traffic revoked during final '+stage,()=>{
+ const p=physicalActorFixture(require('../void-runner/ncz-npc-destination.js'));
+ let sweeps=0;
+ if(stage==='sweep'){
+  const original=p.blocked.segment;
+  p.blocked.segment=(...args)=>{const result=original(...args);if(++sweeps===2)p.state.traffic=false;return result;};
+ }else p.state.onClear=()=>{if(p.state.clearCalls===2)p.state.traffic=false;};
+ const c=p.create();assert.ok(c);
+ assert.equal(c.advance(.08,2),null,stage);
+ assert.equal(p.state.writes,0,stage);
+ assert.equal(c.status(),'invalid',stage);assert.equal(c.arrived(),false,stage);
+ p.state.traffic=true;
+ assert.equal(c.advance(.08,2),null,stage);assert.equal(p.state.writes,0,stage);
+});
