@@ -1726,7 +1726,13 @@
       const blocked=create.call(api,{Q,layoutFor,collision,sweep:segment});
       if(typeof blocked!=='function'||typeof blocked.segment!=='function'||
         typeof blocked.clearanceCurrent!=='function'||!current())return null;
-      return Object.freeze({blocked:Object.freeze(blocked)});
+      // The adapter also calls quarter topology providers during its final
+      // resolution. Recheck the exact mount after the entire adapter call,
+      // including clearance consumption, not just the layout/sweep callbacks.
+      const guarded=(x,z,context)=>!current()||blocked(x,z,context)!==false||!current();
+      guarded.segment=(a,b,context)=>!current()||blocked.segment(a,b,context)!==false||!current();
+      guarded.clearanceCurrent=context=>current()&&blocked.clearanceCurrent(context)===true&&current();
+      return Object.freeze({blocked:Object.freeze(guarded)});
     }catch{return null;}
   }
   // Prepare optional static geometry dependencies for a future explicit

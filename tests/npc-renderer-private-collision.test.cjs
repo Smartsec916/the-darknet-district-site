@@ -74,3 +74,30 @@ test('renderer private collision denies scope loss inside layout, point or sweep
   assert.equal(d.blocked.segment(start,end,f.context),true);
  }
 });
+
+test('renderer private collision refuses scope revocation in the final topology callback',()=>{
+ for(const mode of ['point','sweep','clearance']){
+  const f=fixture(),original=f.Q.solids;let count=0,trigger=Infinity;
+  f.Q.solids=function(q){const result=original.call(this,q);if(++count===trigger)f.lose();return result;};
+  const d=f.make();f.privateSolids[0].open=true;
+  if(mode==='clearance'){
+   assert.equal(d.blocked.segment(start,end,f.context),false);
+   trigger=count+1;
+   assert.equal(d.blocked.clearanceCurrent(f.context),false);
+  }else{
+   trigger=2;
+   assert.equal(mode==='point'?d.blocked(1,0,f.context):d.blocked.segment(start,end,f.context),true);
+   assert.equal(d.blocked.clearanceCurrent(f.context),false);
+  }
+  f.restore();assert.equal(d.blocked.segment(start,end,f.context),true);
+ }
+});
+test('renderer private collision refuses provider substitution during clearance consumption',()=>{
+ const f=fixture(),original=f.Q.solids,layout=f.city.layout;let substitute=false;
+ f.Q.solids=function(q){const result=original.call(this,q);if(substitute)f.city.layout=()=>null;return result;};
+ const d=f.make();f.privateSolids[0].open=true;
+ assert.equal(d.blocked.segment(start,end,f.context),false);
+ substitute=true;assert.equal(d.blocked.clearanceCurrent(f.context),false);
+ f.city.layout=layout;substitute=false;
+ assert.equal(d.blocked.segment(start,end,f.context),true);
+});
