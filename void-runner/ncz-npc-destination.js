@@ -1019,10 +1019,49 @@
         !Array.isArray(floors)||!Object.isFrozen(floors)||!floors.length||new Set(floors).size!==floors.length||
         !floors.every(f=>f!==context.gate.laneFloor&&f.getScene?.()===rec.scene&&f.isDisposed?.()===false&&rec.scene.meshes.includes(f))){rec.geometryUnconfirmed=true;return false;}
      rec.geometryCleanup=()=>cleanup.call(handle);
+     rec.geometryGround=Object.freeze({handle,floors,gate:context.gate,laneFloor:context.gate.laneFloor});
      rec.geometryReady=!rec.closeRequested&&rec.scene.isDisposed===false;
      return rec.geometryReady;
     }catch{rec.geometryUnconfirmed=true;return false;}
    }finally{rec.geometryPreparing=false;if(rec.closeRequested)dispose(rec);}
+  }
+  // Physical ground owned by this retained virtual destination, not the
+  // player's loaded street. Read-only evidence, never movement permission or
+  // a substitute for independent traffic, ownership and arrival checks.
+  function probePrivateGround(rec,probe){
+   const evidence=rec.geometryGround,scope=rec.scope,scene=rec.scene,parent=rec.resources?.parent;
+   if(!evidence||rec.geometryProbeActive)return null;
+   rec.geometryProbeActive=true;
+   try{
+    const {handle,floors,gate,laneFloor}=evidence;
+    const point=probe?.point,kind=probe?.kind,x=point?.x,z=point?.z;
+    const same=()=>probe?.scope===scope&&probe.point===point&&probe.kind===kind&&point.x===x&&point.z===z;
+    const live=m=>!!m&&m.getScene?.()===scene&&m.isDisposed?.()===false&&m.isEnabled?.()===true&&
+     Array.isArray(scene.meshes)&&scene.meshes.includes(m);
+    const valid=()=>Object.isFrozen(scope)&&rec.geometryReady===true&&rec.geometryGround===evidence&&
+     !rec.closeRequested&&!rec.closing&&!rec.geometryPreparing&&!rec.geometryUnconfirmed&&
+     scene.isDisposed===false&&scene.getEngine()===engine&&scope.sourceScene!==scene&&
+     scope.sourceScene?.isDisposed===false&&scope.sourceScene.getEngine()===engine&&
+     Array.isArray(engine.scenes)&&engine.scenes.includes(scope.sourceScene)&&!engine.scenes.includes(scene)&&
+     parent?.getScene?.()===scene&&parent.isDisposed?.()===false&&scene.transformNodes.includes(parent)&&
+     handle.quarter===scope.to&&handle.streetFloors===floors&&gate.quarter===scope.to&&gate.laneFloor===laneFloor&&
+     live(laneFloor)&&floors.every(live)&&engine.scenes.every(s=>Array.isArray(s.meshes)&&
+      Array.isArray(s.transformNodes)&&!s.transformNodes.includes(parent)&&!s.meshes.includes(laneFloor)&&
+      floors.every(m=>!s.meshes.includes(m)));
+    if(probe?.scope!==scope||!['lane','walk','connector','crossing'].includes(kind)||
+     !Number.isFinite(x)||!Number.isFinite(z)||!valid()||!same())return null;
+    const ray=new B.Ray(new B.Vector3(x,1,z),new B.Vector3(0,-1,0),2);
+    let y=null;
+    for(const mesh of kind==='lane'?[laneFloor]:floors){
+     mesh.computeWorldMatrix(true);
+     const hit=ray.intersectsMesh(mesh);
+     if(!hit.hit)continue;
+     const height=hit.pickedPoint?.y;
+     if(hit.pickedMesh!==mesh||!Number.isFinite(height))return null;
+     if(y===null||height>y)y=height;
+    }
+    return valid()&&same()?y:null;
+   }catch{return null;}finally{rec.geometryProbeActive=false;}
   }
   async function stageAsset(rec,src,id){
    if((buildDestinationGeometry&&!rec.geometryReady)||rec.closeRequested||rec.loading||rec.assetAttempted||rec.scene.isDisposed!==false||
@@ -1298,7 +1337,7 @@
       rec.guardProvider=provider;
      }catch(error){rec.assetUnconfirmed=true;throw error;}
     }
-    const resources=Object.freeze({B,scene:rec.scene,parent,quality,...(rec.guardProvider?{guardModelProvider:rec.guardProvider,...(privateHumanGuardModels?{isolatedHumanGuardModels:true}:{})}:{}),stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),positionActor:node=>positionActor(rec,node),styleActor:node=>styleActor(rec,node),stagePose:(node,clip)=>stagePose(rec,node,clip),preparedActor:node=>preparedActor(rec,node),activateActor:node=>activateActor(rec,node),dispose:()=>dispose(rec)});
+    const resources=Object.freeze({B,scene:rec.scene,parent,quality,...(buildDestinationGeometry?{privateGroundAt:probe=>probePrivateGround(rec,probe)}:{}),...(rec.guardProvider?{guardModelProvider:rec.guardProvider,...(privateHumanGuardModels?{isolatedHumanGuardModels:true}:{})}:{}),stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),positionActor:node=>positionActor(rec,node),styleActor:node=>styleActor(rec,node),stagePose:(node,clip)=>stagePose(rec,node,clip),preparedActor:node=>preparedActor(rec,node),activateActor:node=>activateActor(rec,node),dispose:()=>dispose(rec)});
     rec.resources=resources;
     return resources;
    }catch(error){dispose(rec);throw error;}
