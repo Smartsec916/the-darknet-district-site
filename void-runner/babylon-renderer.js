@@ -1688,6 +1688,47 @@
     record.committed=true;
     return true;
   }
+  // Assemble collision dependencies for a future explicit renderer staging.
+  // Only the exact committed mount may resolve a fresh destination layout.
+  // No player walking layout, point-only fallback or movement grant is used.
+  function createStreetPrivateCollisionDependencies(record,handle,def){
+    const api=root.VoidNpcDestination,create=api?.createDestinationCollision;
+    const city=root.VoidNeoChinatown,layout=city?.layout;
+    const Q=root.VoidQuarters,valid=Q?.valid,inQuarter=Q?.inQuarter,solids=Q?.solids;
+    const explorer=root.VoidExplorer,point=explorer?.blocked,sweep=explorer?.blockedSegment;
+    const from=record?.quarter,mountedScene=scene,mountedEngine=engine,mountedSession=typeof state==='undefined'?null:state;
+    const user=root.VoidAccount?.user,account=user?.uid;
+    let revoked=false;
+    const same=()=>!!record?.committed&&record.quarter===from&&scene===mountedScene&&engine===mountedEngine&&
+      state===mountedSession&&root.VoidAccount?.user===user&&user?.uid===account&&
+      root.VoidNpcDestination===api&&api?.createDestinationCollision===create&&
+      root.VoidNeoChinatown===city&&city?.layout===layout&&root.VoidQuarters===Q&&
+      Q?.valid===valid&&Q?.inQuarter===inQuarter&&Q?.solids===solids&&
+      root.VoidExplorer===explorer&&explorer?.blocked===point&&explorer?.blockedSegment===sweep;
+    const current=()=>{
+      if(revoked)return false;
+      try{
+        if(typeof account!=='string'||!account.trim()||!mountedSession||!from||
+          ![create,layout,valid,inQuarter,solids,point,sweep].every(fn=>typeof fn==='function')||
+          !same()||!streetPreparationLive(record,handle,def)||!same())revoked=true;
+      }catch{revoked=true;}
+      return !revoked;
+    };
+    if(!current())return null;
+    const layoutFor=q=>{
+      if(!current()||q===from||valid.call(Q,q)!==q||!current())return null;
+      const result=layout.call(city,'street',q);
+      return current()&&result?.area==='street'&&result.quarter===q?result:null;
+    };
+    const collision=(x,z,location)=>!current()||point.call(explorer,x,z,location)!==false||!current();
+    const segment=(a,b,location)=>!current()||sweep.call(explorer,a,b,location)!==false||!current();
+    try{
+      const blocked=create.call(api,{Q,layoutFor,collision,sweep:segment});
+      if(typeof blocked!=='function'||typeof blocked.segment!=='function'||
+        typeof blocked.clearanceCurrent!=='function'||!current())return null;
+      return Object.freeze({blocked:Object.freeze(blocked)});
+    }catch{return null;}
+  }
   // Prepare optional static geometry dependencies for a future explicit
   // renderer staging request. Neither callback issues a travel generation.
   function createStreetPrivateGeometryDependencies(record,handle,def){
