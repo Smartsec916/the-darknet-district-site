@@ -546,3 +546,67 @@ test('physical approach actor requires exact starting node and swept provider',(
  const c=physicalActorFixture(api);c.args.observe=()=>({identity:{},quarter:c.f.scope.to,x:0,z:0});assert.equal(c.create(),null);
  const d=physicalActorFixture(api);d.node.position.copyFromFloats=null;assert.equal(d.create(),null);
 });
+
+
+// Opt-in mount integration. The private actor and mount are real module
+// instances; gate, ground, traffic and arrival proof are controlled fixtures.
+function canonicalMountFixture(api){
+ const scene={isDisposed:false},parent={getScene:()=>scene},sourceScene={},sourceIdentity={},sourceController={},sourceLease={},session={};
+ const request={account:'pilot',session,actor:'iris',generation:1,leg:0,link:'gate:gate:foot',lane:'gate:foot',from:'a',to:'b',sourceScene,sourceIdentity,sourceController,sourceLease};
+ const lane={key:request.lane,kind:'foot',gate:'g',mid:[0,0],rect:[-1,1,-.5,.5],doors:{hi:{id:'door',x:1,z:0}}},gateDef={axis:'x',shut:false};
+ const Q={lane:()=>lane,gate:()=>gateDef,valid:q=>q==='a'||q==='b',endOf:(g,q)=>q==='a'?'lo':'hi',beyond:()=>({quarter:'b'}),
+  solids:()=>[{id:'door',open:false,position:[1,1,0],size:[.3,2,2]}]};
+ const entry={x:1.25,z:0,yaw:0},area={quarter:'b'};
+ const areas={get:()=>area,check:p=>({ok:p.x>1,area:'street'}),areaOf:()=> 'street',groundY:()=>.18};
+ const escort={areaOfQuarter:()=> 'street',linkById:()=>({kind:'gate',ends:{street:{ahead:entry}}})};
+ let current=true,owner=null,ready=false,arrival=true,traffic=true,writes=0,requests=0,onArrival=null;
+ const node={parent,getScene:()=>scene,isDisposed:()=>false,isEnabled:()=>true,position:{x:0,y:.035,z:0,copyFromFloats(x,y,z){writes++;Object.assign(this,{x,y,z});}}};
+ const blocked=()=>false;blocked.segment=()=>false;blocked.clearanceCurrent=()=>true;
+ const proof={actor:request.actor,lane:request.lane,from:request.from,to:request.to,sourceIdentity,sourceController,sourceLease,sourceScope:request,completedAt:2000,scanStartedAt:0};
+ const mount=api.createDestinationMount({Q,makeScene:()=>({scene,parent,dispose(){scene.isDisposed=true;}}),
+  isCurrent:()=>current,isOwnerCurrent:o=>o===owner,blocked,consumeSourceEvidence:(s,p)=>p===proof?p:null,
+  buildGate:o=>{const solids=o.doorContext.solids(),sensor={id:'door',can:true,open:0};
+   const doors={secured:true,list:[sensor],closed:()=>true,secure(v){this.secured=v;},release(){sensor.open=1;solids[0].open=true;return true;}};
+   return {quarter:'b',doors,dispose(){},tick(){},actorOwnsLane:()=>true,actorPosition:id=>o.actorPeople().get(id)?.node===node?{x:node.position.x,z:node.position.z,quarter:'b',identity:node}:null};},
+  prepareCanonicalApproach:c=>{
+   requests++;if(!ready)return null;
+   assert.equal(c.actor,node);assert.equal(c.resources.scene,scene);
+   const plan=api.createDestinationApproach({Q,areas,escort,blocked,groundAt:q=>q.expected})(c.scope,c.solids);
+   return {plan,groundAt:q=>q.expected,trafficClear:()=>traffic,arrivalCurrent:e=>{onArrival?.();return arrival&&e.point.x===entry.x&&e.point.y===.18;}};
+  }
+ });
+ const m=mount.open(request);assert.ok(m);assert.equal(m.attach(node),true);assert.equal(m.authorizeExit(proof),true);
+ return {m,node,entry,request,ready:()=>ready=true,traffic:v=>traffic=v,arrival:v=>arrival=v,writes:()=>writes,requests:()=>requests,onArrival:f=>onArrival=f,
+  promote:p=>{owner={account:request.account,session,actor:request.actor,generation:1,leg:1,quarter:'b',identity:node,controller:m,x:p.x,z:p.z};current=false;return m.promoteOwner(owner);}};
+}
+test('opt-in destination mount waits for canonical preflight, then writes real three-dimensional approach and consumes canonical receipt',()=>{
+ const p=canonicalMountFixture(require('../void-runner/ncz-npc-destination.js'));
+ assert.equal(p.m.stepExit(.08,2),null);assert.equal(p.node.position.x,0);assert.equal(p.writes(),0);assert.equal(p.m.issueArrivalReceipt(),null);
+ p.ready();p.traffic(false);assert.equal(p.m.stepExit(.08,2),null);assert.equal(p.writes(),0);
+ p.traffic(true);
+ for(let i=0;i<100&&!p.m.observeArrival();i++){assert.ok(p.m.stepExit(.08,2));}
+ assert.equal(p.node.position.x,p.entry.x);assert.equal(p.node.position.y,.18);assert.ok(p.writes()>0);assert.equal(p.requests(),2);
+ const receipt=p.m.issueArrivalReceipt();assert.ok(receipt);
+ const arrival=p.m.consumeArrivalReceipt(receipt);assert.ok(arrival);assert.equal(arrival.y,.18);assert.equal(arrival.x,p.entry.x);
+ assert.equal(p.promote(arrival),true);assert.equal(p.m.consumeArrivalReceipt(receipt),null);
+});
+test('canonical mount cannot issue or consume arrival on stale renderer evidence',()=>{
+ for(const mode of ['denied','moved','consume']){
+  const p=canonicalMountFixture(require('../void-runner/ncz-npc-destination.js'));p.ready();
+  for(let i=0;i<100&&!p.m.observeArrival();i++)assert.ok(p.m.stepExit(.08,2));
+  assert.equal(p.node.position.x,p.entry.x);
+  if(mode==='consume'){
+   const receipt=p.m.issueArrivalReceipt();assert.ok(receipt);p.arrival(false);
+   assert.equal(p.m.consumeArrivalReceipt(receipt),null);
+  }else{
+   if(mode==='denied')p.arrival(false);else p.onArrival(()=>{p.node.position.y+=.01;});
+   assert.equal(p.m.issueArrivalReceipt(),null);
+  }
+ }
+});
+test('canonical mount denies ownership promotion after final physical height changes',()=>{
+ const p=canonicalMountFixture(require('../void-runner/ncz-npc-destination.js'));p.ready();
+ for(let i=0;i<100&&!p.m.observeArrival();i++)assert.ok(p.m.stepExit(.08,2));
+ const receipt=p.m.issueArrivalReceipt();assert.ok(receipt);const arrival=p.m.consumeArrivalReceipt(receipt);assert.ok(arrival);
+ p.node.position.y+=.01;assert.equal(p.promote(arrival),false);
+});

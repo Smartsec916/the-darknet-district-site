@@ -449,8 +449,9 @@
    });
   }catch{return null;}
  }
- function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup,registerDisposalEvidence,prepareDestinationGeometry}){
+ function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup,registerDisposalEvidence,prepareDestinationGeometry,prepareCanonicalApproach}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
+  if(prepareCanonicalApproach!==undefined&&typeof prepareCanonicalApproach!=='function')throw new TypeError('Invalid canonical approach provider');
   let slot=null;const usedSourceProofs=new WeakSet();
   const object=v=>!!v&&typeof v==='object';
   function route(s){
@@ -610,9 +611,48 @@
       authorized=true;return true;
      }catch{close(rec);return false;}finally{authorizing=false;}
     }
+    // The opt-in path uses the real bounded physical actor bridge. Its provider
+    // receives the exact private scope, actor, gate, and mutable door solids.
+    // A denied/unavailable preflight never falls back to the short exit.
+    function stepCanonical(dt,speed,mayStep){
+     const state=movement.canonical,node=rec.node;
+     state.permission=mayStep;
+     if(!mayStep()||!checkedPosition())return null;
+     if(!state.cursor){
+      if(!exitOpen())return null;
+      const supplied=prepareCanonicalApproach(Object.freeze({scope,actor:node,resources,gate,solids}));
+      if(!checkedPosition()||!mayStep()||!exitOpen())return null;
+      if(supplied==null)return null;
+      if(typeof supplied.arrivalCurrent!=='function'){invalidMotion=true;return null;}
+      const {plan,groundAt,trafficClear,arrivalCurrent}=supplied;
+      const current=(s,a)=>s===scope&&a===node&&rec.node===node&&!rec.owner&&authorized&&!invalidMotion&&
+       live(rec)&&state.permission()===true&&live(rec)&&rec.node===node;
+      const cursor=createDestinationApproachActor({scope,plan,actor:node,observe,isCurrent:current,groundAt,trafficClear,blocked,solids});
+      if(!cursor){invalidMotion=true;return null;}
+      Object.assign(state,{cursor,plan,arrivalCurrent});
+     }
+     const step=state.cursor.advance(dt,speed);
+     if(state.cursor.status()==='invalid'){invalidMotion=true;return null;}
+     if(!step)return null;
+     const p=observe();
+     if(!p||!near(p,step)||node.position.y!==step.y){invalidMotion=true;return null;}
+     movement.last=p;movement.arrived=state.cursor.status()==='at-end';
+     return p;
+    }
     function observeArrival(){
      if(rec.owner||!authorized||invalidMotion||!movement?.arrived)return null;
-     const p=checkedPosition();return p&&near(p,goal)?p:null;
+     const state=movement.canonical;
+     if(!state){const p=checkedPosition();return p&&near(p,goal)?p:null;}
+     if(!state.cursor?.arrived())return null;
+     const node=rec.node,p=checkedPosition(),y=node?.position?.y;
+     if(!p||!near(p,state.plan.entry)||!Number.isFinite(y))return null;
+     const evidence=Object.freeze({...p,y});
+     // Arrival needs fresh renderer evidence as well as the cursor's exact
+     // endpoint. Recheck after the callback before issuing/consuming a receipt.
+     if(state.arrivalCurrent(Object.freeze({scope,actor:node,resources,gate,solids,plan:state.plan,point:evidence}))!==true||
+      !state.cursor.arrived())return null;
+     const after=checkedPosition();
+     return after&&after.identity===node&&near(after,p)&&node.position.y===y?evidence:null;
     }
     // A local arrival receipt is an opaque, single-use handle. It does not
     // change actor ownership or advance the itinerary; a trusted driver must
@@ -647,7 +687,8 @@
       if(rec.closed||slot!==rec||!authorized||invalidMotion||!movement?.arrived)return false;
       rec.owner=owner;
       const p=checkedPosition();
-      if(!p||!near(p,goal)||p.identity!==owner.identity||p.x!==owner.x||p.z!==owner.z){
+      if(!p||!near(p,movement.canonical?movement.canonical.plan.entry:goal)||p.identity!==owner.identity||p.x!==owner.x||p.z!==owner.z||
+       (movement.canonical&&rec.node.position.y!==consumedArrival.y)){
        rec.owner=null;close(rec);return false;
       }
       return true;
@@ -658,6 +699,7 @@
      if(rec.owner||!authorized||stepping||invalidMotion||!movement||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
      stepping=true;
      try{
+      if(movement.canonical)return stepCanonical(dt,speed,mayStep);
       // Retain the exact collision mode/provider for this movement lifecycle,
       // including blocked frames. Never downgrade to endpoints between ticks.
       if(!Object.prototype.hasOwnProperty.call(movement,'collisionSweep')){
@@ -788,7 +830,7 @@
        const p={x:node.position.x,z:node.position.z};
        if(!near(p,mid)||!usable(node)||!live(rec)||rec.node){close(rec);return false;}
        rec.node=node;rec.people.set(scope.actor,{node});
-       movement={last:p,arrived:false};
+       movement={last:p,arrived:false,...(prepareCanonicalApproach?{canonical:{}}:{})};
        return true;
       }catch{if(attempted)close(rec);return false;}finally{attaching=false;}
     }
@@ -836,6 +878,7 @@
        // Recheck before publishing the actor; no nested attachment may replace it.
        if(!usable(node)||!live(rec)||rec.node)return false;
        rec.node=node;rec.people.set(scope.actor,{node});movement=initial;
+       if(movement&&prepareCanonicalApproach)movement.canonical={};
        return true;
       }catch{close(rec);return false;}finally{attaching=false;}
      },
@@ -1317,7 +1360,7 @@
  // Still opt-in: the gameplay scheduler must own and tick this controller.
  const controllerMounts=new WeakMap();
  const registryBindings=new WeakMap();
- function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,privateGuardModels=false,privateHumanGuardModels=false,rendererSceneEvidence,buildDestinationGeometry,selectDestinationGeometry}={}){
+ function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,privateGuardModels=false,privateHumanGuardModels=false,rendererSceneEvidence,buildDestinationGeometry,selectDestinationGeometry,prepareCanonicalApproach}={}){
   if(!['reservedDestinationScope','destinationScopeCurrent','resolveDestinationPreparation','reservedEvidence'].every(k=>typeof sourceDriver?.[k]==='function')||
      typeof ledger?.read!=='function'||typeof ledger.reserveDestination!=='function'||
      typeof ownerScopeCurrent!=='function')throw new TypeError('Missing trusted destination controller dependencies');
@@ -1383,7 +1426,7 @@
    return factory.captureGateCleanup(gateOK===context.gateOK?context:Object.freeze({...context,gateOK}));
   };
   const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:context=>factory.confirmDisposed(context)===true&&(rendererSceneEvidence===undefined||registeredScopes.has(context.scope)),captureGateCleanup,registerDisposalEvidence,prepareDestinationGeometry:buildDestinationGeometry===undefined?undefined:context=>registeredScopes.has(context.scope)&&current(context.scope)&&factory.prepareGeometry(context)===true&&current(context.scope),blocked,confirmRetirement,
-   isCurrent:current,resolvePreparation:s=>sourceDriver.resolveDestinationPreparation(s),
+   prepareCanonicalApproach,isCurrent:current,resolvePreparation:s=>sourceDriver.resolveDestinationPreparation(s),
    reserveDestination:s=>{
     if(!current(s))return null;
     if(!buildDestinationGeometry)return ledger.reserveDestination(s);
