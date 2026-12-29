@@ -1740,20 +1740,19 @@
   function createStreetPrivateGeometryDependencies(record,handle,def){
     const provider=root.VoidIndustrial,build=provider?.buildStaticDestination;
     const mountedScene=scene,mountedEngine=engine,mountedSession=typeof state==='undefined'?null:state;
-    const account=root.VoidAccount?.user?.uid;
+    const user=root.VoidAccount?.user,account=user?.uid,from=record?.quarter;
     const supported=q=>q==='industrial'||q==='industrial-rail';
     let revoked=false;
+    const same=()=>!!record?.committed&&record.quarter===from&&
+      root.VoidIndustrial===provider&&provider?.buildStaticDestination===build&&
+      scene===mountedScene&&engine===mountedEngine&&state===mountedSession&&
+      root.VoidAccount?.user===user&&user?.uid===account;
     const current=()=>{
       if(revoked)return false;
       try{
-        if(typeof build!=='function'||!record||!record.committed||
-           root.VoidIndustrial!==provider||provider.buildStaticDestination!==build||
-           scene!==mountedScene||engine!==mountedEngine||state!==mountedSession||
-           root.VoidAccount?.user?.uid!==account||typeof account!=='string'||!account.trim()||
-           !streetPreparationLive(record,handle,def)||!record.committed||
-           root.VoidIndustrial!==provider||provider.buildStaticDestination!==build||
-           scene!==mountedScene||engine!==mountedEngine||state!==mountedSession||
-           root.VoidAccount?.user?.uid!==account)revoked=true;
+        if(typeof build!=='function'||typeof account!=='string'||!account.trim()||
+           !mountedSession||typeof from!=='string'||!from.trim()||
+           !same()||!streetPreparationLive(record,handle,def)||!same())revoked=true;
       }catch{revoked=true;}
       return !revoked;
     };
@@ -1761,7 +1760,7 @@
     function selectDestinationGeometry(scope){
       try{
         if(!current()||!Object.isFrozen(scope)||scope.sourceScene!==mountedScene||
-           scope.account!==account||scope.session!==mountedSession||scope.from!==record.quarter||
+           scope.account!==account||scope.session!==mountedSession||scope.from!==from||
            typeof scope.to!=='string'||!scope.to.trim()||scope.to===scope.from)return null;
         const required=supported(scope.to);
         return current()?required:null;
