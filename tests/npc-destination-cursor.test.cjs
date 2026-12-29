@@ -478,3 +478,71 @@ test('composed write refuses lost physical ground or traffic after initial valid
   assert.equal(cursor.advance(.08,2),null);assert.equal(f.state.writes,0);
  }
 });
+
+
+// Actual physical-node write adapter with controlled scene and traffic
+// fixtures. No live Babylon renderer, admission or settlement is asserted.
+function physicalActorFixture(api){
+ const f=fixture(),scene={isDisposed:false},parent={getScene:()=>scene};
+ const state={writes:0,current:true,traffic:true,ground:true,onClear:null,onTraffic:null,clearCalls:0};
+ const node={parent,getScene:()=>scene,isDisposed:()=>false,isEnabled:()=>true,
+  position:{x:0,y:.035,z:0,copyFromFloats(x,y,z){state.writes++;Object.assign(this,{x,y,z});}}};
+ const solids=[{id:'door',open:true}];
+ const blocked=()=>false;
+ blocked.segment=()=>!solids[0].open;
+ blocked.clearanceCurrent=()=>{state.clearCalls++;state.onClear?.();return solids[0].open;};
+ const args={scope:f.scope,plan:f.plan,actor:node,
+  observe:()=>({identity:node,quarter:f.scope.to,x:node.position.x,z:node.position.z}),
+  isCurrent:(s,a)=>s===f.scope&&a===node&&state.current,
+  groundAt:q=>state.ground?q.expected:null,
+  trafficClear:t=>{state.onTraffic?.(t);return state.traffic;},
+  blocked,solids};
+ return {f,scene,parent,node,state,solids,blocked,args,create:()=>api.createDestinationApproachActor(args)};
+}
+test('physical approach actor pauses, resumes and writes actual x/y/z to the canonical endpoint',()=>{
+ const p=physicalActorFixture(require('../void-runner/ncz-npc-destination.js')),c=p.create();
+ assert.ok(c);
+ p.state.traffic=false;assert.equal(c.advance(.08,2),null);assert.equal(p.state.writes,0);
+ p.state.traffic=true;p.solids[0].open=false;assert.equal(c.advance(.08,2),null);assert.equal(p.state.writes,0);
+ p.solids[0].open=true;
+ for(let i=0;i<200&&!c.arrived();i++){
+  const x=p.node.position.x,next=c.advance(.08,2);
+  assert.ok(next);assert.ok(Math.abs(p.node.position.x-x)<=.100001);
+  assert.equal(p.node.position.y,p.node.position.x<=1?.035:.18);
+ }
+ assert.equal(c.arrived(),true);assert.equal(p.node.position.x,p.f.entry.x);assert.equal(p.node.position.z,p.f.entry.z);
+ assert.equal(p.node.position.y,.18);assert.ok(p.state.writes>0);
+});
+test('physical approach actor denies loss of live traffic or ground in the write transaction',()=>{
+ for(const revoked of ['traffic','ground']){
+  const p=physicalActorFixture(require('../void-runner/ncz-npc-destination.js')),c=p.create();
+  assert.ok(c);
+  p.state.onTraffic=t=>{if(t.target)p.state[revoked]=false;};
+  assert.equal(c.advance(.08,2),null);assert.equal(p.state.writes,0);
+  assert.equal(c.status(),'invalid');assert.equal(c.arrived(),false);
+  p.state[revoked]=true;p.state.onTraffic=null;
+  assert.equal(c.advance(.08,2),null);assert.equal(p.state.writes,0);
+ }
+});
+test('physical approach actor denies a moved node, changed solids or substituted writer at final clearance',()=>{
+ for(const revoke of ['position','solids','writer','parent']){
+  const p=physicalActorFixture(require('../void-runner/ncz-npc-destination.js')),c=p.create();
+  assert.ok(c);
+  p.state.onClear=()=>{
+   if(p.state.clearCalls!==2)return;
+   if(revoke==='position')p.node.position.x=.02;
+   if(revoke==='solids')p.solids.push({id:'late-obstacle',open:false});
+   if(revoke==='writer')p.node.position.copyFromFloats=()=>{throw Error('replacement called');};
+   if(revoke==='parent')p.node.parent={getScene:()=>p.scene};
+  };
+  assert.equal(c.advance(.08,2),null);assert.equal(p.state.writes,0);
+  assert.equal(c.status(),'invalid');assert.equal(c.arrived(),false);
+ }
+});
+test('physical approach actor requires exact starting node and swept provider',()=>{
+ const api=require('../void-runner/ncz-npc-destination.js');
+ const a=physicalActorFixture(api);a.node.position.y=.2;assert.equal(a.create(),null);
+ const b=physicalActorFixture(api);delete b.blocked.segment;assert.equal(b.create(),null);
+ const c=physicalActorFixture(api);c.args.observe=()=>({identity:{},quarter:c.f.scope.to,x:0,z:0});assert.equal(c.create(),null);
+ const d=physicalActorFixture(api);d.node.position.copyFromFloats=null;assert.equal(d.create(),null);
+});

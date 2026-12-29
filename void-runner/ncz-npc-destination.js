@@ -401,6 +401,54 @@
   }
   return Object.freeze({advance,arrived,status:()=>invalid?'invalid':index===samples.length-1?'at-end':'moving'});
  }
+ // Opt-in physical actor bridge. Only a trusted renderer may provide the
+ // live mount, gate observation, ground, traffic and scoped swept collision.
+ // This is not an admission grant or a settlement/arrival receipt.
+ function createDestinationApproachActor({scope,plan,actor,observe,isCurrent,groundAt,trafficClear,blocked,solids}={}){
+  try{
+   if(!scope||!actor||![observe,isCurrent,groundAt,trafficClear,blocked].every(f=>typeof f==='function')||
+    !Array.isArray(solids)||typeof blocked.segment!=='function'||typeof blocked.clearanceCurrent!=='function')return null;
+   const scene=actor.getScene(),parent=actor.parent,position=actor.position,write=position?.copyFromFloats;
+   const sweep=blocked.segment,clearance=blocked.clearanceCurrent,finite=Number.isFinite,eps=1e-6;
+   if(!scene||scene===scope.sourceScene||!parent||typeof write!=='function')return null;
+   const intact=()=>actor.getScene()===scene&&scene.isDisposed===false&&actor.parent===parent&&
+    parent.getScene()===scene&&actor.isDisposed()===false&&actor.isEnabled()===true&&
+    actor.position===position&&position.copyFromFloats===write&&blocked.segment===sweep&&blocked.clearanceCurrent===clearance;
+   const current=(s,a)=>s===scope&&a===actor&&intact()&&isCurrent(s,a)===true&&intact();
+   const matches=p=>[position.x,position.y,position.z,p?.x,p?.y,p?.z].every(finite)&&
+    Math.abs(position.x-p.x)<=eps&&Math.abs(position.y-p.y)<=eps&&Math.abs(position.z-p.z)<=eps;
+   const snapshot=()=>{
+    if(!intact())return null;
+    const p=observe();
+    if(p?.identity!==actor||p.quarter!==scope.to||![p.x,p.z,position.y].every(finite))return null;
+    const result={identity:actor,x:p.x,y:position.y,z:p.z};
+    return intact()&&matches(result)?Object.freeze(result):null;
+   };
+   const ground=createDestinationApproachStepGround({scope,plan,actor,groundAt,isCurrent:current});
+   const permitted=t=>current(scope,actor)&&trafficClear(t)===true&&current(scope,actor);
+   return createDestinationApproachCursor({scope,plan,actor,observe:snapshot,isCurrent:current,
+    validateStep:r=>{
+     if(!permitted(r))return null;
+     const y=ground(r);
+     if(!finite(y)||!permitted(r)||!matches(r.from))return null;
+     const context={quarter:scope.to,solids};
+     return sweep(r.from,r.point,context)===false&&clearance(context)===true&&intact()?y:null;
+    },
+    move:t=>{
+     // Fresh physical evidence at the actual node write, not a saved
+     // validation result. The renderer collision provider must itself guard
+     // the exact mount and authored geometry during its final attestation.
+     if(!permitted(t)||ground(t)!==t.target.y||!permitted(t)||!matches(t.from))return false;
+     const context={quarter:scope.to,solids},solidState=JSON.stringify(solids);
+     if(sweep(t.from,t.point,context)!==false||!current(scope,actor)||!matches(t.from)||
+      JSON.stringify(solids)!==solidState||clearance(context)!==true||!intact()||
+      !matches(t.from)||JSON.stringify(solids)!==solidState)return false;
+     write.call(position,t.target.x,t.target.y,t.target.z);
+     return intact()&&matches(t.target);
+    }
+   });
+  }catch{return null;}
+ }
  function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup,registerDisposalEvidence,prepareDestinationGeometry}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;const usedSourceProofs=new WeakSet();
@@ -1656,6 +1704,6 @@
   });
   return audit;
  }
- const api={createDestinationGround,createDestinationStreetArrivalGround,createDestinationCollision,createDestinationApproach,createDestinationApproachStepGround,createDestinationApproachCursor,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
+ const api={createDestinationApproachActor,createDestinationGround,createDestinationStreetArrivalGround,createDestinationCollision,createDestinationApproach,createDestinationApproachStepGround,createDestinationApproachCursor,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
