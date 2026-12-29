@@ -407,3 +407,74 @@ test('cursor denies arrival if the final position observation revokes ownership'
  assert.equal(c.arrived(),false);assert.equal(c.status(),'invalid');
  f.state.current=true;assert.equal(c.arrived(),false);
 });
+
+
+// Integration contract for the future renderer-owned physical write. These
+// fixtures compose the real cursor, dual-scene ground sampler and swept
+// collision adapter. Traffic and actor writes are simulated, not live grants.
+function combinedApproachFixture(){
+ const f=fixture(),g=dualGroundFixture(f.scope);
+ const {createDestinationApproachStepGround,createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
+ const {blocked,blockedSegment}=require('../void-runner/exploration-controller.js');
+ const laneHit=g.laneFloor.hit,streetHit=g.streetFloor.hit;
+ g.laneFloor.hit=p=>p.x<=1?laneHit():{hit:false};
+ g.streetFloor.hit=p=>p.x>1?streetHit():{hit:false};
+ const ground=g.ground(g.args);
+ const door={id:'door',gate:'g',door:true,open:false,position:[1,1,0],size:[.3,2,2]};
+ const copy=s=>({...s,position:[...s.position],size:[...s.size]});
+ const live=[{...copy(door),open:true}],layout={area:'street',quarter:'b',bounds:[10,10],solids:[copy(door)]};
+ const Q={valid:q=>q==='b',inQuarter:(q,x,z)=>q==='b'&&Math.abs(x)<8&&Math.abs(z)<8,solids:()=>[copy(door)]};
+ const collision=createDestinationCollision({Q,layoutFor:()=>layout,collision:blocked,sweep:blockedSegment});
+ const context={quarter:'b',solids:live};
+ const controls={traffic:true,ground:true,beforeWrite:null};
+ const validateGround=createDestinationApproachStepGround({...f.args,groundAt:q=>controls.ground?ground(q):null});
+ const cursor=createDestinationApproachCursor({...f.args,
+  validateStep:r=>{
+   if(!controls.traffic||collision.segment(r.from,r.point,context)!==false)return null;
+   return validateGround(r);
+  },
+  move:t=>{
+   controls.beforeWrite?.(t);
+   if(!controls.traffic||validateGround(t)!==t.target.y||!collision.clearanceCurrent(context))return false;
+   return f.args.move(t);
+  }
+ });
+ assert.ok(cursor);
+ return {f,g,live,layout,controls,cursor,collision,context};
+}
+test('composed cursor, ground and sweep pause then traverse exact lane-to-street approach',()=>{
+ const {f,live,controls,cursor}=combinedApproachFixture();
+ controls.traffic=false;assert.equal(cursor.advance(.08,2),null);assert.equal(f.state.writes,0);
+ controls.traffic=true;
+ for(let i=0;i<4;i++)assert.ok(cursor.advance(.08,2));
+ const before={...f.state.position},writes=f.state.writes;
+ live[0].open=false;
+ assert.equal(cursor.advance(.08,2),null);
+ assert.deepEqual(f.state.position,before);assert.equal(f.state.writes,writes);assert.equal(cursor.status(),'moving');
+ live[0].open=true;
+ for(let i=0;i<200&&!cursor.arrived();i++){
+  const p={...f.state.position},next=cursor.advance(.08,2);
+  assert.ok(next);assert.ok(Math.hypot(next.x-p.x,next.z-p.z)<=.100001);
+  assert.equal(next.y,next.x<=1?.035:.18);
+ }
+ assert.equal(cursor.arrived(),true);
+ assert.equal(f.state.position.x,f.entry.x);assert.equal(f.state.position.y,.18);
+});
+test('composed write refuses changed authored collision after initial clearance',()=>{
+ const {f,layout,controls,cursor}=combinedApproachFixture();
+ controls.beforeWrite=t=>layout.solids.push({id:'new-obstacle',position:[t.target.x,1,t.target.z],size:[.2,2,.2]});
+ assert.equal(cursor.advance(.08,2),null);assert.equal(f.state.writes,0);
+ assert.equal(cursor.status(),'invalid');assert.equal(cursor.arrived(),false);
+ controls.beforeWrite=null;layout.solids.pop();
+ assert.equal(cursor.advance(.08,2),null);assert.equal(f.state.writes,0);
+});
+test('composed write refuses lost physical ground or traffic after initial validation',()=>{
+ for(const lost of ['ground','traffic']){
+  const {f,controls,cursor}=combinedApproachFixture();
+  controls.beforeWrite=()=>{controls[lost]=false;};
+  assert.equal(cursor.advance(.08,2),null);assert.equal(f.state.writes,0);
+  assert.equal(cursor.status(),'invalid');assert.equal(cursor.arrived(),false);
+  controls.beforeWrite=null;controls[lost]=true;
+  assert.equal(cursor.advance(.08,2),null);assert.equal(f.state.writes,0);
+ }
+});
