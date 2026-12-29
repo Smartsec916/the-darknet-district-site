@@ -434,3 +434,28 @@ test('mounted staging preserves optional geometry defaults and refuses missing m
  assert.equal(missing.stage({buildDestinationGeometry:()=>{},selectDestinationGeometry:()=>true}),null);
  assert.deepEqual(missing.counts(),[0,0,0]);
 });
+
+test('mounted staging forwards the exact canonical approach provider without invoking it or granting movement',()=>{
+ const f=stagedDestinationFixture(source,{generation:null});
+ const approach=()=>{throw Error('canonical preflight must not run during staging');};
+ assert.equal(f.stage({prepareCanonicalApproach:approach}),f.transfer);
+ assert.equal(f.controllerOptions().prepareCanonicalApproach,approach);
+ assert.equal(f.ready(),false);assert.equal(f.frame(.08,1),false);
+ assert.deepEqual(f.counts(),[1,1,0]);
+ const granted=stagedDestinationFixture(source);
+ assert.equal(granted.stage({prepareCanonicalApproach:approach}),granted.transfer);
+ assert.equal(granted.controllerOptions().prepareCanonicalApproach,approach);
+});
+test('mounted staging preserves legacy omission but refuses malformed canonical approach providers',()=>{
+ const f=stagedDestinationFixture(source);
+ assert.equal(f.stage({}),f.transfer);
+ assert.equal(f.controllerOptions().prepareCanonicalApproach,undefined);
+ for(const value of [null,false,{},'legacy']){
+  const invalid=stagedDestinationFixture(source);
+  assert.equal(invalid.stage({prepareCanonicalApproach:value}),null);
+  assert.deepEqual(invalid.counts(),[0,0,0]);
+ }
+ const missing=stagedDestinationFixture(source,{evidence:false});
+ assert.equal(missing.stage({prepareCanonicalApproach:()=>null}),null);
+ assert.deepEqual(missing.counts(),[0,0,0]);
+});

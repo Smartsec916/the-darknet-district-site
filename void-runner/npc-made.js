@@ -1093,7 +1093,8 @@
     const current=()=>grantUnchanged()&&bound()&&settled()&&bound()&&grantUnchanged();
     if(!current()||typeof api?.createReservedDestinationController!=='function'||
        typeof api.createReservedDestinationTransfer!=='function')return null;
-    const {Q,buildGate,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,buildDestinationGeometry,selectDestinationGeometry}=deps;
+    const {Q,buildGate,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,buildDestinationGeometry,selectDestinationGeometry,prepareCanonicalApproach}=deps;
+    if(prepareCanonicalApproach!==undefined&&typeof prepareCanonicalApproach!=='function')return null;
     const engine=scene.getEngine?.(),looks=NPL();
     if(!engine||!current())return null;
     // A settled destination may outlive this street, but not the exact
@@ -1102,7 +1103,7 @@
     const ownerScopeCurrent=o=>!!o&&o.account===mountedAccount&&o.session===mountedSession&&
      sameScope()&&sourceLedger.read(o.account,o.actor)===o&&sameScope();
     const controller=api.createReservedDestinationController({sourceDriver:ownedDriver,ledger:sourceLedger,ownerScopeCurrent,
-     Q,buildGate,B,engine,quality,assets:A,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,rendererSceneEvidence,buildDestinationGeometry,selectDestinationGeometry});
+     Q,buildGate,B,engine,quality,assets:A,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,rendererSceneEvidence,buildDestinationGeometry,selectDestinationGeometry,prepareCanonicalApproach});
     if(!current())return null;
     // Bind movement to this exact staged pump, not a caller policy or a later pump.
     // Settlement remains the transfer's responsibility after movement authority ends.
