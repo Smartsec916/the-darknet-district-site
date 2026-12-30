@@ -211,6 +211,8 @@
   const a=freightWorlds.get(from),b=freightWorlds.get(to),c=a?.claim;
   if(!a?.retired||!b||b.retired||b.stepped||b.claim||!c||c.token!==token||c.owner!==owner||
    from.quarter!=='oldtown'||to.quarter!=='oldtown'||from.net!==a.net||to.net!==b.net)return false;
+  // Replacement worlds share the same monotonic clock; retirement must not reset its watermark.
+  b.lastTick=a.lastTick;
   b.claim={token,owner,after:b.serial};a.claim=null;return true;
  }
  function reserveFreightCrossing(world,owner,now){

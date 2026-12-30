@@ -294,3 +294,29 @@ for(const revoked of [false,true])test(revoked?'Freight cursor cannot resume a r
  assert.equal(T.releaseFreightCrossing(w,token,actor,pos),true);
  assert.ok(T.reserveFreightCrossing(w,rival,now));
 });
+
+for(const chained of [false,true])test(chained?'Freight handoff preserves clock watermark through an unstepped intermediate world':'Freight handoff rejects regressed and duplicate clock observations',()=>{
+ const {w:old}=fixture(35,0),{w:next}=fixture(35,0),o=owner();
+ T.stepWorld(old,.05,null,[],100);
+ const token=T.reserveFreightCrossing(old,o,100);assert.ok(token);
+ T.stepWorld(old,.05,null,[],500);assert.equal(T.freightCrossingClear(old,token,o,500),true);
+ T.retireFreightTrafficWorld(old);
+ assert.equal(T.transferFreightCrossing(old,next,token,o),true);
+ let active=next;
+ if(chained){
+  T.retireFreightTrafficWorld(next);
+  active=fixture(35,0).w;
+  assert.equal(T.transferFreightCrossing(next,active,token,o),true);
+ }
+ assert.equal(T.freightCrossingClear(active,token,o,500),false);
+ for(const now of [499,500]){
+  T.stepWorld(active,.05,null,[],now);
+  assert.equal(T.freightCrossingClear(active,token,o,now),false);
+  assert.equal(T.reserveFreightCrossing(active,owner(),now),null);
+ }
+ T.stepWorld(active,.05,null,[],501);
+ assert.equal(T.freightCrossingClear(active,token,o,501),true);
+ assert.equal(T.releaseFreightCrossing(active,token,o,{x:15.1,z:-119.7}),false);
+ assert.equal(T.releaseFreightCrossing(active,token,o,{x:15.1,z:-120}),true);
+ assert.ok(T.reserveFreightCrossing(active,owner(),501));
+});
