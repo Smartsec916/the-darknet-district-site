@@ -58,21 +58,20 @@ test('Freight to Old Town uses the merged lane, access road and south sidewalk i
  const line=part=>{const s=src.split('\n').find(l=>l.includes(part));assert.ok(s,part);return s;};
  // Use the game's road dimensions, ground and sidewalk builders and south
  // pavement spans, without loading the surrounding shopfronts.
- const street=new Function('B','scene','QT','road','paving',[
+ const street=new Function('B','scene','QT','road','paving','pavementSpecs',[
   "const QK='oldtown',add=(m,mat,pos)=>{m.material=mat;m.position.set(...pos);m.isPickable=false;return m;};let free=false;",
   line('function ground(name,[x0'),line('const slab=([w,h,d]'),
   "ground('ncz-road',road,new B.StandardMaterial('road',scene),0,4);",
-  'const edges=[',line("{street:'road',a:"),'];',
-  line('const along=(e,t)'),line('const inGap=(e,p)'),line('const faceInto=n=>'),
-  'const e=edges.find(v=>v.n[1]===-1);',line('const len=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]),wide='),
-  line('for(let s=0;s<len;s+=7)'),line('const into=[-e.n[0],-e.n[1]],wall='),
-  line('if(sw){const c=[p[0]+into[0]*sw/2'), '} return scene.meshes.slice();'
+  'for(const spec of pavementSpecs)slab(spec.size,spec.position);return scene.meshes.slice();'
  ].join('\n'));
+ const southPavement=city.oldTownPavementSpecs().filter(({size:[,height,depth],position:[x,y,z]})=>
+  height===.18&&y===.09&&depth===1.5&&z===city.streets.road[2]+depth/2&&x>=city.streets.road[0]&&x<=city.streets.road[1]);
+ assert.ok(southPavement.length>1,'missing authored freight south pavement');
  const engine=new B.NullEngine(),gateScene=new B.Scene(engine),streetScene=new B.Scene(engine);
  try{
   const scope=Object.freeze({from:'industrial',to:'oldtown',lane:'freight-entry:foot',link:'gate:freight-entry:foot'});
   const [laneFloor]=buildFloors(B,gateScene,new B.TransformNode('gate',gateScene),Q,scope.to,new B.StandardMaterial('floor',gateScene));
-  const [road,...slabs]=street(B,streetScene,Q,city.streets.road,new B.StandardMaterial('paving',streetScene));
+  const [road,...slabs]=street(B,streetScene,Q,city.streets.road,new B.StandardMaterial('paving',streetScene),southPavement);
   const mats={asphalt:road.material,paving:slabs[0].material};
   const mergeStreet=new Function('B','staticMeshes','mats',
    "const parent=null,area='street',podLamp=null;"+
