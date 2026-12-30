@@ -363,3 +363,52 @@ test('retained Freight claim denies stale simulation steps before moving taxis o
  T.stepWorld(w,.05,null,[]);
  assert.notDeepEqual(snapshot(),released);
 });
+
+for(const interrupted of [false,true])test(interrupted?'interrupted paid Old Town taxi ride refunds once while retaining Freight ownership':'paid Old Town taxi ride completes without consuming the independent Freight claim',()=>{
+ const w=T.createTraffic(1,1,'oldtown'),s={location:'earth',credits:100,story:{flags:{}}},o=owner();
+ let now=100;
+ const tick=()=>T.stepWorld(w,.1,null,[],now+=100);
+ tick();
+ const token=T.reserveFreightCrossing(w,o,now);assert.ok(token);
+ const called=T.hail(w,s,{x:46,z:-116},'main');
+ assert.equal(called.ok,true);
+ assert.ok(called.fare>0);
+ assert.equal(s.credits,100);
+ for(let i=0;i<2000&&w.job.phase!=='waiting';i++)tick();
+ assert.equal(w.job.phase,'waiting');
+ const boarded=T.board(w,s);assert.equal(boarded.ok,true);
+ assert.equal(boarded.paid,called.fare);
+ assert.equal(s.credits,100-called.fare);
+ assert.equal(s.story.flags[T.FLAG],'main:'+called.fare);
+ tick();
+ const job=w.job,cab=job.cab;
+ const snapshot=()=>[cab.x,cab.z,cab.s,cab.speed,cab.phase,job.phase,job.charged,job.released,s.credits,s.story.flags[T.FLAG]];
+ const paidSnapshot=snapshot();
+ for(const stamp of [now,now-1,undefined]){
+  T.stepWorld(w,.1,null,[],stamp);
+  assert.deepEqual(snapshot(),paidSnapshot);
+  assert.equal(T.reserveFreightCrossing(w,owner(),now),null);
+ }
+ tick();
+ assert.notDeepEqual(snapshot(),paidSnapshot);
+ assert.equal(s.credits,100-called.fare);
+ assert.equal(s.story.flags[T.FLAG],'main:'+called.fare);
+ if(interrupted){
+  T.retireFreightTrafficWorld(w);
+  assert.equal(T.recover(s),called.fare);
+  assert.equal(T.recover(s),0);
+  assert.equal(s.credits,100);
+  assert.equal(s.story.flags[T.FLAG],undefined);
+  assert.equal(T.releaseFreightCrossing(w,token,owner(),{x:15.1,z:-120}),false);
+ }else{
+  for(let i=0;i<2000&&w.job.phase!=='arrived';i++)tick();
+  assert.equal(w.job.phase,'arrived');
+  assert.equal(T.exitRide(w,s).ok,true);
+  assert.equal(s.credits,100-called.fare);
+  assert.equal(s.story.flags[T.FLAG],undefined);
+  assert.equal(T.recover(s),0);
+  assert.equal(T.reserveFreightCrossing(w,owner(),now),null);
+ }
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:14.2,z:-118.5}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
+});
