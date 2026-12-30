@@ -1748,12 +1748,18 @@
   // renderer staging request. Neither callback issues a travel generation.
   function createStreetPrivateGeometryDependencies(record,handle,def){
     const provider=root.VoidIndustrial,build=provider?.buildStaticDestination;
+    const freightProvider=root.VoidNeoChinatown,buildFreight=freightProvider?.buildOldTownFreightGround,freightB=root.BABYLON;
     const mountedScene=scene,mountedEngine=engine,mountedSession=typeof state==='undefined'?null:state;
     const user=root.VoidAccount?.user,account=user?.uid,from=record?.quarter;
     const supported=q=>q==='industrial'||q==='industrial-rail';
+    const freightLane='freight-entry:foot',freightLink='gate:'+freightLane;
+    const freightRoute=s=>s?.from==='industrial'&&s.to==='oldtown'&&s.lane===freightLane&&s.link===freightLink;
+    const freightReady=()=>typeof buildFreight==='function'&&!!freightB?.MeshBuilder;
+    const freightSelections=new WeakSet(),freightBuilt=new WeakSet();
     let revoked=false;
     const same=()=>!!record?.committed&&record.quarter===from&&
       root.VoidIndustrial===provider&&provider?.buildStaticDestination===build&&
+      (from!=='industrial'||(root.VoidNeoChinatown===freightProvider&&freightProvider?.buildOldTownFreightGround===buildFreight&&root.BABYLON===freightB))&&
       scene===mountedScene&&engine===mountedEngine&&state===mountedSession&&
       root.VoidAccount?.user===user&&user?.uid===account;
     const current=()=>{
@@ -1771,13 +1777,21 @@
         if(!current()||!Object.isFrozen(scope)||scope.sourceScene!==mountedScene||
            scope.account!==account||scope.session!==mountedSession||scope.from!==from||
            typeof scope.to!=='string'||!scope.to.trim()||scope.to===scope.from)return null;
+        // Only the authored Industrial -> Old Town freight pedestrian approach
+        // has private ground. Other Old Town routes retain gate-only behavior.
+        if(from==='industrial'&&scope.to==='oldtown'&&(scope.lane===freightLane||scope.link===freightLink)){
+          if(!freightRoute(scope)||!freightReady()||!current())return null;
+          freightSelections.add(scope);return true;
+        }
         const required=supported(scope.to);
         return current()?required:null;
       }catch{return null;}
     }
     function buildDestinationGeometry(context){
-      const privateScene=context?.scene,parent=context?.parent,quarter=context?.quarter;
-      const privateCurrent=()=>Object.isFrozen(context)&&supported(quarter)&&
+      const privateScene=context?.scene,parent=context?.parent,quarter=context?.quarter,scope=context?.scope;
+      const freight=quarter==='oldtown';
+      const selectedFreight=()=>freightRoute(scope)&&freightReady()&&freightSelections.has(scope)&&!freightBuilt.has(scope);
+      const privateCurrent=()=>Object.isFrozen(context)&&(freight?selectedFreight():supported(quarter))&&
         !!privateScene&&privateScene!==mountedScene&&privateScene.isDisposed===false&&
         privateScene.getEngine?.()===mountedEngine&&Array.isArray(mountedEngine.scenes)&&
         mountedEngine.scenes.includes(mountedScene)&&!mountedEngine.scenes.includes(privateScene)&&
@@ -1787,6 +1801,10 @@
       if(!current()||!privateCurrent()||!current()||!privateCurrent())throw new TypeError('Invalid renderer private geometry scope');
       // Return the exact handle or propagate the builder error (including
       // retryCleanup). The controller owns rollback after allocation begins.
+      if(freight){
+        freightBuilt.add(scope);
+        return buildFreight.call(freightProvider,Object.freeze({...context,B:freightB}));
+      }
       return build.call(provider,context);
     }
     return Object.freeze({selectDestinationGeometry,buildDestinationGeometry});

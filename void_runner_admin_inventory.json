@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "9c7c4c3ee9d50a05",
+  "revision": "c877b7e8924764f0",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -119847,7 +119847,7 @@
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "325ab0f9c8481fe945ecb08b37aaa33e249e92cd255ec00b15602baef5d5541f",
-    "void-runner/babylon-renderer.js": "435b8868798aa88b6fdd0b39f09401f3371f87a4c9d7669e357fe61d646db69f",
+    "void-runner/babylon-renderer.js": "eb9c01666dd78b20d9b71acb8ecf20e366e14f182dfa467da43ac4980d8fdb3a",
     "void-runner/balance-data.js": "5ed58ffd5b55659268fbff3235df196a2483a899014764b64a9752270b8363b2",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "9e9ce55b2e058aa8700cfacb7ad9b6063a3db19c098b5bd05e06a56e8d69e58f",
