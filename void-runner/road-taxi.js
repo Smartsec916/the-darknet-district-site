@@ -253,12 +253,13 @@
  // This clock supplies traffic evidence, not actor travel authorization.
  function freightTickTime(){
   const sc=scene(),w=world;
-  if(freightClaim&&freightClaim.world===w&&!freightClaimScopeCurrent(freightClaim))return undefined;
-  if(!w||crossing||!inCity()||w.quarter!=='oldtown'||quarterNow()!==w.quarter||!sc||sc.isDisposed||!sc.getEngine?.()?.scenes?.includes(sc))return undefined;
-  if(!w.taxis.length||!w.taxis.every(t=>{const root=t.mesh?.root;return root&&!root.isDisposed()&&root.getScene()===sc;}))return undefined;
-  if(world!==w||scene()!==sc||crossing||!inCity()||quarterNow()!==w.quarter||sc.isDisposed||!sc.getEngine?.()?.scenes?.includes(sc))return undefined;
-  if(freightClaim&&freightClaim.world===w&&!freightClaimScopeCurrent(freightClaim))return undefined;
-  return performance.now();
+  const deny=()=>{R.invalidateFreightTrafficFeed(w);return undefined;};
+  if(freightClaim&&freightClaim.world===w&&!freightClaimScopeCurrent(freightClaim))return deny();
+  if(!w||crossing||!inCity()||w.quarter!=='oldtown'||quarterNow()!==w.quarter||!sc||sc.isDisposed||!sc.getEngine?.()?.scenes?.includes(sc))return deny();
+  if(!w.taxis.length||!w.taxis.every(t=>{const root=t.mesh?.root;return root&&!root.isDisposed()&&root.getScene()===sc;}))return deny();
+  if(world!==w||scene()!==sc||crossing||!inCity()||quarterNow()!==w.quarter||sc.isDisposed||!sc.getEngine?.()?.scenes?.includes(sc))return deny();
+  if(freightClaim&&freightClaim.world===w&&!freightClaimScopeCurrent(freightClaim))return deny();
+  const now=performance.now();return Number.isFinite(now)?now:deny();
  }
  const taxiUpdate=update;update=function(dt){taxiUpdate(dt);
   if(mode==='preparing'&&!crossing){R.invalidateFreightTrafficFeed(world);if(world&&!world.job)teardown();return;}

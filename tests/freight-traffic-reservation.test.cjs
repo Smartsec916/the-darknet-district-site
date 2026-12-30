@@ -63,7 +63,7 @@ test('live taxi clock requires current scene-owned roots',()=>{
  assert.ok(start>=0&&end>start);
  const engine={scenes:[]},sc={isDisposed:false,getEngine:()=>engine},other={};engine.scenes.push(sc);
  const root={isDisposed:()=>false,getScene:()=>sc},w={quarter:'oldtown',taxis:[{mesh:{root}}]};
- const c={world:w,freightClaim:null,crossing:false,inCity:()=>true,quarterNow:()=> 'oldtown',scene:()=>sc,performance:{now:()=>123}};
+ const c={R:{invalidateFreightTrafficFeed(){}},world:w,freightClaim:null,crossing:false,inCity:()=>true,quarterNow:()=> 'oldtown',scene:()=>sc,performance:{now:()=>123}};
  vm.createContext(c);vm.runInContext(src.slice(start,end),c);
  const tick=()=>vm.runInContext('freightTickTime()',c);
  assert.equal(tick(),123);
@@ -74,6 +74,8 @@ test('live taxi clock requires current scene-owned roots',()=>{
  c.crossing=false;c.quarterNow=()=> 'avenue';assert.equal(tick(),undefined);
  c.quarterNow=()=> 'oldtown';c.inCity=()=>false;assert.equal(tick(),undefined);
  c.inCity=()=>true;assert.equal(tick(),123);
+ c.performance.now=()=>NaN;assert.equal(tick(),undefined);
+ c.performance.now=()=>123;assert.equal(tick(),123);
  assert.ok(src.includes('R.stepWorld(world,dt,player,globalThis.VoidCrosswalks?.peds?.()||[],freightTickTime())'));
  assert.ok(src.includes('function teardown(){\n  R.retireFreightTrafficWorld(world);'));
 });
@@ -182,6 +184,12 @@ test('actual taxi teardown and ensure preserve an opt-in Freight claim before re
  const tick=now=>{c.now=now;park(c.world);T.stepWorld(c.world,.05,null,[],api.freightTickTime());};
  assert.equal(api.ensure(),true);tick(100);const o=owner(),handle=api.reserveFreight(o);assert.ok(handle);
  tick(150);assert.equal(api.freightClear(handle,o),true);
+ // Temporary scene/mesh loss invalidates the observation even if the same root returns before a tick.
+ const taxiRoot=c.world.taxis[0].mesh.root,originalScene=taxiRoot.getScene;
+ taxiRoot.getScene=()=>({});assert.equal(api.freightClear(handle,o),false);
+ taxiRoot.getScene=originalScene;assert.equal(api.freightClear(handle,o),false);
+ assert.equal(api.reserveFreight(owner()),null);
+ tick(150.5);assert.equal(api.freightClear(handle,o),true);
  // A same-world account switch must invalidate existing evidence and cannot stamp a new tick.
  g.VoidAccount.user={uid:'test-account'};
  assert.equal(api.freightClear(handle,o),false);
