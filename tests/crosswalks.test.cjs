@@ -52,3 +52,60 @@ test('the street walkers have crossings on their lanes in each quarter; the dash
  for(const f of ['void-runner.html','static/void-runner.html']){const h=fs.readFileSync(path.join(__dirname,'..',f),'utf8');assert.ok(h.indexOf('void-runner/crosswalks.js')>0&&h.indexOf('void-runner/crosswalks.js')<h.indexOf('void-runner/ncz-nightlife.js'));}
  const src=fs.readFileSync(path.join(__dirname,'..','void-runner','neochinatown.js'),'utf8');assert.match(src,/VoidCrosswalks\.build\(/);
  X.mark('a',1,2,1000);X.mark('b',3,4,1600);assert.deepEqual(X.peds(1800),[{x:3,z:4}]);});
+
+test('destination pedestrian observations isolate exact quarter/account/session/scene scopes and ordinary marks',()=>{
+ const scene={isDisposed:false},session={},a=Object.freeze({quarter:'oldtown',account:'a',session,scene});
+ const b=Object.freeze({...a,quarter:'avenue',scene:{isDisposed:false}}),copy=Object.freeze({...a});
+ const account=Object.freeze({...a,account:'b'}),campaign=Object.freeze({...a,session:{}});
+ const fa=X.createScopedPedestrians(a,s=>s===a),fb=X.createScopedPedestrians(b,s=>s===b);
+ assert.ok(fa&&fb);assert.ok(Object.isFrozen(fa));
+ X.mark('legacy-scope-test',99,98,10000);
+ assert.equal(fa.mark(a,'same',64,-58.5,10000),true);
+ assert.equal(fb.mark(b,'same',30,-12,10000),true);
+ assert.deepEqual(fa.peds(a,10000),[{x:64,z:-58.5}]);
+ assert.deepEqual(fb.peds(b,10000),[{x:30,z:-12}]);
+ for(const foreign of [b,copy,account,campaign]){
+  assert.equal(fa.mark(foreign,'same',0,0,10000),false);
+  assert.equal(fa.peds(foreign,10000),null);
+  assert.equal(fa.close(foreign),false);
+ }
+ const snapshot=fa.peds(a,10000);
+ assert.ok(Object.isFrozen(snapshot)&&Object.isFrozen(snapshot[0]));
+ assert.deepEqual(X.peds(10000),[{x:99,z:98}]);
+ assert.deepEqual(fa.peds(a,10501),[]);
+ assert.deepEqual(fb.peds(b,10501),[]);
+ X.peds(10501);
+});
+
+test('destination pedestrian observations fail closed on clock loss and exact scope revocation',()=>{
+ const scene={isDisposed:false},scope=Object.freeze({quarter:'oldtown',account:'a',session:{},scene});
+ let current=true;
+ const f=X.createScopedPedestrians(scope,s=>current&&s===scope);
+ assert.equal(X.createScopedPedestrians({...scope},()=>true),null);
+ assert.equal(X.createScopedPedestrians(Object.freeze({...scope,quarter:'unknown'}),()=>true),null);
+ assert.equal(f.mark(scope,'a',64,-58.5,100),true);
+ assert.equal(f.mark(scope,'b',65,-58.5,100),true);
+ assert.equal(f.peds(scope,99),null);
+ assert.deepEqual(f.peds(scope,100),[],'old observations cannot reappear');
+ assert.equal(f.mark(scope,'a',64,-58.5,101),true);
+ assert.equal(f.peds(scope,NaN),null);
+ assert.deepEqual(f.peds(scope,101),[]);
+ assert.equal(f.mark(scope,'a',64,-58.5,102),true);
+ current=false;
+ assert.equal(f.peds(scope,102),null);
+ current=true;
+ assert.equal(f.mark(scope,'a',64,-58.5,103),false);
+ assert.equal(f.peds(scope,103),null);
+ const g=X.createScopedPedestrians(scope,()=>true);
+ assert.equal(g.mark(scope,'a',64,-58.5,104),true);
+ scene.isDisposed=true;
+ assert.equal(g.peds(scope,104),null);
+ scene.isDisposed=false;
+ assert.equal(g.peds(scope,105),null);
+ const h=X.createScopedPedestrians(scope,()=>true);
+ assert.equal(h.close(scope),true);
+ assert.equal(h.close(scope),false);
+ assert.equal(h.peds(scope,106),null);
+ const throwing=X.createScopedPedestrians(scope,()=>{throw Error('scope lost');});
+ assert.equal(throwing.peds(scope,106),null);
+});
