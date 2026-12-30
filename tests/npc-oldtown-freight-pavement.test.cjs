@@ -1,30 +1,29 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const test=require('node:test'),assert=require('node:assert/strict');
 const Native=require('../void-runner/vendor/babylon-8.26.0.js');
 const QT=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/road-taxi-rules.js');
-const source=fs.readFileSync(require.resolve('../void-runner/neochinatown.js'),'utf8');
 
-// Exercise the actual authored sidewalk emission and quarter culling in an
-// isolated fixture. This is not a full city build or a movement authorization.
-function pavement(B,scene,QT,parent){
- const slice=(start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a);return source.slice(a,b);};
- const edges=slice('    const edges=[','    const shopSigns=');
- const slab=slice('    const slab=','    // Night facades:');
- const loop=slice('    for(const e of edges){const ei=edges.indexOf(e);',"      if(e.street==='pad')continue;");
- const culling=slice('const inCore=(x,z)=>','    const B=root.BABYLON');
- const floors=[],paving={};
- const run=new Function('B','scene','QT','parent','paving','floors',
-  'const QK="oldtown",free=false,target=parent,MK={LANE:[0,0,0,0],ALLEY:[0,0,0,0]};'+culling+
-  'const add=(mesh,m,p)=>{if(dropped(mesh.name,p)){mesh.dispose();return mesh;}mesh.position.set(...p);mesh.parent=parent;mesh.isPickable=false;floors.push(mesh);return mesh;};'+
-  edges+slab+loop+'}}');
- run(B,scene,QT,parent,paving,floors);return floors;
+// Build physical meshes from the same authored descriptors used by the ordinary street.
+const NC=require('../void-runner/neochinatown.js');
+function pavement(B,scene,parent){
+ return NC.oldTownPavementSpecs().map(({size:[width,height,depth],position})=>{
+  const mesh=B.MeshBuilder.CreateBox('sidewalk',{width,height,depth},scene);
+  mesh.position.set(...position);mesh.parent=parent;mesh.isPickable=false;return mesh;
+ });
 }
+test('Old Town sidewalk descriptors are fresh and use ordinary quarter culling',()=>{
+ const first=NC.oldTownPavementSpecs(),second=NC.oldTownPavementSpecs();
+ assert.ok(first.length>0);assert.deepEqual(first,second);
+ assert.ok(first.every(({size,position:[x,y,z]})=>size[1]===.18&&y===.09&&QT.keepDetail('oldtown',x,z)));
+ first[0].position[0]=123456;first[0].size[0]=999;
+ assert.deepEqual(NC.oldTownPavementSpecs(),second);
+});
 
 test('Old Town freight arrival and safe release stand on authored physical pavement',()=>{
  const engine=new Native.NullEngine(),scene=new Native.Scene(engine);
  try{
   const parent=new Native.TransformNode('isolated Old Town pavement fixture',scene);
-  const floors=pavement(Native,scene,QT,parent);
+  const floors=pavement(Native,scene,parent);
   assert.ok(floors.length>0);
   const hit=(x,z)=>floors.map(mesh=>{mesh.computeWorldMatrix(true);return new Native.Ray(new Native.Vector3(x,1,z),new Native.Vector3(0,-1,0),2).intersectsMesh(mesh);}).filter(h=>h.hit);
   for(const z of [-119.7,-119.9,-120,-120.9]){

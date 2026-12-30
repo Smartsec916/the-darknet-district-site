@@ -558,6 +558,21 @@ ${lampFunctions}`,
       return true;
     };
   }
+  // Authored street segments and slab dimensions shared by visual street construction and isolated physical ground planning.
+  function streetEdges(){return [
+     {street:'avenue',a:[2,-5],b:[152,-5],n:[0,1],gaps:[]},{street:'avenue',a:[2,-20],b:[152,-20],n:[0,-1],gaps:[[51,71]]},
+     {street:'main',a:[51,-124],b:[51,-20],n:[-1,0],gaps:[[-121,-116]]},{street:'main',a:[71,-124],b:[71,-20],n:[1,0],gaps:[[-61.6,-55.5]]},   // (Milked's two side streets left this edge on 16 Nov 2026: its frontage is closed all the way along)
+     {street:'road',a:[13,-116],b:[51,-116],n:[0,1],gaps:[[37.5,44]]},{street:'road',a:[13,-121],b:[51,-121],n:[0,-1],gaps:[]},
+     {street:'passage',a:[37.5,-116],b:[37.5,-106],n:[-1,0],gaps:[]},{street:'passage',a:[44,-116],b:[44,-92],n:[1,0],gaps:[]},
+     {street:'pad',a:[13,-106],b:[13,-86],n:[-1,0],gaps:[]},{street:'pad',a:[13,-86],b:[37.5,-86],n:[0,1],gaps:[]},{street:'pad',a:[37.5,-92],b:[37.5,-86],n:[1,0],gaps:[]},{street:'pad',a:[13,-106],b:[37.5,-106],n:[0,-1],gaps:[]},
+     // Far South: Main Street's second stretch, between the two gates (the last entries, so nothing above changes its place in the sequence of random numbers). Milked's side street and service alley open on its east side.
+     {street:'main',a:[51,-218],b:[51,-130],n:[-1,0],gaps:[]},{street:'main',a:[71,-218],b:[71,-130],n:[1,0],gaps:[[MK.LANE[2],MK.LANE[3]],[MK.ALLEY[2],MK.ALLEY[3]]]}];}
+    const along=(e,t)=>[e.a[0]+(e.b[0]-e.a[0])*t,e.a[1]+(e.b[1]-e.a[1])*t];
+    const inGap=(e,p)=>e.gaps.some(([g0,g1])=>{const c=e.n[0]?p[1]:p[0];return c>g0-1.5&&c<g1+1.5;});
+  function* streetEdgeSegments(e){const len=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]);for(let s=0;s<len;s+=7){const t0=s/len,t1=Math.min(1,(s+7)/len),p=along(e,(t0+t1)/2),seg=(t1-t0)*len;if(!inGap(e,p))yield {s,p,seg};}}
+  function streetSidewalkSpec(e,p,seg){const sw=e.street==='avenue'||e.street==='main'?3:e.street==='road'?1.5:0;if(!sw)return null;const into=[-e.n[0],-e.n[1]],c=[p[0]+into[0]*sw/2,p[1]+into[1]*sw/2];return {size:e.n[0]?[sw,.18,seg]:[seg,.18,sw],position:[c[0],.09,c[1]]};}
+  // Data only: exact ordinary Old Town sidewalk culling, without creating scene resources or authorizing movement.
+  function oldTownPavementSpecs(){const out=[];for(const e of streetEdges())for(const {p,seg} of streetEdgeSegments(e)){const slab=streetSidewalkSpec(e,p,seg);if(!slab)continue;const [x,,z]=slab.position;if(x>=-6&&x<=160&&z>=-270&&z<=2&&!QT.keepDetail('oldtown',x,z))continue;out.push(slab);}return out;}
   function build({scene,parent,quality,characterModel:makeCharacter,shipModel,state,request=null,instance:modelInstance,area='all',quarter=null,kiosks=configuredKiosks(),startStreetPair=null}){
     // QK: the one quarter this street build makes (null: the whole city, as before the quarters). `free` lifts the test for pieces placed by a parent.
     const QK=area==='street'?QT.valid(quarter):null;let free=false;
@@ -710,18 +725,9 @@ ${lampFunctions}`,
     }
     for(const [name,r] of Object.entries(S))if(name!=='alley'&&!/^back-/.test(name)){const parts=name==='outskirtsEast'&&CT?root.VoidBackAlleys.minus(r,[CT.rangeStair.opening]):[r];for(const part of parts)ground('ncz-'+name,part,/^outskirts/.test(name)?gravel:asphalt,0,4);}
     // Street edges, outward normal pointing into the buildings, with gaps where another street joins.
-    const edges=[
-     {street:'avenue',a:[2,-5],b:[152,-5],n:[0,1],gaps:[]},{street:'avenue',a:[2,-20],b:[152,-20],n:[0,-1],gaps:[[51,71]]},
-     {street:'main',a:[51,-124],b:[51,-20],n:[-1,0],gaps:[[-121,-116]]},{street:'main',a:[71,-124],b:[71,-20],n:[1,0],gaps:[[-61.6,-55.5]]},   // (Milked's two side streets left this edge on 16 Nov 2026: its frontage is closed all the way along)
-     {street:'road',a:[13,-116],b:[51,-116],n:[0,1],gaps:[[37.5,44]]},{street:'road',a:[13,-121],b:[51,-121],n:[0,-1],gaps:[]},
-     {street:'passage',a:[37.5,-116],b:[37.5,-106],n:[-1,0],gaps:[]},{street:'passage',a:[44,-116],b:[44,-92],n:[1,0],gaps:[]},
-     {street:'pad',a:[13,-106],b:[13,-86],n:[-1,0],gaps:[]},{street:'pad',a:[13,-86],b:[37.5,-86],n:[0,1],gaps:[]},{street:'pad',a:[37.5,-92],b:[37.5,-86],n:[1,0],gaps:[]},{street:'pad',a:[13,-106],b:[37.5,-106],n:[0,-1],gaps:[]},
-     // Far South: Main Street's second stretch, between the two gates (the last entries, so nothing above changes its place in the sequence of random numbers). Milked's side street and service alley open on its east side.
-     {street:'main',a:[51,-218],b:[51,-130],n:[-1,0],gaps:[]},{street:'main',a:[71,-218],b:[71,-130],n:[1,0],gaps:[[MK.LANE[2],MK.LANE[3]],[MK.ALLEY[2],MK.ALLEY[3]]]}];
+    const edges=streetEdges();
     // A plane faces -z; turn it to face back into the street (away from its wall).
     const faceInto=n=>n[1]>0?0:n[1]<0?Math.PI:n[0]>0?Math.PI/2:-Math.PI/2;
-    const along=(e,t)=>[e.a[0]+(e.b[0]-e.a[0])*t,e.a[1]+(e.b[1]-e.a[1])*t];
-    const inGap=(e,p)=>e.gaps.some(([g0,g1])=>{const c=e.n[0]?p[1]:p[0];return c>g0-1.5&&c<g1+1.5;});
     const shopSigns=[[['夜市','NIGHT MARKET'],['#ff5bd0','#7ff0ff']],[['龙面馆','DRAGON NOODLES'],['#ffcf5a','#ff5b5b']],[['电子','ELECTRONICS'],['#7ff0ff','#9b7bff']],[['药房','PHARMACY 24H'],['#6cff9e','#e8f0ff']],[['茶','TEA HOUSE'],['#ffb347','#ffe9c4']],[['TACOS · 24H'],['#ffb347','#ff5b5b']],[['RAMEN · BAR'],['#ff5bd0','#ffe9c4']],[['REPAIR · 修理'],['#7ff0ff','#ffcf5a']],[['LAUNDRY'],['#e8f0ff','#9b7bff']],[['BIO-CLINIC'],['#6cff9e','#e8f0ff']],[['CHAI · 茶'],['#ffb347','#ff8ad8']],[['NOODLES'],['#ffcf5a','#7ff0ff']]];
     const signSpots=[];let signIndex=0;
     // ---- Upgraded blocks: the purchased Cyberpunk City pack (CGTrader; licensed, kept out of the repository, see
@@ -794,11 +800,11 @@ ${lampFunctions}`,
        the awning cut round each wall screen. */
     const awnings=[],kiosks=[],walls=[],shops=[];
     for(const e of edges){const ei=edges.indexOf(e);
-     const len=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]),wide=e.street==='avenue'||e.street==='main',sw=wide?3:e.street==='road'?1.5:0,ry=faceInto(e.n);
+     const wide=e.street==='avenue'||e.street==='main',ry=faceInto(e.n);
      // Sidewalk strip, storefronts, awnings and signs on the wide streets; facades on the rest.
-     for(let s=0;s<len;s+=7){const t0=s/len,t1=Math.min(1,(s+7)/len),p=along(e,(t0+t1)/2),seg=(t1-t0)*len;if(inGap(e,p))continue;
+     for(const {s,p,seg} of streetEdgeSegments(e)){
       const into=[-e.n[0],-e.n[1]],wall=[p[0]+e.n[0]*.05,p[1]+e.n[1]*.05];
-      if(sw){const c=[p[0]+into[0]*sw/2,p[1]+into[1]*sw/2];slab(e.n[0]?[sw,.18,seg]:[seg,.18,sw],[c[0],.09,c[1]]);}
+      const pavementSpec=streetSidewalkSpec(e,p,seg);if(pavementSpec)slab(pavementSpec.size,pavementSpec.position);
       if(e.street==='pad')continue;
       // Ground-floor shopfronts: plain dark grey, lightly textured, for now (the owner, 2026-10-26). rand() still runs so the signs stay put.
       rand();const run=seg-1.5,face=new B.Vector4(0,0,run/3,1),edge=new B.Vector4(0,0,.05,1),up=upgradedAt(wall[0]+e.n[0]*.5,wall[1]+e.n[1]*.5);discard=up;
@@ -2958,5 +2964,5 @@ ${lampFunctions}`,
       return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
     }));
   }
-  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,behindBriefingWall,briefingInvited,briefingApproach,alleyPaint,paintedLanes,sideArt,streetIrradiance,westServiceWall};else root.VoidNeoChinatown=api;
+  const api={oldTownPavementSpecs,padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,behindBriefingWall,briefingInvited,briefingApproach,alleyPaint,paintedLanes,sideArt,streetIrradiance,westServiceWall};else root.VoidNeoChinatown=api;
 })(globalThis);
