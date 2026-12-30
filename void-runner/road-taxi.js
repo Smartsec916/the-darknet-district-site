@@ -269,7 +269,13 @@
   if(!scene()||scene().isDisposed){R.invalidateFreightTrafficFeed(world);return;}
   if(!ensure()||!world)return;
   if(upgrade){upgrade=false;if(!van?.model){for(const t of world.taxis){disposeCab(t.mesh);t.mesh=null;}}}   // the model has loaded: rebuild the cabs with it (below)
-  if(world.taxis.some(t=>!t.mesh?.root||t.mesh.root.isDisposed())){for(const t of world.taxis)disposeCab(t.mesh);for(const m of own){try{m.dispose();}catch{}}own=[];mats=null;signTex=null;mats=makeMats(scene());own=mats.own;for(const t of world.taxis)t.mesh=buildCab(scene(),t.id);}
+  const sc=scene();
+  if(!sc||sc.isDisposed){R.invalidateFreightTrafficFeed(world);return;}
+  if(world.taxis.some(t=>!t.mesh?.root||t.mesh.root.isDisposed()||t.mesh.root.getScene()!==sc)){
+   // A same-quarter scene replacement can leave the old roots alive. Rebind visuals, not the paid trip or Freight claim.
+   R.invalidateFreightTrafficFeed(world);
+   for(const t of world.taxis)disposeCab(t.mesh);for(const m of own){try{m.dispose();}catch{}}own=[];mats=null;signTex=null;mats=makeMats(sc);own=mats.own;for(const t of world.taxis)t.mesh=buildCab(sc,t.id);
+  }
   const riding=mode==='road-taxi';
   const player={x:walker.x,z:walker.z,riding};
   R.stepWorld(world,dt,player,globalThis.VoidCrosswalks?.peds?.()||[],freightTickTime());   // anyone on a crosswalk ahead stops the cabs (crosswalks.js)

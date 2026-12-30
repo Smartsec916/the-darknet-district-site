@@ -468,3 +468,39 @@ for(const interrupted of [false,true])test(interrupted?'taxi checkpoint return f
  assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-119.7}),false);
  assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),true);
 });
+
+for(const retained of [false,true])test(retained?'same-quarter taxi scene replacement preserves a paid ride and retained Freight ownership':'same-quarter taxi scene replacement preserves an ordinary paid ride',()=>{
+ const fs=require('node:fs'),src=fs.readFileSync(require.resolve('../void-runner/road-taxi.js'),'utf8');
+ const engine={scenes:[]},newScene=()=>{const sc={isDisposed:false,getEngine:()=>engine};engine.scenes.push(sc);return sc;};
+ const user={uid:'test-account'},session={location:'earth',credits:100,story:{flags:{}}},g={VoidAccount:{user},VoidGraphics:{quality:'low'}};
+ const c={R:T,globalThis:g,state:session,world:null,own:[],signTex:null,mats:null,van:null,visual:{},exitDoor:null,crossing:false,walkingLocation:{interactions:[]},inCity:()=>true,scene:()=>c.sc,quarterNow:()=> 'oldtown',sc:newScene(),makeMats:()=>({own:[]}),buildCab:sc=>({root:{disposed:false,dispose(){this.disposed=true;},isDisposed(){return this.disposed;},getScene:()=>sc}}),disposeCab:mesh=>mesh?.root?.dispose(),performance:{now:()=>c.now},now:100,mode:'walking',walker:{x:46,z:-116},update(){},upgrade:false,shutters(){},placeRider(){},syncBoard(){},paint(){},status:()=>null,setHudHidden(){},chip:{},announce(){},save(){},hud(){},navigator:{},prevA:false,look:{yaw:0}};
+ const extract=(a,b)=>{const start=src.indexOf(a),end=src.indexOf(b,start);assert.ok(start>=0&&end>start);return src.slice(start,end);};
+ const body=extract(' let freightClaim=null;',' function context(){')+extract(' function freightTickTime(){',' const taxiDraw=draw;');
+ const api=Function(...Object.keys(c),body+'\nreturn {ensure,reserveFreight,freightClear,releaseFreight,tick:dt=>update(dt),getWorld:()=>world,setMode:v=>{mode=v;}};')(...Object.values(c));
+ const tick=()=>{c.now+=100;api.tick(.1);};
+ assert.equal(api.ensure(),true);tick();const w=api.getWorld(),o=owner(),handle=retained?api.reserveFreight(o):null;
+ if(retained)assert.ok(handle);
+ const called=T.hail(w,session,{x:46,z:-116},'main');assert.equal(called.ok,true);assert.ok(called.fare>0);
+ for(let i=0;i<2000&&w.job.phase!=='waiting';i++)tick();
+ assert.equal(w.job.phase,'waiting');assert.equal(T.board(w,session).ok,true);api.setMode('road-taxi');tick();
+ const job=w.job,cab=job.cab,oldRoots=w.taxis.map(t=>t.mesh.root),oldScene=c.sc,stamp=c.now;
+ const position=[cab.x,cab.z,cab.s,cab.speed];
+ assert.equal(session.credits,100-called.fare);assert.equal(session.story.flags[T.FLAG],'main:'+called.fare);
+ if(retained)assert.equal(api.freightClear(handle,o),true);
+ // Same quarter and live old scene, so disposal-only visual checks do not find the stale roots.
+ c.sc=newScene();api.tick(.1);
+ assert.equal(api.getWorld(),w);assert.equal(w.job,job);assert.equal(job.cab,cab);
+ assert.ok(oldRoots.every(root=>root.isDisposed()));assert.equal(oldScene.isDisposed,false);
+ assert.ok(w.taxis.every(t=>t.mesh.root.getScene()===c.sc&&!t.mesh.root.isDisposed()));
+ assert.equal(session.credits,100-called.fare);assert.equal(session.story.flags[T.FLAG],'main:'+called.fare);
+ if(retained){
+  assert.equal(c.now,stamp);assert.deepEqual([cab.x,cab.z,cab.s,cab.speed],position);
+  assert.equal(api.freightClear(handle,o),false);assert.equal(api.reserveFreight(owner()),null);
+ }
+ tick();
+ if(retained){assert.equal(api.freightClear(handle,o),true);assert.equal(api.releaseFreight(handle,owner(),{x:15.1,z:-120}),false);}
+ for(let i=0;i<2000&&w.job.phase!=='arrived';i++)tick();
+ assert.equal(w.job.phase,'arrived');assert.equal(T.exitRide(w,session).ok,true);
+ assert.equal(session.credits,100-called.fare);assert.equal(session.story.flags[T.FLAG],undefined);assert.equal(T.recover(session),0);
+ if(retained){assert.equal(api.reserveFreight(owner()),null);assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-119.7}),false);assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),true);}
+});
