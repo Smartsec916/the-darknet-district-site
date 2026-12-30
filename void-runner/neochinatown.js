@@ -573,6 +573,48 @@ ${lampFunctions}`,
   function streetSidewalkSpec(e,p,seg){const sw=e.street==='avenue'||e.street==='main'?3:e.street==='road'?1.5:0;if(!sw)return null;const into=[-e.n[0],-e.n[1]],c=[p[0]+into[0]*sw/2,p[1]+into[1]*sw/2];return {size:e.n[0]?[sw,.18,seg]:[seg,.18,sw],position:[c[0],.09,c[1]]};}
   // Data only: exact ordinary Old Town sidewalk culling, without creating scene resources or authorizing movement.
   function oldTownPavementSpecs(){const out=[];for(const e of streetEdges())for(const {p,seg} of streetEdgeSegments(e)){const slab=streetSidewalkSpec(e,p,seg);if(!slab)continue;const [x,,z]=slab.position;if(x>=-6&&x<=160&&z>=-270&&z<=2&&!QT.keepDetail('oldtown',x,z))continue;out.push(slab);}return out;}
+  // Only the authored freight approach east of the gate. Not a complete Old Town
+  // destination, a street mount, an actor, or permission to cross the road.
+  function buildOldTownFreightGround({B,scene,parent,quarter}={}){
+    const engine=scene?.getEngine?.();
+    if(quarter!=='oldtown'||!B?.MeshBuilder||scene?.isDisposed!==false||
+       !Array.isArray(engine?.scenes)||engine.scenes.includes(scene)||
+       parent?.getScene?.()!==scene||parent?.isDisposed?.()!==false||
+       !scene.transformNodes?.includes(parent))throw new TypeError('Invalid private Old Town freight ground owner');
+    const [x0,x1,z0,z1]=streets.road;
+    const pavement=oldTownPavementSpecs().filter(({size:[w,,d],position:[x,,z]})=>
+      d===1.5&&x-w/2>=x0-1e-6&&x+w/2<=x1+1e-6&&
+      (Math.abs(z-z0-d/2)<1e-6||Math.abs(z-z1+d/2)<1e-6));
+    const owned=new Set(),floors=[];
+    let disposing=false;
+    function dispose(){
+      if(disposing)throw new Error('Old Town freight ground disposal already in progress');
+      disposing=true;const errors=[];
+      try{for(const mesh of owned){
+        try{if(!mesh.isDisposed())mesh.dispose();if(!mesh.isDisposed())throw new Error('Ground mesh disposal incomplete');owned.delete(mesh);}
+        catch(error){errors.push(error);}
+      }}finally{disposing=false;}
+      if(errors.length)throw new AggregateError(errors,'Old Town freight ground disposal incomplete');
+    }
+    function own(mesh,position){
+      if(mesh?.getScene?.()!==scene||!scene.meshes?.includes(mesh)||mesh.isDisposed?.()!==false)
+        throw new TypeError('Unowned Old Town ground mesh');
+      owned.add(mesh);mesh.parent=parent;mesh.position.set(...position);mesh.isPickable=false;
+      floors.push(mesh);
+    }
+    try{
+      own(B.MeshBuilder.CreateGround('ncz-road',{width:x1-x0,height:z1-z0},scene),[(x0+x1)/2,0,(z0+z1)/2]);
+      for(const {size:[width,height,depth],position} of pavement)
+        own(B.MeshBuilder.CreateBox('sidewalk',{width,height,depth},scene),position);
+    }catch(error){
+      try{dispose();}catch(cleanupError){
+        const failure=new AggregateError([error,cleanupError],'Old Town freight ground construction and rollback failed');
+        failure.retryCleanup=dispose;throw failure;
+      }
+      throw error;
+    }
+    return Object.freeze({quarter,streetFloors:Object.freeze(floors),dispose});
+  }
   function build({scene,parent,quality,characterModel:makeCharacter,shipModel,state,request=null,instance:modelInstance,area='all',quarter=null,kiosks=configuredKiosks(),startStreetPair=null}){
     // QK: the one quarter this street build makes (null: the whole city, as before the quarters). `free` lifts the test for pieces placed by a parent.
     const QK=area==='street'?QT.valid(quarter):null;let free=false;
@@ -2964,5 +3006,5 @@ ${lampFunctions}`,
       return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
     }));
   }
-  const api={oldTownPavementSpecs,padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,behindBriefingWall,briefingInvited,briefingApproach,alleyPaint,paintedLanes,sideArt,streetIrradiance,westServiceWall};else root.VoidNeoChinatown=api;
+  const api={oldTownPavementSpecs,buildOldTownFreightGround,padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,behindBriefingWall,briefingInvited,briefingApproach,alleyPaint,paintedLanes,sideArt,streetIrradiance,westServiceWall};else root.VoidNeoChinatown=api;
 })(globalThis);
