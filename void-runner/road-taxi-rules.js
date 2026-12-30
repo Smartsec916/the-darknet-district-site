@@ -274,10 +274,18 @@
  function stepWorld(world,dt,player,peds,now){
   const s=freightWorlds.get(world);
   if(s?.retired)return world;
-  if(s){s.stepped=true;s.feed=null;}
+  const previousTick=s?.lastTick;
+  if(s){s.stepped=true;s.feed=null;
+   // A retained claim makes the observation clock an admission gate, not just a feed label.
+   // Leave ordinary unreserved passenger traffic on the existing update path.
+   if(s.claim){
+    if(world.quarter!=='oldtown'||world.net!==s.net||!Number.isFinite(now)||now<=previousTick||!Number.isFinite(dt)||dt<=0)return world;
+    s.lastTick=now;
+   }
+  }
   const result=stepTrafficWorld(world,dt,player,peds);
-  if(s&&world.quarter==='oldtown'&&world.net===s.net&&Number.isFinite(now)&&
-   now>s.lastTick&&Number.isFinite(dt)&&dt>0&&
+  if(s&&!s.retired&&world.quarter==='oldtown'&&world.net===s.net&&Number.isFinite(now)&&
+   now>previousTick&&now>=s.lastTick&&Number.isFinite(dt)&&dt>0&&
    Array.isArray(world.taxis)&&world.taxis.length>0&&world.taxis.every(t=>t&&taxiFields(t).every(Number.isFinite)&&t.speed>=0)){
    s.lastTick=now;s.feed={now,serial:++s.serial,list:world.taxis,rows:world.taxis.map(t=>[t,...taxiFields(t)])};
   }

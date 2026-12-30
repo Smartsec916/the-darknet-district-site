@@ -340,3 +340,26 @@ for(const chained of [false,true])test(chained?'Freight handoff preserves clock 
  assert.equal(T.releaseFreightCrossing(active,token,o,{x:15.1,z:-120}),true);
  assert.ok(T.reserveFreightCrossing(active,owner(),501));
 });
+
+test('retained Freight claim denies stale simulation steps before moving taxis or advancing a paid job',()=>{
+ const {w,t}=fixture(50,8),o=owner();
+ T.stepWorld(w,.05,null,[],100);
+ const token=T.reserveFreightCrossing(w,o,100);assert.ok(token);
+ w.job={cab:t,phase:'to-dest',charged:true,released:false};
+ T.stepWorld(w,.05,null,[],150);
+ const snapshot=()=>[t.x,t.z,t.s,t.speed,t.yaw,t.phase,w.job.phase,w.job.charged,w.job.released];
+ const baseline=snapshot();
+ for(const [dt,now] of [[.05,150],[.05,149],[.05,undefined],[.05,NaN],[.05,Infinity],[NaN,151],[0,151],[-.05,151]]){
+  T.stepWorld(w,dt,null,[],now);
+  assert.deepEqual(snapshot(),baseline);
+  assert.equal(T.freightCrossingClear(w,token,o,150),false);
+  assert.equal(T.reserveFreightCrossing(w,owner(),150),null);
+ }
+ T.stepWorld(w,.05,null,[],151);
+ assert.notDeepEqual(snapshot(),baseline);
+ assert.equal(w.job.charged,true);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
+ const released=snapshot();
+ T.stepWorld(w,.05,null,[]);
+ assert.notDeepEqual(snapshot(),released);
+});
