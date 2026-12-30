@@ -461,3 +461,65 @@ for(const end of ['lo','hi'])test('rail continuous native destination floor: '+e
   street.dispose();
  }finally{if(!gateScene.isDisposed)gateScene.dispose();streetScene.dispose();engine.dispose();}
 });
+
+
+test('native virtual freight destination composes retained authored ground and crossing preflight',()=>{
+ const city=require('../void-runner/neochinatown.js'),areas=require('../void-runner/npc-areas.js'),escort=require('../void-runner/npc-escort.js');
+ const {createIsolatedSceneFactory,createDestinationApproach,createDestinationCollision}=require('../void-runner/ncz-npc-destination.js');
+ const {blocked:collision,blockedSegment:sweep}=require('../void-runner/exploration-controller.js');
+ const T=require('../void-runner/road-taxi-rules.js');
+ const engine=new B.NullEngine(),sourceScene=new B.Scene(engine);
+ let resources,geometry,world;
+ try{
+  const scope=Object.freeze({sourceScene,from:'industrial',to:'oldtown',lane:'freight-entry:foot',link:'gate:freight-entry:foot'});
+  const factory=createIsolatedSceneFactory({B,engine,requireGateCleanup:true,
+   geometryRequired:s=>s===scope,
+   buildDestinationGeometry:context=>(geometry=city.buildOldTownFreightGround({...context,B}))});
+  resources=factory.makeScene(scope);
+  const scene=resources.scene;
+  const [laneFloor]=buildFloors(B,scene,resources.parent,Q,scope.to,new B.StandardMaterial('private freight lane',scene));
+  const gate={quarter:scope.to,laneFloor};
+  // Neither an active-scene decoy nor a private unowned surface may supply ground.
+  const decoy=B.MeshBuilder.CreateGround('private decoy',{width:2,height:2},scene);
+  decoy.position.set(15.1,.9,-119.7);
+  const foreign=B.MeshBuilder.CreateGround('source decoy',{width:2,height:2},sourceScene);
+  foreign.position.copyFrom(decoy.position);
+  const groundAt=resources.privateGroundAt;
+  const arrival={scope,kind:'walk',point:{x:15.1,z:-119.7}};
+  assert.equal(groundAt(arrival),null);
+  assert.equal(factory.prepareGeometry(Object.freeze({scope,resources,gate,factoryStarted:true})),true);
+  assert.equal(engine.scenes.includes(scene),false);
+  assert.ok(geometry.streetFloors.every(m=>m.getScene()===scene));
+  assert.ok(Math.abs(groundAt(arrival)-.18)<1e-5&&groundAt(arrival)!==null);
+  assert.equal(groundAt({...arrival,scope:{...scope}}),null);
+  assert.equal(groundAt({...arrival,point:{x:15.1,z:-121.1}}),null);
+  const solids=Q.solids(scope.to),door=solids.find(s=>s.id===Q.lane(scope.lane).doors.hi.id);
+  door.open=true;
+  const blocked=createDestinationCollision({Q,layoutFor:q=>city.layout('street',q),collision,sweep});
+  world=T.createTraffic(1,1,'oldtown');
+  Object.assign(world.taxis[0],{x:35,z:-118.5,yaw:-Math.PI/2,speed:0,phase:'parked'});
+  const owner={};let now=100;
+  const tick=()=>T.stepWorld(world,.05,null,[],now);
+  tick();const claim=T.reserveFreightCrossing(world,owner,now);assert.ok(claim);
+  const clear=()=>T.freightCrossingClear(world,claim,owner,now);
+  const plan=createDestinationApproach({Q,areas,escort,blocked,groundAt,crossingClear:clear});
+  assert.equal(plan(scope,solids),null,'reservation alone is not fresh clearance');
+  now+=50;tick();assert.equal(clear(),true);
+  const route=plan(scope,solids);assert.ok(route,'authored gate and retained private street must cover the full approach');
+  assert.ok(Math.abs(route.samples.at(-1).y-.18)<1e-5);
+  door.open=false;assert.equal(plan(scope,solids),null);door.open=true;
+  const floor=geometry.streetFloors.find(m=>m.name==='ncz-road');assert.ok(floor);
+  floor.setEnabled(false);assert.equal(plan(scope,solids),null);floor.setEnabled(true);
+  assert.ok(plan(scope,solids));
+  T.invalidateFreightTrafficFeed(world);assert.equal(plan(scope,solids),null);
+  // This is preflight, not physical actor movement or release authorization.
+  assert.equal(T.releaseFreightCrossing(world,claim,owner,arrival.point),false);
+  geometry.dispose();assert.equal(groundAt(arrival),null);
+  assert.equal(decoy.isDisposed(),false);assert.equal(foreign.isDisposed(),false);
+ }finally{
+  if(world)T.retireFreightTrafficWorld(world);
+  // Test fixture only: no live gate/actor cleanup evidence was registered.
+  if(resources&&!resources.scene.isDisposed)resources.scene.dispose();
+  sourceScene.dispose();engine.dispose();
+ }
+});
