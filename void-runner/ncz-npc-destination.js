@@ -1003,7 +1003,7 @@
     if(typeof required!=='boolean'||rec.closeRequested||rec.scene.isDisposed!==false)return false;
     if(!required){rec.geometryReady=true;return true;}
     let handle;
-    try{handle=buildDestinationGeometry(Object.freeze({scene:rec.scene,parent:rec.resources.parent,quality,quarter:rec.scope.to}));}
+    try{handle=buildDestinationGeometry(Object.freeze({scope:rec.scope,scene:rec.scene,parent:rec.resources.parent,quality,quarter:rec.scope.to}));}
     catch(error){
      try{const retry=error?.retryCleanup;
       if(typeof retry==='function')rec.geometryCleanup=()=>retry.call(error);

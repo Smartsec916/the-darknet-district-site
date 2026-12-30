@@ -2325,7 +2325,7 @@ test('retained geometry selection: exact mount scope selects supported routes an
   const x=reservedControllerFixture({destinationQuarter:quarter,
    rendererSceneEvidence:{register(c){registered++;assert.equal(c.scope,selectedScope);return true;},confirm(c){assert.equal(c.scope,selectedScope);return true;}},
    selectDestinationGeometry(scope){selected++;selectedScope=scope;assert.ok(Object.isFrozen(scope));const current=x.driver.reservedDestinationScope();for(const k of Object.keys(current))assert.equal(scope[k],current[k]);assert.equal(x.built(),0);assert.equal(registered,0);return ['industrial','industrial-rail'].includes(scope.to);},
-   buildDestinationGeometry(opts){built++;assert.equal(opts.quarter,quarter);assert.equal(registered,1);
+   buildDestinationGeometry(opts){built++;assert.ok(Object.isFrozen(opts));assert.equal(opts.scope,selectedScope);assert.ok(Object.isFrozen(opts.scope));assert.equal(opts.quarter,quarter);assert.equal(registered,1);
     const floor={getScene:()=>opts.scene,isDisposed:()=>false};opts.scene.meshes.push(floor);
     return Object.freeze({quarter,streetFloors:Object.freeze([floor]),dispose(){disposed++;}});}
   });
