@@ -214,11 +214,23 @@ test('actual taxi teardown and ensure preserve an opt-in Freight claim before re
  assert.equal(api.ensure(),false);assert.equal(c.world,null);
  assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),false);
  g.VoidAccount.user=user;assert.equal(api.ensure(),true);assert.notEqual(c.world,old);
- assert.equal(api.freightClear(handle,o),false);tick(200);assert.equal(api.freightClear(handle,o),true);
+ assert.equal(api.freightClear(handle,o),false);
+ for(const stale of [154,155]){
+  tick(stale);assert.equal(api.freightClear(handle,o),false);
+  assert.equal(T.reserveFreightCrossing(c.world,owner(),stale),null);
+ }
+ tick(200);assert.equal(api.freightClear(handle,o),true);
  assert.equal(T.reserveFreightCrossing(c.world,owner(),200),null);
  assert.equal(api.releaseFreight(handle,owner(),{x:15.1,z:-120}),false);
  assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-119.7}),false);
- api.teardown();assert.equal(api.ensure(),true);tick(250);assert.equal(api.freightClear(handle,o),true);
+ api.teardown();assert.equal(api.ensure(),true);
+ // Even an unstepped replacement retired by the actual taxi controller must preserve the clock.
+ api.teardown();assert.equal(api.ensure(),true);
+ for(const stale of [199,200]){
+  tick(stale);assert.equal(api.freightClear(handle,o),false);
+  assert.equal(T.reserveFreightCrossing(c.world,owner(),stale),null);
+ }
+ tick(250);assert.equal(api.freightClear(handle,o),true);
  assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),true);
  assert.ok(api.reserveFreight(owner()));
 });
