@@ -412,3 +412,59 @@ for(const interrupted of [false,true])test(interrupted?'interrupted paid Old Tow
  assert.equal(T.releaseFreightCrossing(w,token,o,{x:14.2,z:-118.5}),false);
  assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
 });
+
+
+for(const interrupted of [false,true])test(interrupted?'taxi checkpoint return failure refunds once without releasing retained Freight claim':'paid taxi round trip through Customs preserves Freight ownership across quarter replacement',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),Q=require('../void-runner/ncz-quarters.js');
+ const src=fs.readFileSync(require.resolve('../void-runner/road-taxi.js'),'utf8');
+ const engine={scenes:[]},newScene=()=>{const sc={isDisposed:false,getEngine:()=>engine};engine.scenes.push(sc);return sc;};
+ const user={uid:'test-account'},session={location:'earth',credits:100,story:{flags:{}}},g={VoidAccount:{user},VoidGraphics:{quality:'low'}};
+ const c={R:T,Q,globalThis:g,state:session,world:null,own:[],signTex:null,mats:null,van:null,visual:{},exitDoor:null,crossing:false,walkingLocation:{interactions:[]},inCity:()=>true,scene:()=>c.sc,quarterNow:()=>c.quarter,quarter:'oldtown',sc:newScene(),makeMats:()=>({own:[]}),buildCab:()=>({root:{dispose(){},isDisposed:()=>false,getScene:()=>c.sc}}),disposeCab:()=>{},performance:{now:()=>c.now},now:100,mode:'walking',look:{yaw:0,pitch:0},walker:{},clearInput(){},walkingKeys:new Set(),paint(){},save(){},hud(){},gates:()=>({doors:{secure(){}}}),announce(){},console};
+ vm.createContext(c);
+ const extract=(a,b)=>{const start=src.indexOf(a),end=src.indexOf(b,start);assert.ok(start>=0&&end>start);return src.slice(start,end);};
+ vm.runInContext(extract(' let freightClaim=null;',' function context(){'),c);
+ vm.runInContext(extract(' function placeRider(){',' function hail(destId){'),c);
+ vm.runInContext(extract(' const riderIn=',' async function returnFrom('),c);
+ vm.runInContext(extract(' function freightTickTime(){',' const taxiUpdate=update;'),c);
+ const api=vm.runInContext('({ensure,cross,reserveFreight,freightClear,releaseFreight,freightTickTime})',c);
+ let rides=0,afterCalls=0;
+ g.VoidGateTransit={ride:async req=>{
+  rides++;assert.equal(req.lane,'customs:bay');assert.equal(req.from,c.quarter);
+  assert.equal(c.crossing,true);assert.equal(api.freightClear(handle,o),false);
+  if(interrupted&&rides===2)return false;
+  c.quarter=req.to.quarter;c.sc=newScene();
+  await req.after();afterCalls++;return true;
+ }};
+ assert.equal(api.ensure(),true);
+ const tick=()=>{c.now+=100;T.stepWorld(c.world,.1,null,[],api.freightTickTime());};
+ tick();const o=owner(),handle=api.reserveFreight(o);assert.ok(handle);
+ const ride=async (at,dest)=>{
+  const called=T.hail(c.world,session,at,dest);assert.equal(called.ok,true);assert.ok(called.fare>0);
+  for(let i=0;i<2000&&c.world.job.phase!=='waiting';i++)tick();
+  assert.equal(c.world.job.phase,'waiting');assert.equal(T.board(c.world,session).ok,true);c.mode='road-taxi';
+  for(let i=0;i<2000&&c.world.job.phase!=='in-bay';i++)tick();
+  assert.equal(c.world.job.phase,'in-bay');return called.fare;
+ };
+ const outFare=await ride({x:46,z:-116},'passage'),old=c.world,oldTick=c.now;
+ assert.equal(session.credits,100-outFare);assert.equal(api.freightClear(handle,o),true);
+ await api.cross();assert.equal(c.quarter,'port');assert.notEqual(c.world,old);assert.equal(c.world.job.charged,true);
+ assert.equal(session.story.flags[T.FLAG],'passage:'+outFare);assert.equal(api.freightClear(handle,o),false);
+ const finish=()=>{for(let i=0;i<2000&&c.world.job.phase!=='arrived';i++)tick();assert.equal(T.exitRide(c.world,session).ok,true);c.mode='walking';};
+ finish();assert.equal(session.credits,100-outFare);assert.equal(session.story.flags[T.FLAG],undefined);
+ const backFare=await ride({x:42,z:-101},'main');assert.equal(session.credits,100-outFare-backFare);
+ const portNow=c.now;
+ await api.cross();assert.equal(rides,2);assert.equal(c.crossing,false);
+ if(interrupted){
+  assert.equal(afterCalls,1);assert.equal(c.quarter,'port');assert.equal(c.mode,'walking');
+  assert.equal(session.credits,100-outFare);assert.equal(session.story.flags[T.FLAG],undefined);assert.equal(T.recover(session),0);
+  assert.equal(api.freightClear(handle,o),false);assert.equal(api.releaseFreight(handle,owner(),{x:15.1,z:-120}),false);
+ }else{
+  assert.equal(afterCalls,2);assert.equal(c.quarter,'oldtown');assert.notEqual(c.world,old);assert.equal(c.world.job.charged,true);
+  assert.equal(session.story.flags[T.FLAG],'main:'+backFare);assert.equal(api.freightClear(handle,o),false);
+  c.now=oldTick;T.stepWorld(c.world,.1,null,[],api.freightTickTime());assert.equal(api.freightClear(handle,o),false);
+  assert.equal(api.reserveFreight(owner()),null);c.now=portNow;tick();assert.equal(api.freightClear(handle,o),true);
+  finish();assert.equal(session.credits,100-outFare-backFare);assert.equal(session.story.flags[T.FLAG],undefined);assert.equal(T.recover(session),0);
+ }
+ assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-119.7}),false);
+ assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),true);
+});
