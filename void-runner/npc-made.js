@@ -178,7 +178,29 @@
   for(const [key,clip] of Object.entries(draft.clips||{}))if(clip?.who===id)delete draft.clips[key];
   return true;
  }
- const api={deletionReferences,deleteCharacter,BUILTIN,adultAllowed,ACTION,ID,LIMIT,KEYS,DEVICES,SHOW,SHOW_TEXT,GROUPS,slug,idFor,models,modelOf,standardRobot,fileOf,teaResident,items,ships,clean,validProfile,conversationLines,WORLD_DEFAULT,validWorldBehavior,validRelationships,validShift,validResidence,residenceAtHome,selectRelationship,nearbySeat,proximityActive,basePlan,areaOf,usesPath,problems,giverFacts,exists,inventory};
+ // Source-local physical named-NPC observations. No travel or traffic authorization.
+ function mountedNamedPedestrianPositions(scene,people,current){
+  try{
+   if(!scene||scene.isDisposed!==false||!(people instanceof Map)||typeof current!=='function'||current()!==true)return null;
+   const records=[...people].map(([id,p])=>({id,p,node:p?.node,ride:p?.esc?.st?.ride})),seen=new Set(),out=[];
+   const valid=({id,p,node,ride})=>people.get(id)===p&&p?.id===id&&p.node===node&&
+    p.esc?.st?.ride===ride&&[undefined,null,'to-cab'].includes(ride)&&
+    node?.metadata?.made===id&&node.isDisposed()===false&&node.getScene()===scene;
+   for(const rec of records){
+    if(!valid(rec)||seen.has(rec.node))return null;
+    seen.add(rec.node);
+    rec.node.computeWorldMatrix(true);
+    const {x,z}=rec.node.getAbsolutePosition();
+    if(!Number.isFinite(x)||!Number.isFinite(z)||!valid(rec))return null;
+    out.push(Object.freeze({x,z}));
+   }
+   // In-cab or uncertain rider states deliberately remain unavailable until
+   // independent cab/seat ownership is attested. Camera culling is not absence.
+   if(current()!==true||scene.isDisposed!==false||people.size!==records.length||!records.every(valid))return null;
+   return Object.freeze(out);
+  }catch{return null;}
+ }
+ const api={deletionReferences,deleteCharacter,BUILTIN,adultAllowed,ACTION,ID,LIMIT,KEYS,DEVICES,SHOW,SHOW_TEXT,GROUPS,slug,idFor,models,modelOf,standardRobot,fileOf,teaResident,items,ships,clean,validProfile,conversationLines,WORLD_DEFAULT,validWorldBehavior,validRelationships,validShift,validResidence,residenceAtHome,selectRelationship,nearbySeat,proximityActive,basePlan,areaOf,usesPath,problems,giverFacts,exists,inventory,mountedNamedPedestrianPositions};
  if(node){module.exports=api;return;}
 
  // ================================================================= browser: the figures in the game
@@ -1171,7 +1193,26 @@
   const self={tick,claimGateDeparture,registerGateSource,cleanupGateSources,reconcileDisposedGateSources,stageGateDestinationTransfer,stageVisibleArrival,
    isGateSourceDisposed:()=>disposed,
    disposedGateSourcesPending:()=>!disposed||stagedVisibleArrivals.size>0||publishedVisibleArrivals.size>0||initialGateSources.size>0||!!ownedDriver&&ownedDriver.hasOutstandingSourceWork?.()!==false,beginGateSettlement,finishGateSettlement,gateSettlement:()=>ownedDriver?.settlement?.()||null,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
-   get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,dispose(){if(!disposed){disposed=true;try{stagedGateDestination?.requestStop();}catch{}}discardVisibleArrivals();clearRetiredSources();for(const id of [...people.keys()])leave(id);reconcileDisposedGateSources();if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
+   get people(){return people;},pedestrianPositions,gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,dispose(){if(!disposed){disposed=true;try{stagedGateDestination?.requestStop();}catch{}}discardVisibleArrivals();clearRetiredSources();for(const id of [...people.keys()])leave(id);reconcileDisposedGateSources();if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
+  let namedObservationBusy=false,namedObservationInterrupted=false;
+  const observationQuarter=where.quarter;
+  function pedestrianPositions(){
+   if(namedObservationBusy){namedObservationInterrupted=true;return null;}
+   namedObservationBusy=true;namedObservationInterrupted=false;
+   try{
+    const district=root.VoidBabylon?.district,location=wl();
+    const current=()=>!namedObservationInterrupted&&retirementScopeCurrent()&&
+     typeof mountedAccount==='string'&&!!mountedAccount.trim()&&mountedUser?.uid===mountedAccount&&
+     !!mountedSession&&where.quarter===observationQuarter&&
+     root.VoidBabylon?.district===district&&district?.quarter===observationQuarter&&
+     district?.streetPair?.made===self&&wl()===location&&location?.id==='neochinatown'&&
+     location.area==='street'&&location.quarter===observationQuarter&&
+     retiring.size===0&&retired.size===0&&stagingVisibleArrivals.size===0&&stagedVisibleArrivals.size===0&&
+     [...publishedVisibleArrivals].every(([id,r])=>people.get(id)===r.person);
+    const result=mountedNamedPedestrianPositions(scene,people,current);
+    return result&&current()===true&&!namedObservationInterrupted?result:null;
+   }catch{return null;}finally{namedObservationBusy=false;}
+  }
   const liveFn=()=>self.stats();liveFn.visible=id=>people.get(id)?.node.isEnabled()===true;root.VoidMadeNPCs.live=liveFn;return self;}
  /* Name cards for the dialogue window (as mission-givers do for their speakers). */
  function nameCards(){const ch=root.VoidStoryContent?.characters;if(!ch)return;for(const [id,c] of Object.entries(chars()))if(!ch[id]||ch[id].made)ch[id]={id,name:c.name,role:'',portrait:'art/characters.png',cell:'0% 0%',faction:'independent',tags:['made'],biography:'',relationshipDefault:0,made:true};}
