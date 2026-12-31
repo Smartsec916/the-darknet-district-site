@@ -35,7 +35,7 @@ function fixture({lateGeneration,earlyGeneration=null}={}){
 }
 test('fresh schedule eligibility and exact mounted physical departure are connected',()=>{
  const f=fixture();assert.equal(f.policy(),f.P);const q=f.candidate();assert.ok(q);assert.equal(q.identity,f.node);assert.equal(q.position.identity,f.node);assert.equal(q.lane,'north');assert.ok(Object.isFrozen(q));assert.ok(Object.isFrozen(q.position));assert.equal(f.reads(),2);
- assert.ok(read('npc-made.js').includes('get people(){return people;},gateDepartureCandidate,retireSource'));assert.ok(read('live-content.js').includes('speakerSource,giverDistance,scheduledTravelPlan,socialTravelPolicy'));
+ assert.ok(read('npc-made.js').includes('get people(){return people;},pedestrianPositions,gateDepartureCandidate,retireSource'));assert.ok(read('live-content.js').includes('speakerSource,giverDistance,scheduledTravelPlan,socialTravelPolicy'));
 });
 test('fresh mission priority wins even while mounted cached projection still says schedule',()=>{
  for(const key of ['mission','waiting','escort','inside','beginner']){const f=fixture();f.state[key]=true;assert.equal(f.policy(),null,key);assert.equal(f.candidate(),null,key);}
