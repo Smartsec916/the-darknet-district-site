@@ -195,16 +195,60 @@
  // The renderer must supply its exact live world and monotonic tick time and attest actor position.
  const freightWorlds=new WeakMap(),FREIGHT_OBSTACLE=Object.freeze({x:13.6,z:-118.5,r:1.2});
  const taxiFields=t=>[t.x,t.z,t.yaw,t.speed];
+ // A destination-owned world may opt into exactly one completed pedestrian feed.
+ // This does not confer actor movement authority. The renderer still owns the
+ // producer, physical movement and safe release; no existing world opts in yet.
+ function scopedOperation(s,fn){
+  const b=s.scoped;
+  if(b.busy){b.interrupted=true;s.feed=null;return null;}
+  b.busy=true;b.interrupted=false;
+  try{return fn(b);}catch{s.feed=null;return null;}finally{b.busy=false;}
+ }
+ function scopedFrame(b,t){
+  const p=b.frame(b.scope,t);
+  const valid=Array.isArray(p)&&Object.isFrozen(p)&&p.every(v=>v&&Object.isFrozen(v)&&Number.isFinite(v.x)&&Number.isFinite(v.z));
+  return valid&&!b.interrupted?p:null;
+ }
+ function bindScopedTraffic(world,scope,feed){
+  const s=freightWorlds.get(world);
+  if(!s||s.retired||s.scoped||world.quarter!=='oldtown'||world.net!==s.net||
+   !scope||!Object.isFrozen(scope)||scope.quarter!==world.quarter||
+   !feed||!Object.isFrozen(feed)||typeof feed.frame!=='function')return null;
+  s.feed=null;
+  s.scoped={scope,frame:feed.frame.bind(feed),busy:false,interrupted:false,lastAttempt:s.lastTick};
+  return Object.freeze({
+   step(dt,player,t){
+    return scopedOperation(s,b=>{
+     s.feed=null;
+     if(s.retired||world.quarter!==scope.quarter||world.net!==s.net||
+      !Number.isFinite(t)||t<=b.lastAttempt||t<=s.lastTick||!Number.isFinite(dt)||dt<=0)return false;
+     b.lastAttempt=t;
+     const p=scopedFrame(b,t);
+     if(p===null||s.retired||b.interrupted)return false;
+     const local=player==null?null:{x:player.x,z:player.z,riding:!!player.riding};
+     if(local&&(!Number.isFinite(local.x)||!Number.isFinite(local.z)))return false;
+     if(s.retired||b.interrupted||world.quarter!==scope.quarter||world.net!==s.net)return false;
+     stepAdmittedWorld(world,dt,local,p,t);
+     if(!s.feed||s.retired||b.interrupted){s.feed=null;return false;}
+     s.feed.pedestrians=p;return true;
+    })===true;
+   }
+  });
+ }
  function freightSnapshot(world,now){
   const s=freightWorlds.get(world),f=s?.feed;
+  if(s?.scoped&&f){
+   // Strict evidence is tied to the exact completed producer frame, not TTL marks.
+   if(now!==f.now||scopedOperation(s,b=>scopedFrame(b,now))!==f.pedestrians||s.feed!==f){s.feed=null;return null;}
+  }
   if(!f||s.retired||world.quarter!=='oldtown'||world.net!==s.net||world.taxis!==f.list||
    !Number.isFinite(now)||now<f.now||now-f.now>250||world.taxis.length!==f.rows.length)return null;
   return f.rows.every(([t,...values],i)=>world.taxis[i]===t&&taxiFields(t).every((v,j)=>Number.isFinite(v)&&v===values[j]))?f:null;
  }
  // Invalidate the observation, not the crossing claim: an actor may still occupy the road.
- function invalidateFreightTrafficFeed(world){const s=freightWorlds.get(world);if(s)s.feed=null;}
+ function invalidateFreightTrafficFeed(world){const s=freightWorlds.get(world);if(s){s.feed=null;if(s.scoped?.busy)s.scoped.interrupted=true;}}
  // Terminal retirement cannot be undone by a late tick. Keep any claim for exact-owner safe release.
- function retireFreightTrafficWorld(world){const s=freightWorlds.get(world);if(s){s.retired=true;s.feed=null;}}
+ function retireFreightTrafficWorld(world){const s=freightWorlds.get(world);if(s){s.retired=true;invalidateFreightTrafficFeed(world);}}
  // Move only the exact retained claim into a pristine replacement world before its first traffic step.
  // This is a rules-level handoff, not permission to move an actor or attest renderer ownership.
  function transferFreightCrossing(from,to,token,owner){
@@ -212,7 +256,7 @@
   if(!a?.retired||!b||b.retired||b.stepped||b.claim||!c||c.token!==token||c.owner!==owner||
    from.quarter!=='oldtown'||to.quarter!=='oldtown'||from.net!==a.net||to.net!==b.net)return false;
   // Replacement worlds share the same monotonic clock; retirement must not reset its watermark.
-  b.lastTick=a.lastTick;
+  b.lastTick=Math.max(a.lastTick,a.scoped?.lastAttempt??-Infinity);
   b.claim={token,owner,after:b.serial};a.claim=null;return true;
  }
  function reserveFreightCrossing(world,owner,now){
@@ -272,6 +316,12 @@
   return world;
  }
  function stepWorld(world,dt,player,peds,now){
+  const s=freightWorlds.get(world);
+  // The legacy controller must never become a second clock for a bound world.
+  if(s?.scoped){invalidateFreightTrafficFeed(world);return world;}
+  return stepAdmittedWorld(world,dt,player,peds,now);
+ }
+ function stepAdmittedWorld(world,dt,player,peds,now){
   const s=freightWorlds.get(world);
   if(s?.retired)return world;
   const previousTick=s?.lastTick;
@@ -366,6 +416,6 @@
   return DRIVE.some(id=>{const r=S[id];return r&&x>=r[0]-m&&x<=r[1]+m&&z>=r[2]-m&&z<=r[3]+m;});
  }
 
- const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,invalidateFreightTrafficFeed,retireFreightTrafficWorld,transferFreightCrossing,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,onRoad,snap};
+ const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,bindScopedTraffic,invalidateFreightTrafficFeed,retireFreightTrafficWorld,transferFreightCrossing,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,onRoad,snap};
  if(node)module.exports=api;else root.VoidRoadTaxiRules=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

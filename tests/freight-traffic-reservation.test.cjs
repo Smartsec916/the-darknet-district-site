@@ -504,3 +504,78 @@ for(const retained of [false,true])test(retained?'same-quarter taxi scene replac
  assert.equal(session.credits,100-called.fare);assert.equal(session.story.flags[T.FLAG],undefined);assert.equal(T.recover(session),0);
  if(retained){assert.equal(api.reserveFreight(owner()),null);assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-119.7}),false);assert.equal(api.releaseFreight(handle,o,{x:15.1,z:-120}),true);}
 });
+
+
+test('bound destination traffic accepts only explicit scoped frames and rejects the legacy clock',()=>{
+ const {w,t}=fixture(50,8),o=owner(),scope=Object.freeze({quarter:'oldtown',account:'a',session:{},scene:{isDisposed:false}});
+ const feed=X.createScopedPedestrians(scope,s=>s===scope),bound=T.bindScopedTraffic(w,scope,feed);
+ assert.ok(bound);assert.equal(T.bindScopedTraffic(w,scope,feed),null);
+ const pos=()=>[t.x,t.z,t.s,t.speed],start=pos();
+ T.stepWorld(w,.05,null,[],100);assert.deepEqual(pos(),start);
+ assert.equal(bound.step(.05,null,100),false);assert.deepEqual(pos(),start);
+ assert.equal(feed.publishFrame(scope,100,[]),true);
+ assert.equal(bound.step(.05,null,100),false);assert.deepEqual(pos(),start);
+ assert.equal(feed.publishFrame(scope,101,[]),true);
+ assert.equal(bound.step(.05,null,101),true);assert.notDeepEqual(pos(),start);
+ const token=T.reserveFreightCrossing(w,o,101);assert.ok(token);
+ assert.equal(feed.publishFrame(scope,102,[]),true);
+ assert.equal(bound.step(.05,null,102),true);
+ assert.equal(T.freightCrossingClear(w,token,o,102),true);
+ const stopped=pos();T.stepWorld(w,.05,null,[],103);
+ assert.deepEqual(pos(),stopped);assert.equal(T.freightCrossingClear(w,token,o,102),false);
+ assert.equal(bound.step(.05,null,103),false);assert.deepEqual(pos(),stopped);
+ assert.equal(feed.publishFrame(scope,104,[]),true);
+ assert.equal(bound.step(.05,null,104),true);assert.equal(T.freightCrossingClear(w,token,o,104),true);
+ assert.equal(feed.mark(scope,'late',64,-58.5,104),true);
+ assert.equal(T.freightCrossingClear(w,token,o,104),false);
+ assert.equal(T.reserveFreightCrossing(w,owner(),104),null);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
+});
+
+test('bound destination traffic keeps a paid trip and exact claim through missing frames and producer revocation',()=>{
+ const w=T.createTraffic(1,1,'oldtown'),s={location:'earth',credits:100,story:{flags:{}}},o=owner();
+ const scope=Object.freeze({quarter:'oldtown',account:'a',session:s,scene:{isDisposed:false}});
+ let current=true,now=0;
+ const feed=X.createScopedPedestrians(scope,()=>current),bound=T.bindScopedTraffic(w,scope,feed);assert.ok(bound);
+ const tick=()=>{now+=100;assert.equal(feed.publishFrame(scope,now,[]),true,'publish '+now);assert.equal(bound.step(.1,null,now),true,'step '+now);};
+ tick();const token=T.reserveFreightCrossing(w,o,now);assert.ok(token);
+ const called=T.hail(w,s,{x:46,z:-116},'main');assert.equal(called.ok,true);
+ for(let i=0;i<2000&&w.job.phase!=='waiting';i++)tick();
+ assert.equal(w.job.phase,'waiting');assert.equal(T.board(w,s).ok,true);tick();
+ const job=w.job,cab=job.cab,snapshot=()=>[cab.x,cab.z,cab.s,cab.speed,job.phase,s.credits,s.story.flags[T.FLAG]];
+ const paid=snapshot();now+=100;assert.equal(bound.step(.1,null,now),false);
+ assert.deepEqual(snapshot(),paid);assert.equal(T.freightCrossingClear(w,token,o,now),false);
+ tick();assert.notDeepEqual(snapshot(),paid);assert.equal(s.credits,100-called.fare);
+ for(let i=0;i<2000&&job.phase!=='arrived';i++)tick();
+ assert.equal(job.phase,'arrived');assert.equal(T.exitRide(w,s).ok,true);
+ assert.equal(s.credits,100-called.fare);assert.equal(T.recover(s),0);
+ // Exit changes live cab state, so a new observation is needed before clearance.
+ tick();
+ assert.equal(T.freightCrossingClear(w,token,o,now),true,'fresh clearance after paid exit');
+ current=false;assert.equal(T.freightCrossingClear(w,token,o,now),false);
+ current=true;now+=100;assert.equal(feed.publishFrame(scope,now,[]),false);
+ assert.equal(bound.step(.1,null,now),false);assert.equal(T.reserveFreightCrossing(w,owner(),now),null);
+ assert.equal(T.releaseFreightCrossing(w,token,owner(),{x:15.1,z:-120}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:14.2,z:-118.5}),false);
+ assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
+});
+
+test('bound destination traffic aborts reentrant producer access without a second simulation step',()=>{
+ const {w,t}=fixture(50,8),scope=Object.freeze({quarter:'oldtown',account:'a',session:{},scene:{isDisposed:false}});
+ let reenter=false,bound,nested;
+ const feed=X.createScopedPedestrians(scope,()=>{
+  if(reenter){nested=bound.step(.05,null,200);T.stepWorld(w,.05,null,[],200);}
+  return true;
+ });
+ bound=T.bindScopedTraffic(w,scope,feed);assert.ok(bound);
+ assert.equal(feed.publishFrame(scope,100,[]),true);assert.equal(bound.step(.05,null,100),true);
+ const o=owner(),token=T.reserveFreightCrossing(w,o,100);assert.ok(token);
+ assert.equal(feed.publishFrame(scope,200,[]),true);
+ const pos=[t.x,t.z,t.s,t.speed];reenter=true;
+ assert.equal(bound.step(.05,null,200),false);assert.equal(nested,false);
+ assert.deepEqual([t.x,t.z,t.s,t.speed],pos);
+ reenter=false;assert.equal(T.freightCrossingClear(w,token,o,200),false);
+ assert.equal(bound.step(.05,null,200),false);
+ assert.equal(feed.publishFrame(scope,201,[]),true);assert.equal(bound.step(.05,null,201),true);
+ assert.equal(T.freightCrossingClear(w,token,o,201),true);
+});
