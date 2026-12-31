@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "a987497ffa4f2b98",
+  "revision": "e28e876821289d93",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -114324,13 +114324,13 @@
     },
     {
       "source": "void-runner/ncz-nightlife.js",
-      "line": 204,
+      "line": 231,
       "text": "function start({B,scene,parent,quality,instance,animate=root.VoidCrowd?.animate,player=()=>typeof walker!=='undefined'?walker:null,say=t=>root.announce?.(t),cast=null,drunkCast=null,monkCast=root.VoidCrowd?.monks||['npc-monk-elder','npc-monk-tech','npc-monk-grey'],rnd=Math.random,cfg=config,quarter=null}){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ncz-nightlife.js",
-      "line": 336,
+      "line": 363,
       "text": "if(p.drunk&&me&&remarkCool<=0&&Math.hypot(p.node.position.x-me.x,p.node.position.z-me.z)<cfg.remarkRadius){remarkCool=cfg.remarkCooldown;say('A drunk passer-by: \"'+remarks[Math.floor(rnd()*remarks.length)]+'\"');}",
       "kind": "source-reference"
     },
@@ -120042,7 +120042,7 @@
     "void-runner/ncz-gates.js": "190135dcbfd22e4785162e9b826e821430f1439e7fe74093ad9a189fd2009cd3",
     "void-runner/ncz-industrial.js": "145a4f6f59c01c5261e8325982dd5c8f607f72d39311a6530d03896fda9f6ce4",
     "void-runner/ncz-nightclub.js": "7f7e2c683b26b7d364d3ed134e6f6923fcff41da3399d9160906fb3c572f21f3",
-    "void-runner/ncz-nightlife.js": "294624d5e52ae2ac2537fcee76f9a9814a9c6206efaaaf64ceaff8d8f081eea3",
+    "void-runner/ncz-nightlife.js": "a65f69aab429a434cc3663cdaae401db180739ade6e59c9cc7e28c14423dc1e6",
     "void-runner/ncz-npc-destination.js": "1a06529bffe93f4bca83045202c23d3d46c790cd908743694fb7a1f9b267856c",
     "void-runner/ncz-npc-ownership.js": "36cd17f13ccd6bb48d2d03c7cce044a983ab3f0e0343618f9fb426c0aec650f0",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
