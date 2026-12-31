@@ -151,3 +151,72 @@ test('rendered taxi turning cannot be mistaken for confirmed physical companion 
  assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
  assert.ok(T.claimCompanionSeat(w,scope,owner,attest));
 });
+
+
+function renderedReservationFixture(){
+ const {w,cab,job,scope,owner:base}=fixture();
+ const physical=()=>({getScene:()=>scope.scene,isDisposed:()=>false,isEnabled:()=>true,
+  position:{x:5,y:0,z:8},rotation:{x:0,y:0,z:0},scaling:{x:1,y:1,z:1}});
+ const cabRoot=physical(),root=physical();
+ cab.mesh={root:cabRoot};cab.x=5;cab.z=8;cab.yaw=Math.PI/2;
+ return {w,cab,job,scope,cabRoot,root,owner:Object.freeze({...base,root,cabRoot})};
+}
+test('rendered reservation is exclusive before placement and proves the painted seat only after confirmation',()=>{
+ const {w,cab,cabRoot,root,scope,owner}=renderedReservationFixture();
+ const other=Object.freeze({...owner,actor:{}});
+ const token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+ assert.equal(T.reserveCompanionSeat(w,scope,other),null);
+ assert.equal(T.claimCompanionSeat(w,scope,other,()=>true),null);
+ assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+ assert.equal(T.reservedCompanionSeat(w,token,scope,other),null);
+ const seat=T.reservedCompanionSeat(w,token,scope,owner);
+ assert.deepEqual(seat,T.companionSeat({x:5,z:8,yaw:0}));
+ assert.notDeepEqual(seat,T.companionSeat(cab));
+ const attest=(_s,o,p)=>['x','y','z'].every(k=>o.root.position[k]===p[k]);
+ Object.assign(root.position,seat);
+ assert.deepEqual(T.confirmCompanionSeat(w,token,scope,owner,attest),seat);
+ assert.equal(T.reservedCompanionSeat(w,token,scope,owner),null);
+ assert.equal(T.confirmCompanionSeat(w,token,scope,owner,attest),null);
+ assert.deepEqual(T.companionSeatEvidence(w,token,scope,owner),seat);
+ cabRoot.rotation.y=Math.PI/4;
+ const moved=T.companionSeat({x:5,z:8,yaw:Math.PI/4});
+ Object.assign(root.position,moved);
+ assert.deepEqual(T.companionSeatEvidence(w,token,scope,owner),moved);
+ cab.mesh={root:{...cabRoot}};
+ assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+ cab.mesh={root:cabRoot};
+ assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+ assert.equal(T.releaseCompanionSeat(w,token,scope,other),false);
+ assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+});
+test('failed rendered confirmation retains exact reservation until explicit release',()=>{
+ const {w,job,scope,owner}=renderedReservationFixture();job.fare=16;
+ const token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+ assert.equal(T.confirmCompanionSeat(w,token,scope,owner,()=>false),null);
+ assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+ assert.equal(T.confirmCompanionSeat(w,token,scope,owner,()=>true),null);
+ assert.equal(T.reserveCompanionSeat(w,scope,owner),null);
+ assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+ assert.equal(job.fare,16);assert.equal(job.charged,true);assert.equal(job.released,false);
+ assert.ok(T.reserveCompanionSeat(w,scope,owner));
+});
+test('rendered reservation rejects scene mismatch, model replacement and interrupted confirmation',()=>{
+ const {w,cab,cabRoot,scope,owner}=renderedReservationFixture();
+ const foreign=Object.freeze({...owner,cabRoot:{...cabRoot,getScene:()=>({})}});
+ cab.mesh={root:foreign.cabRoot};
+ assert.equal(T.reserveCompanionSeat(w,scope,foreign),null);
+ cab.mesh={root:cabRoot};
+ let token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+ cab.mesh={root:{...cabRoot}};
+ assert.equal(T.reservedCompanionSeat(w,token,scope,owner),null);
+ cab.mesh={root:cabRoot};
+ assert.equal(T.reservedCompanionSeat(w,token,scope,owner),null);
+ assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+ token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+ assert.equal(T.confirmCompanionSeat(w,token,scope,owner,()=>{
+  assert.equal(T.releaseCompanionSeat(w,token,scope,owner),false);return true;
+ }),null);
+ assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+ assert.equal(T.reserveCompanionSeat(w,scope,owner),null);
+ assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+});

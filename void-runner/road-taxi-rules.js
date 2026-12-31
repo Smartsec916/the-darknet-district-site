@@ -441,30 +441,80 @@
    ['to-dest','in-bay','arrived'].includes(job.phase)&&cab&&cab.phase===job.phase&&
    world.taxis.includes(cab)&&[cab.x,cab.z,cab.yaw].every(Number.isFinite));
  }
+ // The existing claim API attests simulation coordinates. The new opt-in reservation
+ // uses the exact painted, unparented cab root and does not attest occupancy until
+ // the caller has placed its own actor. No caller is granted travel by a reservation.
+ function seatPosition(world,c){
+  if(!seatIdentity(world,c.scope,c.owner))return null;
+  if(!c.rendered)return Object.freeze(companionSeat(c.owner.cab));
+  const {cab,cabRoot,root}=c.owner,scene=c.scope.scene;
+  if(!cabRoot||cab.mesh?.root!==cabRoot||root===cabRoot||
+   scene.isDisposed||cabRoot.isDisposed?.()!==false||root.isDisposed?.()!==false||
+   cabRoot.getScene?.()!==scene||root.getScene?.()!==scene||cabRoot.isEnabled?.()!==true||
+   cabRoot.parent||cabRoot.rotationQuaternion)return null;
+  const p=cabRoot.position,r=cabRoot.rotation,s=cabRoot.scaling;
+  if(!p||!r||!s||r.x!==0||r.z!==0||s.x!==1||s.y!==1||s.z!==1||
+   ![p.x,p.y,p.z,r.y].every(Number.isFinite))return null;
+  const at=companionSeat({x:p.x,z:p.z,yaw:r.y});at.y+=p.y;
+  if(cab.mesh?.root!==cabRoot||!seatIdentity(world,c.scope,c.owner))return null;
+  return Object.freeze(at);
+ }
  function seatEvidence(world,c){
   if(c.invalid||c.busy){if(c.busy)c.interrupted=true;return null;}
   c.busy=true;c.interrupted=false;
   try{
-   if(!seatIdentity(world,c.scope,c.owner))return null;
-   const p=Object.freeze(companionSeat(c.owner.cab));
-   if(c.attest(c.scope,c.owner,p)!==true||c.interrupted||c.invalid||
-    !seatIdentity(world,c.scope,c.owner))return null;
-   const next=companionSeat(c.owner.cab);
-   return Object.keys(p).every(k=>p[k]===next[k])?p:null;
+   const p=seatPosition(world,c);
+   if(!p||c.interrupted||c.invalid||c.attest(c.scope,c.owner,p)!==true||c.interrupted||c.invalid)return null;
+   const next=seatPosition(world,c);
+   return next&&!c.interrupted&&!c.invalid&&Object.keys(p).every(k=>p[k]===next[k])?p:null;
   }catch{return null;}finally{c.busy=false;}
  }
+ function validSeatOwner(world,scope,owner){
+  return !!(freightWorlds.has(world)&&!seatClaims.has(world)&&scope&&Object.isFrozen(scope)&&
+   typeof scope.account==='string'&&scope.account&&scope.session&&scope.scene&&
+   owner&&Object.isFrozen(owner)&&owner.actor&&owner.escort&&owner.root);
+ }
  function claimCompanionSeat(world,scope,owner,attest){
-  if(!freightWorlds.has(world)||seatClaims.has(world)||!scope||!Object.isFrozen(scope)||
-   typeof scope.account!=='string'||!scope.account||!scope.session||!scope.scene||
-   !owner||!Object.isFrozen(owner)||!owner.actor||!owner.escort||!owner.root||typeof attest!=='function')return null;
+  if(!validSeatOwner(world,scope,owner)||typeof attest!=='function')return null;
   const c={scope,owner,attest,token:Object.freeze({}),busy:false,interrupted:false,invalid:false};
   seatClaims.set(world,c);
   if(!seatEvidence(world,c)){if(seatClaims.get(world)===c)seatClaims.delete(world);return null;}
   return c.token;
  }
- function companionSeatEvidence(world,token,scope,owner){
+ function exactSeatClaim(world,token,scope,owner){
   const c=seatClaims.get(world);
-  if(!c||c.token!==token||c.scope!==scope||c.owner!==owner)return null;
+  return c&&c.token===token&&c.scope===scope&&c.owner===owner?c:null;
+ }
+ function reserveCompanionSeat(world,scope,owner){
+  if(!validSeatOwner(world,scope,owner)||!owner.cabRoot)return null;
+  const c={scope,owner,rendered:true,pending:true,attest:null,token:Object.freeze({}),busy:false,interrupted:false,invalid:false};
+  seatClaims.set(world,c);
+  if(!reservedCompanionSeat(world,c.token,scope,owner)){if(seatClaims.get(world)===c)seatClaims.delete(world);return null;}
+  return c.token;
+ }
+ function reservedCompanionSeat(world,token,scope,owner){
+  const c=exactSeatClaim(world,token,scope,owner);
+  if(!c||!c.pending||c.invalid)return null;
+  if(c.busy){c.interrupted=true;return null;}
+  c.busy=true;c.interrupted=false;
+  try{
+   const p=seatPosition(world,c);
+   if(p&&!c.interrupted&&!c.invalid)return p;
+   c.invalid=true;return null;
+  }catch{c.invalid=true;return null;}finally{c.busy=false;}
+ }
+ function confirmCompanionSeat(world,token,scope,owner,attest){
+  const c=exactSeatClaim(world,token,scope,owner);
+  if(!c||!c.pending||c.invalid||typeof attest!=='function')return null;
+  if(c.busy){c.interrupted=true;return null;}
+  c.attest=attest;c.pending=false;
+  const p=seatEvidence(world,c);
+  if(!p)c.invalid=true;
+  return p;
+ }
+ function companionSeatEvidence(world,token,scope,owner){
+  const c=exactSeatClaim(world,token,scope,owner);
+  if(!c||c.pending)return null;
   const p=seatEvidence(world,c);
   if(!p)c.invalid=true;
   return p;
@@ -483,6 +533,6 @@
   return DRIVE.some(id=>{const r=S[id];return r&&x>=r[0]-m&&x<=r[1]+m&&z>=r[2]-m&&z<=r[3]+m;});
  }
 
- const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,bindScopedTraffic,invalidateFreightTrafficFeed,retireFreightTrafficWorld,transferFreightCrossing,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,claimCompanionSeat,companionSeatEvidence,releaseCompanionSeat,onRoad,snap};
+ const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,bindScopedTraffic,invalidateFreightTrafficFeed,retireFreightTrafficWorld,transferFreightCrossing,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,claimCompanionSeat,reserveCompanionSeat,reservedCompanionSeat,confirmCompanionSeat,companionSeatEvidence,releaseCompanionSeat,onRoad,snap};
  if(node)module.exports=api;else root.VoidRoadTaxiRules=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
