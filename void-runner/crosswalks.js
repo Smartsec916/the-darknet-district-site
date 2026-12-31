@@ -82,7 +82,7 @@
   if(!scope||!Object.isFrozen(scope)||!list(scope.quarter).length||!scope.quarter||
    typeof scope.account!=='string'||!scope.account.trim()||!scope.session||typeof scope.session!=='object'||
    !scope.scene||typeof scope.scene!=='object'||scope.scene.isDisposed!==false||typeof isCurrent!=='function')return null;
-  const entries=new Map();let closed=false,checking=false,last=-Infinity,completed=null,frameAttempt=-Infinity,publishing=false;
+  const entries=new Map();let closed=false,checking=false,last=-Infinity,completed=null,frameAttempt=-Infinity,publishing=false,interrupted=false;
   const revoke=()=>{closed=true;entries.clear();completed=null;};
   function live(request){
    if(request!==scope||closed||checking)return false;
@@ -97,13 +97,16 @@
    if(t>last)completed=null;
    last=t;return true;
   }
+  // An exact-scope call during publication cannot interleave with a partial snapshot.
+  // Reject it and abort the outer frame, even if its producer catches the denial.
+  function duringPublication(request){if(!publishing)return false;if(request===scope)interrupted=true;return true;}
   return Object.freeze({
    mark(request,key,x,z,t){
-    if(!admit(request,t)||key==null||!Number.isFinite(x)||!Number.isFinite(z))return false;
+    if(duringPublication(request)||!admit(request,t)||key==null||!Number.isFinite(x)||!Number.isFinite(z))return false;
     completed=null;entries.set(key,{x,z,t});return true;
    },
    peds(request,t,ttl=500){
-    if(!admit(request,t)||!Number.isFinite(ttl)||ttl<0||ttl>500)return null;
+    if(duringPublication(request)||!admit(request,t)||!Number.isFinite(ttl)||ttl<0||ttl>500)return null;
     const out=[];for(const [k,p] of entries){if(t-p.t>ttl){entries.delete(k);continue;}out.push(Object.freeze({x:p.x,z:p.z}));}
     return Object.freeze(out);
    },
@@ -111,19 +114,20 @@
       The exact producer must explicitly report even a genuinely empty frame. A failed or duplicate
       publication cannot resurrect an earlier frame; a fresh tick is required. */
    publishFrame(request,t,observations){
-    if(publishing||!admit(request,t))return false;
-    completed=null;if(t<=frameAttempt)return false;frameAttempt=t;
-    if(!Array.isArray(observations))return false;
-    publishing=true;
+    if(duringPublication(request)||request!==scope||closed)return false;
+    publishing=true;interrupted=false;
     try{
+     if(!admit(request,t))return false;
+     completed=null;if(t<=frameAttempt)return false;frameAttempt=t;
+     if(interrupted||!Array.isArray(observations))return false;
      const snapshot=[];
      for(const p of observations){if(!p)return false;const {x,z}=p;if(!Number.isFinite(x)||!Number.isFinite(z))return false;snapshot.push(Object.freeze({x,z}));}
-     if(!admit(request,t)||last!==t)return false;
+     if(!admit(request,t)||last!==t||interrupted)return false;
      completed=Object.freeze({t,pedestrians:Object.freeze(snapshot)});return true;
     }catch{return false;}finally{publishing=false;}
    },
    frame(request,t){
-    if(publishing||!admit(request,t)||completed?.t!==t)return null;
+    if(duringPublication(request)||!admit(request,t)||completed?.t!==t)return null;
     return completed.pedestrians;
    },
    close(request){if(request!==scope||closed)return false;revoke();return true;}

@@ -164,3 +164,51 @@ test('strict destination traffic frames cannot survive invalid input, producer s
  scene.isDisposed=false;
  assert.equal(g.publishFrame(scope,2,[]),false);
 });
+
+test('strict destination frames abort on reentrant exact-scope observations and require a fresh tick',()=>{
+ const scope=Object.freeze({quarter:'oldtown',account:'a',session:{},scene:{isDisposed:false}});
+ const operations=[
+  (f,t)=>f.mark(scope,'late',64,-58.5,t),
+  (f,t)=>f.peds(scope,NaN),
+  (f,t)=>f.frame(scope,t),
+  (f,t)=>f.publishFrame(scope,t,[])
+ ];
+ for(const op of operations){
+  const f=X.createScopedPedestrians(scope,()=>true);
+  assert.equal(f.publishFrame(scope,1,[]),true);
+  let nested;
+  assert.equal(f.publishFrame(scope,2,[{get x(){nested=op(f,2);return 64;},z:-58.5}]),false);
+  assert.ok(nested===null||nested===false);
+  assert.equal(f.frame(scope,2),null);
+  assert.equal(f.publishFrame(scope,2,[]),false);
+  assert.equal(f.publishFrame(scope,3,[]),true);
+  assert.deepEqual(f.frame(scope,3),[]);
+ }
+});
+
+test('strict destination frame ownership checks cannot reenter publication, but foreign scopes cannot poison it',()=>{
+ const scope=Object.freeze({quarter:'oldtown',account:'a',session:{},scene:{isDisposed:false}});
+ const foreign=Object.freeze({...scope});
+ for(const at of [1,2]){
+  let calls=0,nested,f;
+  f=X.createScopedPedestrians(scope,()=>{
+   if(++calls===at)nested=f.mark(scope,'late',64,-58.5,10);
+   return true;
+  });
+  assert.equal(f.publishFrame(scope,10,[]),false);
+  assert.equal(nested,false);
+  assert.equal(f.frame(scope,10),null);
+  assert.equal(f.publishFrame(scope,10,[]),false);
+  assert.equal(f.publishFrame(scope,11,[]),true);
+ }
+ const f=X.createScopedPedestrians(scope,()=>true);
+ let nested;
+ assert.equal(f.publishFrame(scope,1,[{get x(){nested=f.publishFrame(foreign,1,[]);return 64;},z:-58.5}]),true);
+ assert.equal(nested,false);
+ assert.deepEqual(f.frame(scope,1),[{x:64,z:-58.5}]);
+ const g=X.createScopedPedestrians(scope,()=>true),revoked=Proxy.revocable([],{});revoked.revoke();
+ assert.equal(g.publishFrame(scope,1,revoked.proxy),false);
+ assert.equal(g.frame(scope,1),null);
+ assert.equal(g.publishFrame(scope,1,[]),false);
+ assert.equal(g.publishFrame(scope,2,[]),true);
+});
