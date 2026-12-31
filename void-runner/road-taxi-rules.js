@@ -227,7 +227,9 @@
      if(p===null||s.retired||b.interrupted)return false;
      const local=player==null?null:{x:player.x,z:player.z,riding:!!player.riding};
      if(local&&(!Number.isFinite(local.x)||!Number.isFinite(local.z)))return false;
-     if(s.retired||b.interrupted||world.quarter!==scope.quarter||world.net!==s.net)return false;
+     // Player observation access may revoke or supersede the completed frame.
+     // Revalidate its exact identity immediately before advancing traffic.
+     if(scopedFrame(b,t)!==p||s.retired||b.interrupted||world.quarter!==scope.quarter||world.net!==s.net)return false;
      stepAdmittedWorld(world,dt,local,p,t);
      if(!s.feed||s.retired||b.interrupted){s.feed=null;return false;}
      s.feed.pedestrians=p;return true;

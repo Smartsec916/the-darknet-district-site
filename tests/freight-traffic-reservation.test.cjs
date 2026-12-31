@@ -579,3 +579,33 @@ test('bound destination traffic aborts reentrant producer access without a secon
  assert.equal(feed.publishFrame(scope,201,[]),true);assert.equal(bound.step(.05,null,201),true);
  assert.equal(T.freightCrossingClear(w,token,o,201),true);
 });
+
+
+test('bound destination traffic revalidates the exact frame after player observation access',()=>{
+ for(const action of ['close','mark','publish']){
+  const {w,t}=fixture(50,8),scope=Object.freeze({quarter:'oldtown',account:'a',session:{},scene:{isDisposed:false}});
+  const feed=X.createScopedPedestrians(scope,()=>true),bound=T.bindScopedTraffic(w,scope,feed),o=owner();
+  assert.ok(bound);assert.equal(feed.publishFrame(scope,100,[]),true);assert.equal(bound.step(.05,null,100),true);
+  const token=T.reserveFreightCrossing(w,o,100);assert.ok(token);
+  assert.equal(feed.publishFrame(scope,200,[]),true);
+  const pos=()=>[t.x,t.z,t.s,t.speed],start=pos();
+  let altered=false;
+  const player={get x(){
+   if(action==='close')altered=feed.close(scope);
+   else if(action==='mark')altered=feed.mark(scope,'late',60,-58.5,200);
+   else altered=feed.publishFrame(scope,201,[]);
+   return 1000;
+  },z:1000};
+  const admitted=bound.step(.05,player,200);
+  assert.equal(altered,true);assert.equal(admitted,false);assert.deepEqual(pos(),start);
+  assert.equal(T.freightCrossingClear(w,token,o,200),false);
+  assert.equal(T.reserveFreightCrossing(w,owner(),200),null);
+  if(action!=='close'){
+   assert.equal(feed.publishFrame(scope,202,[]),true);
+   assert.equal(bound.step(.05,null,202),true);
+   assert.equal(T.freightCrossingClear(w,token,o,202),true);
+  }
+  assert.equal(T.releaseFreightCrossing(w,token,owner(),{x:15.1,z:-120}),false);
+  assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
+ }
+});
