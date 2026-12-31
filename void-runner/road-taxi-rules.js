@@ -456,7 +456,7 @@
   if(!p||!r||!s||r.x!==0||r.z!==0||s.x!==1||s.y!==1||s.z!==1||
    ![p.x,p.y,p.z,r.y].every(Number.isFinite))return null;
   const at=companionSeat({x:p.x,z:p.z,yaw:r.y});at.y+=p.y;
-  if(cab.mesh?.root!==cabRoot||!seatIdentity(world,c.scope,c.owner))return null;
+  if(cab.mesh?.root!==cabRoot||!seatIdentity(world,c.scope,c.owner)||(!c.pending&&root.isEnabled?.()!==true))return null;
   return Object.freeze(at);
  }
  function seatEvidence(world,c){

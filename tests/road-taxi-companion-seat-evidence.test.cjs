@@ -220,3 +220,32 @@ test('rendered reservation rejects scene mismatch, model replacement and interru
  assert.equal(T.reserveCompanionSeat(w,scope,owner),null);
  assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
 });
+
+test('rendered seat can be reserved before actor enablement but not confirmed while hidden',()=>{
+ const {w,scope,owner,root}=renderedReservationFixture();
+ let enabled=false;root.isEnabled=()=>enabled;
+ let token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+ assert.ok(T.reservedCompanionSeat(w,token,scope,owner));
+ assert.equal(T.confirmCompanionSeat(w,token,scope,owner,()=>true),null);
+ enabled=true;
+ assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+ assert.equal(T.reserveCompanionSeat(w,scope,owner),null);
+ assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+ token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+ assert.ok(T.confirmCompanionSeat(w,token,scope,owner,()=>true));
+ enabled=false;
+ assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+ enabled=true;
+ assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+ assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+});
+test('rendered evidence rechecks actor enablement after attestation and retains exact invalid claim',()=>{
+ const {w,scope,owner,root}=renderedReservationFixture();
+ let enabled=true;root.isEnabled=()=>enabled;
+ const token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+ assert.equal(T.confirmCompanionSeat(w,token,scope,owner,()=>{enabled=false;return true;}),null);
+ enabled=true;
+ assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+ assert.equal(T.reserveCompanionSeat(w,scope,owner),null);
+ assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+});
