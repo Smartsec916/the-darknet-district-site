@@ -609,3 +609,32 @@ test('bound destination traffic revalidates the exact frame after player observa
   assert.equal(T.releaseFreightCrossing(w,token,o,{x:15.1,z:-120}),true);
  }
 });
+
+
+test('bound destination traffic uses opaque completed-frame identity for reserve and clearance',()=>{
+ const {w}=fixture(50,8),o=owner(),scope=Object.freeze({quarter:'oldtown',account:'a',session:{},scene:{isDisposed:false}});
+ let current=true;
+ const feed=X.createScopedPedestrians(scope,()=>current),bound=T.bindScopedTraffic(w,scope,feed);
+ assert.ok(bound);assert.equal(bound.completedFrame(),null);
+ assert.equal(bound.reserve({},o),null);
+ const tick=t=>{assert.equal(feed.publishFrame(scope,t,[]),true);assert.equal(bound.step(.05,null,t),true);const f=bound.completedFrame();assert.ok(f);assert.ok(Object.isFrozen(f));return f;};
+ const f1=tick(100);
+ assert.equal(bound.completedFrame(),f1);
+ const other=T.createTraffic(1,1,'oldtown'),otherFeed=X.createScopedPedestrians(scope,()=>true),otherBound=T.bindScopedTraffic(other,scope,otherFeed);
+ assert.ok(otherBound);assert.equal(otherFeed.publishFrame(scope,100,[]),true);assert.equal(otherBound.step(.05,null,100),true);
+ assert.equal(bound.reserve(otherBound.completedFrame(),o),null);
+ assert.equal(bound.reserve({...f1},o),null);
+ const claim=bound.reserve(f1,o);assert.ok(claim);
+ assert.equal(bound.clear(f1,claim,o),false);
+ const f2=tick(200);
+ assert.notEqual(f2,f1);assert.equal(bound.reserve(f1,owner()),null);
+ assert.equal(bound.clear(f1,claim,o),false);
+ assert.equal(bound.clear(f2,claim,owner()),false);
+ assert.equal(bound.clear(f2,claim,o),true);
+ assert.equal(feed.mark(scope,'late',64,-58.5,200),true);
+ assert.equal(bound.completedFrame(),null);assert.equal(bound.clear(f2,claim,o),false);
+ const f3=tick(201);assert.equal(bound.clear(f3,claim,o),true);
+ current=false;assert.equal(bound.completedFrame(),null);assert.equal(bound.clear(f3,claim,o),false);
+ assert.equal(T.releaseFreightCrossing(w,claim,owner(),{x:15.1,z:-120}),false);
+ assert.equal(T.releaseFreightCrossing(w,claim,o,{x:15.1,z:-120}),true);
+});

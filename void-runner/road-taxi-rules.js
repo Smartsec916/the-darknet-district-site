@@ -232,8 +232,24 @@
      if(scopedFrame(b,t)!==p||s.retired||b.interrupted||world.quarter!==scope.quarter||world.net!==s.net)return false;
      stepAdmittedWorld(world,dt,local,p,t);
      if(!s.feed||s.retired||b.interrupted){s.feed=null;return false;}
-     s.feed.pedestrians=p;return true;
+     s.feed.pedestrians=p;s.feed.frameToken=Object.freeze({});return true;
     })===true;
+   },
+   // Only the exact completed frame can authorize reserve/clear. The renderer
+   // must discard its token on frame/scope loss; it is not a physical movement grant.
+   completedFrame(){
+    const f=s.feed;
+    return f?.frameToken&&freightSnapshot(world,f.now)===f?f.frameToken:null;
+   },
+   reserve(frameToken,owner){
+    const f=s.feed;
+    if(!f?.frameToken||f.frameToken!==frameToken)return null;
+    return reserveFreightCrossing(world,owner,f.now);
+   },
+   clear(frameToken,claimToken,owner){
+    const f=s.feed;
+    if(!f?.frameToken||f.frameToken!==frameToken)return false;
+    return freightCrossingClear(world,claimToken,owner,f.now);
    }
   });
  }
@@ -268,7 +284,7 @@
  }
  function freightCrossingClear(world,token,owner,now){
   const s=freightWorlds.get(world),c=s?.claim,f=freightSnapshot(world,now);
-  if(!c||c.token!==token||c.owner!==owner||!f||f.serial<=c.after)return false;
+  if(!c||s.claim!==c||c.token!==token||c.owner!==owner||!f||f.serial<=c.after)return false;
   // Occupancy always denies, even at zero speed; moving nearby taxis must yield first.
   return f.rows.every(([t,x,z,yaw,speed])=>{
    const d=Math.hypot(x-FREIGHT_OBSTACLE.x,z-FREIGHT_OBSTACLE.z);
