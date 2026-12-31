@@ -117,3 +117,37 @@ test('paid cross-quarter taxi journey requires independently attested successor 
  assert.equal(T.companionSeatEvidence(world,mounted.token,mounted.scope,mounted.owner),null);
  assert.equal(T.releaseCompanionSeat(world,mounted.token,mounted.scope,mounted.owner),true);
 });
+
+test('rendered taxi turning cannot be mistaken for confirmed physical companion occupancy',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const source=fs.readFileSync(path.join(__dirname,'../void-runner/road-taxi.js'),'utf8');
+ const start=source.indexOf(' function paint(dt,time)'),end=source.indexOf(' function status()',start);
+ assert.ok(start>=0&&end>start);
+ const {w,cab,scope,owner}=fixture();
+ cab.x=10;cab.z=20;cab.yaw=Math.PI/2;cab.speed=3;
+ cab.mesh={root:{position:{set(x,y,z){Object.assign(this,{x,y,z});}},rotation:{y:0},
+  isDisposed:()=>false,setEnabled(){}},doorOpen:0,door:{position:{}},wheels:[]};
+ // Use the actual renderer paint routine with controlled roots, not a Babylon scene.
+ const visual={[cab.id]:0};
+ const paint=new Function('world','visual','yawDelta',source.slice(start,end)+';return paint;')(
+  w,visual,(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)));
+ // The other ambient cabs have no meshes and are skipped by paint.
+ const rendered=()=>T.companionSeat({x:cab.mesh.root.position.x,z:cab.mesh.root.position.z,yaw:cab.mesh.root.rotation.y});
+ const attest=(_scope,_owner,p)=>{
+  const q=rendered();
+  return Math.hypot(p.x-q.x,p.z-q.z)<1e-9;
+ };
+ paint(.016,0);
+ assert.ok(Math.abs(cab.mesh.root.rotation.y-Math.PI*.04)<1e-9);
+ assert.equal(T.claimCompanionSeat(w,scope,owner,attest),null);
+ paint(.2,0);
+ const token=T.claimCompanionSeat(w,scope,owner,attest);
+ assert.ok(token);
+ cab.yaw=0;paint(.016,0);
+ assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+ paint(.2,0);
+ assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+ assert.equal(T.claimCompanionSeat(w,scope,owner,attest),null);
+ assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+ assert.ok(T.claimCompanionSeat(w,scope,owner,attest));
+});
