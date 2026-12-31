@@ -58,3 +58,62 @@ test('ordinary taxi release revokes evidence without changing the fare or exact 
  assert.equal(T.companionSeatEvidence(w,t,scope,owner),null);
  assert.equal(T.releaseCompanionSeat(w,t,scope,owner),true);
 });
+
+test('paid cross-quarter taxi journey requires independently attested successor seat evidence at each checkpoint',()=>{
+ const s={location:'earth',credits:100,story:{flags:{}}},player={x:40,z:-97,riding:false};
+ let world=T.createTraffic(2,3,'port');
+ const called=T.hail(world,s,player,'avenue');assert.equal(called.ok,true);assert.ok(called.fare>0);
+ const actor={},escort={},session={};
+ let mounted=null;
+ function claim(w){
+  const scope=Object.freeze({quarter:w.quarter,account:'test-account',session,scene:{}});
+  const owner=Object.freeze({actor,escort,root:{},job:w.job,cab:w.job.cab});
+  const next={scope,owner,token:null};
+  mounted=next;
+  next.token=T.claimCompanionSeat(w,scope,owner,()=>mounted===next);
+  assert.ok(next.token);
+  return next;
+ }
+ function ride(w,until){
+  for(let i=0;i<4000;i++){
+   T.stepWorld(w,0.1,player);
+   const cab=w.job.cab;
+   if(!player.riding&&cab.phase==='waiting'){
+    const door=T.doorPoints(cab)[0];player.x=door.x;player.z=door.z;
+    assert.equal(T.board(w,s).ok,true);assert.equal(T.board(w,s).ok,false);
+    player.riding=true;claim(w);
+   }
+   if(player.riding){
+    const seat=T.seatPoint(cab);player.x=seat.x;player.z=seat.z;
+    assert.deepEqual(T.companionSeatEvidence(w,mounted.token,mounted.scope,mounted.owner),T.companionSeat(cab));
+    assert.equal(s.credits,100-called.fare);
+    assert.equal(s.story.flags.roadTaxiTrip,'avenue:'+called.fare);
+   }
+   if(cab.phase===until)return;
+  }
+  assert.fail('taxi failed to reach '+until+' in '+w.quarter);
+ }
+ for(const [gate,quarter] of [['customs','oldtown'],['north','avenue']]){
+  ride(world,'in-bay');
+  assert.equal(world.job.via.gate,gate);
+  assert.equal(T.exitRide(world,s).ok,false);
+  const old=mounted,trip=T.carry(world.job),previous=world;
+  assert.equal(trip.fare,called.fare);
+  T.retireFreightTrafficWorld(previous);
+  assert.equal(T.companionSeatEvidence(previous,old.token,old.scope,old.owner),null);
+  world=T.createTraffic(2,3,quarter);assert.ok(T.resume(world,trip));
+  assert.equal(world.job.charged,true);
+  assert.notEqual(world.job.cab,old.owner.cab);
+  assert.equal(T.companionSeatEvidence(world,old.token,old.scope,old.owner),null);
+  const next=claim(world);
+  assert.equal(T.releaseCompanionSeat(world,old.token,old.scope,old.owner),false);
+  assert.equal(T.releaseCompanionSeat(previous,old.token,old.scope,old.owner),true);
+  assert.deepEqual(T.companionSeatEvidence(world,next.token,next.scope,next.owner),T.companionSeat(world.job.cab));
+ }
+ ride(world,'arrived');
+ assert.equal(T.exitRide(world,s).ok,true);
+ assert.equal(s.credits,100-called.fare);
+ assert.equal(s.story.flags.roadTaxiTrip,undefined);
+ assert.equal(T.companionSeatEvidence(world,mounted.token,mounted.scope,mounted.owner),null);
+ assert.equal(T.releaseCompanionSeat(world,mounted.token,mounted.scope,mounted.owner),true);
+});
