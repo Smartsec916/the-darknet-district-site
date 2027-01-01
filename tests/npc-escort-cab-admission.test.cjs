@@ -34,3 +34,34 @@ test('legacy unguarded approach keeps its original boarding behavior',()=>{
  const st=make();assert.deepEqual(E.rideAlong(st,input(job(),{requireCabAdmission:false})),{busy:true,ev:'in-cab'});
  assert.equal(st.ride,'in-cab');assert.equal(st.clip,'sit');
 });
+
+test('guarded restored passenger requires fresh exact occupancy proof before marking arrival',()=>{
+ const st={...make(),ride:'in-cab',rideArrived:false},paid=job({phase:'arrived',charged:true});let calls=0;
+ for(const verifyCab of [undefined,()=>1,()=>false,()=>{throw Error('lost seat');}]){
+  assert.deepEqual(E.rideAlong(st,input(paid,{riding:true,verifyCab})),{busy:true,ev:null,seatVerified:false});
+  assert.equal(st.ride,'in-cab');assert.equal(st.rideArrived,false);assert.equal(st.speed,0);
+ }
+ assert.deepEqual(E.rideAlong(st,input(paid,{riding:true,verifyCab:(j,s)=>{assert.equal(j,paid);assert.equal(s,st);calls++;return true;}})),{busy:true,ev:null,seatVerified:true});
+ assert.equal(st.rideArrived,true);assert.equal(calls,1);
+});
+test('guarded resumed occupancy rejects unpaid, replaced or revoked jobs',()=>{
+ const st={...make(),ride:'in-cab',rideArrived:false};let calls=0;
+ const unpaid=job({phase:'arrived'});assert.equal(E.rideAlong(st,input(unpaid,{verifyCab:()=>{calls++;return true;}})).seatVerified,false);assert.equal(calls,0);
+ const paid=job({phase:'arrived',charged:true}),i=input(paid,{verifyCab:()=>{paid.released=true;return true;}});
+ assert.equal(E.rideAlong(st,i).seatVerified,false);assert.equal(st.rideArrived,false);
+ const other=job({phase:'arrived',charged:true}),j=input(other,{verifyCab:()=>{j.job=job({phase:'arrived',charged:true});return true;}});
+ assert.equal(E.rideAlong(st,j).seatVerified,false);assert.equal(st.rideArrived,false);
+});
+test('guarded passenger retains seated ownership across a gap or failed release',()=>{
+ const st={...make(),ride:'in-cab',rideArrived:true};let calls=0;
+ assert.deepEqual(E.rideAlong(st,input(null,{crossing:true,releaseCab:()=>{calls++;return true;}})),{busy:true,ev:null,seatVerified:false});assert.equal(calls,0);
+ for(const releaseCab of [undefined,()=>false,()=>1,()=>{throw Error('unsafe exit');}]){
+  assert.deepEqual(E.rideAlong(st,input(null,{releaseCab})),{busy:true,ev:null,seatVerified:false});assert.equal(st.ride,'in-cab');
+ }
+ assert.deepEqual(E.rideAlong(st,input(null,{releaseCab:(j,s)=>{assert.equal(j,null);assert.equal(s,st);return true;}})),{busy:false,ev:'ride-out'});assert.equal(st.ride,null);
+});
+test('unguarded restored passenger and exit remain backward compatible',()=>{
+ const st={...make(),ride:'in-cab',rideArrived:false},paid=job({phase:'arrived',charged:true});
+ assert.deepEqual(E.rideAlong(st,input(paid,{requireCabAdmission:false})),{busy:true,ev:null});assert.equal(st.rideArrived,true);
+ assert.deepEqual(E.rideAlong(st,input(null,{requireCabAdmission:false})),{busy:false,ev:'ride-out'});assert.equal(st.ride,null);
+});

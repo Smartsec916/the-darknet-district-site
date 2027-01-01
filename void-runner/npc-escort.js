@@ -421,7 +421,19 @@
     cabs)}. Returns {busy (the ride has her: the walking rules wait), ev}: events 'to-cab', 'in-cab', 'ride-out' (out with the player at the stop: st.route / phase reset so
     the walk goes on from there), 'no-cab' (the cat, a far stop: she stays out; once per cab). */
  function rideAlong(st,inp){const job=inp.job&&!inp.job.released?inp.job:null,me=inp.me,dt=inp.dt||0;let ev=null;
-  if(st.ride==='in-cab'){st.clip='sit';st.speed=0;if(job){if(job.phase==='arrived')st.rideArrived=true;return {busy:true,ev};}if(inp.crossing)return {busy:true,ev};
+  if(st.ride==='in-cab'){
+   // A saved seated state is not rendered occupancy. Guarded callers must re-attest the exact current seat
+   // and explicitly prove safe release; they must not render or transfer from st.ride alone.
+   if(inp.requireCabAdmission===true){st.speed=0;
+    const paid=()=>inp.job===job&&job&&job.released===false&&job.charged===true&&['to-dest','in-bay','arrived'].includes(job.phase);
+    if(job){let verified=false;try{verified=!!paid()&&typeof inp.verifyCab==='function'&&inp.verifyCab(job,st)===true&&!!paid()&&st.ride==='in-cab';}catch{}
+     if(!verified)return {busy:true,ev,seatVerified:false};
+     st.clip='sit';if(job.phase==='arrived')st.rideArrived=true;return {busy:true,ev,seatVerified:true};}
+    if(inp.crossing)return {busy:true,ev,seatVerified:false};
+    const prior=inp.job;let released=false;try{released=typeof inp.releaseCab==='function'&&inp.releaseCab(prior,st)===true&&inp.job===prior&&(!prior||prior.released===true)&&st.ride==='in-cab'&&!inp.crossing;}catch{}
+    if(!released)return {busy:true,ev,seatVerified:false};
+   }
+   st.clip='sit';st.speed=0;if(job){if(job.phase==='arrived')st.rideArrived=true;return {busy:true,ev};}if(inp.crossing)return {busy:true,ev};
    st.ride=null;st.route=null;st.routeFor=null;if(st.phase!=='done'&&st.phase!=='failed')st.phase='ready';st.rideOut=true;const was=st.rideArrived;st.rideArrived=false;return {busy:false,ev:was?'ride-out':'ride-left'};}
   if(!job){if(st.ride==='to-cab')st.ride=null;return {busy:false,ev:null};}
   const d=me?dist(me,st):Infinity,S=settings(inp.set);

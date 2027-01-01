@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "2ba8d80a7a0502dd",
+  "revision": "a1b6eca4e9b68ec7",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -120065,7 +120065,7 @@
     "void-runner/npc-editor.js": "8ea1e9df9d24a89cf7c386c66bd1511a651de5d38a22e0b8100251e5638a095a",
     "void-runner/npc-escort-across.js": "a1c21e16ceaf86318ff57077c2f31475645ff02d4bec45816fcf9e97428f5aa4",
     "void-runner/npc-escort-indoors.js": "822721e1aa6390e8746040b3c7956dde5d8228da9c7b6507564ac4ce0f279939",
-    "void-runner/npc-escort.js": "a174608f01476a7ee9cefccaf607be18949dd5cd5cf2728ad976ca2b4e0d45d1",
+    "void-runner/npc-escort.js": "1e52399c199d885600d9dc60d93b7a574022b5e1a0c56228b84743f0c5408a29",
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
     "void-runner/npc-lip-sync.js": "7851f293a1729c222b5e421e35f3ff34d774a8005d9b9bc45535a18bf6b9502b",
