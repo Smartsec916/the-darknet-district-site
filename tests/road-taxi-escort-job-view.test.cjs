@@ -32,3 +32,60 @@ test('escort job view rejects invalid geometry and released jobs without revivin
 test('escort job view rejects same job with substituted cab or destination',()=>{
  for(const key of ['cab','dest']){const f=fixture(),a=f.read(),old=f.job[key];f.job[key]={...old};if(key==='cab')f.world.taxis.push(f.job.cab);assert.equal(f.read(),null);assert.equal(a.released,true);f.job[key]=old;assert.equal(f.read(),null);}
 });
+
+
+// Actual job view + guarded escort + rendered reservation + normal fare completion.
+// Physical roots and the release callback are test doubles, not renderer authorization.
+function arrivedFixture(){
+ const E=require('../void-runner/npc-escort.js'),world=T.createTraffic(1,3,'port'),cab=world.taxis[0];
+ const job=world.job={cab,dest:T.stops('port')[0],phase:'arrived',charged:true,released:false,fare:24};
+ cab.phase='arrived';
+ const scope=Object.freeze({quarter:world.quarter,account:'test-account',session:{},scene:{}});
+ const user={uid:scope.account},read=T.createEscortJobView(()=>({...scope,user,world,crossing:false}));
+ const physical=()=>({getScene:()=>scope.scene,isDisposed:()=>false,isEnabled:()=>true,
+  position:{x:cab.x,y:0,z:cab.z},rotation:{x:0,y:cab.yaw,z:0},scaling:{x:1,y:1,z:1}});
+ const cabRoot=physical(),root=physical();cab.mesh={root:cabRoot};
+ const escort={x:cab.x,z:cab.z,yaw:0,ride:'in-cab',rideArrived:true};
+ const owner=Object.freeze({actor:{},escort,root,job,cab,cabRoot});
+ const token=T.reserveCompanionSeat(world,scope,owner);assert.ok(token);
+ const seat=T.reservedCompanionSeat(world,token,scope,owner);assert.ok(seat);Object.assign(root.position,seat);
+ assert.ok(T.confirmCompanionSeat(world,token,scope,owner,(_s,o,p)=>['x','y','z'].every(k=>o.root.position[k]===p[k])));
+ const save={credits:76,story:{flags:{[T.FLAG]:job.dest.id+':24'}}};
+ return {E,world,cab,job,scope,read,root,escort,owner,token,save};
+}
+test('exact logical job and sticky pre-exit intent retain the paid fare until physical release',()=>{
+ const f=arrivedFixture(),view=f.read();assert.ok(view);
+ let releases=0,admissions=0,clear=false;
+ const input=()=>({job:f.read(),exitCabJob:view,riding:true,crossing:false,can:true,requireCabAdmission:true,
+  admitCab:()=>{admissions++;return false;},releaseCab:(j,s)=>{
+   assert.equal(j,view);assert.equal(s,f.escort);releases++;
+   if(!clear)return false;
+   // Test-only physical placement, then the real reservation release.
+   const door=j.doors[0];Object.assign(f.root.position,{x:door.x,y:0,z:door.z});
+   return T.releaseCompanionSeat(f.world,f.token,f.scope,f.owner);
+  }});
+ for(let i=0;i<2;i++){
+  assert.equal(f.read(),view);assert.equal(T.exitRide(f.world,f.save).ok,false);
+  assert.equal(f.E.rideAlong(f.escort,input()).seatVerified,false);assert.equal(f.escort.ride,'in-cab');
+  assert.equal(T.hasCompanionSeatClaim(f.world),true);assert.equal(f.save.story.flags[T.FLAG],f.job.dest.id+':24');
+ }
+ clear=true;
+ assert.equal(f.E.rideAlong(f.escort,input()).ev,'ride-out');assert.equal(f.escort.ride,null);
+ assert.equal(T.hasCompanionSeatClaim(f.world),false);assert.equal(view.released,false);
+ assert.equal(f.E.rideAlong(f.escort,input()).busy,true);assert.equal(releases,3);assert.equal(admissions,0);
+ assert.equal(T.exitRide(f.world,f.save).ok,true);assert.equal(view.released,true);assert.equal(f.read(),null);
+ assert.equal(f.save.story.flags[T.FLAG],undefined);assert.equal(f.save.credits,76);
+ assert.equal(T.exitRide(f.world,f.save).ok,false);
+});
+test('exact logical job revocation during pre-exit cannot clear retained passenger state',()=>{
+ const f=arrivedFixture(),view=f.read();let calls=0;
+ const input={job:view,exitCabJob:view,riding:true,crossing:false,can:true,requireCabAdmission:true,
+  releaseCab:()=>{calls++;f.world.job={...f.job};return true;}};
+ assert.equal(f.E.rideAlong(f.escort,input).seatVerified,false);assert.equal(calls,1);
+ assert.equal(f.escort.ride,'in-cab');assert.equal(view.released,true);
+ const next=f.read();assert.ok(next);assert.notEqual(next,view);assert.equal(next.id,view.id);
+ assert.equal(T.hasCompanionSeatClaim(f.world),true);assert.equal(T.exitRide(f.world,f.save).ok,false);
+ assert.equal(f.save.story.flags[T.FLAG],f.job.dest.id+':24');
+ assert.equal(f.E.rideAlong(f.escort,{...input,job:next,verifyCab:()=>false}).seatVerified,false);
+ assert.equal(calls,1);assert.equal(f.escort.ride,'in-cab');
+});
