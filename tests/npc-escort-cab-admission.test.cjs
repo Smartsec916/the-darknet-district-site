@@ -88,3 +88,31 @@ test('guarded admission never requests a reservation during checkpoint crossing'
  assert.deepEqual(E.rideAlong(st,input(paid,{riding:true,crossing:true,admitCab:()=>{calls++;return true;}})),{busy:true,ev:null});
  assert.equal(st.ride,'to-cab');assert.equal(calls,0);
 });
+
+test('guarded pre-exit holds the arrived paid job until exact physical release succeeds',()=>{
+ const st={...make(),ride:'in-cab',rideArrived:true,route:[1],routeFor:'cab'},paid=job({phase:'arrived',charged:true});let releases=0,admits=0;
+ const i=input(paid,{riding:true,exitCabJob:paid,verifyCab:()=>false,admitCab:()=>{admits++;return true;},releaseCab:()=>{releases++;return false;}});
+ assert.deepEqual(E.rideAlong(st,i),{busy:true,ev:null,seatVerified:false});assert.equal(st.ride,'in-cab');assert.equal(releases,1);
+ i.releaseCab=(j,s)=>{assert.equal(j,paid);assert.equal(s,st);releases++;return true;};
+ assert.deepEqual(E.rideAlong(st,i),{busy:true,ev:'ride-out',seatVerified:false});assert.equal(st.ride,null);assert.equal(st.clip,'idle');assert.equal(st.route,null);assert.equal(st.rideOut,true);
+ assert.equal(paid.released,false);assert.equal(paid.charged,true);
+ assert.deepEqual(E.rideAlong(st,i),{busy:true,ev:null,seatVerified:false});assert.equal(releases,2);assert.equal(admits,0);
+ assert.deepEqual(E.rideAlong(st,input(null)),{busy:false,ev:null});
+});
+test('guarded pre-exit cannot use an unpaid, moving, replaced, or crossing job',()=>{
+ for(const extra of [{phase:'to-dest'},{charged:false},{crossing:true},{riding:false},{replace:true}]){
+  const st={...make(),ride:'in-cab'},paid=job({phase:'arrived',charged:true,...extra});let calls=0;
+  const i=input(paid,{riding:extra.riding!==false,crossing:extra.crossing===true,exitCabJob:extra.replace?{...paid}:paid,verifyCab:()=>true,releaseCab:()=>{calls++;return true;}});
+  E.rideAlong(st,i);assert.equal(calls,0);assert.equal(st.ride,'in-cab');
+ }
+});
+test('guarded pre-exit rechecks authority, refuses ambiguous release and blocks reentrant release',()=>{
+ for(const mutate of [(j,i)=>{j.released=true;},(j,i)=>{i.job={...j};},(j,i)=>{i.crossing=true;},(j,i)=>{j.charged=false;},(j,i)=>{i.exitCabJob=null;},()=>{}]){
+  const st={...make(),ride:'in-cab'},paid=job({phase:'arrived',charged:true});
+  const i=input(paid,{riding:true,exitCabJob:paid,releaseCab:()=>{mutate(paid,i);return i.exitCabJob===paid&&i.job===paid&&paid.charged&&!paid.released&&!i.crossing?1:true;}});
+  assert.deepEqual(E.rideAlong(st,i),{busy:true,ev:null,seatVerified:false});assert.equal(st.ride,'in-cab');
+ }
+ const st={...make(),ride:'in-cab'},paid=job({phase:'arrived',charged:true});let calls=0;
+ const i=input(paid,{riding:true,exitCabJob:paid,releaseCab:()=>{calls++;assert.deepEqual(E.rideAlong(st,i),{busy:true,ev:null,seatVerified:false});return true;}});
+ assert.equal(E.rideAlong(st,i).ev,'ride-out');assert.equal(calls,1);
+});

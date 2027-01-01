@@ -420,7 +420,22 @@
     dest, far, released, cab:{x,z,yaw}, doors}), riding (the player sits in it), crossing (the cab is going through a gate: no job for a moment), dt, set, can (she rides
     cabs)}. Returns {busy (the ride has her: the walking rules wait), ev}: events 'to-cab', 'in-cab', 'ride-out' (out with the player at the stop: st.route / phase reset so
     the walk goes on from there), 'no-cab' (the cat, a far stop: she stays out; once per cab). */
+ // Guarded pre-exit handshake: the renderer keeps the exact exitCabJob intent until the paid job ends.
+ // A successful releaseCab must attest actual physical landing and exact reservation release.
+ const cabReleaseInProgress=new WeakSet();
  function rideAlong(st,inp){const job=inp.job&&!inp.job.released?inp.job:null,me=inp.me,dt=inp.dt||0;let ev=null;
+  if(inp.requireCabAdmission===true&&job&&inp.exitCabJob===job){
+   const current=()=>inp.job===job&&inp.exitCabJob===job&&inp.riding===true&&!inp.crossing&&job.released===false&&job.charged===true&&job.phase==='arrived';
+   const held={busy:true,ev:null,seatVerified:false};
+   if(!current()||st.ride!=='in-cab'||cabReleaseInProgress.has(st))return held;
+   let released=false;cabReleaseInProgress.add(st);
+   try{released=typeof inp.releaseCab==='function'&&inp.releaseCab(job,st)===true&&current()&&st.ride==='in-cab';}catch{}finally{cabReleaseInProgress.delete(st);}
+   if(!released)return held;
+   st.ride=null;st.route=null;st.routeFor=null;st.speed=0;st.clip='idle';
+   if(st.phase!=='done'&&st.phase!=='failed')st.phase='ready';
+   st.rideOut=true;st.rideArrived=false;
+   return {busy:true,ev:'ride-out',seatVerified:false};
+  }
   if(st.ride==='in-cab'){
    // A saved seated state is not rendered occupancy. Guarded callers must re-attest the exact current seat
    // and explicitly prove safe release; they must not render or transfer from st.ride alone.
