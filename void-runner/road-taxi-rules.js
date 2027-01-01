@@ -538,6 +538,48 @@
   return DRIVE.some(id=>{const r=S[id];return r&&x>=r[0]-m&&x<=r[1]+m&&z>=r[2]-m&&z<=r[3]+m;});
  }
 
- const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,bindScopedTraffic,invalidateFreightTrafficFeed,retireFreightTrafficWorld,transferFreightCrossing,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,claimCompanionSeat,reserveCompanionSeat,reservedCompanionSeat,confirmCompanionSeat,companionSeatEvidence,releaseCompanionSeat,hasCompanionSeatClaim,onRoad,snap};
+ // Read-only logical escort job view; never physical seat evidence or movement permission.
+ // A raw job once observed outside its exact scope cannot regain the old authority.
+ function createEscortJobView(readScope){
+  const seen=new WeakMap();let active=null;
+  function scopeNow(){
+   try{
+    const s=readScope(),w=s?.world,j=w?.job,c=j?.cab,d=j?.dest;
+    if(!w||!s.scene||!s.session||!s.user||typeof s.account!=='string'||!s.account.trim()||
+     s.user.uid!==s.account||s.quarter!==w.quarter||s.crossing!==false||
+     !j||j.released!==false||!c||!w.taxis?.includes(c)||!d||typeof d.id!=='string'||!d.id||
+     ![c.x,c.z,c.yaw].every(Number.isFinite))return null;
+    return {world:w,scene:s.scene,session:s.session,user:s.user,account:s.account,quarter:s.quarter,job:j,cab:c,dest:d,destId:d.id};
+   }catch{return null;}
+  }
+  const same=(a,b)=>!!b&&Object.keys(a).every(k=>a[k]===b[k]);
+  const revoke=r=>{if(r)r.revoked=true;if(active===r)active=null;};
+  function current(r){
+   if(r.revoked)return null;
+   const now=scopeNow();
+   if(!same(r.scope,now)){revoke(r);return null;}
+   return now;
+  }
+  function cabSnapshot(r){const now=current(r);return now?Object.freeze({x:now.cab.x,z:now.cab.z,yaw:now.cab.yaw}):null;}
+  return function escortJob(){
+   const now=scopeNow();
+   if(active&&!same(active.scope,now))revoke(active);
+   if(!now)return null;
+   let r=seen.get(now.job);
+   if(r){if(r.revoked||!same(r.scope,now)){revoke(r);return null;}active=r;return r.view;}
+   r={scope:now,revoked:false,view:null};
+   r.view=Object.freeze({
+    id:now.cab.id+':'+now.destId,dest:now.destId,far:Q.FAR.some(f=>f.id===now.destId),
+    get released(){return !current(r);},
+    get charged(){return current(r)?.job.charged===true;},
+    get phase(){return current(r)?.cab.phase??null;},
+    get cab(){return cabSnapshot(r);},
+    get doors(){const c=cabSnapshot(r);return Object.freeze(c?doorPoints(c).map(p=>Object.freeze(p)):[]);}
+   });
+   seen.set(now.job,r);active=r;return r.view;
+  };
+ }
+
+ const api={createEscortJobView,fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,bindScopedTraffic,invalidateFreightTrafficFeed,retireFreightTrafficWorld,transferFreightCrossing,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,claimCompanionSeat,reserveCompanionSeat,reservedCompanionSeat,confirmCompanionSeat,companionSeatEvidence,releaseCompanionSeat,hasCompanionSeatClaim,onRoad,snap};
  if(node)module.exports=api;else root.VoidRoadTaxiRules=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

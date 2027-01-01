@@ -300,5 +300,11 @@
   ctx.fillStyle='#ffb347';ctx.font='bold 14px Consolas,monospace';ctx.textAlign='center';ctx.fillText('STREET TAXI · '+job.dest.label.toUpperCase()+' · '+String(text).toUpperCase(),W/2,H-66);
   ctx.fillStyle='#b9c8ce';ctx.font='12px Consolas,monospace';ctx.fillText(job.cab.phase==='arrived'?'E / STEP OUT':'Mouse or arrow keys to look around',W/2,H-48);ctx.restore();};
 
- globalThis.VoidRoadTaxi={reserveFreight,freightClear,releaseFreight,hail,hailFor,cancel,board,exit,status,returnFrom,hudHtml,action,callList,get crossing(){return crossing;},get active(){return !!(world?.job&&!world.job.released);},get world(){return world;}};
+ // Logical view only; legacy escorts continue using their existing snapshots until rendered admission is verified.
+ const escortJob=R.createEscortJobView(()=>{
+  const sc=scene(),user=globalThis.VoidAccount?.user;
+  if(!inCity()||!sc||sc.isDisposed||!sc.getEngine?.()?.scenes?.includes(sc))return null;
+  return {world,scene:sc,session:state,user,account:user?.uid,quarter:quarterNow(),crossing};
+ });
+ globalThis.VoidRoadTaxi={get escortJob(){return escortJob();},reserveFreight,freightClear,releaseFreight,hail,hailFor,cancel,board,exit,status,returnFrom,hudHtml,action,callList,get crossing(){return crossing;},get active(){return !!(world?.job&&!world.job.released);},get world(){return world;}};
 })();
