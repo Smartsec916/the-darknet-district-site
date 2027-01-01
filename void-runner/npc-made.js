@@ -200,7 +200,31 @@
    return Object.freeze(out);
   }catch{return null;}
  }
- const api={deletionReferences,deleteCharacter,BUILTIN,adultAllowed,ACTION,ID,LIMIT,KEYS,DEVICES,SHOW,SHOW_TEXT,GROUPS,slug,idFor,models,modelOf,standardRobot,fileOf,teaResident,items,ships,clean,validProfile,conversationLines,WORLD_DEFAULT,validWorldBehavior,validRelationships,validShift,validResidence,residenceAtHome,selectRelationship,nearbySeat,proximityActive,basePlan,areaOf,usesPath,problems,giverFacts,exists,inventory,mountedNamedPedestrianPositions};
+ // Candidate selection only; the renderer still owns actual actor placement and exact claim release.
+ function selectCabReleaseLanding(doors,{player,snap,clear,sweep,ground,current}={}){
+  try{
+   const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
+   const point=p=>Object.freeze({x:p.x,z:p.z});
+   if(!Array.isArray(doors)||[clear,sweep,ground,current].some(fn=>typeof fn!=='function')||
+    (snap!==undefined&&typeof snap!=='function')||current()!==true)return null;
+   const candidates=doors.filter(finite).map(point),me=finite(player)?point(player):null;
+   if(me)candidates.sort((a,b)=>Math.hypot(b.x-me.x,b.z-me.z)-Math.hypot(a.x-me.x,a.z-me.z));
+   const proof=(fn,...args)=>current()===true&&fn(...args)===true&&current()===true;
+   for(const door of candidates){
+    if(current()!==true)return null;
+    if(!proof(clear,door))continue;
+    const raw=snap===undefined?door:snap(door);
+    if(current()!==true)return null;
+    if(!finite(raw))continue;
+    const landing=point(raw);
+    if(!proof(clear,landing)||!proof(ground,landing)||!proof(sweep,door,landing))continue;
+    if(current()!==true)return null;
+    return Object.freeze({door,landing});
+   }
+   return null;
+  }catch{return null;}
+ }
+ const api={deletionReferences,deleteCharacter,BUILTIN,adultAllowed,ACTION,ID,LIMIT,KEYS,DEVICES,SHOW,SHOW_TEXT,GROUPS,slug,idFor,models,modelOf,standardRobot,fileOf,teaResident,items,ships,clean,validProfile,conversationLines,WORLD_DEFAULT,validWorldBehavior,validRelationships,validShift,validResidence,residenceAtHome,selectRelationship,nearbySeat,proximityActive,basePlan,areaOf,usesPath,problems,giverFacts,exists,inventory,mountedNamedPedestrianPositions,selectCabReleaseLanding};
  if(node){module.exports=api;return;}
 
  // ================================================================= browser: the figures in the game
