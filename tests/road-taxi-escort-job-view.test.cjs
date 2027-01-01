@@ -89,3 +89,30 @@ test('exact logical job revocation during pre-exit cannot clear retained passeng
  assert.equal(f.E.rideAlong(f.escort,{...input,job:next,verifyCab:()=>false}).seatVerified,false);
  assert.equal(calls,1);assert.equal(f.escort.ride,'in-cab');
 });
+
+test('renderer reports a blocked companion exit without moving player or completing fare',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const source=fs.readFileSync(path.join(__dirname,'../void-runner/road-taxi.js'),'utf8');
+ const start=source.indexOf(' function exit(){'),end=source.indexOf(' function paint(',start);
+ assert.ok(start>=0&&end>start);
+ const f=arrivedFixture(),messages=[],walker={x:7,z:9,y:1.56,yaw:0,pitch:.2};
+ let saves=0,huds=0,clears=0,keys=0;
+ const make=new Function('R','world','state','walker','save','hud','clearInput','walkingKeys','announce','walkingLocation','globalThis',
+  'let mode="road-taxi";'+source.slice(start,end)+';return {exit,mode:()=>mode};');
+ const runtime=make(T,f.world,f.save,walker,()=>saves++,()=>huds++,()=>clears++,{clear:()=>keys++},m=>messages.push(m),{}, {VoidExplorer:{blocked:()=>false}});
+ const before={...walker};
+ for(let i=0;i<2;i++){
+  runtime.exit();
+  assert.equal(runtime.mode(),'road-taxi');assert.deepEqual(walker,before);
+  assert.equal(f.save.story.flags[T.FLAG],f.job.dest.id+':24');assert.equal(f.save.credits,76);
+  assert.equal(T.hasCompanionSeatClaim(f.world),true);assert.equal(f.job.released,false);
+  assert.equal(messages[i],'The companion has not safely exited the taxi.');
+  assert.deepEqual([saves,huds,clears,keys],[0,0,0,0]);
+ }
+ // Test-only placement and explicit release, not renderer authorization.
+ const landing=T.doorPoints(f.cab)[0];Object.assign(f.root.position,{x:landing.x,y:0,z:landing.z});
+ assert.equal(T.releaseCompanionSeat(f.world,f.token,f.scope,f.owner),true);
+ runtime.exit();assert.equal(runtime.mode(),'walking');assert.equal(f.job.released,true);
+ assert.equal(f.save.story.flags[T.FLAG],undefined);assert.equal(f.save.credits,76);
+ assert.deepEqual([saves,huds,clears,keys],[1,1,1,1]);assert.equal(messages.at(-1),'You step out.');
+});

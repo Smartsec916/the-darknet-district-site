@@ -200,7 +200,7 @@
  function exit(){
   if(!world?.job||world.job.cab.phase!=='arrived')return;
   const doors=R.doorPoints(world.job.cab),yaw=world.job.cab.yaw;
-  const res=R.exitRide(world,state);if(!res.ok)return;
+  const res=R.exitRide(world,state);if(!res.ok){announce?.(res.reason||'The taxi cannot depart yet.');return;}
   try{save();hud();}catch{}
   let placed=false;
   for(const d of doors){if(!globalThis.VoidExplorer?.blocked?.(d.x,d.z,walkingLocation)){walker.x=d.x;walker.z=d.z;placed=true;break;}}
