@@ -249,3 +249,60 @@ test('rendered evidence rechecks actor enablement after attestation and retains 
  assert.equal(T.reserveCompanionSeat(w,scope,owner),null);
  assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
 });
+
+
+test('paid taxi job, guarded escort and rendered reservation share an exclusive admission and checked release contract',()=>{
+ const E=require('../void-runner/npc-escort.js'),{selectCabReleaseLanding}=require('../void-runner/npc-made.js');
+ const world=T.createTraffic(2,3,'port'),save={location:'earth',credits:100,story:{flags:{}}},player={x:40,z:-97,riding:false};
+ const called=T.hail(world,save,player,'avenue');assert.equal(called.ok,true);
+ const job=world.job,cab=job.cab;
+ // Actual rules-owned job at the pickup boundary; scene, root and collision evidence are test doubles.
+ cab.phase=job.phase='waiting';
+ const scope=Object.freeze({quarter:world.quarter,account:'test-account',session:{},scene:{}});
+ const physical=()=>({getScene:()=>scope.scene,isDisposed:()=>false,isEnabled:()=>true,
+  position:{x:cab.x,y:0,z:cab.z},rotation:{x:0,y:cab.yaw,z:0},scaling:{x:1,y:1,z:1}});
+ const cabRoot=physical();cab.mesh={root:cabRoot};
+ const make=()=>{const root=physical(),escort={x:player.x,z:player.z,yaw:0,ride:'to-cab',clip:'idle'};
+  return {root,escort,owner:Object.freeze({actor:{},escort,root,job,cab,cabRoot}),token:null};};
+ const a=make(),b=make(),attest=(_s,o,p)=>['x','y','z'].every(k=>o.root.position[k]===p[k]);
+ let admissions=0;
+ const admit=person=>(j,st)=>{
+  assert.equal(j,job);assert.equal(st,person.escort);admissions++;
+  person.token=T.reserveCompanionSeat(world,scope,person.owner);
+  if(!person.token)return false;
+  assert.equal(T.companionSeatEvidence(world,person.token,scope,person.owner),null);
+  const seat=T.reservedCompanionSeat(world,person.token,scope,person.owner);assert.ok(seat);
+  Object.assign(person.root.position,seat);
+  return !!T.confirmCompanionSeat(world,person.token,scope,person.owner,attest);
+ };
+ const input=(person,extra={})=>({job,me:player,dt:.1,can:true,riding:true,requireCabAdmission:true,admitCab:admit(person),...extra});
+ assert.equal(E.rideAlong(a.escort,input(a)).ev,null);assert.equal(a.escort.ride,'to-cab');assert.equal(admissions,0);
+ assert.equal(T.board(world,save).ok,true);assert.equal(T.board(world,save).ok,false);assert.equal(save.credits,100-called.fare);
+ assert.equal(E.rideAlong(a.escort,input(a)).ev,'in-cab');
+ assert.equal(E.rideAlong(b.escort,input(b)).ev,null);assert.equal(b.escort.ride,'to-cab');assert.equal(b.token,null);
+ assert.equal(admissions,2);
+ cab.phase=job.phase='arrived';
+ assert.equal(E.rideAlong(a.escort,input(a,{verifyCab:()=>!!T.companionSeatEvidence(world,a.token,scope,a.owner)})).seatVerified,true);
+ assert.equal(a.escort.rideArrived,true);
+ const doors=T.doorPoints(cab);
+ assert.equal(T.exitRide(world,save).ok,true);assert.equal(save.credits,100-called.fare);
+ assert.equal(T.companionSeatEvidence(world,a.token,scope,a.owner),null);
+ // Player exit currently releases the job immediately. The guarded escort must retain its claim
+ // until the future renderer proves safe physical release; this fixture is not that renderer.
+ let open=false,placements=0;
+ const releaseCab=()=>{
+  const p=selectCabReleaseLanding(doors,{player,clear:()=>open,ground:()=>true,sweep:()=>true,current:()=>true});
+  if(!p)return false;
+  Object.assign(a.root.position,{x:p.landing.x,y:0,z:p.landing.z});placements++;
+  return T.releaseCompanionSeat(world,a.token,scope,a.owner);
+ };
+ const after={job:null,riding:false,releaseCab};
+ assert.equal(E.rideAlong(a.escort,input(a,after)).seatVerified,false);
+ assert.equal(a.escort.ride,'in-cab');assert.equal(placements,0);
+ assert.equal(T.releaseCompanionSeat(world,a.token,scope,b.owner),false);
+ open=true;
+ assert.equal(E.rideAlong(a.escort,input(a,after)).ev,'ride-out');
+ assert.equal(a.escort.ride,null);assert.equal(placements,1);
+ assert.equal(T.releaseCompanionSeat(world,a.token,scope,a.owner),false);
+ assert.equal(save.story.flags.roadTaxiTrip,undefined);
+});
