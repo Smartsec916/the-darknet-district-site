@@ -306,3 +306,32 @@ test('paid taxi job, guarded escort and rendered reservation share an exclusive 
  assert.equal(T.releaseCompanionSeat(world,a.token,scope,a.owner),false);
  assert.equal(save.story.flags.roadTaxiTrip,undefined);
 });
+
+
+test('optional model upgrade defers for pending, confirmed and invalid retained companion seats',()=>{
+ const fs=require('node:fs'),source=fs.readFileSync(require.resolve('../void-runner/road-taxi.js'),'utf8');
+ const start=source.indexOf('if(upgrade'),end=source.indexOf('\n',start);
+ assert.ok(start>=0&&end>start);
+ for(const phase of ['pending','confirmed','invalid']){
+  const {w,cab,scope,owner,root}=renderedReservationFixture();
+  const token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+  if(phase!=='pending'){
+   const p=T.reservedCompanionSeat(w,token,scope,owner);Object.assign(root.position,p);
+   const confirmed=T.confirmCompanionSeat(w,token,scope,owner,()=>phase==='confirmed');
+   assert.equal(!!confirmed,phase==='confirmed');
+  }
+  const old=cab.mesh;let disposed=0;
+  const attempt=new Function('R','world','upgrade','van','disposeCab',source.slice(start,end)+'\nreturn upgrade;');
+  const disposeCab=()=>{disposed++;};
+  assert.equal(attempt(T,w,true,null,disposeCab),true);
+  assert.equal(disposed,0);assert.equal(cab.mesh,old);
+  assert.equal(T.releaseCompanionSeat(w,token,scope,Object.freeze({...owner})),false);
+  assert.equal(attempt(T,w,true,null,disposeCab),true);assert.equal(disposed,0);
+  assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+  assert.equal(attempt(T,w,true,null,disposeCab),false);
+  assert.equal(disposed,w.taxis.length);assert.equal(cab.mesh,null);
+ }
+ const w=T.createTraffic(1,4,'oldtown');let disposed=0;
+ const attempt=new Function('R','world','upgrade','van','disposeCab',source.slice(start,end)+'\nreturn upgrade;');
+ assert.equal(attempt(T,w,true,{model:true},()=>disposed++),false);assert.equal(disposed,0);
+});

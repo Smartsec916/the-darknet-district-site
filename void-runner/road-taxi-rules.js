@@ -527,12 +527,14 @@
   if(c.busy){c.interrupted=true;return false;}
   seatClaims.delete(world);return true;
  }
+ // Retained pending, confirmed and invalid claims pin optional cab replacement until exact release.
+ function hasCompanionSeatClaim(world){return seatClaims.has(world);}
  function invalidateCompanionSeat(world){const c=seatClaims.get(world);if(c)c.invalid=true;}
  function onRoad(x,z,margin){
   const m=margin||0,S=Q.S;
   return DRIVE.some(id=>{const r=S[id];return r&&x>=r[0]-m&&x<=r[1]+m&&z>=r[2]-m&&z<=r[3]+m;});
  }
 
- const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,bindScopedTraffic,invalidateFreightTrafficFeed,retireFreightTrafficWorld,transferFreightCrossing,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,claimCompanionSeat,reserveCompanionSeat,reservedCompanionSeat,confirmCompanionSeat,companionSeatEvidence,releaseCompanionSeat,onRoad,snap};
+ const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,bindScopedTraffic,invalidateFreightTrafficFeed,retireFreightTrafficWorld,transferFreightCrossing,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,claimCompanionSeat,reserveCompanionSeat,reservedCompanionSeat,confirmCompanionSeat,companionSeatEvidence,releaseCompanionSeat,hasCompanionSeatClaim,onRoad,snap};
  if(node)module.exports=api;else root.VoidRoadTaxiRules=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

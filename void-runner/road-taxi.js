@@ -268,7 +268,7 @@
   if(!inCity()){if(world?.job?.charged&&world.job.cab?.phase!=='arrived'){const back=R.recover(state);if(back){try{save();hud();}catch{}announce?.('The taxi trip was refunded: '+back+' CR.');}}if(world)teardown();return;}
   if(!scene()||scene().isDisposed){R.invalidateFreightTrafficFeed(world);return;}
   if(!ensure()||!world)return;
-  if(upgrade){upgrade=false;if(!van?.model){for(const t of world.taxis){disposeCab(t.mesh);t.mesh=null;}}}   // the model has loaded: rebuild the cabs with it (below)
+  if(upgrade&&!R.hasCompanionSeatClaim(world)){upgrade=false;if(!van?.model){for(const t of world.taxis){disposeCab(t.mesh);t.mesh=null;}}}   // the model has loaded: rebuild the cabs with it (below)
   const sc=scene();
   if(!sc||sc.isDisposed){R.invalidateFreightTrafficFeed(world);return;}
   if(world.taxis.some(t=>!t.mesh?.root||t.mesh.root.isDisposed()||t.mesh.root.getScene()!==sc)){
