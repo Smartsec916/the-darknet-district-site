@@ -285,10 +285,10 @@ test('paid taxi job, guarded escort and rendered reservation share an exclusive 
  assert.equal(E.rideAlong(a.escort,input(a,{verifyCab:()=>!!T.companionSeatEvidence(world,a.token,scope,a.owner)})).seatVerified,true);
  assert.equal(a.escort.rideArrived,true);
  const doors=T.doorPoints(cab);
- assert.equal(T.exitRide(world,save).ok,true);assert.equal(save.credits,100-called.fare);
- assert.equal(T.companionSeatEvidence(world,a.token,scope,a.owner),null);
- // Player exit currently releases the job immediately. The guarded escort must retain its claim
- // until the future renderer proves safe physical release; this fixture is not that renderer.
+ // Normal departure must wait for the exact rendered reservation to be safely released.
+ assert.equal(T.exitRide(world,save).ok,false);assert.equal(save.credits,100-called.fare);
+ assert.equal(job.released,false);assert.ok(T.companionSeatEvidence(world,a.token,scope,a.owner));
+ assert.equal(save.story.flags.roadTaxiTrip,'avenue:'+called.fare);
  let open=false,placements=0;
  const releaseCab=()=>{
   const p=selectCabReleaseLanding(doors,{player,clear:()=>open,ground:()=>true,sweep:()=>true,current:()=>true});
@@ -296,11 +296,15 @@ test('paid taxi job, guarded escort and rendered reservation share an exclusive 
   Object.assign(a.root.position,{x:p.landing.x,y:0,z:p.landing.z});placements++;
   return T.releaseCompanionSeat(world,a.token,scope,a.owner);
  };
- const after={job:null,riding:false,releaseCab};
- assert.equal(E.rideAlong(a.escort,input(a,after)).seatVerified,false);
+ // The test adapter attempts physical release while the paid job is still held at arrival.
+ assert.equal(releaseCab(),false);assert.equal(T.exitRide(world,save).ok,false);
  assert.equal(a.escort.ride,'in-cab');assert.equal(placements,0);
  assert.equal(T.releaseCompanionSeat(world,a.token,scope,b.owner),false);
  open=true;
+ const released=releaseCab();assert.equal(released,true);
+ assert.equal(T.exitRide(world,save).ok,true);
+ assert.equal(T.companionSeatEvidence(world,a.token,scope,a.owner),null);
+ const after={job:null,riding:false,releaseCab:()=>released};
  assert.equal(E.rideAlong(a.escort,input(a,after)).ev,'ride-out');
  assert.equal(a.escort.ride,null);assert.equal(placements,1);
  assert.equal(T.releaseCompanionSeat(world,a.token,scope,a.owner),false);
@@ -406,5 +410,28 @@ test('selective cab recovery preserves occupied peer evidence and retains invali
   const other=Object.freeze({...owner,actor:{}});
   assert.equal(T.reserveCompanionSeat(w,scope,other),null);assert.equal(T.releaseCompanionSeat(w,token,scope,other),false);
   assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);assert.equal(T.hasCompanionSeatClaim(w),false);
+ }
+});
+
+test('normal taxi departure waits for pending, confirmed and invalid rendered passenger claims',()=>{
+ for(const phase of ['pending','confirmed','invalid']){
+  const {w,cab,job,scope,owner,root}=renderedReservationFixture();
+  job.phase=cab.phase='arrived';job.fare=24;
+  const save={credits:76,story:{flags:{[T.FLAG]:'avenue:24'}}};
+  const token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+  if(phase!=='pending'){
+   const p=T.reservedCompanionSeat(w,token,scope,owner);Object.assign(root.position,p);
+   assert.equal(!!T.confirmCompanionSeat(w,token,scope,owner,()=>phase==='confirmed'),phase==='confirmed');
+  }
+  for(let i=0;i<2;i++){
+   assert.equal(T.exitRide(w,save).ok,false);
+   assert.equal(w.job,job);assert.equal(job.released,false);assert.equal(cab.phase,'arrived');
+   assert.equal(job.exitSeat,undefined);assert.equal(save.story.flags[T.FLAG],'avenue:24');assert.equal(save.credits,76);
+  }
+  assert.equal(T.releaseCompanionSeat(w,token,scope,Object.freeze({...owner})),false);
+  assert.equal(T.exitRide(w,save).ok,false);
+  assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+  assert.equal(T.exitRide(w,save).ok,true);assert.equal(job.released,true);
+  assert.equal(save.story.flags[T.FLAG],undefined);assert.equal(save.credits,76);
  }
 });

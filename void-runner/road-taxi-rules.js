@@ -411,6 +411,9 @@
  function returnTrip(farId){const f=Q.far(farId);if(!f)return null;const st=stops().find(s=>s.id===f.returnStop),lane=Q.bayFor(f.gate,f.from);return {dest:st,fare:0,legs:[],through:{gate:f.gate,lane:lane.key}};}
  function exitRide(world,s){
   const job=world.job;if(!job||job.released||job.cab.phase!=='arrived')return {ok:false,reason:'The taxi has not arrived.'};
+  // An opt-in rendered passenger must be physically released by its exact owner before the cab can depart.
+  // Pending and invalid claims are retained as well: missing evidence is not proof of an empty seat.
+  if(seatClaims.get(world)?.rendered)return {ok:false,reason:'The companion has not safely exited the taxi.'};
   const doors=doorPoints(job.cab);job.exitSeat=companionSeat(job.cab);arrive(s);release(world,job.cab);return {ok:true,doors};
  }
  function cancel(world){
