@@ -38,3 +38,15 @@ test('release candidate is a read-only proposal, not physical release or a mutat
  raw.x=99;local[0].x=77;
  assert.equal(result.door.x,3);assert.equal(result.landing.x,4);
 });
+
+test('release candidate aborts rather than trying another door after transient authority loss',()=>{
+ for(const phase of ['clear','ground','sweep']){
+  for(const accepted of [true,false]){
+   let revoke=false,checks=0;
+   const extra={current:()=>{if(revoke){revoke=false;return false;}return true;},
+    [phase]:()=>{checks++;if(checks===1){revoke=true;return accepted;}return true;}};
+   assert.equal(choose(doors,options(extra)),null);
+   assert.equal(checks,1);
+  }
+ }
+});

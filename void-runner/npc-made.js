@@ -209,7 +209,13 @@
     (snap!==undefined&&typeof snap!=='function')||current()!==true)return null;
    const candidates=doors.filter(finite).map(point),me=finite(player)?point(player):null;
    if(me)candidates.sort((a,b)=>Math.hypot(b.x-me.x,b.z-me.z)-Math.hypot(a.x-me.x,a.z-me.z));
-   const proof=(fn,...args)=>current()===true&&fn(...args)===true&&current()===true;
+   // Denied geometry may try another door; loss of authority aborts the entire proposal.
+   const proof=(fn,...args)=>{
+    if(current()!==true)throw Error('cab release authority lost');
+    const accepted=fn(...args)===true;
+    if(current()!==true)throw Error('cab release authority lost');
+    return accepted;
+   };
    for(const door of candidates){
     if(current()!==true)return null;
     if(!proof(clear,door))continue;
