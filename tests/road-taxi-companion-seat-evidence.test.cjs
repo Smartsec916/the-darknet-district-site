@@ -373,3 +373,38 @@ test('same-scene cab recovery preserves valid peer roots and their shared resour
   }
  }
 });
+
+test('selective cab recovery preserves occupied peer evidence and retains invalid owner claims',()=>{
+ const fs=require('node:fs'),source=fs.readFileSync(require.resolve('../void-runner/road-taxi.js'),'utf8');
+ const start=source.indexOf('  const sc=scene();',source.indexOf('if(upgrade')),end=source.indexOf('  const riding=mode',start);
+ assert.ok(start>=0&&end>start);
+ const recover=new Function('world','scene','R','mats','matsScene','own','signTex','makeMats','disposeCab','buildCab',source.slice(start,end)+'\nreturn {mats,matsScene,own};');
+ for(const phase of ['pending','confirmed'])for(const affected of ['ambient','occupied']){
+  const {w,cab,scope,owner,root,cabRoot,job}=renderedReservationFixture(),peer=w.taxis.find(t=>t!==cab);
+  const physical=()=>({getScene:()=>scope.scene,isDisposed:()=>false,isEnabled:()=>true,position:{x:5,y:0,z:8},rotation:{x:0,y:0,z:0},scaling:{x:1,y:1,z:1}});
+  peer.mesh={root:physical()};
+  const token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+  const position=T.reservedCompanionSeat(w,token,scope,owner);assert.ok(position);
+  if(phase==='confirmed'){
+   Object.assign(root.position,position);
+   assert.ok(T.confirmCompanionSeat(w,token,scope,owner,(_s,o,p)=>['x','y','z'].every(k=>o.root.position[k]===p[k])));
+  }
+  const bad=affected==='ambient'?peer:cab,good=affected==='ambient'?cab:peer,goodMesh=good.mesh,oldBad=bad.mesh;
+  oldBad.root.isDisposed=()=>true;
+  const shared={own:[]},built=[],dropped=[];
+  recover(w,()=>scope.scene,T,shared,scope.scene,shared.own,null,()=>{assert.fail('unexpected full rebuild');},
+   mesh=>dropped.push(mesh),(_sc,id)=>{built.push(id);return {root:physical()};});
+  assert.deepEqual(built,[bad.id]);assert.deepEqual(dropped,[oldBad]);assert.equal(good.mesh,goodMesh);
+  assert.equal(w.job,job);assert.equal(job.charged,true);assert.equal(job.released,false);assert.equal(T.hasCompanionSeatClaim(w),true);
+  const evidence=phase==='pending'?T.reservedCompanionSeat:T.companionSeatEvidence;
+  if(affected==='ambient'){
+   assert.equal(cab.mesh.root,cabRoot);assert.deepEqual(evidence(w,token,scope,owner),position);
+  }else{
+   assert.notEqual(cab.mesh.root,cabRoot);assert.equal(evidence(w,token,scope,owner),null);
+   cabRoot.isDisposed=()=>false;cab.mesh=oldBad;assert.equal(evidence(w,token,scope,owner),null);
+  }
+  const other=Object.freeze({...owner,actor:{}});
+  assert.equal(T.reserveCompanionSeat(w,scope,other),null);assert.equal(T.releaseCompanionSeat(w,token,scope,other),false);
+  assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);assert.equal(T.hasCompanionSeatClaim(w),false);
+ }
+});
