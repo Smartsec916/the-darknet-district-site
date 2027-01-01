@@ -440,8 +440,9 @@
   if(!inp.can||job.far){if((inp.riding||job.phase==='waiting')&&d<=S.lost&&st.noCab!==job.id){st.noCab=job.id;ev='no-cab';}if(st.ride==='to-cab')st.ride=null;return {busy:false,ev};}
   if(inp.riding){if(st.ride==='to-cab'||d<=LIMIT.cabNear){
    // Opt-in renderer admission: never publish a new seated state before a paid ride and an exact reservation.
-   if(inp.requireCabAdmission===true){let admitted=false;try{admitted=inp.riding===true&&job.charged===true&&['to-dest','in-bay','arrived'].includes(job.phase)&&typeof inp.admitCab==='function'&&inp.admitCab(job,st)===true;}catch{}
-    if(!admitted){st.ride='to-cab';st.clip='idle';st.speed=0;return {busy:true,ev:null};}}
+   if(inp.requireCabAdmission===true){const initialRide=st.ride,paid=()=>inp.job===job&&inp.riding===true&&!inp.crossing&&job.released===false&&job.charged===true&&!job.far&&inp.can&&['to-dest','in-bay','arrived'].includes(job.phase)&&st.ride===initialRide;
+    let admitted=false;try{admitted=!!paid()&&typeof inp.admitCab==='function'&&inp.admitCab(job,st)===true&&!!paid();}catch{}
+    if(!admitted){if(st.ride===initialRide){st.ride='to-cab';st.clip='idle';st.speed=0;}return {busy:true,ev:null};}}
    st.ride='in-cab';st.rideArrived=false;st.clip='sit';return {busy:true,ev:'in-cab'};}return {busy:false,ev};}   // the player got in first: she gets in too (left behind beyond cabNear)
   if(job.phase==='waiting'&&me&&job.cab&&dist(me,job.cab)<=ACROSS.rideNear&&d<=Math.max(S.lost,LIMIT.cabNear)){const doors=job.doors||[],door=doors.slice(0,2).sort((a,b)=>dist(a,st)-dist(b,st))[0];if(!door)return {busy:false,ev};
    if(st.ride!=='to-cab'){st.ride='to-cab';ev='to-cab';}st.clip='walk';st.speed=SPEED.walk*1.5;if(stepTo(st,door,SPEED.walk*1.5,dt)){if(inp.requireCabAdmission===true){st.clip='idle';st.speed=0;}else{st.ride='in-cab';st.rideArrived=false;st.clip='sit';ev='in-cab';}}return {busy:true,ev};}

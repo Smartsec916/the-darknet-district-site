@@ -65,3 +65,26 @@ test('unguarded restored passenger and exit remain backward compatible',()=>{
  assert.deepEqual(E.rideAlong(st,input(paid,{requireCabAdmission:false})),{busy:true,ev:null});assert.equal(st.rideArrived,true);
  assert.deepEqual(E.rideAlong(st,input(null,{requireCabAdmission:false})),{busy:false,ev:'ride-out'});assert.equal(st.ride,null);
 });
+
+test('guarded admission rechecks the exact paid job and passenger state after reservation',()=>{
+ for(const mutate of [
+  (j,i)=>{j.released=true;},(j,i)=>{i.job={...j};},(j,i)=>{j.charged=false;},
+  (j,i)=>{i.crossing=true;},(j,i)=>{i.riding=false;},(j,i)=>{j.phase='rejoin';},
+  (j,i)=>{j.far=true;},(j,i)=>{i.can=false;}
+ ]){
+  const st={...make(),ride:'to-cab'},paid=job({phase:'to-dest',charged:true});let calls=0;
+  const i=input(paid,{riding:true,admitCab:()=>{calls++;mutate(paid,i);return true;}});
+  assert.deepEqual(E.rideAlong(st,i),{busy:true,ev:null});
+  assert.equal(st.ride,'to-cab');assert.equal(st.clip,'idle');assert.equal(st.speed,0);assert.equal(calls,1);
+ }
+});
+test('guarded admission does not overwrite passenger state changed during callback',()=>{
+ const st={...make(),ride:'to-cab'},paid=job({phase:'to-dest',charged:true});
+ const i=input(paid,{riding:true,admitCab:()=>{st.ride=null;st.clip='walk';return true;}});
+ assert.deepEqual(E.rideAlong(st,i),{busy:true,ev:null});assert.equal(st.ride,null);assert.equal(st.clip,'walk');
+});
+test('guarded admission never requests a reservation during checkpoint crossing',()=>{
+ const st={...make(),ride:'to-cab'},paid=job({phase:'to-dest',charged:true});let calls=0;
+ assert.deepEqual(E.rideAlong(st,input(paid,{riding:true,crossing:true,admitCab:()=>{calls++;return true;}})),{busy:true,ev:null});
+ assert.equal(st.ride,'to-cab');assert.equal(calls,0);
+});
