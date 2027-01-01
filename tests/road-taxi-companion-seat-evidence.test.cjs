@@ -335,3 +335,41 @@ test('optional model upgrade defers for pending, confirmed and invalid retained 
  const attempt=new Function('R','world','upgrade','van','disposeCab',source.slice(start,end)+'\nreturn upgrade;');
  assert.equal(attempt(T,w,true,{model:true},()=>disposed++),false);assert.equal(disposed,0);
 });
+
+test('same-scene cab recovery preserves valid peer roots and their shared resources',()=>{
+ const fs=require('node:fs'),source=fs.readFileSync(require.resolve('../void-runner/road-taxi.js'),'utf8');
+ const start=source.indexOf('  const sc=scene();',source.indexOf('if(upgrade'));
+ const end=source.indexOf('  const riding=mode',start);
+ assert.ok(start>=0&&end>start);
+ const recover=new Function('world','scene','R','mats','matsScene','own','signTex','makeMats','disposeCab','buildCab',source.slice(start,end)+'\nreturn {mats,matsScene,own};');
+ for(const kind of ['valid','missing','disposed','foreign','all-invalid','foreign-resources']){
+  const sc={isDisposed:false},foreign={isDisposed:false};
+  const physical=(owner,disposed=false)=>({getScene:()=>owner,isDisposed:()=>disposed});
+  const peer={root:physical(sc)},other={root:physical(sc)};
+  const w={taxis:[{id:1,mesh:peer},{id:2,mesh:other}],job:{charged:true,released:false}};
+  if(kind==='missing')w.taxis[1].mesh=null;
+  if(kind==='disposed'||kind==='all-invalid')other.root=physical(sc,true);
+  if(kind==='foreign'||kind==='foreign-resources')other.root=physical(foreign);
+  if(kind==='all-invalid')peer.root=physical(sc,true);
+  const oldOther=w.taxis[1].mesh,job=w.job,shared={own:[]};
+  let sharedDisposed=0,invalidated=0,made=0;const dropped=[],built=[];
+  shared.own=[{dispose(){sharedDisposed++;}}];
+  const next=recover(w,()=>sc,{invalidateFreightTrafficFeed(world){assert.equal(world,w);invalidated++;}},shared,
+   kind==='foreign-resources'?foreign:sc,shared.own,null,
+   owner=>{assert.equal(owner,sc);made++;return {own:[]};},
+   cab=>{dropped.push(cab);},(owner,id)=>{assert.equal(owner,sc);built.push(id);return {root:physical(sc)};});
+  assert.equal(w.job,job);
+  if(kind==='valid'){
+   assert.equal(w.taxis[0].mesh,peer);assert.equal(w.taxis[1].mesh,other);
+   assert.equal(invalidated,0);assert.equal(built.length,0);assert.equal(sharedDisposed,0);
+  }else if(kind==='all-invalid'||kind==='foreign-resources'){
+   assert.equal(invalidated,1);assert.deepEqual(built,[1,2]);assert.deepEqual(dropped,[peer,oldOther]);
+   assert.equal(made,1);assert.equal(sharedDisposed,1);assert.equal(next.matsScene,sc);
+  }else{
+   assert.equal(invalidated,1);assert.equal(w.taxis[0].mesh,peer);
+   assert.deepEqual(built,[2]);assert.deepEqual(dropped,[oldOther]);
+   assert.equal(made,0);assert.equal(sharedDisposed,0);assert.equal(next.mats,shared);assert.equal(next.matsScene,sc);
+   assert.equal(w.taxis[1].mesh.root.getScene(),sc);
+  }
+ }
+});

@@ -12,7 +12,7 @@
  const SPEC=R.SPEC,Q=globalThis.VoidQuarters;
  let crossing=false,exitDoor=null;
  const gates=()=>globalThis.VoidBabylon?.district?.gates||null,quarterNow=()=>walkingLocation?.quarter||null;
- let world=null,own=[],signTex=null,mats=null,van=null,look={yaw:0,pitch:.08},visual={},upgrade=false;
+ let world=null,own=[],signTex=null,mats=null,matsScene=null,van=null,look={yaw:0,pitch:.08},visual={},upgrade=false;
  let modelLoading=false,modelFailed=false;   // the Meshy van's file: one load at a time (a quarter change releases the scene's models), none after a failure
  const B=()=>globalThis.BABYLON,scene=()=>globalThis.VoidBabylon?.scene;
  const inCity=()=>!!walkingLocation&&walkingLocation.id==='neochinatown'&&walkingLocation.area==='street'&&walkingLocation.quarter!=='underground'&&!!walker&&state?.location==='earth';
@@ -96,7 +96,7 @@
  function teardown(){
   R.retireFreightTrafficWorld(world);
   if(world)for(const t of world.taxis)disposeCab(t.mesh);
-  for(const m of own)m.dispose?.();own=[];signTex=null;mats=null;van=null;world=null;visual={};exitDoor=null;
+  for(const m of own)m.dispose?.();own=[];signTex=null;mats=null;matsScene=null;van=null;world=null;visual={};exitDoor=null;
   if(walkingLocation)walkingLocation.interactions=walkingLocation.interactions.filter(i=>i.id!=='road-taxi-board');
  }
  function ensure(){
@@ -106,7 +106,7 @@
   const sc=scene(),q=globalThis.VoidGraphics?.quality||'medium';
   const candidate=R.createTraffic(q==='low'?1:2,4127,quarterNow());
   if(!restoreFreight(candidate,sc)){R.retireFreightTrafficWorld(candidate);return false;}
-  world=candidate;mats=makeMats(sc);own=mats.own;
+  world=candidate;mats=makeMats(sc);matsScene=sc;own=mats.own;
   for(const t of world.taxis)t.mesh=buildCab(sc,t.id);
   return true;
  }
@@ -271,10 +271,16 @@
   if(upgrade&&!R.hasCompanionSeatClaim(world)){upgrade=false;if(!van?.model){for(const t of world.taxis){disposeCab(t.mesh);t.mesh=null;}}}   // the model has loaded: rebuild the cabs with it (below)
   const sc=scene();
   if(!sc||sc.isDisposed){R.invalidateFreightTrafficFeed(world);return;}
-  if(world.taxis.some(t=>!t.mesh?.root||t.mesh.root.isDisposed()||t.mesh.root.getScene()!==sc)){
-   // A same-quarter scene replacement can leave the old roots alive. Rebind visuals, not the paid trip or Freight claim.
+  const invalidCabs=world.taxis.filter(t=>!t.mesh?.root||t.mesh.root.isDisposed()||t.mesh.root.getScene()!==sc);
+  if(invalidCabs.length){
    R.invalidateFreightTrafficFeed(world);
-   for(const t of world.taxis)disposeCab(t.mesh);for(const m of own){try{m.dispose();}catch{}}own=[];mats=null;signTex=null;mats=makeMats(sc);own=mats.own;for(const t of world.taxis)t.mesh=buildCab(sc,t.id);
+   // Reuse shared parts only within their exact scene. Preserve valid peers and their seat evidence.
+   if(mats&&matsScene===sc&&invalidCabs.length<world.taxis.length){
+    for(const t of invalidCabs){disposeCab(t.mesh);t.mesh=buildCab(sc,t.id);}
+   }else{
+    // Full scene replacement or optional fleet upgrade: rebind all visuals, not the paid trip or Freight claim.
+    for(const t of world.taxis)disposeCab(t.mesh);for(const m of own){try{m.dispose();}catch{}}own=[];mats=null;matsScene=null;signTex=null;mats=makeMats(sc);matsScene=sc;own=mats.own;for(const t of world.taxis)t.mesh=buildCab(sc,t.id);
+   }
   }
   const riding=mode==='road-taxi';
   const player={x:walker.x,z:walker.z,riding};
