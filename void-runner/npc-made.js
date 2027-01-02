@@ -230,7 +230,45 @@
    return null;
   }catch{return null;}
  }
- const api={deletionReferences,deleteCharacter,BUILTIN,adultAllowed,ACTION,ID,LIMIT,KEYS,DEVICES,SHOW,SHOW_TEXT,GROUPS,slug,idFor,models,modelOf,standardRobot,fileOf,teaResident,items,ships,clean,validProfile,conversationLines,WORLD_DEFAULT,validWorldBehavior,validRelationships,validShift,validResidence,residenceAtHome,selectRelationship,nearbySeat,proximityActive,basePlan,areaOf,usesPath,problems,giverFacts,exists,inventory,mountedNamedPedestrianPositions,selectCabReleaseLanding};
+ // Opt-in physical pose write for a trusted mounted cab adapter. This is not
+ // permission to board, release, revive, or transfer the actor.
+ function placeCabPassengerPose(n,seat,{scene,current}={}){
+  try{
+   const near=(a,b)=>Math.abs(a-b)<=1e-5;
+   const parent=n?.parent??null;
+   const valid=()=>typeof current==='function'&&current()===true&&
+    scene?.isDisposed===false&&n?.isDisposed?.()===false&&n.getScene()===scene&&
+    n.isEnabled()===true&&(n.parent??null)===parent&&!n.rotationQuaternion&&
+    near(n.rotation.x,0)&&near(n.rotation.z,0)&&
+    [n.scaling.x,n.scaling.y,n.scaling.z].every(v=>Number.isFinite(v)&&v>0);
+   if(!seat||![seat.x,seat.y,seat.z,seat.yaw].every(Number.isFinite)||!valid())return false;
+   let parentYaw=0;
+   if(parent){
+    if(parent.isDisposed()!==false||parent.getScene()!==scene||parent.isEnabled()!==true)return false;
+    const m=parent.computeWorldMatrix(true).m;
+    if(!Array.from(m).every(Number.isFinite))return false;
+    parentYaw=Math.atan2(m[8],m[10]);
+    const c=Math.cos(parentYaw),s=Math.sin(parentYaw);
+    // Only a translated, upright rigid parent is supported. Reject scaled,
+    // tilted or mirrored hierarchies instead of guessing at the seating pose.
+    const basis=[c,0,-s,0,0,1,0,0,s,0,c,0];
+    if(!basis.every((v,i)=>near(v,m[i]))||!near(m[15],1))return false;
+   }
+   const at=n.position.clone().set(seat.x,seat.y,seat.z);
+   if(!valid())return false;
+   n.setAbsolutePosition(at);
+   if(!valid())return false;
+   n.rotation.y=seat.yaw-parentYaw;
+   const m=n.computeWorldMatrix(true).m,p=n.getAbsolutePosition();
+   const forward=Math.hypot(m[8],m[9],m[10]);
+   // A write alone is not occupancy evidence. Check the actual world pose.
+   // If authority is lost or placement fails, the caller must retain its claim.
+   return forward>0&&near(p.x,seat.x)&&near(p.y,seat.y)&&near(p.z,seat.z)&&
+    near(m[8]/forward,Math.sin(seat.yaw))&&near(m[9]/forward,0)&&
+    near(m[10]/forward,Math.cos(seat.yaw))&&valid();
+  }catch{return false;}
+ }
+ const api={deletionReferences,deleteCharacter,BUILTIN,adultAllowed,ACTION,ID,LIMIT,KEYS,DEVICES,SHOW,SHOW_TEXT,GROUPS,slug,idFor,models,modelOf,standardRobot,fileOf,teaResident,items,ships,clean,validProfile,conversationLines,WORLD_DEFAULT,validWorldBehavior,validRelationships,validShift,validResidence,residenceAtHome,selectRelationship,nearbySeat,proximityActive,basePlan,areaOf,usesPath,problems,giverFacts,exists,inventory,mountedNamedPedestrianPositions,selectCabReleaseLanding,placeCabPassengerPose};
  if(node){module.exports=api;return;}
 
  // ================================================================= browser: the figures in the game

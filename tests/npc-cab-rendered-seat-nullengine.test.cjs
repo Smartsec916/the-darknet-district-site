@@ -217,3 +217,44 @@ test('native Babylon parented passenger needs absolute pose and rejects local-on
   }finally{f.scene.dispose();f.engine.dispose();}
  }
 });
+
+test('native Babylon cab pose adapter writes an absolute upright pose only with current actor authority',()=>{
+ const {placeCabPassengerPose:place}=require('../void-runner/npc-made.js');
+ for(const scenario of ['plain','parent','nested','scaled','tilted','mirrored','disabled','quaternion','stale','invalid','authority lost']){
+  const engine=new B.NullEngine(),scene=new B.Scene(engine);
+  try{
+   const root=new B.TransformNode('exact actor',scene),parent=new B.TransformNode('parent',scene);
+   root.position.set(2,0,4);root.rotation.y=.2;
+   parent.position.set(7,1,-4);parent.rotation.y=.65;
+   if(scenario!=='plain')root.parent=parent;
+   if(scenario==='nested'){
+    const outer=new B.TransformNode('outer parent',scene);
+    outer.position.set(-2,3,5);outer.rotation.y=-.4;parent.parent=outer;
+   }
+   if(scenario==='scaled')parent.scaling.x=2;
+   if(scenario==='tilted')parent.rotation.x=.3;
+   if(scenario==='mirrored')parent.scaling.x=-1;
+   if(scenario==='disabled')root.setEnabled(false);
+   if(scenario==='quaternion')root.rotationQuaternion=B.Quaternion.Identity();
+   let current=scenario!=='stale',writes=0;
+   const original=root.setAbsolutePosition.bind(root);
+   root.setAbsolutePosition=v=>{writes++;const result=original(v);if(scenario==='authority lost')current=false;return result;};
+   const seat={x:10,y:2,z:20,yaw:-.9};
+   if(scenario==='invalid')seat.x=NaN;
+   const initial=root.position.clone(),initialYaw=root.rotation.y;
+   const result=place(root,seat,{scene,current:()=>current});
+   const good=['plain','parent','nested'].includes(scenario);
+   assert.equal(result,good,scenario);
+   assert.equal(writes,good||scenario==='authority lost'?1:0,scenario);
+   if(good){
+    const m=root.computeWorldMatrix(true),pos=root.getAbsolutePosition();
+    const forward=B.Vector3.TransformNormal(new B.Vector3(0,0,1),m);
+    assert.ok(['x','y','z'].every(k=>near(pos[k],seat[k])),scenario);
+    assert.ok(near(forward.x,Math.sin(seat.yaw))&&near(forward.y,0)&&near(forward.z,Math.cos(seat.yaw)),scenario);
+   }else{
+    assert.equal(root.rotation.y,initialYaw,scenario);
+    if(scenario!=='authority lost')assert.ok(root.position.equals(initial),scenario);
+   }
+  }finally{scene.dispose();engine.dispose();}
+ }
+});
