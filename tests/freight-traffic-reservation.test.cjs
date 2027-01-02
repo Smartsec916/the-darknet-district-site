@@ -77,7 +77,8 @@ test('live taxi clock requires current scene-owned roots',()=>{
  c.performance.now=()=>NaN;assert.equal(tick(),undefined);
  c.performance.now=()=>123;assert.equal(tick(),123);
  assert.ok(src.includes('R.stepWorld(world,dt,player,globalThis.VoidCrosswalks?.peds?.()||[],freightTickTime())'));
- assert.ok(src.includes('function teardown(){\n  R.retireFreightTrafficWorld(world);'));
+ // The pending exact exit intent must be cleared before retiring the traffic world.
+ assert.ok(src.includes('function teardown(){\n  pendingEscortExit=null;\n  R.retireFreightTrafficWorld(world);'));
 });
 
 test('Freight reservation waits for all three taxis and survives an occupied crossing',()=>{
@@ -475,7 +476,8 @@ for(const retained of [false,true])test(retained?'same-quarter taxi scene replac
  const user={uid:'test-account'},session={location:'earth',credits:100,story:{flags:{}}},g={VoidAccount:{user},VoidGraphics:{quality:'low'}};
  const c={R:T,globalThis:g,state:session,world:null,own:[],signTex:null,mats:null,van:null,visual:{},exitDoor:null,crossing:false,walkingLocation:{interactions:[]},inCity:()=>true,scene:()=>c.sc,quarterNow:()=> 'oldtown',sc:newScene(),makeMats:()=>({own:[]}),buildCab:sc=>({root:{disposed:false,dispose(){this.disposed=true;},isDisposed(){return this.disposed;},getScene:()=>sc}}),disposeCab:mesh=>mesh?.root?.dispose(),performance:{now:()=>c.now},now:100,mode:'walking',walker:{x:46,z:-116},update(){},upgrade:false,shutters(){},placeRider(){},syncBoard(){},paint(){},status:()=>null,setHudHidden(){},chip:{},announce(){},save(){},hud(){},navigator:{},prevA:false,look:{yaw:0}};
  const extract=(a,b)=>{const start=src.indexOf(a),end=src.indexOf(b,start);assert.ok(start>=0&&end>start);return src.slice(start,end);};
- const body=extract(' let freightClaim=null;',' function context(){')+extract(' function freightTickTime(){',' const taxiDraw=draw;');
+ // Include the actual sticky-exit helper and exact job view used by update, not a no-op stub.
+ const body=extract(' let freightClaim=null;',' function context(){')+extract(' let pendingEscortExit=null;',' function paint(')+extract(' const escortJob=R.createEscortJobView(',' globalThis.VoidRoadTaxi=')+extract(' function freightTickTime(){',' const taxiDraw=draw;');
  const api=Function(...Object.keys(c),body+'\nreturn {ensure,reserveFreight,freightClear,releaseFreight,tick:dt=>update(dt),getWorld:()=>world,setMode:v=>{mode=v;}};')(...Object.values(c));
  const tick=()=>{c.now+=100;api.tick(.1);};
  assert.equal(api.ensure(),true);tick();const w=api.getWorld(),o=owner(),handle=retained?api.reserveFreight(o):null;
