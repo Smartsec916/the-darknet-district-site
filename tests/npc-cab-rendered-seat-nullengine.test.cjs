@@ -81,3 +81,52 @@ test('native Babylon disabled or replaced passenger geometry never silently free
   }finally{f.scene.dispose();f.engine.dispose();}
  }
 });
+
+test('native Babylon release proposal rejects obstructed path and unowned ground without freeing paid claim',()=>{
+ const {selectCabReleaseLanding:choose}=require('../void-runner/npc-made.js');
+ const f=fixture(),{scene,world,cab,job,scope,owner,root,cabRoot,paint,attest,place}=f;
+ try{
+  cab.yaw=0;paint(.016,0);
+  const token=T.reserveCompanionSeat(world,scope,owner);assert.ok(token);
+  place();assert.ok(T.confirmCompanionSeat(world,token,scope,owner,attest));
+  job.phase=cab.phase='arrived';
+  const doors=T.doorPoints({x:cabRoot.position.x,z:cabRoot.position.z,yaw:cabRoot.rotation.y});
+  const door=doors[0],landing={x:door.x,z:door.z+1};
+  const floor=B.MeshBuilder.CreateGround('owned landing floor',{width:1.2,height:1.2},scene);
+  floor.position.set(landing.x,0,landing.z);floor.computeWorldMatrix(true);
+  const decoy=B.MeshBuilder.CreateGround('unowned landing floor',{width:1.2,height:1.2},scene);
+  decoy.position.set(doors[1].x,0,doors[1].z+1);decoy.computeWorldMatrix(true);
+  const wall=B.MeshBuilder.CreateBox('obstructed release path',{width:.5,height:1,depth:.25},scene);
+  wall.position.set(door.x,.5,door.z+.5);wall.computeWorldMatrix(true);
+  const down=p=>new B.Ray(new B.Vector3(p.x,2,p.z),new B.Vector3(0,-1,0),3);
+  const hit=(ray,mesh)=>scene.pickWithRay(ray,m=>m===mesh&&m.isEnabled())?.hit===true;
+  const clear=p=>!hit(down(p),wall),ground=p=>hit(down(p),floor);
+  const sweep=(a,b)=>{
+   const delta=new B.Vector3(b.x-a.x,0,b.z-a.z),length=delta.length();
+   return length>0&&!hit(new B.Ray(new B.Vector3(a.x,.5,a.z),delta.normalize(),length),wall);
+  };
+  const current=()=>world.job===job&&!job.released&&cab.mesh.root===cabRoot&&root.getScene()===scene&&!root.isDisposed();
+  const options={player:{x:cab.x,z:cab.z},snap:d=>({x:d.x,z:d.z+1}),clear,ground,sweep,current};
+  assert.ok(clear(door)&&clear(landing));assert.ok(ground(landing));
+  assert.ok(hit(down({x:doors[1].x,z:doors[1].z+1}),decoy));
+  assert.equal(ground({x:doors[1].x,z:doors[1].z+1}),false);
+  assert.equal(sweep(door,landing),false);
+  assert.equal(choose(doors,options),null);
+  const save={credits:76,story:{flags:{[T.FLAG]:'avenue:24'}}};
+  assert.equal(T.exitRide(world,save).ok,false);assert.equal(job.released,false);
+  assert.equal(save.credits,76);assert.equal(save.story.flags[T.FLAG],'avenue:24');
+  assert.ok(T.companionSeatEvidence(world,token,scope,owner));
+  wall.setEnabled(false);
+  const proposed=choose(doors,options);assert.ok(proposed);
+  assert.ok(near(proposed.landing.x,landing.x)&&near(proposed.landing.z,landing.z));
+  assert.equal(T.exitRide(world,save).ok,false);
+  // Test-owned placement and explicit cleanup; not gameplay renderer authority.
+  root.position.set(proposed.landing.x,0,proposed.landing.z);root.computeWorldMatrix(true);
+  const placed=root.getAbsolutePosition();
+  assert.ok(near(placed.x,landing.x)&&near(placed.y,0)&&near(placed.z,landing.z));
+  assert.ok(ground(placed)&&clear(placed)&&current());
+  assert.equal(T.hasCompanionSeatClaim(world),true);
+  assert.equal(T.releaseCompanionSeat(world,token,scope,owner),true);
+  assert.equal(T.hasCompanionSeatClaim(world),false);
+ }finally{f.scene.dispose();f.engine.dispose();}
+});
