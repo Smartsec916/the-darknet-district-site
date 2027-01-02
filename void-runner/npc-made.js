@@ -178,7 +178,97 @@
   for(const [key,clip] of Object.entries(draft.clips||{}))if(clip?.who===id)delete draft.clips[key];
   return true;
  }
- const api={deletionReferences,deleteCharacter,BUILTIN,adultAllowed,ACTION,ID,LIMIT,KEYS,DEVICES,SHOW,SHOW_TEXT,GROUPS,slug,idFor,models,modelOf,standardRobot,fileOf,teaResident,items,ships,clean,validProfile,conversationLines,WORLD_DEFAULT,validWorldBehavior,validRelationships,validShift,validResidence,residenceAtHome,selectRelationship,nearbySeat,proximityActive,basePlan,areaOf,usesPath,problems,giverFacts,exists,inventory};
+ // Source-local physical named-NPC observations. No travel or traffic authorization.
+ function mountedNamedPedestrianPositions(scene,people,current){
+  try{
+   if(!scene||scene.isDisposed!==false||!(people instanceof Map)||typeof current!=='function'||current()!==true)return null;
+   const records=[...people].map(([id,p])=>({id,p,node:p?.node,ride:p?.esc?.st?.ride})),seen=new Set(),out=[];
+   const valid=({id,p,node,ride})=>people.get(id)===p&&p?.id===id&&p.node===node&&
+    p.esc?.st?.ride===ride&&[undefined,null,'to-cab'].includes(ride)&&
+    node?.metadata?.made===id&&node.isDisposed()===false&&node.getScene()===scene;
+   for(const rec of records){
+    if(!valid(rec)||seen.has(rec.node))return null;
+    seen.add(rec.node);
+    rec.node.computeWorldMatrix(true);
+    const {x,z}=rec.node.getAbsolutePosition();
+    if(!Number.isFinite(x)||!Number.isFinite(z)||!valid(rec))return null;
+    out.push(Object.freeze({x,z}));
+   }
+   // In-cab or uncertain rider states deliberately remain unavailable until
+   // independent cab/seat ownership is attested. Camera culling is not absence.
+   if(current()!==true||scene.isDisposed!==false||people.size!==records.length||!records.every(valid))return null;
+   return Object.freeze(out);
+  }catch{return null;}
+ }
+ // Candidate selection only; the renderer still owns actual actor placement and exact claim release.
+ function selectCabReleaseLanding(doors,{player,snap,clear,sweep,ground,current}={}){
+  try{
+   const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
+   const point=p=>Object.freeze({x:p.x,z:p.z});
+   if(!Array.isArray(doors)||[clear,sweep,ground,current].some(fn=>typeof fn!=='function')||
+    (snap!==undefined&&typeof snap!=='function')||current()!==true)return null;
+   const candidates=doors.filter(finite).map(point),me=finite(player)?point(player):null;
+   if(me)candidates.sort((a,b)=>Math.hypot(b.x-me.x,b.z-me.z)-Math.hypot(a.x-me.x,a.z-me.z));
+   // Denied geometry may try another door; loss of authority aborts the entire proposal.
+   const proof=(fn,...args)=>{
+    if(current()!==true)throw Error('cab release authority lost');
+    const accepted=fn(...args)===true;
+    if(current()!==true)throw Error('cab release authority lost');
+    return accepted;
+   };
+   for(const door of candidates){
+    if(current()!==true)return null;
+    if(!proof(clear,door))continue;
+    const raw=snap===undefined?door:snap(door);
+    if(current()!==true)return null;
+    if(!finite(raw))continue;
+    const landing=point(raw);
+    if(!proof(clear,landing)||!proof(ground,landing)||!proof(sweep,door,landing))continue;
+    if(current()!==true)return null;
+    return Object.freeze({door,landing});
+   }
+   return null;
+  }catch{return null;}
+ }
+ // Opt-in physical pose write for a trusted mounted cab adapter. This is not
+ // permission to board, release, revive, or transfer the actor.
+ function placeCabPassengerPose(n,seat,{scene,current}={}){
+  try{
+   const near=(a,b)=>Math.abs(a-b)<=1e-5;
+   const parent=n?.parent??null;
+   const valid=()=>typeof current==='function'&&current()===true&&
+    scene?.isDisposed===false&&n?.isDisposed?.()===false&&n.getScene()===scene&&
+    n.isEnabled()===true&&(n.parent??null)===parent&&!n.rotationQuaternion&&
+    near(n.rotation.x,0)&&near(n.rotation.z,0)&&
+    [n.scaling.x,n.scaling.y,n.scaling.z].every(v=>Number.isFinite(v)&&v>0);
+   if(!seat||![seat.x,seat.y,seat.z,seat.yaw].every(Number.isFinite)||!valid())return false;
+   let parentYaw=0;
+   if(parent){
+    if(parent.isDisposed()!==false||parent.getScene()!==scene||parent.isEnabled()!==true)return false;
+    const m=parent.computeWorldMatrix(true).m;
+    if(!Array.from(m).every(Number.isFinite))return false;
+    parentYaw=Math.atan2(m[8],m[10]);
+    const c=Math.cos(parentYaw),s=Math.sin(parentYaw);
+    // Only a translated, upright rigid parent is supported. Reject scaled,
+    // tilted or mirrored hierarchies instead of guessing at the seating pose.
+    const basis=[c,0,-s,0,0,1,0,0,s,0,c,0];
+    if(!basis.every((v,i)=>near(v,m[i]))||!near(m[15],1))return false;
+   }
+   const at=n.position.clone().set(seat.x,seat.y,seat.z);
+   if(!valid())return false;
+   n.setAbsolutePosition(at);
+   if(!valid())return false;
+   n.rotation.y=seat.yaw-parentYaw;
+   const m=n.computeWorldMatrix(true).m,p=n.getAbsolutePosition();
+   const forward=Math.hypot(m[8],m[9],m[10]);
+   // A write alone is not occupancy evidence. Check the actual world pose.
+   // If authority is lost or placement fails, the caller must retain its claim.
+   return forward>0&&near(p.x,seat.x)&&near(p.y,seat.y)&&near(p.z,seat.z)&&
+    near(m[8]/forward,Math.sin(seat.yaw))&&near(m[9]/forward,0)&&
+    near(m[10]/forward,Math.cos(seat.yaw))&&valid();
+  }catch{return false;}
+ }
+ const api={deletionReferences,deleteCharacter,BUILTIN,adultAllowed,ACTION,ID,LIMIT,KEYS,DEVICES,SHOW,SHOW_TEXT,GROUPS,slug,idFor,models,modelOf,standardRobot,fileOf,teaResident,items,ships,clean,validProfile,conversationLines,WORLD_DEFAULT,validWorldBehavior,validRelationships,validShift,validResidence,residenceAtHome,selectRelationship,nearbySeat,proximityActive,basePlan,areaOf,usesPath,problems,giverFacts,exists,inventory,mountedNamedPedestrianPositions,selectCabReleaseLanding,placeCabPassengerPose};
  if(node){module.exports=api;return;}
 
  // ================================================================= browser: the figures in the game
@@ -261,22 +351,31 @@
  function atHome(c){if(c===root.VoidApartments.sable)return residentOuting('sable-volt',c)?.phase==='home';for(const [id,record] of Object.entries(root.VoidApartments?.districtPair||{}))if(record===c)return root.VoidPixelNeon?.commute?.(id)?.phase==='home';if(c&&['patch','tacta'].some(id=>c===env()?.characters?.[id]&&residentOuting(id,c)))return false;return residenceAtHome(c?.residence,root.VoidClock?.now?.(typeof state!=='undefined'?state:null)?.minuteOfDay);}
  // ---- props: a holstered pistol and a hand-held device, built from boxes (one merged mesh, one shared material each per scene), on the figure's own bones
  function mat(scene,name,hex,glow){const B=root.BABYLON;let m=scene.getMaterialByName(name);if(m)return m;m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(hex);m.metallic=.55;m.roughness=.45;if(glow){m.emissiveColor=B.Color3.FromHexString(glow);m.emissiveIntensity=1.4;}return m;}
- function boxes(scene,name,parts){const B=root.BABYLON,ms=parts.map(([w,h,d,x,y,z],i)=>{const b=B.MeshBuilder.CreateBox(name+'-'+i,{width:w,height:h,depth:d},scene);b.position.set(x,y,z);return b;});return B.Mesh.MergeMeshes(ms,true,true);}
+ function disposePropMeshes(meshes){for(const m of meshes)try{if(m?.isDisposed?.()!==true)m?.dispose?.();}catch{}}
+ function boxes(scene,name,parts){const B=root.BABYLON,ms=[];
+  try{for(const [i,[w,h,d,x,y,z]] of parts.entries()){const b=B.MeshBuilder.CreateBox(name+'-'+i,{width:w,height:h,depth:d},scene);ms.push(b);b.position.set(x,y,z);}
+   const merged=B.Mesh.MergeMeshes(ms,true,true);if(!merged)throw Error('NPC prop merge failed');return merged;
+  }catch(e){disposePropMeshes(ms);throw e;}}
  function boneOf(n,b){for(const t of n.getDescendants(false))if(t.name===b||t.name.endsWith(':'+b)||t.name.endsWith('-'+b))return t;return null;}
  /* Put mesh m on bone t so that it sits at world position p, turned with the figure (yaw): the bone's own scale and turn are taken out once. */
  function onBone(m,t,p,yaw){const B=root.BABYLON;t.computeWorldMatrix(true);const want=B.Matrix.Compose(new B.Vector3(1,1,1),B.Quaternion.RotationYawPitchRoll(yaw,0,0),p),inv=t.getWorldMatrix().clone().invert(),loc=want.multiply(inv),s=new B.Vector3(),r=new B.Quaternion(),x=new B.Vector3();loc.decompose(s,r,x);
   m.parent=t;m.scaling.copyFrom(s);m.rotationQuaternion=r;m.position.copyFrom(x);m.isPickable=false;}
  function props(n,c){const out=[],scene=n.getScene(),B=root.BABYLON,yaw=n.rotation.y||0,right=new B.Vector3(-Math.cos(yaw),0,Math.sin(yaw)),fwd=new B.Vector3(Math.sin(yaw),0,Math.cos(yaw));n.computeWorldMatrix(true);
-  for(const i of (c.items||[]))if(i.show&&SHOW[i.id]){try{
+  for(const i of (c.items||[]))if(i.show&&SHOW[i.id]){const pending=[];try{
    if(SHOW[i.id]==='hip'){const h=boneOf(n,'Hips');if(!h)continue;h.computeWorldMatrix(true);const hp=h.getAbsolutePosition();
-    const g=boxes(scene,'made-pistol',[[.045,.17,.06,0,0,0],[.05,.05,.17,0,.1,.04],[.03,.06,.05,0,.04,-.04]]);g.material=mat(scene,'made-prop-pistol','#1b1e22');onBone(g,h,hp.add(right.scale(.19)).add(new B.Vector3(0,-.12,0)).add(fwd.scale(.02)),yaw);out.push(g);}
+    const g=boxes(scene,'made-pistol',[[.045,.17,.06,0,0,0],[.05,.05,.17,0,.1,.04],[.03,.06,.05,0,.04,-.04]]);pending.push(g);g.material=mat(scene,'made-prop-pistol','#1b1e22');onBone(g,h,hp.add(right.scale(.19)).add(new B.Vector3(0,-.12,0)).add(fwd.scale(.02)),yaw);out.push(g);}
    else{const h=boneOf(n,'LeftHand');if(!h)continue;h.computeWorldMatrix(true);const hp=h.getAbsolutePosition();
-    const d=boxes(scene,'made-device',[[.09,.016,.13,0,0,0]]);d.material=mat(scene,'made-prop-device','#15181d');const s=boxes(scene,'made-device-screen',[[.075,.004,.1,0,.01,0]]);s.material=mat(scene,'made-prop-screen','#0a2a33','#39d0ff');
-    const at=hp.add(fwd.scale(.06)).add(new B.Vector3(0,-.02,0));onBone(d,h,at,yaw);onBone(s,h,at,yaw);out.push(d,s);}}catch(e){try{console.warn('[VOID//RUNNER made givers] prop',e&&e.message||e);}catch{}}}
+    const d=boxes(scene,'made-device',[[.09,.016,.13,0,0,0]]);pending.push(d);d.material=mat(scene,'made-prop-device','#15181d');const s=boxes(scene,'made-device-screen',[[.075,.004,.1,0,.01,0]]);pending.push(s);s.material=mat(scene,'made-prop-screen','#0a2a33','#39d0ff');
+    const at=hp.add(fwd.scale(.06)).add(new B.Vector3(0,-.02,0));onBone(d,h,at,yaw);onBone(s,h,at,yaw);out.push(d,s);}}catch(e){disposePropMeshes(pending);try{console.warn('[VOID//RUNNER made givers] prop',e&&e.message||e);}catch{}}}
   return out;}
+ // Deferred accessory allocation belongs only to the exact still-mounted actor.
+ function installDeferredProps(p,isCurrent){const n=p.node;if(!isCurrent()||p.node!==n)return false;
+  const meshes=props(n,p.c);let committed=false;
+  try{if(!isCurrent()||p.node!==n)return false;p.props=meshes;committed=true;return true;}
+  finally{if(!committed)disposePropMeshes(meshes);}}
  // ---- one scene's figures (every street quarter and the District interior)
  let returnSuspensions=null;
- function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null,sourceLedger=null,sourceGeneration=null,destinationRegistry=null,rendererSceneEvidence=null}={}){
+ function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null,sourceLedger=null,sourceGeneration=null,destinationRegistry=null,rendererSceneEvidence=null,readCompletedMountGeneration=null}={}){
   const A=root.VoidAssets,SP=root.VoidStreetPair,Ar=AR(),HERE=new Set(Ar?Ar.here(where.scene||'street',where.quarter||null):[]),cfg=SP&&SP.config;if(!A||!SP||!cfg||!scene)return null;
   const shift=Ar?.SCENE_SHIFT?.[where.scene]||null,scenePlan=P=>{if(!shift||!P)return P;const u=q=>q&&Number.isFinite(q.x)?{...q,x:q.x-shift.x,z:q.z-shift.z}:q;if(P.mode==='stay')return u(P);if(P.mode==='path')return {...P,points:(P.points||[]).map(u)};if(P.mode==='escort')return {...P,to:u(P.to),from:u(P.from),resume:u(P.resume),final:u(P.final)};return P;};
   const people=new Map(),asked=new Map(),items=new Map(),away=new Set(),rnd=Math.random;let clock=0,scan=0,disposed=false;
@@ -329,9 +428,10 @@
    });
    p.anim=root.VoidCrowd?.animate?.(n,c.model,'idle')||null;p.clip='idle';for(const g of n.metadata?.animationGroups||[])g.blendingSpeed=cfg.blend;
    try{NPL()?.applyLook?.(n,c.model,c.look?{id:'made-'+id,name:c.name,...c.look}:null,{scene});}catch{}   // her own look (or the model as made), never the model's crowd look
-   {const an=((env()&&env().npcPlans)||{})[id]?.anims||[];if(an.length&&NPX()?.applyAnims)NPX().applyAnims(n,c.model,an).catch(()=>{});}
+   const isCurrent=()=>!disposed&&people.get(id)===p&&p.node===n&&mountedSession===sessionNow()&&mountedUser===userNow()&&n.getScene?.()===scene&&!scene.isDisposed&&!n.isDisposed();
+   {const an=((env()&&env().npcPlans)||{})[id]?.anims||[];if(an.length&&NPX()?.applyAnims)NPX().applyAnims(n,c.model,an,{isCurrent}).catch(()=>{});}
    if(DEVICES[c.device])try{root.VoidNPCDevice?.enlist?.(n,{kind:'walker',tier:c.device,state:()=>({moving:p.s.mode==='plan-go'||p.s.mode==='esc',can:p.s.sub!=='chat'}),force:()=>p.node===n?p.s.device:null});}catch{}
-   setTimeout(()=>{if(!n.isDisposed())p.props=props(n,c);},0);}
+   setTimeout(()=>{try{installDeferredProps(p,isCurrent);}catch(e){try{console.warn('[VOID//RUNNER made givers] deferred prop',e&&e.message||e);}catch{}}},0);}
   // talking to her: a conversation opened from her prompt (latched until it closes)
   const convo=()=>!!root.VoidConversationUI?.isOpen||(typeof mode!=='undefined'&&mode==='dialogue');let chatSeen=false,chatWho=null;
   // A nearby prompt is not the dialogue origin: an automatic conversation can open while the player targets another NPC.
@@ -448,11 +548,18 @@
   function gateDepartureCandidate(id){
    try{
     const p=people.get(id),n=p?.node,L=wl(),district=root.VoidBabylon?.district,g=district?.gates,T=root.VoidGateTransit,C=root.VoidLiveContent,X=NPX();
-    const current=()=>retirementScopeCurrent()&&!!mountedSession&&!!mountedUser&&!sourceSuppressed(id)&&!convo()&&
+    // Bind a late grant to this exact issued candidate. The ordinary mount's
+    // null reader is not permission; an explicit early driver stays compatible.
+    const late=typeof readCompletedMountGeneration==='function'&&(!Number.isSafeInteger(sourceGeneration)||sourceGeneration<1);
+    const mountGeneration=late?readCompletedMountGeneration():null;
+    if(late&&(!Number.isSafeInteger(mountGeneration)||mountGeneration<1))return null;
+    const grantCurrent=()=>!late||readCompletedMountGeneration()===mountGeneration;
+    const mountedCurrent=()=>retirementScopeCurrent()&&!!mountedSession&&!!mountedUser&&!sourceSuppressed(id)&&!convo()&&
      people.get(id)===p&&p?.node===n&&p.c===chars()[id]&&present(id)&&!atHome(p.c)&&!p.going&&!p.hold&&!p.returnJourney&&p.s?.mode!=='esc'&&
      wl()===L&&L?.id==='neochinatown'&&L.area==='street'&&L.quarter===where.quarter&&root.VoidBabylon?.district===district&&
      district?.streetPair?.made===self&&district.gates===g&&g?.quarter===where.quarter&&root.VoidGateTransit===T&&root.VoidLiveContent===C&&
      n?.getScene?.()===scene&&n.isDisposed?.()===false&&n.isEnabled?.()===true;
+    const current=()=>grantCurrent()&&mountedCurrent()&&(!late||grantCurrent()&&mountedCurrent());
     if(!p||!n||!current())return null;
     const position=g.actorPosition(id);
     if(position?.identity!==n||position.quarter!==where.quarter||!Number.isFinite(position.x)||!Number.isFinite(position.z))return null;
@@ -571,7 +678,7 @@
       return Object.freeze({actor:id,model:authoredModel,src,clip:'idle'});
      }catch{return null;}
     }
-    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,sourcePolicyCurrent,entryPolicyCurrent,scanPolicyCurrent,retiredPolicyCurrent,destinationPreparation});
+    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,mountGeneration,sourcePolicyCurrent,entryPolicyCurrent,scanPolicyCurrent,retiredPolicyCurrent,destinationPreparation});
    }catch{return null;}
   }
   // Opt-in frame binding for a lease already issued by the trusted travel coordinator.
@@ -584,7 +691,10 @@
    const same=()=>retirementScopeCurrent()&&mountedUser.uid===account&&!sourceSuppressed(p.id)&&people.get(p.id)===p&&p.node===n&&
     root.VoidGateTransit===T&&root.VoidBabylon?.district===district&&district.streetPair?.made===self&&district.gates===g&&
     g.quarter===where.quarter&&n.getScene?.()===scene&&n.isEnabled?.()===true&&n.isDisposed?.()===false;
-   const current=()=>same()&&gatePinned(p)&&same();
+   const late=typeof readCompletedMountGeneration==='function'&&(!Number.isSafeInteger(sourceGeneration)||sourceGeneration<1);
+   let mountGeneration=null;
+   const grantCurrent=()=>!late||Number.isSafeInteger(mountGeneration)&&mountGeneration>0&&readCompletedMountGeneration()===mountGeneration;
+   const current=()=>grantCurrent()&&same()&&gatePinned(p)&&same()&&(!late||grantCurrent()&&same());
    let token=null,result=null;
    // The mounted ownership driver must release its own coordinator record.
    // A refused cancellation (for example committed settlement) is final.
@@ -594,6 +704,7 @@
    }catch{}return false;};
    mountedGateStepping=true;
    try{
+    if(late)mountGeneration=readCompletedMountGeneration();
     if(!current())return false;
     const at={x:n.position.x,z:n.position.z},unchanged=()=>n.position.x===at.x&&n.position.z===at.z;
     if(!Number.isFinite(at.x)||!Number.isFinite(at.z))return false;
@@ -716,20 +827,38 @@
   // a subsequent verified ownership transaction publishes it.
   const stagedVisibleArrivals=new Map(),stagingVisibleArrivals=new Set();
   const publishedVisibleArrivals=new Map();
+  function quarantineVisibleArrival(n){
+   try{n.setEnabled(false);}catch{}
+   let disabled=false;try{disabled=n.isEnabled?.()===false;}catch{}
+   // Best-effort quarantine of this clone's own meshes if root disable fails.
+   // Hiding is not disposal evidence: retain the exact cleanup obligation.
+   if(!disabled)try{
+    for(const m of n.getChildMeshes(false)){
+     try{m.isVisible=false;}catch{}
+     try{m.visibility=0;}catch{}
+     try{m.setEnabled?.(false);}catch{}
+    }
+   }catch{}
+  }
   function discardVisibleArrival(record){
-   if(!record||stagedVisibleArrivals.get(record.owner.actor)!==record)return false;
+   if(!record||stagedVisibleArrivals.get(record.owner.actor)!==record||record.discarding)return false;
+   // Cancellation is terminal for this clone even if renderer disposal needs retry.
+   record.discardRequested=true;record.discarding=true;
    const p=record.person,n=p.node;
    try{
-    if(n.isDisposed?.()!==true){try{n.setEnabled(false);}catch{}destroyMountedActor(p);}
+    if(n.isDisposed?.()!==true){
+     quarantineVisibleArrival(n);
+     destroyMountedActor(p);
+    }
     if(n.isDisposed?.()!==true)return false;
     const row=sourceLedger.read(mountedAccount,record.owner.actor);
     if(row?.identity===n&&sourceLedger.releaseDisposedRebound?.(row)!==true)return false;
     stagedVisibleArrivals.delete(record.owner.actor);return true;
-   }catch{return false;}
+   }catch{return false;}finally{record.discarding=false;}
   }
-  function discardVisibleArrivals(){
+  function discardVisibleArrivals(rejectedOnly=false){
    let count=0;
-   for(const r of stagedVisibleArrivals.values())if(discardVisibleArrival(r))count++;
+   for(const r of stagedVisibleArrivals.values())if((!rejectedOnly||r.discardRequested)&&discardVisibleArrival(r))count++;
    return count;
   }
   // Published actors participate in the ordinary people/retired lifecycle.
@@ -740,7 +869,7 @@
     const p=record.person,n=p.node;
     try{
      if(people.get(id)===p||retired.get(id)?.person===p)continue;
-     if(n.isDisposed?.()!==true){try{n.setEnabled(false);}catch{}destroyMountedActor(p);}
+     if(n.isDisposed?.()!==true){quarantineVisibleArrival(n);destroyMountedActor(p);}
      if(n.isDisposed?.()!==true)continue;
      const row=sourceLedger.read(mountedAccount,id);
      if(row===record.rebound){if(sourceLedger.releaseDisposedRebound?.(row)!==true)continue;}
@@ -753,17 +882,31 @@
   function stageVisibleArrival(owner,rendererAttest){
    const id=owner?.actor;
    if(typeof id!=='string'||!id||typeof rendererAttest!=='function'||!ownedDriver||!sourceLedger||!destinationRegistry||
-    !Number.isSafeInteger(sourceGeneration)||sourceGeneration<1||stagingVisibleArrivals.has(id)||stagedVisibleArrivals.has(id)||publishedVisibleArrivals.has(id))return null;
+    stagingVisibleArrivals.has(id)||stagedVisibleArrivals.has(id)||publishedVisibleArrivals.has(id))return null;
    stagingVisibleArrivals.add(id);
    let record=null,success=false;
    try{
+    // Mount permission and retained itinerary generation are distinct.
+    // Never let a previously staged clone borrow a replacement grant.
+    const early=Number.isSafeInteger(sourceGeneration)&&sourceGeneration>0;
+    const read=typeof readCompletedMountGeneration==='function'?readCompletedMountGeneration:null;
+    const generation=early?sourceGeneration:read?.();
+    if(!Number.isSafeInteger(generation)||generation<1)return null;
+    let revoked=false;
+    const grantCurrent=()=>{
+     if(early)return true;
+     if(revoked)return false;
+     try{if(read()===generation)return true;}catch{}
+     revoked=true;return false;
+    };
+    if(!grantCurrent())return null;
     const c=chars()[id],district=root.VoidBabylon?.district,g=district?.gates,C=root.VoidLiveContent,X=NPX();
-    const same=(expected=owner,retained=owner)=>gateSourcePolicy()===ownedDriver&&root.VoidBabylon?.district===district&&district?.gates===g&&
+    const same=(expected=owner,retained=owner)=>grantCurrent()&&gateSourcePolicy()===ownedDriver&&root.VoidBabylon?.district===district&&district?.gates===g&&
      g?.quarter===where.quarter&&root.VoidLiveContent===C&&NPX()===X&&scene.isDisposed===false&&
      owner.account===mountedAccount&&owner.session===mountedSession&&owner.quarter===where.quarter&&
      Number.isSafeInteger(owner.leg)&&owner.leg>0&&Number.isFinite(owner.x)&&Number.isFinite(owner.z)&&
      sourceLedger.read(mountedAccount,id)===expected&&destinationRegistry.retainedOwner(id)===retained&&
-     !people.has(id)&&!sourceSuppressed(id)&&c&&chars()[id]===c&&present(id)&&!atHome(c)&&!convo();
+     !people.has(id)&&!sourceSuppressed(id)&&c&&chars()[id]===c&&present(id)&&!atHome(c)&&!convo()&&grantCurrent();
     const projectedPlan=(expected=owner,retained=owner)=>{
      if(!same(expected,retained))return null;
      const P=C?.scheduledTravelPlan?.(id),projected=X?.scheduledScenePlan?.(id,P,HERE);
@@ -782,7 +925,7 @@
      rendererAttest(expected,candidate,enabled)===true&&eligible(expected,retained)&&
      (!candidate||candidate.identity.getScene?.()===scene&&candidate.identity.isDisposed?.()===false&&
       candidate.identity.isEnabled?.()===enabled&&candidate.identity.position.x===owner.x&&candidate.identity.position.z===owner.z&&
-      candidate.identity.position.y===record.person.y);
+      candidate.identity.position.y===record.person.y)&&grantCurrent();
     if(!current(null)||modelOf(c.model)?.clips?.includes('idle')!==true)return null;
     if(!has(c.model)){ask(c.model);return null;}
     if(!current(null))return null;
@@ -811,8 +954,8 @@
     // authored route or the actor's position. Never publish on this step.
     let adopting=false,publishing=false,adopted=null;
     const stagedCurrent=(expected=owner,retained=owner,enabled=false)=>{
-     try{return stagedVisibleArrivals.get(id)===record&&current(candidate,expected,retained,enabled)&&
-      stagedVisibleArrivals.get(id)===record;}catch{return false;}
+     try{return !record.discardRequested&&stagedVisibleArrivals.get(id)===record&&current(candidate,expected,retained,enabled)&&
+      !record.discardRequested&&stagedVisibleArrivals.get(id)===record;}catch{return false;}
     };
     const reboundCurrent=()=>!!adopted&&stagedCurrent(adopted,null);
     function adopt(){
@@ -871,7 +1014,7 @@
      if(has(c.model)){away.delete(id);arrive(id,c,P);}else ask(c.model);}}
    if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going&&!sourceSuppressed(id)&&!gatePinned(p);if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
    nameCards();}
-  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{ownedDriver?.reconcileAbandonedClaim?.();ownedDriver?.stepSettlement?.();sync();cleanupGateSources();if(stagedGateMayAcquire())tryAcquireGateDeparture();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}advanceStagedGateDestination(dt,clock);}
+  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{ownedDriver?.reconcileAbandonedClaim?.();ownedDriver?.stepSettlement?.();discardVisibleArrivals(true);sync();cleanupGateSources();const pump=stagedGateDestination;if(stagedGateMayAcquire(pump))tryAcquireGateDeparture(()=>stagedGateMayAcquire(pump));}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}advanceStagedGateDestination(dt,clock);}
   // Explicitly injected ledger enables construction. Automatic acquisition also
   // requires a trusted caller's explicit positive mount generation.
   const ownedDriver=sourceOwnership===null&&sourceLedger&&where.scene==='street'
@@ -902,12 +1045,13 @@
   }
   // Explicit initial ownership admission only; never replace a ledger row or
   // infer a generation. The trusted caller still owns mount lifecycle.
-  function registerGateSource(id,generation){
+  function registerGateSource(id,generation,admissionCurrent=()=>true){
    try{
-    if(!ownedDriver||!Number.isSafeInteger(generation)||generation<1||
+    if(!ownedDriver||!Number.isSafeInteger(generation)||generation<1||admissionCurrent()!==true||
        gateSourcePolicy()!==ownedDriver)return null;
     const candidate=gateDepartureCandidate(id),g=root.VoidBabylon?.district?.gates;
     if(!candidate||!g||candidate.from!==where.quarter||
+       (candidate.mountGeneration!=null&&candidate.mountGeneration!==generation)||
        candidate.sourcePolicyCurrent()!==true||gateSourcePolicy()!==ownedDriver||
        root.VoidBabylon?.district?.gates!==g)return null;
     const matches=o=>!!o&&o.account===mountedAccount&&o.actor===id&&o.session===mountedSession&&
@@ -915,7 +1059,7 @@
      o.identity===candidate.identity&&o.controller===g;
     const existing=sourceLedger.read(mountedAccount,id);
     if(candidate.sourcePolicyCurrent()!==true||gateSourcePolicy()!==ownedDriver||
-       root.VoidBabylon?.district?.gates!==g)return null;
+       root.VoidBabylon?.district?.gates!==g||admissionCurrent()!==true)return null;
     const admitted=existing?(matches(existing)&&sourceLedger.read(mountedAccount,id)===existing?existing:null):
      sourceLedger.register({account:mountedAccount,actor:id,session:mountedSession,
       generation,leg:0,quarter:where.quarter,identity:candidate.identity,controller:g});
@@ -923,29 +1067,66 @@
     return admitted;
    }catch{return null;}
   }
-  function claimGateDeparture(id){
+  function claimGateDeparture(id,expectedOwner,expectedMountGeneration,admissionCurrent=null){
    try{
     if(!ownedDriver||gateSourcePolicy()!==ownedDriver)return null;
     const candidate=gateDepartureCandidate(id),owner=sourceLedger.read(mountedAccount,id),g=root.VoidBabylon?.district?.gates;
-    if(!candidate||!owner||owner.identity!==candidate.identity||owner.controller!==g||owner.session!==mountedSession||
+    if(!candidate||!owner||(expectedOwner!==undefined&&owner!==expectedOwner)||
+       (expectedMountGeneration!==undefined&&candidate.mountGeneration!==expectedMountGeneration)||
+       (owner.leg===0&&candidate.mountGeneration!=null&&owner.generation!==candidate.mountGeneration)||
+       owner.identity!==candidate.identity||owner.controller!==g||owner.session!==mountedSession||
        owner.account!==mountedAccount||owner.quarter!==where.quarter||gateSourcePolicy()!==ownedDriver)return null;
-    return ownedDriver.claim(owner,candidate);
+    if(expectedMountGeneration!==undefined&&candidate.sourcePolicyCurrent()!==true)return null;
+    if(admissionCurrent===null)return ownedDriver.claim(owner,candidate);
+    // During admission, preserve the exact waiting pump even inside coordinator
+    // callbacks. Once admitted, the ordinary itinerary policy owns movement.
+    let admitted=false,denied=false;
+    const authorized=()=>{
+     if(denied)return false;
+     if(admitted)return true;
+     try{if(admissionCurrent()===true)return true;}catch{}
+     denied=true;return false;
+    };
+    if(!authorized())return null;
+    const guarded=Object.freeze({...candidate,sourcePolicyCurrent:()=>authorized()&&candidate.sourcePolicyCurrent()===true&&authorized()});
+    const token=ownedDriver.claim(owner,guarded);
+    if(!token)return null;
+    if(!authorized()){
+     // Release only the exact claim; a refused cancellation preserves settlement.
+     try{ownedDriver.cancel?.(token);}catch{}
+     return null;
+    }
+    admitted=true;return token;
    }catch{return null;}
   }
   // Opt-in acquisition is bounded to one successful claim per scheduler poll.
   // Never infer a generation, replace an owner, or bypass live departure policy.
   let acquiringGateDeparture=false;
-  function tryAcquireGateDeparture(){
-   if(acquiringGateDeparture||!Number.isSafeInteger(sourceGeneration)||sourceGeneration<1||!ownedDriver)return null;
+  function tryAcquireGateDeparture(admissionCurrent){
+   if(acquiringGateDeparture||!ownedDriver||typeof admissionCurrent!=='function')return null;
    acquiringGateDeparture=true;
    try{
-    const available=()=>gateSourcePolicy()===ownedDriver&&ownedDriver.canAcquire()===true;
+    // Capture the exact late grant for this poll; a replacement is not permission.
+    // The existing pump gate still controls whether the scheduler invokes it.
+    const early=Number.isSafeInteger(sourceGeneration)&&sourceGeneration>0;
+    const read=typeof readCompletedMountGeneration==='function'?readCompletedMountGeneration:null;
+    const generation=early?sourceGeneration:read?.();
+    if(!Number.isSafeInteger(generation)||generation<1)return null;
+    const grantCurrent=()=>early||read()===generation;
+    const authorized=()=>grantCurrent()&&admissionCurrent()===true&&grantCurrent();
+    const available=()=>authorized()&&gateSourcePolicy()===ownedDriver&&ownedDriver.canAcquire()===true&&authorized();
     if(!available())return null;
     for(const id of people.keys()){
      if(!available())return null;
-     const owner=registerGateSource(id,sourceGeneration);
+     // A visible rebound already owns its itinerary; never register it as leg zero.
+     // The destination mount generation is not the original itinerary generation.
+     const arrival=publishedVisibleArrivals.get(id),rebound=arrival?.rebound;
+     const owner=arrival?
+      (arrival.person===people.get(id)&&Number.isSafeInteger(rebound?.leg)&&rebound.leg>0&&
+       sourceLedger.read(mountedAccount,id)===rebound?rebound:null):
+      registerGateSource(id,generation,authorized);
      if(!owner||!available())continue;
-     const token=claimGateDeparture(id);
+     const token=claimGateDeparture(id,owner,early?undefined:generation,authorized);
      if(token)return token;
     }
     return null;
@@ -964,17 +1145,46 @@
   // and the registry supplied by the renderer's trusted street lifecycle.
   // Destination geometry/disposal verification remains a renderer obligation.
   // No tick, scan, asset import or automatic acquisition is initiated here.
-  let stagingGateDestination=false,stagedGateDestination=null,stagedGateApi=null,stagedGateFrameBusy=false,stagedGateStopRequested=false;
+  let stagingGateDestination=false,stagedGateDestination=null,stagedGateApi=null,stagedGateFrameBusy=false,stagedGateStopRequested=false,stagedGateGrantCurrent=null;
   function stageGateDestinationTransfer(deps={}){
-   if(stagingGateDestination||stagedGateDestination||!ownedDriver||!sourceLedger||!destinationRegistry||
+   if(stagingGateDestination||!ownedDriver||!sourceLedger||!destinationRegistry||
       typeof rendererSceneEvidence?.register!=='function'||typeof rendererSceneEvidence?.confirm!=='function')return null;
+   const previous=stagedGateDestination;
    stagingGateDestination=true;
    try{
     const api=root.VoidNpcDestination;
-    const current=()=>gateSourcePolicy()===ownedDriver&&root.VoidNpcDestination===api;
+    // A pump may stay inert, but cannot borrow a later or substituted mount grant.
+    const readGrant=()=>{
+     if(Number.isSafeInteger(sourceGeneration)&&sourceGeneration>0)return 'early:'+sourceGeneration;
+     const generation=typeof readCompletedMountGeneration==='function'?readCompletedMountGeneration():null;
+     return Number.isSafeInteger(generation)&&generation>0?'late:'+generation:null;
+    };
+    const grant=readGrant();
+    let revoked=false;
+    const grantUnchanged=()=>{
+     if(revoked)return false;
+     try{if(readGrant()===grant)return true;}catch{}
+     revoked=true;return false;
+    };
+    const grantCurrent=()=>grant!==null&&grantUnchanged();
+    // A completed pump may be replaced only by a fresh explicit renderer
+    // request while its exact promoted owner is safely retained and the
+    // source driver has no outstanding claim or settlement.
+    const bound=()=>!disposed&&stagedGateDestination===previous&&
+     (!previous||(stagedGateApi===api&&stagedGateOptedIn()&&!stagedGateFrameBusy&&!stagedGateStopRequested))&&
+     gateSourcePolicy()===ownedDriver&&root.VoidNpcDestination===api;
+    if(!bound()||(previous&&previous.status()!=='retained'))return null;
+    const retained=previous?.retainedOwner?.();
+    const settled=()=>!previous||!!retained&&retained.account===mountedAccount&&retained.session===mountedSession&&
+     previous.status()==='retained'&&previous.retainedOwner()===retained&&
+     ownedDriver.hasOutstandingSourceWork?.()===false&&
+     destinationRegistry.retainedOwner?.(retained.actor)===retained&&sourceLedger.read(mountedAccount,retained.actor)===retained&&
+     ownedDriver.hasOutstandingSourceWork?.()===false&&previous.status()==='retained';
+    const current=()=>grantUnchanged()&&bound()&&settled()&&bound()&&grantUnchanged();
     if(!current()||typeof api?.createReservedDestinationController!=='function'||
        typeof api.createReservedDestinationTransfer!=='function')return null;
-    const {Q,buildGate,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement}=deps;
+    const {Q,buildGate,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,buildDestinationGeometry,selectDestinationGeometry,prepareCanonicalApproach}=deps;
+    if(prepareCanonicalApproach!==undefined&&typeof prepareCanonicalApproach!=='function')return null;
     const engine=scene.getEngine?.(),looks=NPL();
     if(!engine||!current())return null;
     // A settled destination may outlive this street, but not the exact
@@ -983,30 +1193,35 @@
     const ownerScopeCurrent=o=>!!o&&o.account===mountedAccount&&o.session===mountedSession&&
      sameScope()&&sourceLedger.read(o.account,o.actor)===o&&sameScope();
     const controller=api.createReservedDestinationController({sourceDriver:ownedDriver,ledger:sourceLedger,ownerScopeCurrent,
-     Q,buildGate,B,engine,quality,assets:A,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,rendererSceneEvidence});
+     Q,buildGate,B,engine,quality,assets:A,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,rendererSceneEvidence,buildDestinationGeometry,selectDestinationGeometry,prepareCanonicalApproach});
     if(!current())return null;
-    const transfer=api.createReservedDestinationTransfer({sourceDriver:ownedDriver,controller,registry:destinationRegistry,sourceActors:self});
+    // Bind movement to this exact staged pump, not a caller policy or a later pump.
+    // Settlement remains the transfer's responsibility after movement authority ends.
+    let transfer=null;
+    const movementCurrent=()=>{try{return !!transfer&&grantCurrent()&&stagedGateCurrent(transfer)&&sameScope()&&stagedGateCurrent(transfer)&&grantCurrent();}catch{return false;}};
+    transfer=api.createReservedDestinationTransfer({sourceDriver:ownedDriver,controller,registry:destinationRegistry,sourceActors:self,movementCurrent});
     if(!current()){transfer.requestStop();return null;}
-    // Until verified cleanup and onward-leg admission exist, this mount
-    // must not replace an existing pump even when it reports blocked.
-    stagedGateDestination=transfer;stagedGateApi=api;
+    // Never replace a blocked, active or ambiguous pump. A retained
+    // destination remains owned by its session registry, not the new pump.
+    stagedGateDestination=transfer;stagedGateApi=api;stagedGateGrantCurrent=grantCurrent;
     return transfer;
    }catch{return null;}finally{stagingGateDestination=false;}
   }
-  // Drive only a single-use pump explicitly staged by the trusted mount.
+  // Drive only the current single-use pump explicitly staged by the trusted mount.
+  // A completed pump can be explicitly rearmed, never automatically on a tick.
   // No ordinary street enables acquisition: its generation remains null.
   function stagedGateOptedIn(){
-   return Number.isSafeInteger(sourceGeneration)&&sourceGeneration>0;
+   return stagedGateGrantCurrent?.()===true;
   }
   function stagedGateCurrent(pump){
    return !!pump&&!disposed&&!stagedGateStopRequested&&pump===stagedGateDestination&&
     root.VoidNpcDestination===stagedGateApi&&gateSourcePolicy()===ownedDriver;
   }
-  function stagedGateMayAcquire(){
+  function stagedGateMayAcquire(pump=stagedGateDestination){
    try{
-    const pump=stagedGateDestination;
-    return stagedGateOptedIn()&&!stagedGateFrameBusy&&stagedGateCurrent(pump)&&
-     pump.status()==='waiting'&&stagedGateCurrent(pump);
+    return !stagedGateFrameBusy&&stagedGateCurrent(pump)&&stagedGateOptedIn()&&
+     pump.status()==='waiting'&&stagedGateCurrent(pump)&&stagedGateOptedIn()&&
+     stagedGateCurrent(pump)&&!stagedGateFrameBusy&&pump===stagedGateDestination;
    }catch{return false;}
   }
   function stopStagedGateFrame(pump){
@@ -1018,7 +1233,7 @@
   }
   function advanceStagedGateDestination(dt,time){
    const pump=stagedGateDestination;
-   if(!stagedGateOptedIn()||!pump||disposed||stagedGateStopRequested||stagedGateFrameBusy||
+   if(!pump||disposed||stagedGateStopRequested||stagedGateFrameBusy||
       !Number.isFinite(dt)||dt<=0||!Number.isFinite(time))return false;
    stagedGateFrameBusy=true;
    const finish=failed=>{
@@ -1031,6 +1246,12 @@
     const phase=pump.status();
     if(!stagedGateCurrent(pump)){finish(true);return false;}
     if(!['waiting','crossing','settling'].includes(phase)){finish(false);return false;}
+    // A consumed receipt owns a settlement obligation, not movement authority.
+    // A waiting ordinary mount stays inert; a revoked crossing is stopped.
+    if(phase!=='settling'&&!stagedGateOptedIn()){
+     if(phase==='crossing')stopStagedGateFrame(pump);
+     finish(false);return false;
+    }
     // One outstanding asynchronous preparation/frame at a time. A terminal
     // pump cannot trigger another automatic source admission.
     Promise.resolve(pump.advance(Math.min(dt,.08),time)).then(()=>finish(false),()=>finish(true));
@@ -1040,7 +1261,26 @@
   const self={tick,claimGateDeparture,registerGateSource,cleanupGateSources,reconcileDisposedGateSources,stageGateDestinationTransfer,stageVisibleArrival,
    isGateSourceDisposed:()=>disposed,
    disposedGateSourcesPending:()=>!disposed||stagedVisibleArrivals.size>0||publishedVisibleArrivals.size>0||initialGateSources.size>0||!!ownedDriver&&ownedDriver.hasOutstandingSourceWork?.()!==false,beginGateSettlement,finishGateSettlement,gateSettlement:()=>ownedDriver?.settlement?.()||null,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
-   get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,dispose(){if(!disposed){disposed=true;try{stagedGateDestination?.requestStop();}catch{}}discardVisibleArrivals();clearRetiredSources();for(const id of [...people.keys()])leave(id);reconcileDisposedGateSources();if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
+   get people(){return people;},pedestrianPositions,gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,dispose(){if(!disposed){disposed=true;try{stagedGateDestination?.requestStop();}catch{}}discardVisibleArrivals();clearRetiredSources();for(const id of [...people.keys()])leave(id);reconcileDisposedGateSources();if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
+  let namedObservationBusy=false,namedObservationInterrupted=false;
+  const observationQuarter=where.quarter;
+  function pedestrianPositions(){
+   if(namedObservationBusy){namedObservationInterrupted=true;return null;}
+   namedObservationBusy=true;namedObservationInterrupted=false;
+   try{
+    const district=root.VoidBabylon?.district,location=wl();
+    const current=()=>!namedObservationInterrupted&&retirementScopeCurrent()&&
+     typeof mountedAccount==='string'&&!!mountedAccount.trim()&&mountedUser?.uid===mountedAccount&&
+     !!mountedSession&&where.quarter===observationQuarter&&
+     root.VoidBabylon?.district===district&&district?.quarter===observationQuarter&&
+     district?.streetPair?.made===self&&wl()===location&&location?.id==='neochinatown'&&
+     location.area==='street'&&location.quarter===observationQuarter&&
+     retiring.size===0&&retired.size===0&&stagingVisibleArrivals.size===0&&stagedVisibleArrivals.size===0&&
+     [...publishedVisibleArrivals].every(([id,r])=>people.get(id)===r.person);
+    const result=mountedNamedPedestrianPositions(scene,people,current);
+    return result&&current()===true&&!namedObservationInterrupted?result:null;
+   }catch{return null;}finally{namedObservationBusy=false;}
+  }
   const liveFn=()=>self.stats();liveFn.visible=id=>people.get(id)?.node.isEnabled()===true;root.VoidMadeNPCs.live=liveFn;return self;}
  /* Name cards for the dialogue window (as mission-givers do for their speakers). */
  function nameCards(){const ch=root.VoidStoryContent?.characters;if(!ch)return;for(const [id,c] of Object.entries(chars()))if(!ch[id]||ch[id].made)ch[id]={id,name:c.name,role:'',portrait:'art/characters.png',cell:'0% 0%',faction:'independent',tags:['made'],biography:'',relationshipDefault:0,made:true};}

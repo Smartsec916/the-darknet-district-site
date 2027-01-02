@@ -52,3 +52,163 @@ test('the street walkers have crossings on their lanes in each quarter; the dash
  for(const f of ['void-runner.html','static/void-runner.html']){const h=fs.readFileSync(path.join(__dirname,'..',f),'utf8');assert.ok(h.indexOf('void-runner/crosswalks.js')>0&&h.indexOf('void-runner/crosswalks.js')<h.indexOf('void-runner/ncz-nightlife.js'));}
  const src=fs.readFileSync(path.join(__dirname,'..','void-runner','neochinatown.js'),'utf8');assert.match(src,/VoidCrosswalks\.build\(/);
  X.mark('a',1,2,1000);X.mark('b',3,4,1600);assert.deepEqual(X.peds(1800),[{x:3,z:4}]);});
+
+test('destination pedestrian observations isolate exact quarter/account/session/scene scopes and ordinary marks',()=>{
+ const scene={isDisposed:false},session={},a=Object.freeze({quarter:'oldtown',account:'a',session,scene});
+ const b=Object.freeze({...a,quarter:'avenue',scene:{isDisposed:false}}),copy=Object.freeze({...a});
+ const account=Object.freeze({...a,account:'b'}),campaign=Object.freeze({...a,session:{}});
+ const fa=X.createScopedPedestrians(a,s=>s===a),fb=X.createScopedPedestrians(b,s=>s===b);
+ assert.ok(fa&&fb);assert.ok(Object.isFrozen(fa));
+ X.mark('legacy-scope-test',99,98,10000);
+ assert.equal(fa.mark(a,'same',64,-58.5,10000),true);
+ assert.equal(fb.mark(b,'same',30,-12,10000),true);
+ assert.deepEqual(fa.peds(a,10000),[{x:64,z:-58.5}]);
+ assert.deepEqual(fb.peds(b,10000),[{x:30,z:-12}]);
+ for(const foreign of [b,copy,account,campaign]){
+  assert.equal(fa.mark(foreign,'same',0,0,10000),false);
+  assert.equal(fa.peds(foreign,10000),null);
+  assert.equal(fa.close(foreign),false);
+ }
+ const snapshot=fa.peds(a,10000);
+ assert.ok(Object.isFrozen(snapshot)&&Object.isFrozen(snapshot[0]));
+ assert.deepEqual(X.peds(10000),[{x:99,z:98}]);
+ assert.deepEqual(fa.peds(a,10501),[]);
+ assert.deepEqual(fb.peds(b,10501),[]);
+ X.peds(10501);
+});
+
+test('destination pedestrian observations fail closed on clock loss and exact scope revocation',()=>{
+ const scene={isDisposed:false},scope=Object.freeze({quarter:'oldtown',account:'a',session:{},scene});
+ let current=true;
+ const f=X.createScopedPedestrians(scope,s=>current&&s===scope);
+ assert.equal(X.createScopedPedestrians({...scope},()=>true),null);
+ assert.equal(X.createScopedPedestrians(Object.freeze({...scope,quarter:'unknown'}),()=>true),null);
+ assert.equal(f.mark(scope,'a',64,-58.5,100),true);
+ assert.equal(f.mark(scope,'b',65,-58.5,100),true);
+ assert.equal(f.peds(scope,99),null);
+ assert.deepEqual(f.peds(scope,100),[],'old observations cannot reappear');
+ assert.equal(f.mark(scope,'a',64,-58.5,101),true);
+ assert.equal(f.peds(scope,NaN),null);
+ assert.deepEqual(f.peds(scope,101),[]);
+ assert.equal(f.mark(scope,'a',64,-58.5,102),true);
+ current=false;
+ assert.equal(f.peds(scope,102),null);
+ current=true;
+ assert.equal(f.mark(scope,'a',64,-58.5,103),false);
+ assert.equal(f.peds(scope,103),null);
+ const g=X.createScopedPedestrians(scope,()=>true);
+ assert.equal(g.mark(scope,'a',64,-58.5,104),true);
+ scene.isDisposed=true;
+ assert.equal(g.peds(scope,104),null);
+ scene.isDisposed=false;
+ assert.equal(g.peds(scope,105),null);
+ const h=X.createScopedPedestrians(scope,()=>true);
+ assert.equal(h.close(scope),true);
+ assert.equal(h.close(scope),false);
+ assert.equal(h.peds(scope,106),null);
+ const throwing=X.createScopedPedestrians(scope,()=>{throw Error('scope lost');});
+ assert.equal(throwing.peds(scope,106),null);
+});
+
+test('strict destination traffic frames require explicit complete observations at the exact tick',()=>{
+ const scope=Object.freeze({quarter:'oldtown',account:'a',session:{},scene:{isDisposed:false}});
+ const f=X.createScopedPedestrians(scope,s=>s===scope),foreign=Object.freeze({...scope});
+ assert.equal(f.frame(scope,100),null);
+ assert.equal(f.mark(scope,'a',64,-58.5,100),true);
+ assert.equal(f.frame(scope,100),null);
+ const source=[{x:64,z:-58.5}];
+ assert.equal(f.publishFrame(scope,100,source),true);
+ source[0].x=0;
+ const sample=f.frame(scope,100);
+ assert.deepEqual(sample,[{x:64,z:-58.5}]);
+ assert.ok(Object.isFrozen(sample)&&Object.isFrozen(sample[0]));
+ assert.equal(f.frame(foreign,100),null);
+ assert.equal(f.publishFrame(foreign,100,[]),false);
+ assert.equal(f.frame(scope,100),sample);
+ assert.equal(f.frame(scope,101),null);
+ assert.equal(f.publishFrame(scope,101,[]),true);
+ assert.deepEqual(f.frame(scope,101),[]);
+ assert.equal(f.publishFrame(scope,101,[]),false);
+ assert.equal(f.frame(scope,101),null);
+ assert.equal(f.publishFrame(scope,102,[{x:NaN,z:2}]),false);
+ assert.equal(f.publishFrame(scope,102,[]),false);
+ assert.equal(f.frame(scope,102),null);
+ assert.equal(f.publishFrame(scope,103,[]),true);
+ assert.equal(f.frame(scope,NaN),null);
+ assert.equal(f.frame(scope,103),null);
+ assert.equal(f.publishFrame(scope,103,[]),false);
+ assert.equal(f.publishFrame(scope,104,[]),true);
+ assert.equal(f.mark(scope,'b',64,-58.5,104),true);
+ assert.equal(f.frame(scope,104),null);
+ assert.equal(f.publishFrame(scope,105,[]),true);
+ assert.equal(f.frame(scope,104),null);
+ assert.equal(f.frame(scope,105),null);
+});
+
+test('strict destination traffic frames cannot survive invalid input, producer scope loss or disposal',()=>{
+ const scene={isDisposed:false},scope=Object.freeze({quarter:'oldtown',account:'a',session:{},scene});
+ let current=true;const f=X.createScopedPedestrians(scope,()=>current);
+ assert.equal(f.publishFrame(scope,1,[]),true);
+ assert.equal(f.publishFrame(scope,2,null),false);
+ assert.equal(f.frame(scope,2),null);
+ assert.equal(f.publishFrame(scope,3,[{get x(){throw Error('unavailable');},z:2}]),false);
+ assert.equal(f.frame(scope,3),null);
+ assert.equal(f.publishFrame(scope,4,[{get x(){current=false;return 64;},z:-58.5}]),false);
+ current=true;
+ assert.equal(f.publishFrame(scope,5,[]),false);
+ assert.equal(f.frame(scope,5),null);
+ const g=X.createScopedPedestrians(scope,()=>true);
+ assert.equal(g.publishFrame(scope,1,[]),true);
+ scene.isDisposed=true;
+ assert.equal(g.frame(scope,1),null);
+ scene.isDisposed=false;
+ assert.equal(g.publishFrame(scope,2,[]),false);
+});
+
+test('strict destination frames abort on reentrant exact-scope observations and require a fresh tick',()=>{
+ const scope=Object.freeze({quarter:'oldtown',account:'a',session:{},scene:{isDisposed:false}});
+ const operations=[
+  (f,t)=>f.mark(scope,'late',64,-58.5,t),
+  (f,t)=>f.peds(scope,NaN),
+  (f,t)=>f.frame(scope,t),
+  (f,t)=>f.publishFrame(scope,t,[])
+ ];
+ for(const op of operations){
+  const f=X.createScopedPedestrians(scope,()=>true);
+  assert.equal(f.publishFrame(scope,1,[]),true);
+  let nested;
+  assert.equal(f.publishFrame(scope,2,[{get x(){nested=op(f,2);return 64;},z:-58.5}]),false);
+  assert.ok(nested===null||nested===false);
+  assert.equal(f.frame(scope,2),null);
+  assert.equal(f.publishFrame(scope,2,[]),false);
+  assert.equal(f.publishFrame(scope,3,[]),true);
+  assert.deepEqual(f.frame(scope,3),[]);
+ }
+});
+
+test('strict destination frame ownership checks cannot reenter publication, but foreign scopes cannot poison it',()=>{
+ const scope=Object.freeze({quarter:'oldtown',account:'a',session:{},scene:{isDisposed:false}});
+ const foreign=Object.freeze({...scope});
+ for(const at of [1,2]){
+  let calls=0,nested,f;
+  f=X.createScopedPedestrians(scope,()=>{
+   if(++calls===at)nested=f.mark(scope,'late',64,-58.5,10);
+   return true;
+  });
+  assert.equal(f.publishFrame(scope,10,[]),false);
+  assert.equal(nested,false);
+  assert.equal(f.frame(scope,10),null);
+  assert.equal(f.publishFrame(scope,10,[]),false);
+  assert.equal(f.publishFrame(scope,11,[]),true);
+ }
+ const f=X.createScopedPedestrians(scope,()=>true);
+ let nested;
+ assert.equal(f.publishFrame(scope,1,[{get x(){nested=f.publishFrame(foreign,1,[]);return 64;},z:-58.5}]),true);
+ assert.equal(nested,false);
+ assert.deepEqual(f.frame(scope,1),[{x:64,z:-58.5}]);
+ const g=X.createScopedPedestrians(scope,()=>true),revoked=Proxy.revocable([],{});revoked.revoke();
+ assert.equal(g.publishFrame(scope,1,revoked.proxy),false);
+ assert.equal(g.frame(scope,1),null);
+ assert.equal(g.publishFrame(scope,1,[]),false);
+ assert.equal(g.publishFrame(scope,2,[]),true);
+});

@@ -1035,15 +1035,15 @@ test('trusted mount preparation cannot bypass resolver via legacy attachment and
 
 // Compose the actual isolated factory and mount against the actual source
 // ownership driver; engine, scanner and assets are deterministic fixtures.
-function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession,privateGuardModels=false,privateHumanGuardModels=false,guardProviderFactory,verifyGate=()=>true,onGateBuild=()=>{},rendererSceneEvidence,nativeBabylon}={}){
- const {createReservedDestinationController}=require('../void-runner/ncz-npc-destination.js');
+function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession,privateGuardModels=false,privateHumanGuardModels=false,guardProviderFactory,verifyGate=()=>true,onGateBuild=()=>{},rendererSceneEvidence,buildDestinationGeometry,selectDestinationGeometry,nativeBabylon,nativePlacementAudit=false,placementFloor=()=>null,destinationQuarter='avenue'}={}){
+ const {createReservedDestinationController,createRendererSceneDisposalEvidence}=require('../void-runner/ncz-npc-destination.js');
  const {createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
- const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
-  gate:()=>({id:'north',axis:'x',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}}}),
+ const Q={valid:q=>['oldtown',destinationQuarter].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
+  gate:()=>({id:'north',axis:'x',ends:{lo:{quarter:'oldtown'},hi:{quarter:destinationQuarter}}}),
   endOf:(g,q)=>Object.keys(g.ends).find(k=>g.ends[k].quarter===q),beyond:(g,q)=>g.ends[q==='oldtown'?'hi':'lo'],yawInto:()=>0,
   solids:()=>[{id:'exit',position:[53.8,0,-23],size:[1,2,3],open:false}]};
  const engine=nativeBabylon?new nativeBabylon.NullEngine():{};let built=0,loads=0,active=true,people=null,held=null,last=null,releaseCalls=0;
- class MockScene{constructor(e,o){assert.equal(e,engine);assert.equal(o.virtual,true);built++;this.isDisposed=false;last=this;}getEngine(){return engine;}dispose(){this.isDisposed=true;}}
+ class MockScene{constructor(e,o){assert.equal(e,engine);assert.equal(o.virtual,true);built++;this.isDisposed=false;this.meshes=[];last=this;}getEngine(){return engine;}dispose(){this.isDisposed=true;}}
  class MockTransformNode{constructor(name,scene){this.scene=scene;this.position={set(x,y,z){Object.assign(this,{x,y,z});}};this.rotation={y:0};}getScene(){return this.scene;}isDisposed(){return this.scene.isDisposed;}setEnabled(v){this.enabled=v;}isEnabled(){return this.enabled!==false;}}
  const Scene=nativeBabylon?class extends nativeBabylon.Scene{constructor(e,o){super(e,o);assert.equal(e,engine);assert.equal(o.virtual,true);built++;last=this;}}:MockScene;
  const TransformNode=nativeBabylon?nativeBabylon.TransformNode:MockTransformNode;
@@ -1055,7 +1055,7 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGate
   if(!driver.canRetire(q)||sourcePeople.get(id)?.node!==node)return null;
   retirements++;sourcePeople.delete(id);node.setEnabled(false);return Object.freeze({});
  },restoreSource(ticket,old){if(old!==owner)return false;source.setEnabled(true);sourcePeople.set('monk',{node:source});return true;}};
- const candidate=Object.freeze({actor:'monk',identity:source,from:'oldtown',to:'avenue',via:'north-link',lane:'north:foot-w',
+ const candidate=Object.freeze({actor:'monk',identity:source,from:'oldtown',to:destinationQuarter,via:'north-link',lane:'north:foot-w',
   position:Object.freeze({x:50,z:-23,quarter:'oldtown',identity:source}),sourcePolicyCurrent:()=>active&&source.isEnabled(),retiredPolicyCurrent:(o,n)=>active&&o===owner&&!source.isEnabled()&&ledger.read('pilot','monk')===n,
   entryPolicyCurrent:()=>true,scanPolicyCurrent:()=>true,destinationPreparation:()=>({actor:'monk',model:'elder',src:'elder.glb',clip:'idle'})});
  const token={},request={actor:'monk',identity:source,sourceController:owner.controller,sourceLease:token,lane:candidate.lane,from:candidate.from,to:candidate.to};
@@ -1079,7 +1079,7 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGate
  const assets={keepTrim(){},async loadContainer(def,scene,task,id){loads++;assert.equal(def.src,'elder.glb');assert.equal(id,'crowd:elder');await onLoad();return {scene,dispose(){},instantiateModelsToScene(){const child=nativeBabylon?new TransformNode('fixture-clone',scene):{getScene:()=>scene};return {rootNodes:[child],animationGroups:[group],skeletons:[],dispose(){if(nativeBabylon)child.dispose();}};}};}};
  const looks={lookFor:(model,actor)=>{assert.equal(model,'elder');assert.equal(actor,'monk');return {};},applyLookReady:async()=>{await onLook();return true;},reset(){},async disposeSceneTemplates(){}};
  if(guardProviderFactory)assets.createSceneModelProvider=guardProviderFactory;
- const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:o=>(independentOwner||active)&&allowOwner(o),Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:verifyGate,privateGuardModels,privateHumanGuardModels,rendererSceneEvidence,
+ const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:o=>(independentOwner||active)&&allowOwner(o),Q,B:{Scene,TransformNode,Ray:nativeBabylon?.Ray,Vector3:nativeBabylon?.Vector3},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:verifyGate,privateGuardModels,privateHumanGuardModels,buildDestinationGeometry,selectDestinationGeometry,rendererSceneEvidence:nativePlacementAudit?createRendererSceneDisposalEvidence({engine,sourceScene}):rendererSceneEvidence,
   buildGate:o=>{
    onGateBuild(o);
    people=o.actorPeople();const sensor={id:'exit',can:false,open:0},solid=o.doorContext.solids()[0];
@@ -1088,7 +1088,7 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGate
     releaseCalls++;sensor.can=true;onExitRelease();return true;
    }};
    let evidence=null;
-   return {quarter:o.quarter,doors,dispose(){evidence=completeGateEvidence();},cleanupSnapshot:()=>evidence,tick(){onGateTick();if(sensor.can){sensor.open=1;solid.open=true;}},
+   return {quarter:o.quarter,laneFloor:nativePlacementAudit?placementFloor(o):undefined,doors,dispose(){evidence=completeGateEvidence();},cleanupSnapshot:()=>evidence,tick(){onGateTick();if(sensor.can){sensor.open=1;solid.open=true;}},
     actorOwnsLane:(id,node,lane)=>id==='monk'&&lane===candidate.lane&&people.get(id)?.node===node,
     actorPosition(id){const node=people.get(id)?.node;return node?{x:node.position.x,z:node.position.z,quarter:o.quarter,identity:node}:null;}};
   }});
@@ -1196,6 +1196,28 @@ test('reserved controller accepts only the original scanner proof and waits for 
  assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
  m.close();await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
  assert.equal(x.sourceScene.isDisposed,false);
+});
+
+
+test('reserved controller never writes movement after final permission callback revokes source scope',async()=>{
+ for(const swept of [false,true]){
+  const blocked=()=>false;
+  if(swept)blocked.segment=()=>false;
+  const x=reservedControllerFixture({blocked});
+  assert.ok(x.claim());assert.equal(x.scan(),true);
+  const m=await x.controller.prepareReserved();assert.ok(m);
+  assert.equal(m.authorizeExit(x.driver.reservedEvidence()),true);
+  assert.equal(m.tick(.08,1),true);
+  const node=x.people().get('monk').node,before={x:node.position.x,z:node.position.z};
+  let calls=0;
+  assert.equal(m.stepExit(.08,2,()=>{if(++calls===2)x.invalidate();return true;}),null);
+  assert.equal(calls,2);
+  assert.equal(node.position.x,before.x);assert.equal(node.position.z,before.z);
+  assert.equal(m.issueArrivalReceipt(),null);
+  assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+  await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+  assert.equal(x.sourceScene.isDisposed,false);
+ }
 });
 
 test('reserved controller rejects a field-identical but unreserved scanner proof without releasing the door',async()=>{
@@ -1400,6 +1422,20 @@ test('staged transfer waits for collision clearance and refuses mismatched sourc
  obstacle=false;for(let i=0;i<50&&t.status()==='crossing';i++)await t.advance(.08,40+i);
  assert.equal(t.status(),'retained');assert.equal(x.retirements(),1);
  const owner=t.retainedOwner();assert.equal(registry.dispose(owner),false);await flushStyle();assert.equal(registry.dispose(owner),true);
+});
+test('staged transfer terminates after displaced private actor without retiring source',async()=>{
+ const {createReservedDestinationTransfer,createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const x=reservedControllerFixture(),registry=createSessionDestinationRegistry({account:'pilot',session:x.owner.session,ledger:x.ledger});
+ const t=createReservedDestinationTransfer({sourceDriver:x.driver,controller:x.controller,registry,sourceActors:x.sourceActors});
+ assert.ok(x.claim());assert.equal(x.scan(),true);assert.equal(await t.advance(.08,1),'crossing');
+ const node=x.people().get('monk').node;
+ node.position.x+=.25;
+ assert.equal(await t.advance(.08,2),'blocked');
+ assert.equal(await t.advance(.08,3),'blocked');
+ assert.equal(x.retirements(),0);assert.equal(x.ledger.read('pilot','monk'),x.owner);
+ assert.equal(x.source.isEnabled(),true);assert.equal(registry.retainedOwner('monk'),null);
+ await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+ assert.equal(x.last().isDisposed,true);assert.equal(x.sourceScene.isDisposed,false);
 });
 test('staged transfer blocks foreign session before importing or changing ownership',async()=>{
  const {createReservedDestinationTransfer,createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
@@ -1646,6 +1682,28 @@ test('strict factory accepts scene-only recovery before gate construction was at
  assert.equal(f.factory.captureGateCleanup(ctx),true);assert.equal(r.dispose(),true);
  assert.equal(f.factory.confirmDisposed(ctx),true);
 });
+
+for(const gateAttempted of [false,true])test('strict quarantine retries exact failed scene cleanup: '+gateAttempted,()=>{
+ let external=false,checks=0;
+ const f=isolatedSceneFixture({requireGateCleanup:true,confirmGateDisposed:()=>{checks++;return external;}}),r=f.factory.makeScene(f.scope);
+ const e=completeGateEvidence(),g=gateAttempted?{cleanupSnapshot:()=>e}:null;
+ const ctx={scope:f.scope,resources:r,gate:g,factoryStarted:true,gateAttempted,gateOK:true};
+ assert.equal(f.factory.captureGateCleanup(ctx),true);
+ f.fail(true);assert.equal(r.dispose(),false);assert.deepEqual(f.counts(),[1,1]);
+ assert.equal(f.factory.confirmDisposed({...ctx,scope:{...ctx.scope}}),false);
+ assert.equal(f.factory.confirmDisposed({...ctx,resources:{}}),false);
+ assert.equal(f.factory.confirmDisposed({...ctx,gate:{}}),false);
+ assert.deepEqual(f.counts(),[1,1]);
+ assert.equal(f.factory.confirmDisposed(ctx),false);assert.deepEqual(f.counts(),[1,2]);
+ assert.equal(r.scene.isDisposed,false);assert.equal(checks,0);
+ f.fail(false);
+ assert.equal(f.factory.confirmDisposed(ctx),!gateAttempted);
+ assert.deepEqual(f.counts(),[1,3]);assert.equal(r.scene.isDisposed,true);
+ assert.equal(checks,gateAttempted?1:0);
+ external=true;assert.equal(f.factory.confirmDisposed(ctx),true);
+ assert.deepEqual(f.counts(),[1,3]);assert.equal(f.sourceScene.isDisposed,false);
+});
+
 for(const fault of ['none','gate','scene','external'])test('trusted mount captures historical gate proof before actual isolated factory disposal: '+fault,()=>{
  let releases=0,checks=0,external=fault!=='external',resources=null,evidence=null,gateWasLive=false;
  const f=isolatedSceneFixture({requireGateCleanup:true,confirmGateDisposed:()=>{checks++;return external;}});
@@ -1660,7 +1718,9 @@ for(const fault of ['none','gate','scene','external'])test('trusted mount captur
  assert.equal(handle.close(),fault==='none');assert.equal(gateWasLive,true);
  assert.equal(releases,fault==='none'?1:0);
  if(fault!=='none'){
-  assert.equal(m.open(scope),null);f.fail(false);resources.dispose();external=true;
+  assert.equal(m.open(scope),null);
+  if(fault==='scene'){assert.equal(m.recoverQuarantine(),false);assert.equal(releases,0);}
+  f.fail(false);if(fault!=='scene')resources.dispose();external=true;
   if(fault==='gate')gate.cleanupSnapshot=()=>completeGateEvidence();
   assert.equal(m.recoverQuarantine(),fault!=='gate');assert.equal(releases,fault==='gate'?0:1);
  }
@@ -2095,4 +2155,198 @@ test('visible arrival rebind refuses private retirement with an onward reservati
  assert.equal(f.registry.adoptVisibleArrival(o,c,()=>true),null);await flushStyle();
  const next=f.registry.adoptVisibleArrival(o,c,()=>true);assert.ok(next);assert.equal(next.leg,o.leg);
  c.identity.dispose();assert.equal(f.x.ledger.releaseDisposedRebound(next),true);
+});
+
+// Exercise the real controller placement path with a genuine renderer audit.
+for(const mode of ['exact','missing','elevated','off-centre','revoked'])test('native audited private placement: '+mode,async()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ let floor;
+ const x=reservedControllerFixture({nativeBabylon:B,nativePlacementAudit:true,
+  placementFloor(o){
+   if(mode==='missing')return null;
+   floor=B.MeshBuilder.CreateGround('registered private floor',{width:1,height:1},o.scene);
+   floor.parent=o.parent;floor.position.set(mode==='off-centre'?55:52.8,mode==='elevated'?.18:.035,-23);
+   return floor;
+  },onLoad(){if(mode==='revoked'){
+   const compute=floor.computeWorldMatrix;
+   floor.computeWorldMatrix=function(...a){x.invalidate();return compute.apply(this,a);};
+  }}
+ });
+ try{
+  assert.ok(x.claim());assert.equal(x.scan(),true);
+  const m=await x.controller.prepareReserved();
+  if(mode==='exact'){
+   assert.ok(m);const actor=x.people().get('monk').node;
+   assert.equal(actor.isEnabled(),true);assert.ok(Math.abs(actor.position.y-.035)<1e-5);
+   assert.deepEqual(x.engine.scenes,[x.sourceScene]);m.close();
+  }else{
+   assert.equal(m,null);assert.equal(x.people().has('monk'),false);
+  }
+  assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+  await flushStyle();
+ }finally{if(x.last()&&!x.last().isDisposed)x.last().dispose();x.sourceScene.dispose();x.engine.dispose();}
+});
+
+// The optional geometry stage is after exact registration and before any actor import.
+function retainedGeometryFixture(mode){
+ let registered=null,drains=0,builds=0,fail=true,checks=0;
+ const order=[];
+ const x=reservedControllerFixture({
+  rendererSceneEvidence:{register(c){registered=c;order.push('register');return true;},confirm(c){checks++;assert.equal(c.scope,registered.scope);assert.equal(c.resources,registered.resources);assert.equal(c.gate,registered.gate);assert.equal(c.resources.scene.isDisposed,true);return true;}},
+  onLoad(){order.push('load');},
+  buildDestinationGeometry(opts){
+   builds++;order.push('geometry');assert.ok(registered);assert.equal(opts.scene,registered.resources.scene);assert.equal(opts.parent,registered.resources.parent);assert.equal(opts.quarter,registered.scope.to);assert.equal(opts.scene.isDisposed,false);
+   const dispose=()=>{drains++;order.push('cleanup');assert.equal(opts.scene.isDisposed,false);assert.ok(registered.gate.cleanupSnapshot());if(mode==='retry'&&fail)throw Error('transient geometry cleanup');};
+   if(mode==='retry'){const error=Error('construction rollback failed');error.retryCleanup=dispose;throw error;}
+   const floor={getScene:()=>mode==='foreign'?x.sourceScene:opts.scene,isDisposed:()=>false};opts.scene.meshes.push(floor);
+   if(mode==='revoked')x.invalidate();
+   return Object.freeze({quarter:opts.quarter,streetFloors:Object.freeze([floor]),dispose});
+  }
+ });
+ return {x,order,drains:()=>drains,builds:()=>builds,checks:()=>checks,allowCleanup:()=>{fail=false;}};
+}
+test('retained geometry: exact registration precedes construction and actor load',async()=>{
+ const f=retainedGeometryFixture('success'),x=f.x;assert.ok(x.claim());assert.equal(x.scan(),true);
+ const m=await x.controller.prepareReserved();assert.ok(m);assert.deepEqual(f.order,['register','geometry','load']);assert.equal(f.builds(),1);
+ m.close();await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);assert.equal(f.drains(),1);assert.equal(f.checks(),1);assert.equal(x.sourceScene.isDisposed,false);
+});
+test('retained geometry: construction rollback retry holds reservation until exact cleanup',async()=>{
+ const f=retainedGeometryFixture('retry'),x=f.x;assert.ok(x.claim());assert.equal(x.scan(),true);const scope=x.driver.reservedDestinationScope();
+ assert.equal(await x.controller.prepareReserved(),null);assert.equal(x.loads(),0);assert.equal(f.drains(),1);assert.equal(x.last().isDisposed,false);assert.equal(x.ledger.reserveDestination(scope),null);
+ assert.equal(x.controller.recoverQuarantine(),false);assert.equal(f.drains(),2);f.allowCleanup();assert.equal(x.controller.recoverQuarantine(),true);assert.equal(f.drains(),3);assert.equal(f.checks(),1);assert.equal(x.last().isDisposed,true);assert.equal(x.sourceScene.isDisposed,false);
+ const release=x.ledger.reserveDestination(scope);assert.equal(typeof release,'function');assert.equal(release(),true);
+});
+test('retained geometry: scope loss prevents actor import and disposes exact geometry',async()=>{
+ const f=retainedGeometryFixture('revoked'),x=f.x;assert.ok(x.claim());assert.equal(x.scan(),true);
+ assert.equal(await x.controller.prepareReserved(),null);assert.equal(f.builds(),1);assert.equal(x.loads(),0);assert.equal(f.drains(),1);assert.equal(x.last().isDisposed,true);assert.equal(x.sourceScene.isDisposed,false);
+});
+test('retained geometry: a foreign floor never authorizes foreign cleanup or reservation release',async()=>{
+ const f=retainedGeometryFixture('foreign'),x=f.x;assert.ok(x.claim());assert.equal(x.scan(),true);const scope=x.driver.reservedDestinationScope();
+ assert.equal(await x.controller.prepareReserved(),null);assert.equal(x.loads(),0);assert.equal(f.drains(),0);assert.equal(x.controller.recoverQuarantine(),false);assert.equal(x.ledger.reserveDestination(scope),null);assert.equal(x.sourceScene.isDisposed,false);
+});
+test('retained geometry: explicit opt-in requires independent renderer evidence',()=>{
+ assert.throws(()=>reservedControllerFixture({buildDestinationGeometry:()=>null}),/renderer disposal evidence/);
+});
+
+ // Real authored geometry retained by the reserved controller; gate and actor
+ // assets remain controlled fixtures, not canonical travel authorization.
+ for(const quarter of ['industrial','industrial-rail'])test('native retained industrial geometry: '+quarter,async()=>{
+  const B=require('../void-runner/vendor/babylon-8.26.0.js'),fs=require('node:fs');
+  const source=fs.readFileSync(require.resolve('../void-runner/ncz-industrial.js'),'utf8');
+  let floor,handle,loads=0;
+  const x=reservedControllerFixture({destinationQuarter:quarter,nativeBabylon:B,nativePlacementAudit:true,
+   placementFloor(o){
+    floor=B.MeshBuilder.CreateGround('registered private gate floor',{width:1,height:1},o.scene);
+    floor.parent=o.parent;floor.position.set(52.8,.035,-23);return floor;
+   },
+   buildDestinationGeometry(opts){
+    assert.equal(opts.quarter,quarter);assert.equal(opts.scene,x.last());assert.notEqual(opts.scene,x.sourceScene);
+    const tex=()=>{const t=B.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,opts.scene,false,false);
+     t.getContext=()=>({fillRect(){},fillText(){}});t.update=()=>{};return t;};
+    const m={exports:{}},root={BABYLON:{...B,Texture:class{constructor(){return tex();}},DynamicTexture:class{constructor(){return tex();}}}};
+    new Function('module','globalThis','URL',source)(m,root,function(p){this.href=p;});
+    handle=m.exports.buildStaticDestination(opts);
+    const road=handle.streetFloors[0],part=m.exports.layout(quarter).parts.find(p=>p.id==='floor');
+    assert.notEqual(road,floor);assert.equal(road.getScene(),opts.scene);
+    road.computeWorldMatrix(true);
+    const hit=new B.Ray(new B.Vector3(part.position[0],1,part.position[2]),new B.Vector3(0,-1,0),2).intersectsMesh(road);
+    assert.equal(hit.hit,true);assert.equal(hit.pickedMesh,road);assert.ok(Math.abs(hit.pickedPoint.y)<1e-5);
+    return handle;
+   },
+   onLoad(){loads++;assert.ok(handle);assert.equal(handle.streetFloors[0].isDisposed(),false);}
+  });
+  try{
+   const decoy=B.MeshBuilder.CreateGround('untouched source floor',{width:1,height:1},x.sourceScene);
+   assert.ok(x.claim());assert.equal(x.scan(),true);
+   const scope=x.driver.reservedDestinationScope(),m=await x.controller.prepareReserved();
+   assert.ok(m);assert.equal(loads,1);assert.equal(x.ledger.reserveDestination(scope),null);
+   assert.equal(x.source.isEnabled(),true);assert.deepEqual(x.engine.scenes,[x.sourceScene]);
+   m.close();await flushStyle();x.controller.recoverQuarantine();
+   assert.equal(handle.streetFloors[0].isDisposed(),true);assert.equal(x.last().isDisposed,true);
+   assert.equal(decoy.isDisposed(),false);assert.equal(x.sourceScene.isDisposed,false);
+   assert.equal(x.ledger.read('pilot','monk'),x.owner);
+   const release=x.ledger.reserveDestination(scope);assert.equal(typeof release,'function');assert.equal(release(),true);
+  }finally{if(x.last()&&!x.last().isDisposed)x.last().dispose();x.sourceScene.dispose();x.engine.dispose();}
+ });
+
+// Compose the actual renderer dependency seam with the real retained geometry controller.
+ for(const quarter of ['industrial','industrial-rail'])test('native renderer-owned retained industrial geometry: '+quarter,async()=>{
+  const B=require('../void-runner/vendor/babylon-8.26.0.js'),fs=require('node:fs');
+  const source=fs.readFileSync(require.resolve('../void-runner/ncz-industrial.js'),'utf8');
+  let floor,handle,loads=0,deps,selected=0,built=0;
+  const x=reservedControllerFixture({destinationQuarter:quarter,nativeBabylon:B,nativePlacementAudit:true,
+   placementFloor(o){
+    floor=B.MeshBuilder.CreateGround('registered private gate floor',{width:1,height:1},o.scene);
+    floor.parent=o.parent;floor.position.set(52.8,.035,-23);return floor;
+   },
+   selectDestinationGeometry(scope){selected++;return deps.selectDestinationGeometry(scope);},
+   buildDestinationGeometry(opts){built++;return deps.buildDestinationGeometry(opts);},
+   onLoad(){loads++;assert.ok(handle);assert.equal(handle.streetFloors[0].isDisposed(),false);}
+  });
+  const provider={buildStaticDestination(opts){
+    assert.equal(opts.quarter,quarter);assert.equal(opts.scene,x.last());assert.notEqual(opts.scene,x.sourceScene);
+    const tex=()=>{const t=B.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,opts.scene,false,false);
+     t.getContext=()=>({fillRect(){},fillText(){}});t.update=()=>{};return t;};
+    const m={exports:{}},root={BABYLON:{...B,Texture:class{constructor(){return tex();}},DynamicTexture:class{constructor(){return tex();}}}};
+    new Function('module','globalThis','URL',source)(m,root,function(p){this.href=p;});
+    handle=m.exports.buildStaticDestination(opts);
+    const road=handle.streetFloors[0],part=m.exports.layout(quarter).parts.find(p=>p.id==='floor');
+    assert.notEqual(road,floor);assert.equal(road.getScene(),opts.scene);
+    road.computeWorldMatrix(true);
+    const hit=new B.Ray(new B.Vector3(part.position[0],1,part.position[2]),new B.Vector3(0,-1,0),2).intersectsMesh(road);
+    assert.equal(hit.hit,true);assert.equal(hit.pickedMesh,road);assert.ok(Math.abs(hit.pickedPoint.y)<1e-5);
+    return handle;
+   }};
+  const renderer=fs.readFileSync(require.resolve('../void-runner/babylon-renderer.js'),'utf8');
+  const a=renderer.indexOf('  function createStreetPrivateGeometryDependencies(');
+  const b=renderer.indexOf('  // Read-only physical ground evidence for a canonical gate arrival',a);
+  assert.ok(a>=0&&b>a);
+  const root={VoidAccount:{user:{uid:x.owner.account}},VoidIndustrial:provider};
+  const record={committed:true,quarter:x.owner.quarter},mountHandle={},def={};
+  const make=new Function('root','state','engine','scene','streetPreparationLive',renderer.slice(a,b)+'return createStreetPrivateGeometryDependencies;')(root,x.owner.session,x.engine,x.sourceScene,(r,h,d)=>r===record&&h===mountHandle&&d===def);
+  deps=make(record,mountHandle,def);assert.ok(deps);
+  try{
+   const decoy=B.MeshBuilder.CreateGround('untouched source floor',{width:1,height:1},x.sourceScene);
+   assert.ok(x.claim());assert.equal(x.scan(),true);
+   const scope=x.driver.reservedDestinationScope(),m=await x.controller.prepareReserved();
+   assert.ok(m);assert.equal(loads,1);assert.equal(selected,1);assert.equal(built,1);assert.equal(x.ledger.reserveDestination(scope),null);
+   assert.equal(x.source.isEnabled(),true);assert.deepEqual(x.engine.scenes,[x.sourceScene]);
+   m.close();await flushStyle();x.controller.recoverQuarantine();
+   assert.equal(handle.streetFloors[0].isDisposed(),true);assert.equal(x.last().isDisposed,true);
+   assert.equal(decoy.isDisposed(),false);assert.equal(x.sourceScene.isDisposed,false);
+   assert.equal(x.ledger.read('pilot','monk'),x.owner);
+   const release=x.ledger.reserveDestination(scope);assert.equal(typeof release,'function');assert.equal(release(),true);
+  }finally{if(x.last()&&!x.last().isDisposed)x.last().dispose();x.sourceScene.dispose();x.engine.dispose();}
+ });
+
+test('retained geometry selection: exact mount scope selects supported routes and preserves other routes',async()=>{
+ for(const quarter of ['avenue','industrial','industrial-rail']){
+  let selected=0,built=0,disposed=0,registered=0,selectedScope;
+  const x=reservedControllerFixture({destinationQuarter:quarter,
+   rendererSceneEvidence:{register(c){registered++;assert.equal(c.scope,selectedScope);return true;},confirm(c){assert.equal(c.scope,selectedScope);return true;}},
+   selectDestinationGeometry(scope){selected++;selectedScope=scope;assert.ok(Object.isFrozen(scope));const current=x.driver.reservedDestinationScope();for(const k of Object.keys(current))assert.equal(scope[k],current[k]);assert.equal(x.built(),0);assert.equal(registered,0);return ['industrial','industrial-rail'].includes(scope.to);},
+   buildDestinationGeometry(opts){built++;assert.ok(Object.isFrozen(opts));assert.equal(opts.scope,selectedScope);assert.ok(Object.isFrozen(opts.scope));assert.equal(opts.quarter,quarter);assert.equal(registered,1);
+    const floor={getScene:()=>opts.scene,isDisposed:()=>false};opts.scene.meshes.push(floor);
+    return Object.freeze({quarter,streetFloors:Object.freeze([floor]),dispose(){disposed++;}});}
+  });
+  assert.ok(x.claim());assert.equal(x.scan(),true);
+  const m=await x.controller.prepareReserved();assert.ok(m);assert.equal(selected,1);assert.equal(built,quarter==='avenue'?0:1);assert.equal(x.loads(),1);
+  assert.equal(await x.controller.prepareReserved(),null);assert.equal(selected,1);
+  m.close();await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+  assert.equal(disposed,built);assert.equal(x.sourceScene.isDisposed,false);
+ }
+});
+test('retained geometry selection: invalid, throwing or revoked decision fails before allocation',async()=>{
+ for(const mode of ['invalid','throw','revoked']){
+  let selected=0,registered=0,built=0;
+  const x=reservedControllerFixture({rendererSceneEvidence:{register(){registered++;return true;},confirm(){return true;}},
+   selectDestinationGeometry(){selected++;if(mode==='throw')throw Error('selector failed');if(mode==='revoked'){x.invalidate();return true;}return undefined;},
+   buildDestinationGeometry(){built++;throw Error('unexpected build');}
+  });
+  assert.ok(x.claim());assert.equal(x.scan(),true);assert.equal(await x.controller.prepareReserved(),null);
+  assert.equal(selected,1);assert.equal(registered,0);assert.equal(built,0);assert.equal(x.built(),0);assert.equal(x.loads(),0);assert.equal(x.source.isEnabled(),true);
+ }
+});
+test('retained geometry selection: selector cannot be installed without a builder',()=>{
+ assert.throws(()=>reservedControllerFixture({selectDestinationGeometry:()=>false}),/selection requires a builder/);
 });

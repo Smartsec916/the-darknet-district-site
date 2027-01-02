@@ -191,8 +191,118 @@
  }
  const park=(world,t)=>{const r=world.net.rank;Object.assign(t,{x:r.x,z:r.z,yaw:r.yaw,speed:0,s:0,phase:'parked',loop:false,path:[{x:r.x,z:r.z},{x:r.x+Math.sin(r.yaw)*.2,z:r.z+Math.cos(r.yaw)*.2}],pathLen:.2,wait:0,blockedFor:0});};
  // The cabs of one quarter. A quarter with a circuit has `count` cabs driving it; one without (the Port) keeps a single cab at its rank.
+ // Opt-in, transient Freight foot-lane reservation; never a travel or actor-ownership grant.
+ // The renderer must supply its exact live world and monotonic tick time and attest actor position.
+ const freightWorlds=new WeakMap(),FREIGHT_OBSTACLE=Object.freeze({x:13.6,z:-118.5,r:1.2});
+ const taxiFields=t=>[t.x,t.z,t.yaw,t.speed];
+ // A destination-owned world may opt into exactly one completed pedestrian feed.
+ // This does not confer actor movement authority. The renderer still owns the
+ // producer, physical movement and safe release; no existing world opts in yet.
+ function scopedOperation(s,fn){
+  const b=s.scoped;
+  if(b.busy){b.interrupted=true;s.feed=null;return null;}
+  b.busy=true;b.interrupted=false;
+  try{return fn(b);}catch{s.feed=null;return null;}finally{b.busy=false;}
+ }
+ function scopedFrame(b,t){
+  const p=b.frame(b.scope,t);
+  const valid=Array.isArray(p)&&Object.isFrozen(p)&&p.every(v=>v&&Object.isFrozen(v)&&Number.isFinite(v.x)&&Number.isFinite(v.z));
+  return valid&&!b.interrupted?p:null;
+ }
+ function bindScopedTraffic(world,scope,feed){
+  const s=freightWorlds.get(world);
+  if(!s||s.retired||s.scoped||world.quarter!=='oldtown'||world.net!==s.net||
+   !scope||!Object.isFrozen(scope)||scope.quarter!==world.quarter||
+   !feed||!Object.isFrozen(feed)||typeof feed.frame!=='function')return null;
+  s.feed=null;
+  s.scoped={scope,frame:feed.frame.bind(feed),busy:false,interrupted:false,lastAttempt:s.lastTick};
+  return Object.freeze({
+   step(dt,player,t){
+    return scopedOperation(s,b=>{
+     s.feed=null;
+     if(s.retired||world.quarter!==scope.quarter||world.net!==s.net||
+      !Number.isFinite(t)||t<=b.lastAttempt||t<=s.lastTick||!Number.isFinite(dt)||dt<=0)return false;
+     b.lastAttempt=t;
+     const p=scopedFrame(b,t);
+     if(p===null||s.retired||b.interrupted)return false;
+     const local=player==null?null:{x:player.x,z:player.z,riding:!!player.riding};
+     if(local&&(!Number.isFinite(local.x)||!Number.isFinite(local.z)))return false;
+     // Player observation access may revoke or supersede the completed frame.
+     // Revalidate its exact identity immediately before advancing traffic.
+     if(scopedFrame(b,t)!==p||s.retired||b.interrupted||world.quarter!==scope.quarter||world.net!==s.net)return false;
+     stepAdmittedWorld(world,dt,local,p,t);
+     if(!s.feed||s.retired||b.interrupted){s.feed=null;return false;}
+     s.feed.pedestrians=p;s.feed.frameToken=Object.freeze({});return true;
+    })===true;
+   },
+   // Only the exact completed frame can authorize reserve/clear. The renderer
+   // must discard its token on frame/scope loss; it is not a physical movement grant.
+   completedFrame(){
+    const f=s.feed;
+    return f?.frameToken&&freightSnapshot(world,f.now)===f?f.frameToken:null;
+   },
+   reserve(frameToken,owner){
+    const f=s.feed;
+    if(!f?.frameToken||f.frameToken!==frameToken)return null;
+    return reserveFreightCrossing(world,owner,f.now);
+   },
+   clear(frameToken,claimToken,owner){
+    const f=s.feed;
+    if(!f?.frameToken||f.frameToken!==frameToken)return false;
+    return freightCrossingClear(world,claimToken,owner,f.now);
+   }
+  });
+ }
+ function freightSnapshot(world,now){
+  const s=freightWorlds.get(world),f=s?.feed;
+  if(s?.scoped&&f){
+   // Strict evidence is tied to the exact completed producer frame, not TTL marks.
+   if(now!==f.now||scopedOperation(s,b=>scopedFrame(b,now))!==f.pedestrians||s.feed!==f){s.feed=null;return null;}
+  }
+  if(!f||s.retired||world.quarter!=='oldtown'||world.net!==s.net||world.taxis!==f.list||
+   !Number.isFinite(now)||now<f.now||now-f.now>250||world.taxis.length!==f.rows.length)return null;
+  return f.rows.every(([t,...values],i)=>world.taxis[i]===t&&taxiFields(t).every((v,j)=>Number.isFinite(v)&&v===values[j]))?f:null;
+ }
+ // Invalidate the observation, not the crossing claim: an actor may still occupy the road.
+ function invalidateFreightTrafficFeed(world){const s=freightWorlds.get(world);if(s){s.feed=null;if(s.scoped?.busy)s.scoped.interrupted=true;}}
+ // Terminal retirement cannot be undone by a late tick. Keep any claim for exact-owner safe release.
+ function retireFreightTrafficWorld(world){const s=freightWorlds.get(world);if(s){s.retired=true;invalidateFreightTrafficFeed(world);}}
+ // Move only the exact retained claim into a pristine replacement world before its first traffic step.
+ // This is a rules-level handoff, not permission to move an actor or attest renderer ownership.
+ function transferFreightCrossing(from,to,token,owner){
+  const a=freightWorlds.get(from),b=freightWorlds.get(to),c=a?.claim;
+  if(!a?.retired||!b||b.retired||b.stepped||b.claim||!c||c.token!==token||c.owner!==owner||
+   from.quarter!=='oldtown'||to.quarter!=='oldtown'||from.net!==a.net||to.net!==b.net)return false;
+  // Replacement worlds share the same monotonic clock; retirement must not reset its watermark.
+  b.lastTick=Math.max(a.lastTick,a.scoped?.lastAttempt??-Infinity);
+  b.claim={token,owner,after:b.serial};a.claim=null;return true;
+ }
+ function reserveFreightCrossing(world,owner,now){
+  const s=freightWorlds.get(world);
+  if(!s||s.claim||!owner||typeof owner!=='object'||!freightSnapshot(world,now))return null;
+  const token=Object.freeze({});s.claim={token,owner,after:s.serial};return token;
+ }
+ function freightCrossingClear(world,token,owner,now){
+  const s=freightWorlds.get(world),c=s?.claim,f=freightSnapshot(world,now);
+  if(!c||s.claim!==c||c.token!==token||c.owner!==owner||!f||f.serial<=c.after)return false;
+  // Occupancy always denies, even at zero speed; moving nearby taxis must yield first.
+  return f.rows.every(([t,x,z,yaw,speed])=>{
+   const d=Math.hypot(x-FREIGHT_OBSTACLE.x,z-FREIGHT_OBSTACLE.z);
+   return d>SPEC.taxiR+FREIGHT_OBSTACLE.r+.5&&(d>18||speed<.05);
+  });
+ }
+ function releaseFreightCrossing(world,token,owner,point){
+  const s=freightWorlds.get(world),c=s?.claim;
+  if(!c||c.token!==token||c.owner!==owner||!point||!Number.isFinite(point.x)||!Number.isFinite(point.z))return false;
+  // No automatic expiration while the actor may occupy the road. A future renderer must
+  // attest the retained actor at a safe point, not merely pass a planned destination.
+  const safe=(point.x>=9&&point.x<=12.5&&Math.abs(point.z+118.5)<=.5)||
+   (point.x>=13&&point.x<=16&&point.z>=-121&&point.z<=-119.9);
+  if(!safe)return false;s.claim=null;return true;
+ }
  function createTraffic(count,seed,quarter){
   const net=network(quarter),taxis=[],world={net,quarter:net.quarter,taxis,job:null,seed:seed||1};
+  freightWorlds.set(world,{net,serial:0,lastTick:-Infinity,feed:null,claim:null,retired:false,stepped:false});
   if(net.none)return world;
   if(!net.loop.length){const t={id:'cab-1'};park(world,t);taxis.push(t);return world;}
   const L=pathLength(net.loop),n=Math.max(1,count|0);
@@ -201,7 +311,7 @@
   return world;
  }
  function release(world,cab){
-  if(world.job&&world.job.cab===cab)world.job.released=true;
+  if(world.job&&world.job.cab===cab){invalidateCompanionSeat(world);world.job.released=true;}
   if(!world.net.loop.length){const r=world.net.rank;if(dist(cab,r)<.6)park(world,cab);else assignPath(cab,route(world.net,cab,r),'rejoin');return;}
   const back=projectPath(world.net.loop,cab);
   if(back.d>4)assignPath(cab,route(world.net,cab,{x:back.x,z:back.z}),'rejoin');
@@ -210,9 +320,10 @@
  /* Crosswalks (crosswalks.js, 20 Nov 2026): a cab slows and stops short of a crossing ahead with somebody on it: the player on foot, or anyone in `peds` ({x, z}: the street's
     walkers and mission characters, crosswalks.js peds()). */
  const XW=()=>node?require('./crosswalks.js'):root.VoidCrosswalks;
- function stepWorld(world,dt,player,peds){
+ function stepTrafficWorld(world,dt,player,peds){
   dt=Math.max(0,Math.min(.1,dt||0));const riding=!!player?.riding,X=XW(),walkers=[...(player&&!riding?[{x:player.x,z:player.z}]:[]),...(peds||[])];
   for(const t of world.taxis){const obs=[];if(player&&!riding)obs.push({x:player.x,z:player.z,r:SPEC.playerR});if(X&&walkers.length&&t.phase!=='waiting')obs.push(...X.yieldTo(t,walkers,world.quarter,SPEC));
+   if(world.quarter==='oldtown'&&freightWorlds.get(world)?.claim)obs.push(FREIGHT_OBSTACLE);
    for(const o of world.taxis)if(o!==t)obs.push({x:o.x,z:o.z,r:SPEC.taxiR});follow(t,dt,obs);}
   for(const t of world.taxis)if(t.phase==='rejoin'&&t.pathLen-t.s<=0.45){if(!world.net.loop.length)park(world,t);else{const back=projectPath(world.net.loop,t);enterCruise(world,t,back.s);}}
   const job=world.job;if(!job||job.released)return world;const cab=job.cab;
@@ -221,6 +332,32 @@
   else if(cab.phase==='waiting'){if(cab.wait>=SPEC.hold)release(world,cab);}
   else if(cab.phase==='to-dest'&&cab.pathLen-cab.s<=0.45){cab.speed=0;cab.phase=job.phase=job.via?'in-bay':'arrived';}
   return world;
+ }
+ function stepWorld(world,dt,player,peds,now){
+  const s=freightWorlds.get(world);
+  // The legacy controller must never become a second clock for a bound world.
+  if(s?.scoped){invalidateFreightTrafficFeed(world);return world;}
+  return stepAdmittedWorld(world,dt,player,peds,now);
+ }
+ function stepAdmittedWorld(world,dt,player,peds,now){
+  const s=freightWorlds.get(world);
+  if(s?.retired)return world;
+  const previousTick=s?.lastTick;
+  if(s){s.stepped=true;s.feed=null;
+   // A retained claim makes the observation clock an admission gate, not just a feed label.
+   // Leave ordinary unreserved passenger traffic on the existing update path.
+   if(s.claim){
+    if(world.quarter!=='oldtown'||world.net!==s.net||!Number.isFinite(now)||now<=previousTick||!Number.isFinite(dt)||dt<=0)return world;
+    s.lastTick=now;
+   }
+  }
+  const result=stepTrafficWorld(world,dt,player,peds);
+  if(s&&!s.retired&&world.quarter==='oldtown'&&world.net===s.net&&Number.isFinite(now)&&
+   now>previousTick&&now>=s.lastTick&&Number.isFinite(dt)&&dt>0&&
+   Array.isArray(world.taxis)&&world.taxis.length>0&&world.taxis.every(t=>t&&taxiFields(t).every(Number.isFinite)&&t.speed>=0)){
+   s.lastTick=now;s.feed={now,serial:++s.serial,list:world.taxis,rows:world.taxis.map(t=>[t,...taxiFields(t)])};
+  }
+  return result;
  }
  const PICKUP_REACH=80;
  function hail(world,s,player,destId,ctx){
@@ -239,6 +376,7 @@
   for(const t of world.taxis){if(!['cruise','parked','rejoin'].includes(t.phase))continue;   /* a cab on its way back to the circuit or the rank is free too */const path=route(world.net,t,{x:pick.x,z:pick.z}),len=pathLength(path);if(len<bd){bd=len;best=t;bestPath=path;}}
   if(!best)return {ok:false,reason:'No taxi is free.'};
   assignPath(best,bestPath,'to-pickup');
+  invalidateCompanionSeat(world);
   world.job={cab:best,dest,fare:dest.fare,legs:(dest.legs||[]).slice(),via:null,phase:'to-pickup',charged:false,released:false,pickup:{x:pick.x,z:pick.z}};
   return {ok:true,fare:dest.fare,taxi:best.id,pickup:world.job.pickup,walk};
  }
@@ -265,6 +403,7 @@
   const lane=Q.lane(trip.through.lane),p=world.net.bays[lane.key];if(!p)return null;
   const cab=world.taxis.find(t=>t.phase==='parked')||world.taxis[world.taxis.length-1];
   Object.assign(cab,{x:p.x,z:p.z,yaw:Q.yawInto(trip.through.gate,world.quarter),speed:0,s:0,loop:false,wait:0,blockedFor:0});
+  invalidateCompanionSeat(world);
   world.job={cab,dest:trip.dest,fare:trip.fare,legs:trip.legs.slice(),via:null,phase:'to-dest',charged:true,released:false,pickup:{x:p.x,z:p.z}};
   drive(world,world.job);return world.job;
  }
@@ -272,6 +411,9 @@
  function returnTrip(farId){const f=Q.far(farId);if(!f)return null;const st=stops().find(s=>s.id===f.returnStop),lane=Q.bayFor(f.gate,f.from);return {dest:st,fare:0,legs:[],through:{gate:f.gate,lane:lane.key}};}
  function exitRide(world,s){
   const job=world.job;if(!job||job.released||job.cab.phase!=='arrived')return {ok:false,reason:'The taxi has not arrived.'};
+  // An opt-in rendered passenger must be physically released by its exact owner before the cab can depart.
+  // Pending and invalid claims are retained as well: missing evidence is not proof of an empty seat.
+  if(seatClaims.get(world)?.rendered)return {ok:false,reason:'The companion has not safely exited the taxi.'};
   const doors=doorPoints(job.cab);job.exitSeat=companionSeat(job.cab);arrive(s);release(world,job.cab);return {ok:true,doors};
  }
  function cancel(world){
@@ -292,11 +434,167 @@
   const yaw=taxi.yaw||0,fx=Math.sin(yaw),fz=Math.cos(yaw),rx=fz,rz=-fx;
   return {x:taxi.x-rx*0.42-fx*0.1,y:0.3,z:taxi.z-rz*0.42-fz*0.1,yaw};   // her root on the middle row's left seat: the sit clip puts the hips 0.54 m up and 0.35 m back of it; the cushion is 0.84 m up
  }
+ // Opt-in evidence only: a mounted renderer must attest the actual actor, escort,
+ // physical seat and exact scene. Never infer occupancy from a ride flag or cab ID.
+ const seatClaims=new WeakMap();
+ function seatIdentity(world,scope,owner){
+  const w=freightWorlds.get(world),job=owner.job,cab=owner.cab;
+  return !!(w&&!w.retired&&world.net===w.net&&world.quarter===scope.quarter&&
+   world.job===job&&job&&job.released===false&&job.charged===true&&job.cab===cab&&
+   ['to-dest','in-bay','arrived'].includes(job.phase)&&cab&&cab.phase===job.phase&&
+   world.taxis.includes(cab)&&[cab.x,cab.z,cab.yaw].every(Number.isFinite));
+ }
+ // The existing claim API attests simulation coordinates. The new opt-in reservation
+ // uses the exact painted, unparented cab root and does not attest occupancy until
+ // the caller has placed its own actor. No caller is granted travel by a reservation.
+ function seatPosition(world,c){
+  if(!seatIdentity(world,c.scope,c.owner))return null;
+  if(!c.rendered)return Object.freeze(companionSeat(c.owner.cab));
+  const {cab,cabRoot,root}=c.owner,scene=c.scope.scene;
+  if(!cabRoot||cab.mesh?.root!==cabRoot||root===cabRoot||
+   scene.isDisposed||cabRoot.isDisposed?.()!==false||root.isDisposed?.()!==false||
+   cabRoot.getScene?.()!==scene||root.getScene?.()!==scene||cabRoot.isEnabled?.()!==true||
+   cabRoot.parent||cabRoot.rotationQuaternion)return null;
+  const p=cabRoot.position,r=cabRoot.rotation,s=cabRoot.scaling;
+  if(!p||!r||!s||r.x!==0||r.z!==0||s.x!==1||s.y!==1||s.z!==1||
+   ![p.x,p.y,p.z,r.y].every(Number.isFinite))return null;
+  const at=companionSeat({x:p.x,z:p.z,yaw:r.y});at.y+=p.y;
+  if(cab.mesh?.root!==cabRoot||!seatIdentity(world,c.scope,c.owner)||(!c.pending&&root.isEnabled?.()!==true))return null;
+  return Object.freeze(at);
+ }
+ function seatEvidence(world,c,place){
+  if(c.invalid||c.busy){if(c.busy)c.interrupted=true;return null;}
+  c.busy=true;c.interrupted=false;
+  try{
+   const p=seatPosition(world,c);
+   if(!p||c.interrupted||c.invalid)return null;
+   // Reposition only inside the exact claim lock, before checking physical occupancy.
+   if(place){
+    if(place(c.scope,c.owner,p)!==true||c.interrupted||c.invalid)return null;
+    const moved=seatPosition(world,c);
+    if(!moved||c.interrupted||c.invalid||!Object.keys(p).every(k=>p[k]===moved[k]))return null;
+   }
+   if(c.attest(c.scope,c.owner,p)!==true||c.interrupted||c.invalid)return null;
+   const next=seatPosition(world,c);
+   return next&&!c.interrupted&&!c.invalid&&Object.keys(p).every(k=>p[k]===next[k])?p:null;
+  }catch{return null;}finally{c.busy=false;}
+ }
+ function validSeatOwner(world,scope,owner){
+  return !!(freightWorlds.has(world)&&!seatClaims.has(world)&&scope&&Object.isFrozen(scope)&&
+   typeof scope.account==='string'&&scope.account&&scope.session&&scope.scene&&
+   owner&&Object.isFrozen(owner)&&owner.actor&&owner.escort&&owner.root);
+ }
+ function claimCompanionSeat(world,scope,owner,attest){
+  if(!validSeatOwner(world,scope,owner)||typeof attest!=='function')return null;
+  const c={scope,owner,attest,token:Object.freeze({}),busy:false,interrupted:false,invalid:false};
+  seatClaims.set(world,c);
+  if(!seatEvidence(world,c)){if(seatClaims.get(world)===c)seatClaims.delete(world);return null;}
+  return c.token;
+ }
+ function exactSeatClaim(world,token,scope,owner){
+  const c=seatClaims.get(world);
+  return c&&c.token===token&&c.scope===scope&&c.owner===owner?c:null;
+ }
+ function reserveCompanionSeat(world,scope,owner){
+  if(!validSeatOwner(world,scope,owner)||!owner.cabRoot)return null;
+  const c={scope,owner,rendered:true,pending:true,attest:null,token:Object.freeze({}),busy:false,interrupted:false,invalid:false};
+  seatClaims.set(world,c);
+  if(!reservedCompanionSeat(world,c.token,scope,owner)){if(seatClaims.get(world)===c)seatClaims.delete(world);return null;}
+  return c.token;
+ }
+ function reservedCompanionSeat(world,token,scope,owner){
+  const c=exactSeatClaim(world,token,scope,owner);
+  if(!c||!c.pending||c.invalid)return null;
+  if(c.busy){c.interrupted=true;return null;}
+  c.busy=true;c.interrupted=false;
+  try{
+   const p=seatPosition(world,c);
+   if(p&&!c.interrupted&&!c.invalid)return p;
+   c.invalid=true;return null;
+  }catch{c.invalid=true;return null;}finally{c.busy=false;}
+ }
+ function confirmCompanionSeat(world,token,scope,owner,attest){
+  const c=exactSeatClaim(world,token,scope,owner);
+  if(!c||!c.pending||c.invalid||typeof attest!=='function')return null;
+  if(c.busy){c.interrupted=true;return null;}
+  c.attest=attest;c.pending=false;
+  const p=seatEvidence(world,c);
+  if(!p)c.invalid=true;
+  return p;
+ }
+ function companionSeatEvidence(world,token,scope,owner){
+  const c=exactSeatClaim(world,token,scope,owner);
+  if(!c||c.pending)return null;
+  const p=seatEvidence(world,c);
+  if(!p)c.invalid=true;
+  return p;
+ }
+ // Opt-in post-paint refresh of a confirmed rendered claim. Not boarding or release authority.
+ function refreshCompanionSeat(world,token,scope,owner,place){
+  const c=exactSeatClaim(world,token,scope,owner);
+  if(!c||!c.rendered||c.pending||typeof place!=='function')return null;
+  const p=seatEvidence(world,c,place);
+  if(!p)c.invalid=true;
+  return p;
+ }
+ // A stale claim is retained until the exact owner explicitly releases it.
+ // Gate resume requires a separately attested successor; no implicit transfer.
+ function releaseCompanionSeat(world,token,scope,owner){
+  const c=seatClaims.get(world);
+  if(!c||c.token!==token||c.scope!==scope||c.owner!==owner)return false;
+  if(c.busy){c.interrupted=true;return false;}
+  seatClaims.delete(world);return true;
+ }
+ // Retained pending, confirmed and invalid claims pin optional cab replacement until exact release.
+ function hasCompanionSeatClaim(world){return seatClaims.has(world);}
+ function invalidateCompanionSeat(world){const c=seatClaims.get(world);if(c)c.invalid=true;}
  function onRoad(x,z,margin){
   const m=margin||0,S=Q.S;
   return DRIVE.some(id=>{const r=S[id];return r&&x>=r[0]-m&&x<=r[1]+m&&z>=r[2]-m&&z<=r[3]+m;});
  }
 
- const api={fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,onRoad,snap};
+ // Read-only logical escort job view; never physical seat evidence or movement permission.
+ // A raw job once observed outside its exact scope cannot regain the old authority.
+ function createEscortJobView(readScope){
+  const seen=new WeakMap();let active=null;
+  function scopeNow(){
+   try{
+    const s=readScope(),w=s?.world,j=w?.job,c=j?.cab,d=j?.dest;
+    if(!w||!s.scene||!s.session||!s.user||typeof s.account!=='string'||!s.account.trim()||
+     s.user.uid!==s.account||s.quarter!==w.quarter||s.crossing!==false||
+     !j||j.released!==false||!c||!w.taxis?.includes(c)||!d||typeof d.id!=='string'||!d.id||
+     ![c.x,c.z,c.yaw].every(Number.isFinite))return null;
+    return {world:w,scene:s.scene,session:s.session,user:s.user,account:s.account,quarter:s.quarter,job:j,cab:c,dest:d,destId:d.id};
+   }catch{return null;}
+  }
+  const same=(a,b)=>!!b&&Object.keys(a).every(k=>a[k]===b[k]);
+  const revoke=r=>{if(r)r.revoked=true;if(active===r)active=null;};
+  function current(r){
+   if(r.revoked)return null;
+   const now=scopeNow();
+   if(!same(r.scope,now)){revoke(r);return null;}
+   return now;
+  }
+  function cabSnapshot(r){const now=current(r);return now?Object.freeze({x:now.cab.x,z:now.cab.z,yaw:now.cab.yaw}):null;}
+  return function escortJob(){
+   const now=scopeNow();
+   if(active&&!same(active.scope,now))revoke(active);
+   if(!now)return null;
+   let r=seen.get(now.job);
+   if(r){if(r.revoked||!same(r.scope,now)){revoke(r);return null;}active=r;return r.view;}
+   r={scope:now,revoked:false,view:null};
+   r.view=Object.freeze({
+    id:now.cab.id+':'+now.destId,dest:now.destId,far:Q.FAR.some(f=>f.id===now.destId),
+    get released(){return !current(r);},
+    get charged(){return current(r)?.job.charged===true;},
+    get phase(){return current(r)?.cab.phase??null;},
+    get cab(){return cabSnapshot(r);},
+    get doors(){const c=cabSnapshot(r);return Object.freeze(c?doorPoints(c).map(p=>Object.freeze(p)):[]);}
+   });
+   seen.set(now.job,r);active=r;return r.view;
+  };
+ }
+
+ const api={createEscortJobView,fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,bindScopedTraffic,invalidateFreightTrafficFeed,retireFreightTrafficWorld,transferFreightCrossing,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,claimCompanionSeat,reserveCompanionSeat,reservedCompanionSeat,confirmCompanionSeat,companionSeatEvidence,refreshCompanionSeat,releaseCompanionSeat,hasCompanionSeatClaim,onRoad,snap};
  if(node)module.exports=api;else root.VoidRoadTaxiRules=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -420,15 +420,52 @@
     dest, far, released, cab:{x,z,yaw}, doors}), riding (the player sits in it), crossing (the cab is going through a gate: no job for a moment), dt, set, can (she rides
     cabs)}. Returns {busy (the ride has her: the walking rules wait), ev}: events 'to-cab', 'in-cab', 'ride-out' (out with the player at the stop: st.route / phase reset so
     the walk goes on from there), 'no-cab' (the cat, a far stop: she stays out; once per cab). */
- function rideAlong(st,inp){const job=inp.job&&!inp.job.released?inp.job:null,me=inp.me,dt=inp.dt||0;let ev=null;
-  if(st.ride==='in-cab'){st.clip='sit';st.speed=0;if(job){if(job.phase==='arrived')st.rideArrived=true;return {busy:true,ev};}if(inp.crossing)return {busy:true,ev};
+ // Guarded pre-exit handshake: the renderer keeps the exact exitCabJob intent until the paid job ends.
+ // A successful releaseCab must attest actual physical landing and exact reservation release.
+ const cabReleaseInProgress=new WeakSet();
+ function rideAlong(st,inp){
+  // A release transaction owns this actor until its synchronous authority callback returns,
+  // including reentry with a different job, a crossing gap or an unguarded caller.
+  if(cabReleaseInProgress.has(st))return {busy:true,ev:null,seatVerified:false};
+  const job=inp.job&&!inp.job.released?inp.job:null,me=inp.me,dt=inp.dt||0;let ev=null;
+  if(inp.requireCabAdmission===true&&job&&inp.exitCabJob===job){
+   const current=()=>inp.job===job&&inp.exitCabJob===job&&inp.riding===true&&!inp.crossing&&job.released===false&&job.charged===true&&job.phase==='arrived';
+   const held={busy:true,ev:null,seatVerified:false};
+   if(!current()||st.ride!=='in-cab'||cabReleaseInProgress.has(st))return held;
+   let released=false;cabReleaseInProgress.add(st);
+   try{released=typeof inp.releaseCab==='function'&&inp.releaseCab(job,st)===true&&current()&&st.ride==='in-cab';}catch{}finally{cabReleaseInProgress.delete(st);}
+   if(!released)return held;
+   st.ride=null;st.route=null;st.routeFor=null;st.speed=0;st.clip='idle';
+   if(st.phase!=='done'&&st.phase!=='failed')st.phase='ready';
+   st.rideOut=true;st.rideArrived=false;
+   return {busy:true,ev:'ride-out',seatVerified:false};
+  }
+  if(st.ride==='in-cab'){
+   // A saved seated state is not rendered occupancy. Guarded callers must re-attest the exact current seat
+   // and explicitly prove safe release; they must not render or transfer from st.ride alone.
+   if(inp.requireCabAdmission===true){st.speed=0;
+    const paid=()=>inp.job===job&&job&&job.released===false&&job.charged===true&&['to-dest','in-bay','arrived'].includes(job.phase);
+    if(job){let verified=false;try{verified=!!paid()&&typeof inp.verifyCab==='function'&&inp.verifyCab(job,st)===true&&!!paid()&&st.ride==='in-cab';}catch{}
+     if(!verified)return {busy:true,ev,seatVerified:false};
+     st.clip='sit';if(job.phase==='arrived')st.rideArrived=true;return {busy:true,ev,seatVerified:true};}
+    if(inp.crossing)return {busy:true,ev,seatVerified:false};
+    const prior=inp.job;let released=false;cabReleaseInProgress.add(st);
+    try{released=typeof inp.releaseCab==='function'&&inp.releaseCab(prior,st)===true&&inp.job===prior&&(!prior||prior.released===true)&&st.ride==='in-cab'&&!inp.crossing;}catch{}finally{cabReleaseInProgress.delete(st);}
+    if(!released)return {busy:true,ev,seatVerified:false};
+   }
+   st.clip='sit';st.speed=0;if(job){if(job.phase==='arrived')st.rideArrived=true;return {busy:true,ev};}if(inp.crossing)return {busy:true,ev};
    st.ride=null;st.route=null;st.routeFor=null;if(st.phase!=='done'&&st.phase!=='failed')st.phase='ready';st.rideOut=true;const was=st.rideArrived;st.rideArrived=false;return {busy:false,ev:was?'ride-out':'ride-left'};}
   if(!job){if(st.ride==='to-cab')st.ride=null;return {busy:false,ev:null};}
   const d=me?dist(me,st):Infinity,S=settings(inp.set);
   if(!inp.can||job.far){if((inp.riding||job.phase==='waiting')&&d<=S.lost&&st.noCab!==job.id){st.noCab=job.id;ev='no-cab';}if(st.ride==='to-cab')st.ride=null;return {busy:false,ev};}
-  if(inp.riding){if(st.ride==='to-cab'||d<=LIMIT.cabNear){st.ride='in-cab';st.rideArrived=false;st.clip='sit';return {busy:true,ev:'in-cab'};}return {busy:false,ev};}   // the player got in first: she gets in too (left behind beyond cabNear)
+  if(inp.riding){if(st.ride==='to-cab'||d<=LIMIT.cabNear){
+   // Opt-in renderer admission: never publish a new seated state before a paid ride and an exact reservation.
+   if(inp.requireCabAdmission===true){const initialRide=st.ride,paid=()=>inp.job===job&&inp.riding===true&&!inp.crossing&&job.released===false&&job.charged===true&&!job.far&&inp.can&&['to-dest','in-bay','arrived'].includes(job.phase)&&st.ride===initialRide;
+    let admitted=false;try{admitted=!!paid()&&typeof inp.admitCab==='function'&&inp.admitCab(job,st)===true&&!!paid();}catch{}
+    if(!admitted){if(st.ride===initialRide){st.ride='to-cab';st.clip='idle';st.speed=0;}return {busy:true,ev:null};}}
+   st.ride='in-cab';st.rideArrived=false;st.clip='sit';return {busy:true,ev:'in-cab'};}return {busy:false,ev};}   // the player got in first: she gets in too (left behind beyond cabNear)
   if(job.phase==='waiting'&&me&&job.cab&&dist(me,job.cab)<=ACROSS.rideNear&&d<=Math.max(S.lost,LIMIT.cabNear)){const doors=job.doors||[],door=doors.slice(0,2).sort((a,b)=>dist(a,st)-dist(b,st))[0];if(!door)return {busy:false,ev};
-   if(st.ride!=='to-cab'){st.ride='to-cab';ev='to-cab';}st.clip='walk';st.speed=SPEED.walk*1.5;if(stepTo(st,door,SPEED.walk*1.5,dt)){st.ride='in-cab';st.rideArrived=false;st.clip='sit';ev='in-cab';}return {busy:true,ev};}
+   if(st.ride!=='to-cab'){st.ride='to-cab';ev='to-cab';}st.clip='walk';st.speed=SPEED.walk*1.5;if(stepTo(st,door,SPEED.walk*1.5,dt)){if(inp.requireCabAdmission===true){st.clip='idle';st.speed=0;}else{st.ride='in-cab';st.rideArrived=false;st.clip='sit';ev='in-cab';}}return {busy:true,ev};}
   if(st.ride==='to-cab')st.ride=null;return {busy:false,ev};}
  
  /* Checked gate planning for the NPC Editor's opt-in district escorts.

@@ -164,20 +164,46 @@
   return {parts,solids,workers,signs,interactions};
  }
  const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
- function build({scene,parent,quality,instance,quarter}){
-  const B=root.BABYLON,data=layout(quarter),group=new B.TransformNode('freight-'+quarter,scene);group.parent=parent;
+ function build({scene,parent,quality,instance,quarter,startStreetPair=null},staticOnly=false){
+  const B=root.BABYLON,data=layout(quarter),group=new B.TransformNode('freight-'+quarter,scene);
   const rigFallback=[],rigs=[];
-  const mats=new Map(),batches=new Map(),textures=[],lights=[];
+  const mats=new Map(),batches=new Map(),textures=[],lights=[],geometryMeshes=new Set();
+  // Record returned allocations before setup that may throw. Scene-owned
+  // Babylon defaults are not ours to dispose; a constructor that throws
+  // before returning still requires caller-owned private scene cleanup.
+  function ownMesh(mesh){if(staticOnly)geometryMeshes.add(mesh);return mesh;}
+  // A static destination owns only authored geometry. The renderer must mount
+  // its own gate/collision authority and actor separately in its private scene.
+  // Keep failed resources pending; never report successful cleanup just because
+  // disposal started. The caller still needs independent scene/actor evidence.
+  let pendingGeometry=null,disposingGeometry=false;
+  function disposeGeometry(){
+   if(disposingGeometry)throw new Error('Industrial geometry disposal already in progress');
+   if(!pendingGeometry)pendingGeometry=new Set([group,...lights,...mats.values(),...textures,...geometryMeshes]);
+   if(!pendingGeometry.size)return;
+   const errors=[];disposingGeometry=true;
+   try{
+    for(const resource of pendingGeometry){
+     try{if(!geometryMeshes.has(resource)||!resource.isDisposed())resource.dispose();pendingGeometry.delete(resource);}catch(error){errors.push(error);}
+    }
+   }finally{disposingGeometry=false;}
+   if(errors.length)throw new AggregateError(errors,'Industrial geometry disposal incomplete');
+  }
+
   function material(key){
    if(mats.has(key))return mats.get(key);
    const [hex,rough,metal,file]=materials[key],m=new B.PBRMaterial('industrial-'+key,scene);
+   mats.set(key,m);
    m.albedoColor=B.Color3.FromHexString(hex);m.roughness=rough;m.metallic=metal;
    if(file){const texture=kind=>{const t=new B.Texture(new URL('assets/textures/ncz/'+file+'-'+kind+'.jpg',base).href,scene);textures.push(t);return t;};
     m.albedoTexture=texture('color');if(quality!=='low'&&key!=='facade')m.bumpTexture=texture('normal');}
    m.emissiveColor=m.albedoColor.scale(.10);if(m.albedoTexture)m.emissiveTexture=m.albedoTexture;
    if(key==='lamp')m.emissiveColor=m.albedoColor.scale(1.5);
-   mats.set(key,m);return m;
+   return m;
   }
+  const streetFloors=[];
+  try{
+  group.parent=parent;
   // Group per material and local sector for frustum culling. Scale UVs in
   // metres on each face so long floors never stretch one concrete photograph.
   for(const p of data.parts){
@@ -189,32 +215,46 @@
    const [w,h,d]=p.size,face=(a,b)=>new B.Vector4(0,0,a/3,b/3);
    const wheel=p.id==='tyre',drum=p.id==='wrapped drums';
    const mesh=wheel||drum?B.MeshBuilder.CreateCylinder(p.id,{diameter:wheel?h:w,height:wheel?w:h,tessellation:16},scene):B.MeshBuilder.CreateBox(p.id,{width:w,height:h,depth:d,faceUV:[face(w,h),face(w,h),face(d,h),face(d,h),face(w,d),face(w,d)]},scene);
-   mesh.material=material(p.mat);mesh.parent=group;mesh.isPickable=false;
+   ownMesh(mesh);mesh.material=material(p.mat);mesh.parent=group;mesh.isPickable=false;
    if(positions.length===1){mesh.position.set(...positions[0]);if(wheel)mesh.rotation.z=Math.PI/2;}
    else{const matrices=new Float32Array(positions.length*16);positions.forEach((v,i)=>(wheel?B.Matrix.RotationZ(Math.PI/2).setTranslation(new B.Vector3(...v)):B.Matrix.Translation(...v)).copyToArray(matrices,16*i));mesh.thinInstanceSetBuffer('matrix',matrices,16,true);}
    if(['corrugation','pressed rib','paperwork','shutter slat','window mullion'].includes(p.id))mesh.addLODLevel(quality==='low'?36:76,null);
    if(p.id==='tractor'||p.id==='windscreen')rigFallback.push(mesh);
-   if(positions.length===1&&!mesh.getLODLevels().length&&!rigFallback.includes(mesh)){
+   // Keep the exact authored road floor out of mixed material batches for ground evidence.
+   if(p.id==='floor'&&p.mat==='road'&&positions.length===1)streetFloors.push(mesh);
+   else if(positions.length===1&&!mesh.getLODLevels().length&&!rigFallback.includes(mesh)){
     const key=[p.mat,Math.floor(positions[0][0]/32),Math.floor(positions[0][2]/32)].join('/');
     if(!singles.has(key))singles.set(key,[]);singles.get(key).push(mesh);
    }
    mesh.freezeWorldMatrix();
   }
   for(const meshes of singles.values())if(meshes.length>1){
-   const merged=B.Mesh.MergeMeshes(meshes,true,true);if(merged){merged.parent=group;merged.isPickable=false;merged.freezeWorldMatrix();}
+   const merged=B.Mesh.MergeMeshes(meshes,true,true);if(merged){ownMesh(merged);merged.parent=group;merged.isPickable=false;merged.freezeWorldMatrix();}
   }
   let planeKey=0;
   for(const s of data.signs){
    const width=Math.min(9,Math.max(2,s.text.length*.19)),t=new B.DynamicTexture('industrial-sign',{width:512,height:96},scene,false);
-   const c=t.getContext();c.fillStyle='#20282a';c.fillRect(0,0,512,96);c.fillStyle='#ffdf96';c.font='bold 48px sans-serif';c.textAlign='center';c.fillText(s.text,256,64,490);t.update();textures.push(t);
-   const m=new B.StandardMaterial(s.text,scene);m.emissiveTexture=t;m.emissiveColor=B.Color3.White();m.disableLighting=true;mats.set(planeKey++,m);
-   const plane=B.MeshBuilder.CreatePlane(s.text,{width,height:.8},scene);plane.material=m;plane.parent=group;plane.position.set(s.x,s.y,s.z);plane.rotation.y=s.turn;plane.isPickable=false;
+   textures.push(t);const c=t.getContext();c.fillStyle='#20282a';c.fillRect(0,0,512,96);c.fillStyle='#ffdf96';c.font='bold 48px sans-serif';c.textAlign='center';c.fillText(s.text,256,64,490);t.update();
+   const m=new B.StandardMaterial(s.text,scene);mats.set(planeKey++,m);m.emissiveTexture=t;m.emissiveColor=B.Color3.White();m.disableLighting=true;
+   const plane=ownMesh(B.MeshBuilder.CreatePlane(s.text,{width,height:.8},scene));plane.material=m;plane.parent=group;plane.position.set(s.x,s.y,s.z);plane.rotation.y=s.turn;plane.isPickable=false;
   }
   for(const [x,y,z] of quarter===yard?[[-69,5,-144],[-25,5,-144],[-8,2.8,-106],[-53,8,-119]]:[[-120,5,-135],[-120,5,-108]]){
-   const light=new B.PointLight('industrial-worklight',new B.Vector3(x,y,z),scene);light.diffuse=new B.Color3(1,.86,.66);light.range=22;light.intensity=105;light.radius=.7;lights.push(light);
+   const light=new B.PointLight('industrial-worklight',new B.Vector3(x,y,z),scene);lights.push(light);light.diffuse=new B.Color3(1,.86,.66);light.range=22;light.intensity=105;light.radius=.7;
   }
-  const gates=root.VoidGates.build({B,scene,parent,quality,quarter,instance});
-  let previous=null,elapsed=0,retry=0,disposed=false;
+  }catch(error){
+   if(staticOnly)try{disposeGeometry();}catch(cleanupError){
+    const failure=new AggregateError([error,cleanupError],'Industrial static construction and cleanup failed');
+    // Retain exact cleanup responsibility when rollback itself fails.
+    failure.retryCleanup=disposeGeometry;throw failure;
+   }
+   throw error;
+  }
+  if(staticOnly)return Object.freeze({quarter,streetFloors:Object.freeze(streetFloors),dispose:disposeGeometry});
+  // Same quarter-owned actor registry as the ordinary city gates. No private
+  // geometry build mounts actors unless the district builder requests it.
+  let streetPair=null,disposed=false;
+  const gates=root.VoidGates.build({B,scene,parent,quality,quarter,instance,actorPeople:()=>disposed?null:streetPair?.made?.people});
+  let previous=null,elapsed=0,retry=0;
   function prepare(){
    if(quarter===yard){
     const model=root.VoidVehicleRules?.RIG_MODEL;
@@ -222,7 +262,8 @@
    }
   }
   function tick(time){
-   const dt=previous===null?0:Math.max(0,Math.min(.12,time-previous));previous=time;elapsed+=dt;retry-=dt;gates.tick(dt,time);
+   if(disposed)return;
+   const dt=previous===null?0:Math.max(0,Math.min(.12,time-previous));previous=time;elapsed+=dt;retry-=dt;streetPair?.tick(dt);gates.tick(dt,time);
    const model=root.VoidVehicleRules?.RIG_MODEL;
    if(quarter===yard&&!rigs.length&&retry<=0&&model&&root.VoidAssets?.container(model.id)){
     for(const x of [-68,-47,-26]){const rig=instance(model.id,group);if(rig){rig.position.set(x,0,-81.6);if(model.headlights)root.VoidVehicleLights?.headlights(B,scene,rig,model.headlights);rigs.push(rig);}}
@@ -238,8 +279,11 @@
    }
    if(retry<=0)retry=1;
   }
-  return {quarter,gates,bladeWords:[],wallScreens:[],tick,prepare,dispose(){if(disposed)return;disposed=true;gates.dispose();for(const w of data.workers)w.anim?.dispose?.();
-   group.dispose();for(const l of lights)l.dispose();for(const m of mats.values())m.dispose();for(const t of textures)t.dispose();}};
+  function dispose(){if(disposed)return;disposed=true;try{streetPair?.dispose();}catch{}gates.dispose();for(const w of data.workers)w.anim?.dispose?.();
+   disposeGeometry();}
+  try{streetPair=startStreetPair?.({B,scene,parent,quality,where:{scene:'street',quarter}})||null;}
+  catch(error){try{dispose();}catch{}throw error;}
+  return {quarter,gates,streetPair,streetFloors:Object.freeze(streetFloors),bladeWords:[],wallScreens:[],tick,prepare,dispose};
  }
  if(typeof document!=='undefined'){
   const timer=setInterval(()=>{
@@ -254,6 +298,11 @@
    });
   },300);
  }
- const api={addDestination,yard,station,quarters,gates,connections,layout,build};
+ // Geometry-only construction is deliberately not a street mount or travel grant.
+ function buildStaticDestination({scene,parent,quality,quarter}){
+  if(!Object.hasOwn(quarters,quarter)||!scene||parent?.getScene?.()!==scene||parent?.isDisposed?.()!==false)throw new TypeError('Invalid static industrial destination owner');
+  return build({scene,parent,quality,quarter},true);
+ }
+ const api={addDestination,yard,station,quarters,gates,connections,layout,build,buildStaticDestination};
  root.VoidIndustrial=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

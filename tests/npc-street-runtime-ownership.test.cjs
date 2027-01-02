@@ -46,7 +46,7 @@ function rendererFixture(){
  let auditFails=false,foreignScene=false,auditHook=()=>{};
  const root={VoidAccount:{user:f.user},VoidNpcOwnership:O,VoidStreetPair:{start:f.start},
   VoidNpcDestination:{createRendererSceneDisposalEvidence(o){audits.push(o);auditHook();if(auditFails)throw Error('audit unavailable');return evidence;}}};
- let fail=false,stale=false,raw=0,pair=null,beforePair=()=>{},afterPair=()=>{},handleDisposals=0,handleFail=false;
+ let fail=false,stale=false,raw=0,pair=null,beforePair=()=>{},afterPair=()=>{},handleDisposals=0,handleFail=false,handleDisposeHook=()=>{};
  const district={build(options){
   if(!options.startStreetPair){raw++;return {raw:true};}
   if(stale)root.VoidAccount.user={uid:'other'};beforePair();
@@ -54,10 +54,19 @@ function rendererFixture(){
   if(fail)throw Error('scene failed');
   const mounted=pair;
   afterPair();
-  return {pair:mounted,dispose(){handleDisposals++;if(handleFail)throw Error('district cleanup failed');mounted.dispose();}};
+  return {pair:mounted,dispose(){handleDisposals++;handleDisposeHook();if(handleFail)throw Error('district cleanup failed');mounted.dispose();}};
  }};
- const impl=new Function('root','state','VoidNeoChinatown','performance','engine','scene',source.slice(a,b)+'return {buildDistrictWithStreetOwnership,sweepStreetOwnership};')(root,f.session,district,{now:()=>2000},engine,scene);
- return {...f,...impl,root,engine,scene,evidence,audits,onAudit:f=>{auditHook=f;},beforePair:f=>{beforePair=f;},afterPair:f=>{afterPair=f;},handleDisposals:()=>handleDisposals,setHandleFail:v=>{handleFail=v;},setAuditFails:v=>{auditFails=v;},setForeignScene:v=>{foreignScene=v;},options:{state:f.session},def:{area:'street',quarter:'avenue'},setFail:v=>{fail=v;},setStale:v=>{stale=v;},raw:()=>raw,pair:()=>pair};
+ const c=source.indexOf('  function clearRoom() {'),d=source.indexOf('  /* Crowd animation throttle',c);
+ assert.ok(c>=0&&d>c);
+ const clearFixture=`function clearRoomForTest(districtHandle){
+   let handGun=null,roomRoot=null,openingHandle=null,derelictHandle=null,zoneHandle=null,planetHandle=null,vrHandle=null,signs=[],room=null,actors=[],waitingCrowd=[],stationActivity=null,lastActivityTime=null;
+   const disposeNode=()=>{};
+   ${source.slice(c,d)}
+   clearRoom();
+   return districtHandle;
+ }`;
+ const impl=new Function('root','state','VoidNeoChinatown','performance','engine','scene',source.slice(a,b)+clearFixture+'return {buildDistrictWithStreetOwnership,sweepStreetOwnership,clearRoomForTest,revokeStreetAdmission,replaceScene:value=>{scene=value;},replaceEngine:value=>{engine=value;}};')(root,f.session,district,{now:()=>2000},engine,scene);
+ return {...f,...impl,root,engine,scene,evidence,audits,onAudit:f=>{auditHook=f;},beforePair:f=>{beforePair=f;},afterPair:f=>{afterPair=f;},handleDisposals:()=>handleDisposals,onHandleDispose:f=>{handleDisposeHook=f;},setHandleFail:v=>{handleFail=v;},setAuditFails:v=>{auditFails=v;},setForeignScene:v=>{foreignScene=v;},options:{state:f.session},def:{area:'street',quarter:'avenue'},setFail:v=>{fail=v;},setStale:v=>{stale=v;},raw:()=>raw,pair:()=>pair};
 }
 test('gameplay renderer shares the ledger over real builder calls and cleans a partially built district',()=>{
  const f=rendererFixture(),a=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;
@@ -120,11 +129,11 @@ test('staged transfer uses mounted renderer evidence, not caller-supplied eviden
  const source=read('void-runner/npc-made.js');
  const a=source.indexOf('  let stagingGateDestination=false,'),b=source.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
- const stage=new Function('root','ownedDriver','sourceLedger','destinationRegistry','rendererSceneEvidence','gateSourcePolicy','scene','NPL','sessionNow','userNow','mountedSession','mountedUser','mountedAccount','B','quality','A','self',source.slice(a,b)+'return stageGateDestinationTransfer;');
+ const stage=new Function('root','ownedDriver','sourceLedger','destinationRegistry','rendererSceneEvidence','gateSourcePolicy','scene','NPL','sessionNow','userNow','mountedSession','mountedUser','mountedAccount','B','quality','A','self','disposed','sourceGeneration','readCompletedMountGeneration',source.slice(a,b)+'return stageGateDestinationTransfer;');
  const user={uid:'pilot'},session={},driver={},ledger={},registry={},engine={},scene={getEngine:()=>engine},self={},evidence={register:()=>true,confirm:()=>true},replacement={register:()=>true,confirm:()=>true};
- const calls=[],controller={},transfer={requestStop(){}};
+ const calls=[],controller={},transfer={status:()=> 'waiting',requestStop(){}};
  const root={VoidNpcDestination:{createReservedDestinationController(o){calls.push(o);return controller;},createReservedDestinationTransfer(o){assert.equal(o.controller,controller);assert.equal(o.registry,registry);assert.equal(o.sourceActors,self);return transfer;}}};
- const mount=e=>stage(root,driver,ledger,registry,e,()=>driver,scene,()=>({}),()=>session,()=>user,session,user,'pilot',{},'medium',{},self);
+ const mount=e=>stage(root,driver,ledger,registry,e,()=>driver,scene,()=>({}),()=>session,()=>user,session,user,'pilot',{},'medium',{},self,false,null,()=>null);
  for(const missing of [null,{}, {register:()=>true}])assert.equal(mount(missing)({rendererSceneEvidence:replacement}),null);
  assert.equal(calls.length,0);
  const run=mount(evidence);const external=()=>false;
@@ -138,17 +147,17 @@ test('staged transfer uses mounted renderer evidence, not caller-supplied eviden
 function stagedAuthorityFixture(){
  const source=read('void-runner/npc-made.js'),a=source.indexOf('  let stagingGateDestination=false,'),b=source.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
- const stage=new Function('root','ownedDriver','sourceLedger','destinationRegistry','rendererSceneEvidence','gateSourcePolicy','scene','NPL','sessionNow','userNow','mountedSession','mountedUser','mountedAccount','B','quality','A','self',source.slice(a,b)+'return stageGateDestinationTransfer;');
+ const stage=new Function('root','ownedDriver','sourceLedger','destinationRegistry','rendererSceneEvidence','gateSourcePolicy','scene','NPL','sessionNow','userNow','mountedSession','mountedUser','mountedAccount','B','quality','A','self','disposed','sourceGeneration','readCompletedMountGeneration',source.slice(a,b)+'return stageGateDestinationTransfer;');
  const user={uid:'pilot'},session={},driver={},registry={},self={},engine={},controller={},evidence={register:()=>true,confirm:()=>true};
  const owner={account:'pilot',actor:'monk',session,identity:{},controller:{}};
  let active=true,liveUser=user,liveSession=session,record=owner,readHook=()=>{},controllerHook=()=>{},transferHook=()=>{},stopped=0,created=0,transfers=0,options;
  const ledger={read(account,actor){assert.equal(account,'pilot');assert.equal(actor,'monk');readHook();return record;}};
- const transfer={requestStop(){stopped++;return true;}};
+ const transfer={status:()=> 'waiting',requestStop(){stopped++;return true;}};
  const root={VoidNpcDestination:{
   createReservedDestinationController(o){created++;options=o;controllerHook();return controller;},
   createReservedDestinationTransfer(o){transfers++;assert.equal(o.controller,controller);assert.equal(o.sourceDriver,driver);assert.equal(o.registry,registry);assert.equal(o.sourceActors,self);transferHook();return transfer;}
  }};
- const run=stage(root,driver,ledger,registry,evidence,()=>active&&liveUser===user&&liveSession===session?driver:null,{getEngine:()=>engine},()=>({}),()=>liveSession,()=>liveUser,session,user,'pilot',{},'medium',{},self);
+ const run=stage(root,driver,ledger,registry,evidence,()=>active&&liveUser===user&&liveSession===session?driver:null,{getEngine:()=>engine},()=>({}),()=>liveSession,()=>liveUser,session,user,'pilot',{},'medium',{},self,false,null,()=>null);
  return {run,root,owner,user,session,transfer,options:()=>options,created:()=>created,transfers:()=>transfers,stopped:()=>stopped,
   revoke:()=>{active=false;},setUser:v=>{liveUser=v;},setSession:v=>{liveSession=v;},setRecord:v=>{record=v;},
   onRead:f=>{readHook=f;},onController:f=>{controllerHook=f;},onTransfer:f=>{transferHook=f;}};
@@ -249,4 +258,80 @@ test('renderer retires the exact stale pair even if returned district disposal f
  f.root.VoidAccount.user=f.user;f.setHandleFail(false);f.afterPair(()=>{});
  const pair=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;
  assert.equal(f.starts.length,2);assert.equal(stale.disposedCalls(),1);pair.clear();pair.dispose();
+});
+
+// Inject an opt-in test policy into the actual renderer adapter. Production
+// continues to construct its lifecycle without an authorization policy.
+function rendererWithLateGrant(){
+ const f=rendererFixture();let life;
+ f.root.VoidNpcOwnership={...O,createStreetOwnershipLifecycle:o=>(life=O.createStreetOwnershipLifecycle({...o,authorizeCompletedMount:()=>true}))};
+ f.root.VoidNpcDestination.createSessionDestinationRegistry=()=>({retainSettled(){},observe(){},dispose(){},retainedOwner(){}});
+ function open(){
+  const handle=f.buildDistrictWithStreetOwnership(f.def,f.options),pair=handle.pair;
+  const read=f.starts.at(-1).options.readCompletedMountGeneration,grant=life.authorizeMountedPair(pair,{});
+  assert.ok(grant);assert.equal(read(),grant.generation);
+  return {handle,pair,read,grant};
+ }
+ return {...f,open};
+}
+test('renderer revokes completed NPC mount before district geometry disposal including failed teardown',()=>{
+ const f=rendererWithLateGrant(),a=f.open();
+ f.onHandleDispose(()=>{assert.equal(a.read(),null);assert.equal(a.pair.disposedCalls(),0);});
+ f.setHandleFail(true);assert.throws(()=>a.handle.dispose(),/district cleanup failed/);
+ assert.equal(a.grant.current(),false);assert.equal(a.pair.disposedCalls(),0);
+ assert.throws(()=>f.buildDistrictWithStreetOwnership(f.def,f.options),/already active/);
+ f.setHandleFail(false);a.pair.clear();a.handle.dispose();assert.equal(a.pair.disposedCalls(),1);
+ f.onHandleDispose(()=>{});const next=f.open();next.pair.clear();next.handle.dispose();
+});
+test('retired district teardown cannot revoke a replacement completed NPC mount',()=>{
+ const f=rendererWithLateGrant(),a=f.open();a.pair.clear();a.handle.dispose();
+ const b=f.open();a.handle.dispose();assert.equal(b.read(),b.grant.generation);
+ assert.equal(a.read(),null);b.pair.clear();b.handle.dispose();assert.equal(b.read(),null);
+});
+test('renderer revokes exact street admission before shared room cleanup throws',()=>{
+ const f=rendererWithLateGrant(),a=f.open();
+ f.root.VoidRelayScreens={release(){
+  assert.equal(a.read(),null);
+  assert.equal(a.pair.disposedCalls(),0);
+  throw Error('early room cleanup failed');
+ }};
+ assert.throws(()=>f.clearRoomForTest(a.handle),/early room cleanup failed/);
+ assert.equal(a.grant.current(),false);
+ assert.equal(a.pair.disposedCalls(),0);
+ delete f.root.VoidRelayScreens;
+ a.pair.clear();assert.equal(f.clearRoomForTest(a.handle),null);
+ assert.equal(a.pair.disposedCalls(),1);
+});
+test('renderer room cleanup closes admission before shared callbacks without early settlement',()=>{
+ const f=rendererWithLateGrant(),a=f.open(),order=[];
+ f.root.VoidRelayScreens={release(){order.push('screens');assert.equal(a.read(),null);assert.equal(a.pair.disposedCalls(),0);}};
+ f.root.VoidCrowd={release(){order.push('crowd');assert.equal(a.read(),null);assert.equal(a.pair.disposedCalls(),0);}};
+ f.onHandleDispose(()=>{order.push('district');assert.equal(a.read(),null);assert.equal(a.pair.disposedCalls(),0);});
+ a.pair.clear();assert.equal(f.clearRoomForTest(a.handle),null);
+ assert.equal(order.join(','),'screens,crowd,district');assert.equal(a.pair.disposedCalls(),1);
+});
+
+test('walking transition revokes exact outgoing admission without disposing the mounted pair',()=>{
+ const f=rendererWithLateGrant(),a=f.open();
+ f.revokeStreetAdmission(a.handle);assert.equal(a.read(),null);assert.equal(a.grant.current(),false);
+ assert.equal(a.pair.disposedCalls(),0);assert.equal(f.handleDisposals(),0);
+ a.pair.clear();a.handle.dispose();
+ const b=f.open();f.revokeStreetAdmission(a.handle);assert.equal(b.read(),b.grant.generation);
+ b.pair.clear();b.handle.dispose();
+});
+
+// Scene/engine identity is part of the mount, not just account and campaign.
+test('renderer rejects scene replacement during disposal evidence creation',()=>{
+ const f=rendererFixture();f.onAudit(()=>f.replaceScene({getEngine:()=>f.engine}));
+ assert.throws(()=>f.buildDistrictWithStreetOwnership(f.def,f.options),/scope changed/);
+ assert.equal(f.starts.length,0);f.replaceScene(f.scene);f.onAudit(()=>{});
+ const pair=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;pair.clear();pair.dispose();
+});
+test('renderer retires the exact pair when the engine changes after attachment',()=>{
+ const f=rendererFixture();f.afterPair(()=>f.replaceEngine({}));
+ assert.throws(()=>f.buildDistrictWithStreetOwnership(f.def,f.options),/scope changed/);
+ assert.equal(f.handleDisposals(),1);assert.equal(f.starts.length,1);
+ const stale=f.starts[0].pair;assert.equal(stale.disposedCalls(),1);stale.clear();
+ f.replaceEngine(f.engine);f.afterPair(()=>{});
+ const next=f.buildDistrictWithStreetOwnership(f.def,f.options).pair;next.clear();next.dispose();
 });

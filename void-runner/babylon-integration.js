@@ -85,6 +85,8 @@ launch = function prepareCampaignFlight() {
   if (preparingLaunch) {
     return preparingLaunch.then(() => { if(VoidFlightSession.owns(owner)) return prepareCampaignFlight(); });
   }
+  // The accepted launch abandons the outgoing walking scope before async preparation.
+  VoidBabylon.revokeStreetAdmission?.();
   ambientTraffic = VoidTraffic.create(() => 0);
   walker = walkingLocation = null;
   walkingKeys.clear();
@@ -214,6 +216,7 @@ async function enterWalking(id, options = {}) {
   if(id==='darknet-district'&&globalThis.VoidNeoChinatown?.withKiosks){def=VoidNeoChinatown.withKiosks(def);VoidExplorationData.locations[id]=def;}
   VoidGraphics.busy = true;
   const token = ++preparationGeneration;
+  let streetPreparationReceipt=null;
   if (options.silent) { mode = 'preparing'; clearInput(); flightUI(false); } else preparationPanel('Preparing <em>' + escapeText(def.name) + '.</em>', false);
   const progress=options.silent?null:setInterval(()=>{
     const task=VoidPreparation.current,el=$('preparation-time');
@@ -230,14 +233,20 @@ async function enterWalking(id, options = {}) {
       if(def.district&&def.area==='street'&&def.quarter)task.streetArrival=options.spawn||def.spawn;
       if(options.gateLane||options.checkpointArrival||def.corporate)task.gateSpawn=options.spawn||def.spawn;
       if(signal?.aborted)throw signal.reason;
+      // Walking preparation may await before the renderer tears down the old scene.
+      // Revoke its NPC admission now, without touching mandatory settlement.
+      task.check();
+      VoidBabylon.revokeStreetAdmission?.();
       const cancel=()=>task.cancel();
       signal?.addEventListener('abort',cancel,{once:true});
-      try{await VoidBabylon.prepareRoom(def,task);task.check();}
+      try{streetPreparationReceipt=await VoidBabylon.prepareRoom(def,task);task.check();}
       finally{signal?.removeEventListener('abort',cancel);}
     });
     if (token !== preparationGeneration) return;
+    if (options.signal?.aborted) throw options.signal.reason;
     if (options.beforeReveal) await options.beforeReveal(def);
     if (token !== preparationGeneration) return;
+    if (options.signal?.aborted) throw options.signal.reason;
     walker = {
       x: options.spawn ? options.spawn[0] : def.spawn[0],
       y: options.spawn ? options.spawn[1] : def.spawn[1],
@@ -250,6 +259,9 @@ async function enterWalking(id, options = {}) {
     for (const solid of def.solids) if (solid.shipHull) solid.open = !VoidShips.hasShip(state);
     // the safety net on arrival (20 Nov 2026, "stuck in a housing room"): in the apartments, the module locations and the tunnels, an arrival point on furniture or in a wall moves to the nearest spot the player can stand on (never the Sleeping Pod's wake-up view, which is inside the pod row on purpose)
     try { const f = (def.apartment || def.underground) && !state.story?.flags?.podWakePending ? VoidExplorer.free(walker.x, walker.z, def) : {moved: false}; if (f.moved) { console.warn('[walk] arrival point inside a solid, moved ' + f.distance.toFixed(1) + ' m', id, options.spawn || def.spawn); walker.x = f.x; walker.z = f.z; } } catch {}
+    // Record only the exact completed mount at the actual walking commit.
+    // Missing or rejected NPC evidence must not block ordinary player walking.
+    if(streetPreparationReceipt)VoidBabylon.commitStreetPreparation?.(def,streetPreparationReceipt);
     resumeWalking();
     VoidAudio.event('door');
     options.onEntered?.();
@@ -287,6 +299,8 @@ async function leaveWalking(){return launch();}
 
 const migrationJourney = newJourney;
 newJourney = function() {
+  // Revoke the exact renderer mount before changing campaign scope.
+  VoidBabylon.revokeStreetAdmission?.();
   preparationGeneration++;
   walkingLocation = walker = escortShip = null;
   walkingKeys.clear();

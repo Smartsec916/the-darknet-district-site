@@ -48,7 +48,8 @@ async function approved(){
 }
 // Bind the motion pack to the actual character instance using its own rest pose.
 const sceneRigs=new WeakMap();
-export async function bindSharedMotions(node,look,names,asset=null,targetFile=null){
+export async function bindSharedMotions(node,look,names,asset=null,targetFile=null,{isCurrent=null}={}){
+ const allowed=()=>{try{return !isCurrent||isCurrent()===true;}catch{return false;}};if(!allowed())return [];
  const B=globalThis.BABYLON;
  let source;
  if(asset==='vr-companion-f')source=await approved();
@@ -60,7 +61,7 @@ export async function bindSharedMotions(node,look,names,asset=null,targetFile=nu
   if(!rig.ready)return [];
   source={doc,rig};
  }else source=await adultMotions();
- if(node.isDisposed())return [];
+ if(!allowed()||node.isDisposed())return [];
  let pending=sceneRigs.get(node);
  if(!pending){
   pending=(async()=>{
@@ -82,7 +83,7 @@ export async function bindSharedMotions(node,look,names,asset=null,targetFile=nu
    return {rig,doc:{json:{nodes:doc.json.nodes}},joints};
   })();sceneRigs.set(node,pending);pending.catch(()=>sceneRigs.delete(node));
  }
- const target=await pending;if(node.isDisposed())return [];
+ const target=await pending;if(!allowed()||node.isDisposed())return [];
  const meta=node.metadata||={},groups=meta.animationGroups||=[],added=[];
  for(const a of source.doc.json.animations){
   const id=asset?asset+'/'+a.name.replace(/\.\d{3}$/,''):a.name;

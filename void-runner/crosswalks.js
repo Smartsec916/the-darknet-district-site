@@ -73,6 +73,66 @@
  const marks=new Map(),now=()=>typeof performance!=='undefined'&&performance.now?performance.now():Date.now();
  function mark(key,x,z,t=now()){if(Number.isFinite(x)&&Number.isFinite(z))marks.set(key,{x,z,t});}
  function peds(t=now(),ttl=500){const out=[];for(const [k,p] of marks){if(t-p.t>ttl){marks.delete(k);continue;}out.push({x:p.x,z:p.z});}return out;}
+
+ /* Private observation feed for a destination traffic authority. The ordinary street marks
+    above remain independent. A null snapshot means unavailable, not an empty road.
+    Callers must bind the exact frozen quarter/account/session/scene scope and prove it
+    is still current; a revoked feed cannot be reused after a scene or account change. */
+ function createScopedPedestrians(scope,isCurrent){
+  if(!scope||!Object.isFrozen(scope)||!list(scope.quarter).length||!scope.quarter||
+   typeof scope.account!=='string'||!scope.account.trim()||!scope.session||typeof scope.session!=='object'||
+   !scope.scene||typeof scope.scene!=='object'||scope.scene.isDisposed!==false||typeof isCurrent!=='function')return null;
+  const entries=new Map();let closed=false,checking=false,last=-Infinity,completed=null,frameAttempt=-Infinity,publishing=false,interrupted=false;
+  const revoke=()=>{closed=true;entries.clear();completed=null;};
+  function live(request){
+   if(request!==scope||closed||checking)return false;
+   checking=true;let valid=false;
+   try{valid=scope.scene.isDisposed===false&&isCurrent(scope)===true&&scope.scene.isDisposed===false&&!closed;}catch{}
+   finally{checking=false;}
+   if(!valid)revoke();return valid;
+  }
+  function admit(request,t){
+   if(!live(request))return false;
+   if(!Number.isFinite(t)||t<last){entries.clear();completed=null;return false;}
+   if(t>last)completed=null;
+   last=t;return true;
+  }
+  // An exact-scope call during publication cannot interleave with a partial snapshot.
+  // Reject it and abort the outer frame, even if its producer catches the denial.
+  function duringPublication(request){if(!publishing)return false;if(request===scope)interrupted=true;return true;}
+  return Object.freeze({
+   mark(request,key,x,z,t){
+    if(duringPublication(request)||!admit(request,t)||key==null||!Number.isFinite(x)||!Number.isFinite(z))return false;
+    completed=null;entries.set(key,{x,z,t});return true;
+   },
+   peds(request,t,ttl=500){
+    if(duringPublication(request)||!admit(request,t)||!Number.isFinite(ttl)||ttl<0||ttl>500)return null;
+    const out=[];for(const [k,p] of entries){if(t-p.t>ttl){entries.delete(k);continue;}out.push(Object.freeze({x:p.x,z:p.z}));}
+    return Object.freeze(out);
+   },
+   /* Strict traffic consumers use a completed, current-frame snapshot, never the TTL mark map.
+      The exact producer must explicitly report even a genuinely empty frame. A failed or duplicate
+      publication cannot resurrect an earlier frame; a fresh tick is required. */
+   publishFrame(request,t,observations){
+    if(duringPublication(request)||request!==scope||closed)return false;
+    publishing=true;interrupted=false;
+    try{
+     if(!admit(request,t))return false;
+     completed=null;if(t<=frameAttempt)return false;frameAttempt=t;
+     if(interrupted||!Array.isArray(observations))return false;
+     const snapshot=[];
+     for(const p of observations){if(!p)return false;const {x,z}=p;if(!Number.isFinite(x)||!Number.isFinite(z))return false;snapshot.push(Object.freeze({x,z}));}
+     if(!admit(request,t)||last!==t||interrupted)return false;
+     completed=Object.freeze({t,pedestrians:Object.freeze(snapshot)});return true;
+    }catch{return false;}finally{publishing=false;}
+   },
+   frame(request,t){
+    if(duringPublication(request)||!admit(request,t)||completed?.t!==t)return null;
+    return completed.pedestrians;
+   },
+   close(request){if(request!==scope||closed)return false;revoke();return true;}
+  });
+ }
  /* What makes a cab yield: for each crossing ahead of it (its centre line runs into the paint, plus `margin` along the road, within `look` m, and its nose not already on it)
     with somebody on it (or stepping off the kerb onto it), an obstacle for road-taxi-rules.js targetSpeed placed so that the cab stops `stopShort` m before the paint.
     taxi {x, z, yaw}; peds [{x, z}]. spec: the cab's nose and gap (road-taxi-rules.js SPEC). */
@@ -143,6 +203,6 @@
   // the glow layer only needs the lit icons: the paint and the posts are left out of its pass (two draw calls fewer)
   for(const glow of (scene.effectLayers||[]).filter(l=>l.addExcludedMesh&&/glow/i.test(l.getClassName?.()||'')))for(const o of own)if(o.getTotalVertices&&o.material?.name!=='ncz-crosswalk-icon')glow.addExcludedMesh(o);
   return {stats:()=>({...made,meshes:own.filter(o=>o.getTotalVertices).length}),dispose(){for(const o of own.reverse())try{o.dispose();}catch{}own.length=0;}};}
- const api={ROADS,DATA,list,get,at,inside,sideOf,crossing,clearToCross,mark,peds,yieldTo,skipMark,build,STEP_ON};
+ const api={ROADS,DATA,list,get,at,inside,sideOf,crossing,clearToCross,mark,peds,createScopedPedestrians,yieldTo,skipMark,build,STEP_ON};
  if(node)module.exports=api;else root.VoidCrosswalks=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

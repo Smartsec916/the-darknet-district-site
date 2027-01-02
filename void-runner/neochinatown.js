@@ -558,12 +558,69 @@ ${lampFunctions}`,
       return true;
     };
   }
+  // Authored street segments and slab dimensions shared by visual street construction and isolated physical ground planning.
+  function streetEdges(){return [
+     {street:'avenue',a:[2,-5],b:[152,-5],n:[0,1],gaps:[]},{street:'avenue',a:[2,-20],b:[152,-20],n:[0,-1],gaps:[[51,71]]},
+     {street:'main',a:[51,-124],b:[51,-20],n:[-1,0],gaps:[[-121,-116]]},{street:'main',a:[71,-124],b:[71,-20],n:[1,0],gaps:[[-61.6,-55.5]]},   // (Milked's two side streets left this edge on 16 Nov 2026: its frontage is closed all the way along)
+     {street:'road',a:[13,-116],b:[51,-116],n:[0,1],gaps:[[37.5,44]]},{street:'road',a:[13,-121],b:[51,-121],n:[0,-1],gaps:[]},
+     {street:'passage',a:[37.5,-116],b:[37.5,-106],n:[-1,0],gaps:[]},{street:'passage',a:[44,-116],b:[44,-92],n:[1,0],gaps:[]},
+     {street:'pad',a:[13,-106],b:[13,-86],n:[-1,0],gaps:[]},{street:'pad',a:[13,-86],b:[37.5,-86],n:[0,1],gaps:[]},{street:'pad',a:[37.5,-92],b:[37.5,-86],n:[1,0],gaps:[]},{street:'pad',a:[13,-106],b:[37.5,-106],n:[0,-1],gaps:[]},
+     // Far South: Main Street's second stretch, between the two gates (the last entries, so nothing above changes its place in the sequence of random numbers). Milked's side street and service alley open on its east side.
+     {street:'main',a:[51,-218],b:[51,-130],n:[-1,0],gaps:[]},{street:'main',a:[71,-218],b:[71,-130],n:[1,0],gaps:[[MK.LANE[2],MK.LANE[3]],[MK.ALLEY[2],MK.ALLEY[3]]]}];}
+    const along=(e,t)=>[e.a[0]+(e.b[0]-e.a[0])*t,e.a[1]+(e.b[1]-e.a[1])*t];
+    const inGap=(e,p)=>e.gaps.some(([g0,g1])=>{const c=e.n[0]?p[1]:p[0];return c>g0-1.5&&c<g1+1.5;});
+  function* streetEdgeSegments(e){const len=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]);for(let s=0;s<len;s+=7){const t0=s/len,t1=Math.min(1,(s+7)/len),p=along(e,(t0+t1)/2),seg=(t1-t0)*len;if(!inGap(e,p))yield {s,p,seg};}}
+  function streetSidewalkSpec(e,p,seg){const sw=e.street==='avenue'||e.street==='main'?3:e.street==='road'?1.5:0;if(!sw)return null;const into=[-e.n[0],-e.n[1]],c=[p[0]+into[0]*sw/2,p[1]+into[1]*sw/2];return {size:e.n[0]?[sw,.18,seg]:[seg,.18,sw],position:[c[0],.09,c[1]]};}
+  // Data only: exact ordinary Old Town sidewalk culling, without creating scene resources or authorizing movement.
+  function oldTownPavementSpecs(){const out=[];for(const e of streetEdges())for(const {p,seg} of streetEdgeSegments(e)){const slab=streetSidewalkSpec(e,p,seg);if(!slab)continue;const [x,,z]=slab.position;if(x>=-6&&x<=160&&z>=-270&&z<=2&&!QT.keepDetail('oldtown',x,z))continue;out.push(slab);}return out;}
+  // Only the authored freight approach east of the gate. Not a complete Old Town
+  // destination, a street mount, an actor, or permission to cross the road.
+  function buildOldTownFreightGround({B,scene,parent,quarter}={}){
+    const engine=scene?.getEngine?.();
+    if(quarter!=='oldtown'||!B?.MeshBuilder||scene?.isDisposed!==false||
+       !Array.isArray(engine?.scenes)||engine.scenes.includes(scene)||
+       parent?.getScene?.()!==scene||parent?.isDisposed?.()!==false||
+       !scene.transformNodes?.includes(parent))throw new TypeError('Invalid private Old Town freight ground owner');
+    const [x0,x1,z0,z1]=streets.road;
+    const pavement=oldTownPavementSpecs().filter(({size:[w,,d],position:[x,,z]})=>
+      d===1.5&&x-w/2>=x0-1e-6&&x+w/2<=x1+1e-6&&
+      (Math.abs(z-z0-d/2)<1e-6||Math.abs(z-z1+d/2)<1e-6));
+    const owned=new Set(),floors=[];
+    let disposing=false;
+    function dispose(){
+      if(disposing)throw new Error('Old Town freight ground disposal already in progress');
+      disposing=true;const errors=[];
+      try{for(const mesh of owned){
+        try{if(!mesh.isDisposed())mesh.dispose();if(!mesh.isDisposed())throw new Error('Ground mesh disposal incomplete');owned.delete(mesh);}
+        catch(error){errors.push(error);}
+      }}finally{disposing=false;}
+      if(errors.length)throw new AggregateError(errors,'Old Town freight ground disposal incomplete');
+    }
+    function own(mesh,position){
+      if(mesh?.getScene?.()!==scene||!scene.meshes?.includes(mesh)||mesh.isDisposed?.()!==false)
+        throw new TypeError('Unowned Old Town ground mesh');
+      owned.add(mesh);mesh.parent=parent;mesh.position.set(...position);mesh.isPickable=false;
+      floors.push(mesh);
+    }
+    try{
+      own(B.MeshBuilder.CreateGround('ncz-road',{width:x1-x0,height:z1-z0},scene),[(x0+x1)/2,0,(z0+z1)/2]);
+      for(const {size:[width,height,depth],position} of pavement)
+        own(B.MeshBuilder.CreateBox('sidewalk',{width,height,depth},scene),position);
+    }catch(error){
+      try{dispose();}catch(cleanupError){
+        const failure=new AggregateError([error,cleanupError],'Old Town freight ground construction and rollback failed');
+        failure.retryCleanup=dispose;throw failure;
+      }
+      throw error;
+    }
+    return Object.freeze({quarter,streetFloors:Object.freeze(floors),dispose});
+  }
   function build({scene,parent,quality,characterModel:makeCharacter,shipModel,state,request=null,instance:modelInstance,area='all',quarter=null,kiosks=configuredKiosks(),startStreetPair=null}){
     // QK: the one quarter this street build makes (null: the whole city, as before the quarters). `free` lifts the test for pieces placed by a parent.
     const QK=area==='street'?QT.valid(quarter):null;let free=false;
     const mountStreetPair=options=>startStreetPair?startStreetPair(options):root.VoidStreetPair.start(options);
     // The underground (ncz-underground.js): only the tunnel network is built in its quarter (no city above, no crowd, no weather); the handle has the street's shape.
-    if(industrial.quarters[QK])return industrial.build({scene,parent,quality,instance:modelInstance,quarter:QK});
+    if(industrial.quarters[QK])return industrial.build({scene,parent,quality,instance:modelInstance,quarter:QK,startStreetPair:root.VoidStreetPair?mountStreetPair:null});
     if(QK==='underground'&&UGM()){if(root.VoidNeoChinatown)for(const k of ['city','nightclub','booths','podPick','podHover'])root.VoidNeoChinatown[k]=undefined;const h=UGM().build({scene,parent,quality,instance:modelInstance,state});
       if(h){let last=null;const pair=root.VoidStreetPair&&modelInstance?mountStreetPair({B:root.BABYLON,scene,parent,quality,where:{scene:'street',quarter:QK}}):null;
         return {bladeWords:[],rooftop:null,wallScreens:[],city:null,nightlife:null,alleyLife:null,streetPair:pair,streetGlow:null,crosswalks:null,backAlleys:null,sight:null,doors:null,etiquette:null,gates:null,adScreens:null,quarter:QK,underground:h,
@@ -710,18 +767,9 @@ ${lampFunctions}`,
     }
     for(const [name,r] of Object.entries(S))if(name!=='alley'&&!/^back-/.test(name)){const parts=name==='outskirtsEast'&&CT?root.VoidBackAlleys.minus(r,[CT.rangeStair.opening]):[r];for(const part of parts)ground('ncz-'+name,part,/^outskirts/.test(name)?gravel:asphalt,0,4);}
     // Street edges, outward normal pointing into the buildings, with gaps where another street joins.
-    const edges=[
-     {street:'avenue',a:[2,-5],b:[152,-5],n:[0,1],gaps:[]},{street:'avenue',a:[2,-20],b:[152,-20],n:[0,-1],gaps:[[51,71]]},
-     {street:'main',a:[51,-124],b:[51,-20],n:[-1,0],gaps:[[-121,-116]]},{street:'main',a:[71,-124],b:[71,-20],n:[1,0],gaps:[[-61.6,-55.5]]},   // (Milked's two side streets left this edge on 16 Nov 2026: its frontage is closed all the way along)
-     {street:'road',a:[13,-116],b:[51,-116],n:[0,1],gaps:[[37.5,44]]},{street:'road',a:[13,-121],b:[51,-121],n:[0,-1],gaps:[]},
-     {street:'passage',a:[37.5,-116],b:[37.5,-106],n:[-1,0],gaps:[]},{street:'passage',a:[44,-116],b:[44,-92],n:[1,0],gaps:[]},
-     {street:'pad',a:[13,-106],b:[13,-86],n:[-1,0],gaps:[]},{street:'pad',a:[13,-86],b:[37.5,-86],n:[0,1],gaps:[]},{street:'pad',a:[37.5,-92],b:[37.5,-86],n:[1,0],gaps:[]},{street:'pad',a:[13,-106],b:[37.5,-106],n:[0,-1],gaps:[]},
-     // Far South: Main Street's second stretch, between the two gates (the last entries, so nothing above changes its place in the sequence of random numbers). Milked's side street and service alley open on its east side.
-     {street:'main',a:[51,-218],b:[51,-130],n:[-1,0],gaps:[]},{street:'main',a:[71,-218],b:[71,-130],n:[1,0],gaps:[[MK.LANE[2],MK.LANE[3]],[MK.ALLEY[2],MK.ALLEY[3]]]}];
+    const edges=streetEdges();
     // A plane faces -z; turn it to face back into the street (away from its wall).
     const faceInto=n=>n[1]>0?0:n[1]<0?Math.PI:n[0]>0?Math.PI/2:-Math.PI/2;
-    const along=(e,t)=>[e.a[0]+(e.b[0]-e.a[0])*t,e.a[1]+(e.b[1]-e.a[1])*t];
-    const inGap=(e,p)=>e.gaps.some(([g0,g1])=>{const c=e.n[0]?p[1]:p[0];return c>g0-1.5&&c<g1+1.5;});
     const shopSigns=[[['夜市','NIGHT MARKET'],['#ff5bd0','#7ff0ff']],[['龙面馆','DRAGON NOODLES'],['#ffcf5a','#ff5b5b']],[['电子','ELECTRONICS'],['#7ff0ff','#9b7bff']],[['药房','PHARMACY 24H'],['#6cff9e','#e8f0ff']],[['茶','TEA HOUSE'],['#ffb347','#ffe9c4']],[['TACOS · 24H'],['#ffb347','#ff5b5b']],[['RAMEN · BAR'],['#ff5bd0','#ffe9c4']],[['REPAIR · 修理'],['#7ff0ff','#ffcf5a']],[['LAUNDRY'],['#e8f0ff','#9b7bff']],[['BIO-CLINIC'],['#6cff9e','#e8f0ff']],[['CHAI · 茶'],['#ffb347','#ff8ad8']],[['NOODLES'],['#ffcf5a','#7ff0ff']]];
     const signSpots=[];let signIndex=0;
     // ---- Upgraded blocks: the purchased Cyberpunk City pack (CGTrader; licensed, kept out of the repository, see
@@ -794,11 +842,11 @@ ${lampFunctions}`,
        the awning cut round each wall screen. */
     const awnings=[],kiosks=[],walls=[],shops=[];
     for(const e of edges){const ei=edges.indexOf(e);
-     const len=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]),wide=e.street==='avenue'||e.street==='main',sw=wide?3:e.street==='road'?1.5:0,ry=faceInto(e.n);
+     const wide=e.street==='avenue'||e.street==='main',ry=faceInto(e.n);
      // Sidewalk strip, storefronts, awnings and signs on the wide streets; facades on the rest.
-     for(let s=0;s<len;s+=7){const t0=s/len,t1=Math.min(1,(s+7)/len),p=along(e,(t0+t1)/2),seg=(t1-t0)*len;if(inGap(e,p))continue;
+     for(const {s,p,seg} of streetEdgeSegments(e)){
       const into=[-e.n[0],-e.n[1]],wall=[p[0]+e.n[0]*.05,p[1]+e.n[1]*.05];
-      if(sw){const c=[p[0]+into[0]*sw/2,p[1]+into[1]*sw/2];slab(e.n[0]?[sw,.18,seg]:[seg,.18,sw],[c[0],.09,c[1]]);}
+      const pavementSpec=streetSidewalkSpec(e,p,seg);if(pavementSpec)slab(pavementSpec.size,pavementSpec.position);
       if(e.street==='pad')continue;
       // Ground-floor shopfronts: plain dark grey, lightly textured, for now (the owner, 2026-10-26). rand() still runs so the signs stay put.
       rand();const run=seg-1.5,face=new B.Vector4(0,0,run/3,1),edge=new B.Vector4(0,0,.05,1),up=upgradedAt(wall[0]+e.n[0]*.5,wall[1]+e.n[1]*.5);discard=up;
@@ -2825,13 +2873,18 @@ ${lampFunctions}`,
     for(const [m,b] of batches){const mesh=new B.Mesh('ncz-batch',scene),vd=new B.VertexData();vd.positions=b.p;vd.normals=b.n;vd.uvs=b.u;vd.indices=b.i;vd.applyToMesh(mesh);mesh.material=m;mesh.parent=parent;mesh.isPickable=false;if(wantStreet)mesh.freezeWorldMatrix();}
     // Merge static meshes by material to keep draw calls low.
     // (by side orientation too: Babylon refuses to merge a model file's meshes with built ones, and the whole material stayed unmerged; night QA 20 Nov 2026)
+    // Retain only the actual post-merge street surfaces for NPC ground probes.
+    const streetFloors=[];
     for(const [m,all] of staticMeshes)for(const list of Object.values(all.reduce((o,x)=>{(o[x.sideOrientation]=o[x.sideOrientation]||[]).push(x);return o;},{})))if(list.length>1){const merged=B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(merged){merged.parent=parent;merged.material=m;merged.isPickable=false;if(area==='street')merged.freezeWorldMatrix();
+     if(m===mats.asphalt||m===mats.paving)streetFloors.push(merged);
      if(podLamp&&/^ncz-(berth-seal|tesana-pod-(paint|fabric|rib|vent|facade|lining)|pod-mattress)$/.test(m.name)){
       podLamp.includedOnlyMeshes.push(merged);
      }
      // The wall modules' own metals are used only in the hallway:
      // take the room lamps (which stand behind walls) off those meshes.
      if(/^ncz-kit_(gunmetal|steel|paint)$/.test(m.name))for(const l of lights.slice(3))if(l!==lights[5]&&l!==podLamp)l.excludedMeshes.push(merged);   /* the shop lamp (sixth) may light the shop's walls */}}
+    else if(list.length===1&&(m===mats.asphalt||m===mats.paving))streetFloors.push(list[0]);
+    Object.freeze(streetFloors);
     finishLounge?.();
     let lastTick=null;
     // Outdoors only: street people behind a building are not drawn or animated, far ones are simplified (street-sight.js).
@@ -2901,7 +2954,7 @@ ${lampFunctions}`,
       stageMaps(gates?.floorMaterial);
     }
     async function prepare(){if(!wantStreet)return;try{if(clubCtl)await clubCtl.prepare();if(disposed)return;nightlife?.prewarm?.();alleyLife?.prewarm?.();lightCheck=root.VoidAssets?.keepLights?.(scene)||null;if(clubCtl)await clubCtl.warm(()=>scene.whenReadyAsync());if(!disposed)await nightlife?.warm?.(()=>scene.whenReadyAsync());}catch(e){console.warn('[NeoChinatown] street not prepared early',e);}}
-    return {requestShip:sc.requestShip,bladeWords:weather?.bladeWords||[],rooftop:sc.rooftop||null,wallScreens:sc.wallScreens||[],tick,prepare,city,nightlife,alleyLife,foodStand,streetPair,streetGlow,crosswalks,backAlleys,sight,doors,etiquette,gates,quarter:QK,adScreens,dispose(){disposed=true;pointers?.dispose();adScreens?.dispose();foodStand?.dispose();rooftop?.dispose();sight?.dispose();gates?.dispose();clubCtl?.dispose();nightlife?.dispose();rangeLookout?.dispose();alleyLife?.dispose();streetPair?.dispose();streetGlow?.dispose();crosswalks?.dispose();backAlleys?.dispose();for(const ps of alleySteam)ps.dispose();for(const live of city.live.values())live.dispose();city.live.clear();districtRoot.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);scene.clearColor=previous.clear;scene.fogMode=previous.fogMode;scene.fogDensity=previous.fogDensity;scene.fogColor=previous.fogColor;if(sun&&lightState.sun!=null)sun.intensity=lightState.sun;if(ambient&&lightState.ambient!=null)ambient.intensity=lightState.ambient;weather?.rain?.dispose();ip.exposure=previous.exposure;ip.contrast=previous.contrast;if(previous.env!=null)scene.environmentIntensity=previous.env;if(ambient){if(lightState.diffuse)ambient.diffuse=lightState.diffuse;if(lightState.ground&&ambient.groundColor)ambient.groundColor=lightState.ground;}}};
+    return {streetFloors,requestShip:sc.requestShip,bladeWords:weather?.bladeWords||[],rooftop:sc.rooftop||null,wallScreens:sc.wallScreens||[],tick,prepare,city,nightlife,alleyLife,foodStand,streetPair,streetGlow,crosswalks,backAlleys,sight,doors,etiquette,gates,quarter:QK,adScreens,dispose(){disposed=true;pointers?.dispose();adScreens?.dispose();foodStand?.dispose();rooftop?.dispose();sight?.dispose();gates?.dispose();clubCtl?.dispose();nightlife?.dispose();rangeLookout?.dispose();alleyLife?.dispose();streetPair?.dispose();streetGlow?.dispose();crosswalks?.dispose();backAlleys?.dispose();for(const ps of alleySteam)ps.dispose();for(const live of city.live.values())live.dispose();city.live.clear();districtRoot.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);scene.clearColor=previous.clear;scene.fogMode=previous.fogMode;scene.fogDensity=previous.fogDensity;scene.fogColor=previous.fogColor;if(sun&&lightState.sun!=null)sun.intensity=lightState.sun;if(ambient&&lightState.ambient!=null)ambient.intensity=lightState.ambient;weather?.rain?.dispose();ip.exposure=previous.exposure;ip.contrast=previous.contrast;if(previous.env!=null)scene.environmentIntensity=previous.env;if(ambient){if(lightState.diffuse)ambient.diffuse=lightState.diffuse;if(lightState.ground&&ambient.groundColor)ambient.groundColor=lightState.ground;}}};
   }
   // Licensed models (docs/VOID_RUNNER_ASSET_LICENSES.md) dressing the District; loaded before build().
   // The security vestibule's pieces (made in Blender by tools/assets/kit/build_kit.py --interior; docs/development/DISTRICT_INTERIOR.md). 'entry:' models belong to BOTH areas, like the vestibule itself.
@@ -2953,5 +3006,5 @@ ${lampFunctions}`,
       return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
     }));
   }
-  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,behindBriefingWall,briefingInvited,briefingApproach,alleyPaint,paintedLanes,sideArt,streetIrradiance,westServiceWall};else root.VoidNeoChinatown=api;
+  const api={oldTownPavementSpecs,buildOldTownFreightGround,padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,behindBriefingWall,briefingInvited,briefingApproach,alleyPaint,paintedLanes,sideArt,streetIrradiance,westServiceWall};else root.VoidNeoChinatown=api;
 })(globalThis);

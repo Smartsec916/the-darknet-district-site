@@ -301,8 +301,9 @@ test('actual renderer binds the real registry factory to the authenticated stree
  const state={},user={uid:'pilot'},root={VoidAccount:{user},VoidNpcOwnership:ownership,VoidNpcDestination:destination};
  let seen,disposed=false;
  root.VoidStreetPair={start(o){seen=o;disposed=false;return {made:{isGateSourceDisposed:()=>disposed,disposedGateSourcesPending:()=>false,reconcileDisposedGateSources(){}},dispose(){disposed=true;}};}};
- const builder={build:o=>o.startStreetPair?o.startStreetPair({where:{scene:'street',quarter:'avenue'}}):null};
- const build=new Function('root','state','VoidNeoChinatown','performance',source.slice(a,b)+'return buildDistrictWithStreetOwnership;')(root,state,builder,{now:()=>0});
+ const engine={scenes:[]},scene={getEngine:()=>engine,isDisposed:false,transformNodes:[]};engine.scenes.push(scene);
+ const builder={build:o=>o.startStreetPair?o.startStreetPair({scene,where:{scene:'street',quarter:'avenue'}}):null};
+ const build=new Function('root','state','VoidNeoChinatown','performance','scene','engine',source.slice(a,b)+'return buildDistrictWithStreetOwnership;')(root,state,builder,{now:()=>0},scene,engine);
  const def={area:'street',quarter:'avenue'},p=build(def,{state});
  assert.ok(seen.destinationRegistry);assert.equal(seen.sourceGeneration,null);
  const registry=seen.destinationRegistry;p.dispose();const q=build(def,{state});

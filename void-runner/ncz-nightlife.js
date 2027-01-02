@@ -200,6 +200,33 @@
    return budget;
   }};
  }
+ // A source-local snapshot of instantiated street people, not a complete traffic frame.
+ // Use physical world coordinates even for fixed, idle or distance-culled roots.
+ // A culled root may still be on the crossing; only a deliberately departed,
+ // disabled actor is absent. Unspawned looks have no physical actor yet.
+ function mountedPedestrianPositions(scene,people){
+  try{
+   if(!scene||scene.isDisposed!==false||!Array.isArray(people))return null;
+   const records=people.map(p=>({p,node:p.node,away:!!p.away})),out=[],seen=new Set();
+   for(const {node,away} of records){
+    if(!node)continue;
+    if(seen.has(node)||node.isDisposed()!==false||node.getScene()!==scene)return null;
+    seen.add(node);
+    if(away){if(node.isEnabled()!==false)return null;continue;}
+    node.computeWorldMatrix(true);
+    const {x,z}=node.getAbsolutePosition();
+    if(!Number.isFinite(x)||!Number.isFinite(z))return null;
+    out.push(Object.freeze({x,z}));
+   }
+   if(scene.isDisposed!==false||records.length!==people.length)return null;
+   for(let i=0;i<records.length;i++){
+    const {p,node,away}=records[i];
+    if(people[i]!==p||p.node!==node||!!p.away!==away||
+     (node&&(node.isDisposed()!==false||node.getScene()!==scene||(away&&node.isEnabled()!==false))))return null;
+   }
+   return Object.freeze(out);
+  }catch{return null;}
+ }
  // Browser: figures, routines and reactions.
  function start({B,scene,parent,quality,instance,animate=root.VoidCrowd?.animate,player=()=>typeof walker!=='undefined'?walker:null,say=t=>root.announce?.(t),cast=null,drunkCast=null,monkCast=root.VoidCrowd?.monks||['npc-monk-elder','npc-monk-tech','npc-monk-grey'],rnd=Math.random,cfg=config,quarter=null}){
   const lanes=lanesFor(quarter);
@@ -352,7 +379,7 @@
   async function warm(ready){const all=people.filter(p=>p.parts);if(!all.length||typeof ready!=='function')return;const cap=q=>Promise.race([Promise.resolve(q).catch(()=>{}),new Promise(r=>setTimeout(r,5000))]);
    for(const k of [1,.5]){for(const p of all)for(const [m,v]of p.parts)m.visibility=v*k;scene.incrementRenderId();await cap(ready());if(disposed)return;}
    for(const p of all){for(const [m,v]of p.parts)m.visibility=v*(p.fade||0);p.lastFade=p.fade;}}
-  return {tick,dispose,prewarm,warm,people,stats,config:cfg};}
- const api={crossingsFor,clearAt,foodFronts,distraction,isMonk,monkSpeed,monkShareAt,monkRange,monkAverage,bumpable,foresee,monkStep,config,lanes,farLanes,lanesFor,share,keepClear,standing,remarks,plan,at,canLean,start,createBudget};
+  return {tick,dispose,prewarm,warm,people,stats,config:cfg,pedestrianPositions:()=>disposed?null:mountedPedestrianPositions(scene,people)};}
+ const api={mountedPedestrianPositions,crossingsFor,clearAt,foodFronts,distraction,isMonk,monkSpeed,monkShareAt,monkRange,monkAverage,bumpable,foresee,monkStep,config,lanes,farLanes,lanesFor,share,keepClear,standing,remarks,plan,at,canLean,start,createBudget};
  if(typeof module!=='undefined')module.exports=api;else root.VoidNightlife=api;
 })(globalThis);

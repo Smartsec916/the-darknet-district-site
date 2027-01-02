@@ -2,8 +2,456 @@
    Owns local gate solids, one actor registry and scoped source-proof admission. */
 (function(root){
  'use strict';
- function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup,registerDisposalEvidence}){
+ // Adapt the exact destination's authored layout to the isolated gate's live
+ // door solids. The caller must supply a destination-specific layout resolver,
+ // not the player's current walking location. This is collision only: it is
+ // not ground, scene ownership, arrival publication or travel authorization.
+ function createDestinationCollision({Q,layoutFor,collision,sweep}={}){
+  const clearances=new WeakMap();
+  const finite=Number.isFinite;
+  const shape=s=>!!s&&typeof s.id==='string'&&s.id.length>0&&
+   Array.isArray(s.position)&&s.position.length===3&&s.position.every(finite)&&
+   Array.isArray(s.size)&&s.size.length===3&&s.size.every(finite)&&s.size[0]>0&&s.size[2]>0;
+  const same=(a,b)=>shape(a)&&shape(b)&&a.id===b.id&&a.gate===b.gate&&a.door===b.door&&
+   a.position.every((v,i)=>v===b.position[i])&&a.size.every((v,i)=>v===b.size[i]);
+  function resolve(x,z,context){
+   try{
+    const q=context?.quarter,live=context?.solids;
+    if(!finite(x)||!finite(z)||!Q?.valid?.(q)||Q.inQuarter(q,x,z)!==true||
+     typeof layoutFor!=='function'||typeof collision!=='function'||!Array.isArray(live))return null;
+    const layout=layoutFor(q),authored=Q.solids(q);
+    if(layout?.area!=='street'||layout.quarter!==q||!Array.isArray(layout.bounds)||
+     layout.bounds.length!==2||!layout.bounds.every(v=>finite(v)&&v>0)||
+     !Array.isArray(layout.solids)||!layout.solids.every(shape)||
+     !Array.isArray(authored)||!authored.length||!authored.every(shape)||
+     live.length!==authored.length||!live.every(shape))return null;
+    const ids=new Set(authored.map(s=>s.id)),actual=new Map(live.map(s=>[s.id,s]));
+    if(ids.size!==authored.length||actual.size!==live.length)return null;
+    const layoutGates=layout.solids.filter(s=>ids.has(s.id));
+    if(layoutGates.length!==authored.length||new Set(layoutGates.map(s=>s.id)).size!==authored.length)return null;
+    const layoutById=new Map(layoutGates.map(s=>[s.id,s]));
+    for(const s of authored){
+     const v=actual.get(s.id);
+     if(!same(s,v)||!same(s,layoutById.get(s.id))||
+      (s.door===true?typeof v.open!=='boolean':v.open===true))return null;
+    }
+    // Only exact gate copies are replaced; every other authored collision
+    // remains, and the private door state is read anew for each bounded step.
+    const location={bounds:layout.bounds,solids:[...layout.solids.filter(s=>!ids.has(s.id)),...live]};
+    return location;
+   }catch{return null;}
+  }
+  // Point clearance is also a callback boundary: the private door or authored
+  // layout may change while collision is evaluated. Do not publish stale clearance.
+  const check=(x,z,context)=>{
+   clearances.delete(context);
+   try{
+    const q=context?.quarter,live=context?.solids;
+    const sameRequest=()=>context?.quarter===q&&context.solids===live;
+    const loc=resolve(x,z,context);
+    if(!loc||!sameRequest())return true;
+    const snapshot=JSON.stringify(loc);
+    if(collision(x,z,loc)!==false||!sameRequest()||JSON.stringify(loc)!==snapshot)return true;
+    const after=resolve(x,z,context);
+    if(!after||!sameRequest()||JSON.stringify(loc)!==snapshot||JSON.stringify(after)!==snapshot)return true;
+    clearances.set(context,{q,live,x,z,loc,snapshot});return false;
+   }catch{return true;}
+  };
+  // The isolated gate must use its own live doors for the complete bounded
+  // sweep, never the player's walking layout or endpoint-only checks.
+  check.segment=(from,to,context)=>{
+   clearances.delete(context);
+   try{
+    if(typeof sweep!=='function'||!from||!to||![from.x,from.z,to.x,to.z].every(finite))return true;
+    const a=Object.freeze({x:from.x,z:from.z}),b=Object.freeze({x:to.x,z:to.z});
+    const q=context?.quarter,live=context?.solids;
+    const sameRequest=()=>context?.quarter===q&&context.solids===live&&from.x===a.x&&from.z===a.z&&to.x===b.x&&to.z===b.z;
+    if(Math.hypot(b.x-a.x,b.z-a.z)>.100001||!Q.inQuarter(q,b.x,b.z))return true;
+    const loc=resolve(a.x,a.z,context);
+    if(!loc||!sameRequest())return true;
+    const snapshot=JSON.stringify(loc);
+    if(sweep(a,b,loc)!==false||!sameRequest()||JSON.stringify(loc)!==snapshot)return true;
+    const after=resolve(a.x,a.z,context);
+    if(!after||!Q.inQuarter(q,b.x,b.z)||!sameRequest()||JSON.stringify(loc)!==snapshot||JSON.stringify(after)!==snapshot)return true;
+    clearances.set(context,{q,live,x:a.x,z:a.z,loc,snapshot});return false;
+   }catch{return true;}
+  };
+  // Consume only the exact request's last successful collision snapshot, after
+  // permission/door callbacks. Freshly resolved equal geometry is allowed.
+  check.clearanceCurrent=context=>{
+   const c=clearances.get(context);clearances.delete(context);
+   try{
+    if(!c||context.quarter!==c.q||context.solids!==c.live||JSON.stringify(c.loc)!==c.snapshot)return false;
+    const current=resolve(c.x,c.z,context);
+    return !!current&&context.quarter===c.q&&context.solids===c.live&&JSON.stringify(c.loc)===c.snapshot&&JSON.stringify(current)===c.snapshot;
+   }catch{return false;}
+  };
+  return check;
+ }
+ // The gate and street can belong to different scenes. Capture the exact
+ // builder-owned meshes once. Picking by name or material could hit a decoy.
+ const liveGroundAudits=new WeakMap();
+ function createDestinationGround({B,scope,gateScene,streetScene,gate,street,isCurrent,rendererSceneEvidence}={}){
+
+  const deny=()=>null;
+  try{
+   if(!scope||!Object.isFrozen(scope)||typeof isCurrent!=='function'||gateScene===streetScene)return deny;
+   const {from,to,lane,link}=scope,engine=gateScene.getEngine();
+   // Only an audit issued by this module may admit an intentionally virtual gate.
+   const privateAudit=rendererSceneEvidence===undefined?null:liveGroundAudits.get(rendererSceneEvidence);
+   if(rendererSceneEvidence!==undefined&&!privateAudit)return deny;
+   const laneFloor=gate.laneFloor,floors=street.streetFloors;
+   if(!laneFloor||!Array.isArray(floors)||!Object.isFrozen(floors)||!floors.length||
+    new Set(floors).size!==floors.length||floors.includes(laneFloor))return deny;
+   const live=(mesh,scene)=>mesh.getScene()===scene&&mesh.isDisposed()===false&&
+    mesh.isEnabled()===true&&Array.isArray(scene.meshes)&&scene.meshes.includes(mesh);
+   const valid=()=>isCurrent(scope)===true&&gate.quarter===to&&street.quarter===to&&
+    gate.laneFloor===laneFloor&&street.streetFloors===floors&&scope.from===from&&scope.to===to&&scope.lane===lane&&
+    scope.link===link&&gateScene.isDisposed===false&&streetScene.isDisposed===false&&
+    gateScene.getEngine()===engine&&streetScene.getEngine()===engine&&
+    Array.isArray(engine.scenes)&&engine.scenes.includes(streetScene)&&
+    (privateAudit?privateAudit(scope,gateScene,gate,laneFloor)===true:engine.scenes.includes(gateScene))&&
+    live(laneFloor,gateScene)&&floors.every(m=>live(m,streetScene));
+   return probe=>{
+    try{
+     const point=probe?.point,kind=probe?.kind,x=point?.x,z=point?.z;
+     const sameProbe=()=>probe?.scope===scope&&probe.kind===kind&&probe.point===point&&point.x===x&&point.z===z;
+     if(probe?.scope!==scope||!['lane','walk','connector','crossing'].includes(kind)||
+      !Number.isFinite(x)||!Number.isFinite(z)||!valid()||!sameProbe())return null;
+     const ray=new B.Ray(new B.Vector3(x,1,z),new B.Vector3(0,-1,0),2);
+     let y=null;
+     for(const mesh of kind==='lane'?[laneFloor]:floors){
+      mesh.computeWorldMatrix(true);
+      const hit=ray.intersectsMesh(mesh);
+      if(!hit.hit)continue;
+      const h=hit.pickedPoint?.y;
+      if(hit.pickedMesh!==mesh||!Number.isFinite(h))return null;
+      if(y===null||h>y)y=h;
+     }
+     // A ray or final ownership callback may replace the request or retire
+     // either scene. The measured height belongs only to the original point.
+     return valid()&&sameProbe()?y:null;
+    }catch{return null;}
+   };
+  }catch{return deny;}
+ }
+ // Street-only evidence for the exact authored arrival point. Unlike the
+ // dual-scene preflight, this remains usable after private gate disposal.
+ // The trusted renderer must independently attest disposal, actor ownership,
+ // and the current street mount; a positive height is not authorization.
+ function createDestinationStreetArrivalGround({B,Q,areas,escort,scope,streetScene,street,isCurrent}={}){
+  const deny=()=>null,finite=Number.isFinite;
+  try{
+   if(!scope||!Object.isFrozen(scope)||typeof isCurrent!=='function')return deny;
+   const {from,to,lane,link}=scope;
+   const routeCurrent=()=>{
+    const l=Q.lane(lane),g=l&&Q.gate(l.gate);
+    return !!(l&&l.kind==='foot'&&g&&!g.shut&&from!==to&&Q.valid(from)&&Q.valid(to)&&
+     link==='gate:'+l.key&&Q.endOf(g,from)&&Q.beyond(g,from)?.quarter===to);
+   };
+   if(!routeCurrent())return deny;
+   const area=escort.areaOfQuarter(to),engine=streetScene.getEngine(),floors=street.streetFloors;
+   if(!Array.isArray(floors)||!Object.isFrozen(floors)||!floors.length||
+    new Set(floors).size!==floors.length)return deny;
+   const entry=()=>{
+    const route=escort.linkById(link),p=route?.ends?.[area]?.ahead;
+    if(areas.get(area)?.quarter!==to||route?.kind!=='gate'||!p||
+     ![p.x,p.z,p.yaw].every(finite)||!areas.check(p,area).ok||areas.areaOf(p,area)!==area)return null;
+    const y=areas.groundY(p,area);
+    return finite(y)?{x:p.x,z:p.z,yaw:p.yaw,y}:null;
+   };
+   const target=entry();
+   if(!target)return deny;
+   const live=m=>m.getScene()===streetScene&&m.isDisposed()===false&&
+    m.isEnabled()===true&&streetScene.meshes.includes(m);
+   const valid=()=>{
+    if(isCurrent(scope)!==true||!routeCurrent()||street.quarter!==to||street.streetFloors!==floors||
+     streetScene.isDisposed!==false||streetScene.getEngine()!==engine||
+     !Array.isArray(engine.scenes)||!engine.scenes.includes(streetScene)||!floors.every(live))return false;
+    const p=entry();
+    // Recheck physical scene evidence after the final owner callback.
+     return !!p&&['x','z','yaw','y'].every(k=>p[k]===target[k])&&isCurrent(scope)===true&&routeCurrent()&&
+      street.quarter===to&&street.streetFloors===floors&&streetScene.isDisposed===false&&
+      streetScene.getEngine()===engine&&Array.isArray(engine.scenes)&&
+      engine.scenes.includes(streetScene)&&floors.every(live);
+   };
+   const atTarget=p=>p?.scope===scope&&p.point?.x===target.x&&p.point?.z===target.z;
+   return probe=>{
+    try{
+     if(!atTarget(probe)||!valid()||!atTarget(probe))return null;
+     const ray=new B.Ray(new B.Vector3(target.x,1,target.z),new B.Vector3(0,-1,0),2);
+     let y=null;
+     for(const mesh of floors){
+      mesh.computeWorldMatrix(true);
+      const hit=ray.intersectsMesh(mesh);
+      if(!hit.hit)continue;
+      const h=hit.pickedPoint?.y;
+      if(hit.pickedMesh!==mesh||!finite(h))return null;
+      if(y===null||h>y)y=h;
+     }
+     return finite(y)&&Math.abs(y-target.y)<=.03&&valid()&&atTarget(probe)?y:null;
+    }catch{return null;}
+   };
+  }catch{return deny;}
+ }
+ // Geometry preflight for a canonical gate arrival. This is not ownership,
+ // renderer authorization, or movement. The renderer must attest real ground
+ // and recheck the exact actor, door and scene during every actual step.
+ const approachPlans=new WeakMap(),activeApproachSteps=new WeakMap();
+ function createDestinationApproach({Q,areas,escort,blocked,groundAt,crossingClear}={}){
+  const finite=Number.isFinite,eps=1e-6;
+  const inside=(p,r)=>p.x>=r[0]-eps&&p.x<=r[1]+eps&&p.z>=r[2]-eps&&p.z<=r[3]+eps;
+  const rect=(p,r,m=0)=>p.x>=r.x0-m&&p.x<=r.x1+m&&p.z>=r.z0-m&&p.z<=r.z1+m;
+  return (scope,solids)=>{
+   try{
+    if(!scope||typeof blocked!=='function'||typeof groundAt!=='function'||!Array.isArray(solids))return null;
+    const {from,to,lane,link}=scope,l=Q.lane(lane),g=l&&Q.gate(l.gate);
+    if(!l||l.kind!=='foot'||!g||g.shut||from===to||!Q.valid(from)||!Q.valid(to)||
+     link!=='gate:'+l.key||!Q.endOf(g,from)||Q.beyond(g,from)?.quarter!==to)return null;
+    const end=Q.endOf(g,to),door=l.doors?.[end],axis=g.axis,sign=end==='lo'?-1:1;
+    if(!door||!['lo','hi'].includes(end)||!['x','z'].includes(axis))return null;
+    const area=escort.areaOfQuarter(to),a=areas.get(area),route=escort.linkById(link),entry=route?.ends?.[area]?.ahead;
+    if(a?.quarter!==to||route?.kind!=='gate'||!entry||![entry.x,entry.z,entry.yaw].every(finite)||
+     !areas.check(entry,area).ok||areas.areaOf(entry,area)!==area||!finite(areas.groundY(entry,area)))return null;
+    const mid={x:l.mid[0],z:l.mid[1]};
+    // F1 opens onto the blind end of the access road. Clear the jamb on
+    // centre, cross perpendicular to the kerb, then follow the south pavement.
+    // This transit-only crossing needs live traffic clearance, even in preflight.
+    const freight=lane==='freight-entry:foot'&&to==='oldtown';
+    if(freight&&(from!=='industrial'||end!=='hi'||mid.x!==9||mid.z!==-118.5||
+     l.rect[1]!==13||entry.x!==15.1||entry.z!==-119.7||typeof crossingClear!=='function'))return null;
+    const points=[mid];
+    for(const target of freight?[{x:14.2,z:mid.z},{x:14.2,z:entry.z},entry]:[entry]){
+     const start=points[points.length-1],dx=target.x-start.x,dz=target.z-start.z;
+     const n=Math.ceil(Math.hypot(dx,dz)/.1);
+     if(!Number.isSafeInteger(n)||n<1||points.length+n>161)return null;
+     for(let i=1;i<=n;i++)points.push(i===n?{x:target.x,z:target.z}:{x:start.x+dx*i/n,z:start.z+dz*i/n});
+    }
+    const other=axis==='x'?'z':'x',edge=axis==='x'?l.rect[end==='lo'?0:1]:l.rect[end==='lo'?2:3];
+    // Bind every sampled segment to the same canonical topology and entry.
+    // A callback may close a gate, replace its lane or revise the authored entry.
+    const routeShape=()=>JSON.stringify([l.key,l.gate,l.kind,l.mid,l.rect,g.axis,end,door.id,door.x,door.z,entry.x,entry.z,entry.yaw,areas.groundY(entry,area)]);
+    const plannedShape=routeShape();
+    const routeCurrent=()=>{
+     const liveLane=Q.lane(lane),liveGate=liveLane&&Q.gate(liveLane.gate);
+     if(liveLane!==l||liveGate!==g||g.shut||l.kind!=='foot'||link!=='gate:'+l.key||
+      !Q.valid(from)||!Q.valid(to)||!Q.endOf(g,from)||Q.beyond(g,from)?.quarter!==to||
+      Q.endOf(g,to)!==end||l.doors?.[end]!==door||escort.areaOfQuarter(to)!==area||
+      areas.get(area)!==a||a.quarter!==to)return false;
+     const liveRoute=escort.linkById(link),liveEntry=liveRoute?.ends?.[area]?.ahead;
+     return liveRoute?.kind==='gate'&&liveEntry?.x===entry.x&&liveEntry?.z===entry.z&&liveEntry?.yaw===entry.yaw&&
+      areas.check(entry,area).ok&&areas.areaOf(entry,area)===area&&routeShape()===plannedShape;
+    };
+    const context={quarter:to,solids},open=()=>scope.from===from&&scope.to===to&&scope.lane===lane&&scope.link===link&&
+     routeCurrent()&&solids.filter(s=>s.id===door.id).length===1&&solids.find(s=>s.id===door.id).open===true;
+    const classify=p=>{
+     if(!p||![p.x,p.z].every(finite))return null;
+     let kind='lane',expected=.035;
+     if(!inside(p,l.rect)){
+      const c=areas.check(p,area);
+      if(c.ok&&c.area===area){kind='walk';expected=areas.groundY(p,area);if(!finite(expected))return null;}
+      else{
+       // Only the narrow centre-line gap between this foot lane and its
+       // authored pavement may be considered. Never relax ordinary spot rules.
+       const d=(p[axis]-edge)*sign;
+       if(!a.floors.some(f=>rect(p,f))||a.no.some(f=>rect(p,f))||
+        a.obstacles.some(o=>inside(p,[o[0]-.3,o[1]+.3,o[2]-.3,o[3]+.3]))||
+        a.posts.some(([x,z])=>Math.hypot(p.x-x,p.z-z)<.7))return null;
+       if(freight){
+        if(c.area!==area||!['road','blocked'].includes(c.kind)||p.x<=13||p.x>14.2||
+         (p.z!==mid.z&&p.x!==14.2)||p.z<=entry.z||p.z>mid.z)return null;
+        kind='crossing';expected=p.z<=-119.5 ? .18 : 0;
+       }else{
+        if(c.kind!=='blocked'||d<0||d>.4+eps||Math.abs(p[other]-door[other])>eps||
+         a.roads.some(f=>rect(p,f)))return null;
+        kind='connector';expected=null;
+       }
+      }
+     }
+     return {kind,expected};
+    };
+    const samples=[],crossings=[];
+    let crossingProbe=null;
+    // A plan is only a preflight snapshot, never a reservation. Recheck traffic
+    // across external callbacks and after reaching pavement; actual movement
+    // must independently attest current traffic, ground and actor ownership.
+    const trafficCurrent=()=>!crossingProbe||(crossingClear(crossingProbe)===true&&open());
+    for(const p of points){
+     Object.freeze(p);
+     if(!open()||blocked(p.x,p.z,context)!==false||!open())return null;
+     const surface=classify(p);
+     if(!surface)return null;
+     const {kind,expected}=surface;
+     const probe=Object.freeze({scope,point:p,kind,expected});
+     if(kind==='crossing'){crossingProbe=probe;crossings.push(probe);}
+     if(!trafficCurrent())return null;
+     const y=groundAt(probe);
+     if(!finite(y)||(expected!==null&&Math.abs(y-expected)>.03)||
+      (samples.length&&Math.abs(y-samples[samples.length-1].y)>.2)||
+      !open()||!trafficCurrent()||blocked(p.x,p.z,context)!==false||!open()||!trafficCurrent())return null;
+     samples.push(Object.freeze({...p,y,kind}));
+    }
+    // A spatial clearance provider may revoke an earlier road sample while
+    // leaving the last one clear. Check the whole crossing before returning.
+    for(const probe of crossings)if(crossingClear(probe)!==true||!open())return null;
+    const plan=Object.freeze({entry:Object.freeze({x:entry.x,z:entry.z,yaw:entry.yaw}),samples:Object.freeze(samples)});
+    approachPlans.set(plan,Object.freeze({scope,routeCurrent,classify}));return plan;
+   }catch{return null;}
+  };
+ }
+ // Physical ground sampling for the exact active bounded step. Classify each
+ // position by its authored surface, not the next sample's class: a partial
+ // step toward pavement can still be on the lane floor. This helper does not
+ // establish collision clearance, traffic authority, or movement permission.
+ function createDestinationApproachStepGround({scope,plan,actor,groundAt,isCurrent}={}){
+  const issued=approachPlans.get(plan),finite=Number.isFinite;
+  if(!scope||issued?.scope!==scope||!Object.isFrozen(scope)||!actor||
+   typeof groundAt!=='function'||typeof isCurrent!=='function')return ()=>null;
+  let busy=false;
+  return request=>{
+   if(busy||!request||activeApproachSteps.get(request)!==plan||
+    request.scope!==scope||request.actor!==actor)return null;
+   busy=true;
+   try{
+    const current=()=>activeApproachSteps.get(request)===plan&&
+     isCurrent(scope,actor)===true&&issued.routeCurrent()===true;
+    const {from,point,fromSample:a,toSample:b}=request;
+    if(!current())return null;
+    const points=[from,Object.freeze({x:(from.x+point.x)/2,z:(from.z+point.z)/2}),point];
+    let prior=from.y;
+    for(let i=0;i<points.length;i++){
+     const p=points[i],surface=issued.classify(p);
+     if(!surface||!current())return null;
+     const query=Object.freeze({scope,point:p,kind:surface.kind,expected:surface.expected});
+     const y=groundAt(query),after=issued.classify(p);
+     if(!finite(y)||!after||after.kind!==surface.kind||after.expected!==surface.expected||
+      (surface.expected!==null&&Math.abs(y-surface.expected)>.03)||
+      y<Math.min(a.y,b.y)-.03||y>Math.max(a.y,b.y)+.03||
+      Math.abs(y-prior)>(i===0?.03:.2)||!current())return null;
+     prior=y;
+    }
+    // A write-bound probe must independently agree with the exact height
+    // already chosen by the cursor. It cannot authorize a different target.
+    if(request.target&&Math.abs(prior-request.target.y)>1e-6)return null;
+    return current()?prior:null;
+   }catch{return null;}finally{busy=false;}
+  };
+ }
+ // Opt-in, bounded movement adapter for an exact preflight plan. It does
+ // not issue arrival receipts, reserve traffic, or authorize a renderer mount.
+ // The trusted renderer owns actual ground/collision/traffic validation and
+ // the synchronous, exact-actor move. Never use the plan alone as live proof.
+ function createDestinationApproachCursor({scope,plan,actor,observe,isCurrent,validateStep,move}={}){
+  const finite=Number.isFinite,eps=1e-6;
+  const issued=approachPlans.get(plan);
+  if(!scope||!Object.isFrozen(scope)||issued?.scope!==scope||
+   !actor||typeof actor!=='object'||[observe,isCurrent,validateStep,move].some(f=>typeof f!=='function'))return null;
+  const samples=plan.samples;
+  let index=0,last=Object.freeze({x:samples[0].x,y:samples[0].y,z:samples[0].z}),busy=false,invalid=false;
+  const same=(p,q)=>p?.identity===actor&&[p.x,p.y,p.z].every(finite)&&
+   Math.abs(p.x-q.x)<=eps&&Math.abs(p.y-q.y)<=eps&&Math.abs(p.z-q.z)<=eps;
+  function currentAt(point){
+   // The preflight is bound to the authored route, not merely the actor.
+   // Structural route revocation is terminal; temporary live door/traffic
+   // waits remain the responsibility of validateStep and the renderer.
+   try{return isCurrent(scope,actor)===true&&issued.routeCurrent()===true&&same(observe(),point)&&
+    isCurrent(scope,actor)===true&&issued.routeCurrent()===true&&same(observe(),point)&&
+    isCurrent(scope,actor)===true&&issued.routeCurrent()===true;}
+   catch{return false;}
+  }
+  if(!currentAt(last))return null;
+  function advance(dt,speed){
+   if(busy||invalid||index===samples.length-1||!finite(dt)||dt<=0||!finite(speed)||speed<=0)return null;
+   busy=true;
+   try{
+    if(!currentAt(last)){invalid=true;return null;}
+    const a=samples[index],b=samples[index+1],dx=b.x-last.x,dz=b.z-last.z,dist=Math.hypot(dx,dz);
+    const budget=Math.min(.1,Math.min(dt,.08)*Math.min(speed,2));
+    if(!(dist>0)||!(budget>0)){invalid=true;return null;}
+    const reaches=dist<=budget,step=Math.min(dist,budget);
+    const point=Object.freeze(reaches?{x:b.x,z:b.z}:{x:last.x+dx/dist*step,z:last.z+dz/dist*step});
+    // Include both sample classes at a boundary. The renderer must validate
+    // the whole segment, not just its endpoint, especially at a road/kerb.
+    const request=Object.freeze({scope,actor,from:last,point,fromSample:a,toSample:b});
+    let y;
+    activeApproachSteps.set(request,plan);
+    try{y=validateStep(request);}finally{activeApproachSteps.delete(request);}
+    if(!currentAt(last)){invalid=true;return null;}
+    if(!finite(y)||Math.abs(y-last.y)>.2||
+     y<Math.min(a.y,b.y)-.03||y>Math.max(a.y,b.y)+.03||
+     (reaches&&Math.abs(y-b.y)>.03))return null;
+    const target=Object.freeze({x:point.x,y,z:point.z});
+    const transaction=Object.freeze({...request,target});
+    // A refused or ambiguous write cannot be retried as though nothing moved.
+    // Expose only this exact synchronous write transaction to the physical
+    // ground probe, never a retained validation request or copied object.
+    let moved;
+    activeApproachSteps.set(transaction,plan);
+    try{moved=move(transaction);}finally{activeApproachSteps.delete(transaction);}
+    if(moved!==true||!currentAt(target)){invalid=true;return null;}
+    last=target;if(reaches)index++;
+    return last;
+   }catch{invalid=true;return null;}finally{busy=false;}
+  }
+  function arrived(){
+   if(busy||invalid||index!==samples.length-1)return false;
+   busy=true;
+   try{if(!currentAt(last)){invalid=true;return false;}return true;}
+   finally{busy=false;}
+  }
+  return Object.freeze({advance,arrived,status:()=>invalid?'invalid':index===samples.length-1?'at-end':'moving'});
+ }
+ // Opt-in physical actor bridge. Only a trusted renderer may provide the
+ // live mount, gate observation, ground, traffic and scoped swept collision.
+ // This is not an admission grant or a settlement/arrival receipt.
+ function createDestinationApproachActor({scope,plan,actor,observe,isCurrent,groundAt,trafficClear,blocked,solids}={}){
+  try{
+   if(!scope||!actor||![observe,isCurrent,groundAt,trafficClear,blocked].every(f=>typeof f==='function')||
+    !Array.isArray(solids)||typeof blocked.segment!=='function'||typeof blocked.clearanceCurrent!=='function')return null;
+   const scene=actor.getScene(),parent=actor.parent,position=actor.position,write=position?.copyFromFloats;
+   const sweep=blocked.segment,clearance=blocked.clearanceCurrent,finite=Number.isFinite,eps=1e-6;
+   if(!scene||scene===scope.sourceScene||!parent||typeof write!=='function')return null;
+   const intact=()=>actor.getScene()===scene&&scene.isDisposed===false&&actor.parent===parent&&
+    parent.getScene()===scene&&actor.isDisposed()===false&&actor.isEnabled()===true&&
+    actor.position===position&&position.copyFromFloats===write&&blocked.segment===sweep&&blocked.clearanceCurrent===clearance;
+   const current=(s,a)=>s===scope&&a===actor&&intact()&&isCurrent(s,a)===true&&intact();
+   const matches=p=>[position.x,position.y,position.z,p?.x,p?.y,p?.z].every(finite)&&
+    Math.abs(position.x-p.x)<=eps&&Math.abs(position.y-p.y)<=eps&&Math.abs(position.z-p.z)<=eps;
+   const snapshot=()=>{
+    if(!intact())return null;
+    const p=observe();
+    if(p?.identity!==actor||p.quarter!==scope.to||![p.x,p.z,position.y].every(finite))return null;
+    const result={identity:actor,x:p.x,y:position.y,z:p.z};
+    return intact()&&matches(result)?Object.freeze(result):null;
+   };
+   const ground=createDestinationApproachStepGround({scope,plan,actor,groundAt,isCurrent:current});
+   const permitted=t=>current(scope,actor)&&trafficClear(t)===true&&current(scope,actor);
+   return createDestinationApproachCursor({scope,plan,actor,observe:snapshot,isCurrent:current,
+    validateStep:r=>{
+     if(!permitted(r))return null;
+     const y=ground(r);
+     if(!finite(y)||!permitted(r)||!matches(r.from))return null;
+     const context={quarter:scope.to,solids};
+     return sweep(r.from,r.point,context)===false&&clearance(context)===true&&intact()?y:null;
+    },
+    move:t=>{
+     // Fresh physical evidence at the actual node write, not a saved
+     // validation result. The renderer collision provider must itself guard
+     // the exact mount and authored geometry during its final attestation.
+     if(!permitted(t)||ground(t)!==t.target.y||!permitted(t)||!matches(t.from))return false;
+     const context={quarter:scope.to,solids},solidState=JSON.stringify(solids);
+     if(sweep(t.from,t.point,context)!==false||!current(scope,actor)||!matches(t.from)||
+      JSON.stringify(solids)!==solidState||clearance(context)!==true||!permitted(t)||!intact()||
+      !matches(t.from)||JSON.stringify(solids)!==solidState)return false;
+     write.call(position,t.target.x,t.target.y,t.target.z);
+     return intact()&&matches(t.target);
+    }
+   });
+  }catch{return null;}
+ }
+ function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup,registerDisposalEvidence,prepareDestinationGeometry,prepareCanonicalApproach}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
+  if(prepareCanonicalApproach!==undefined&&typeof prepareCanonicalApproach!=='function')throw new TypeError('Invalid canonical approach provider');
   let slot=null;const usedSourceProofs=new WeakSet();
   const object=v=>!!v&&typeof v==='object';
   function route(s){
@@ -102,6 +550,13 @@
      if(typeof registerDisposalEvidence!=='function'||registerDisposalEvidence(Object.freeze({scope,resources,gate,factoryStarted:true}))!==true||!allowed(scope)||resources.scene.isDisposed!==false)
       throw new Error('Unconfirmed destination disposal registration');
     }
+    // Retain and register the exact private scene and gate before fallible
+    // geometry construction. This is not movement authorization.
+    if(prepareDestinationGeometry!==undefined){
+     if(typeof registerDisposalEvidence!=='function'||typeof prepareDestinationGeometry!=='function'||
+      prepareDestinationGeometry(Object.freeze({scope,resources,gate,factoryStarted:true}))!==true||!allowed(scope)||resources.scene.isDisposed!==false)
+      throw Error('Unconfirmed private destination geometry');
+    }
     const usable=node=>{try{return object(node)&&node!==scope.sourceIdentity&&node.getScene?.()===resources.scene&&node.isDisposed?.()!==true&&node.isEnabled?.()===true;}catch{return false;}};
     // A trusted driver must own source proof. Admission releases only the
     // isolated exit; it never commits a crossing or changes the player scene.
@@ -156,9 +611,48 @@
       authorized=true;return true;
      }catch{close(rec);return false;}finally{authorizing=false;}
     }
+    // The opt-in path uses the real bounded physical actor bridge. Its provider
+    // receives the exact private scope, actor, gate, and mutable door solids.
+    // A denied/unavailable preflight never falls back to the short exit.
+    function stepCanonical(dt,speed,mayStep){
+     const state=movement.canonical,node=rec.node;
+     state.permission=mayStep;
+     if(!mayStep()||!checkedPosition())return null;
+     if(!state.cursor){
+      if(!exitOpen())return null;
+      const supplied=prepareCanonicalApproach(Object.freeze({scope,actor:node,resources,gate,solids}));
+      if(!checkedPosition()||!mayStep()||!exitOpen())return null;
+      if(supplied==null)return null;
+      if(typeof supplied.arrivalCurrent!=='function'){invalidMotion=true;return null;}
+      const {plan,groundAt,trafficClear,arrivalCurrent}=supplied;
+      const current=(s,a)=>s===scope&&a===node&&rec.node===node&&!rec.owner&&authorized&&!invalidMotion&&
+       live(rec)&&state.permission()===true&&live(rec)&&rec.node===node;
+      const cursor=createDestinationApproachActor({scope,plan,actor:node,observe,isCurrent:current,groundAt,trafficClear,blocked,solids});
+      if(!cursor){invalidMotion=true;return null;}
+      Object.assign(state,{cursor,plan,arrivalCurrent});
+     }
+     const step=state.cursor.advance(dt,speed);
+     if(state.cursor.status()==='invalid'){invalidMotion=true;return null;}
+     if(!step)return null;
+     const p=observe();
+     if(!p||!near(p,step)||node.position.y!==step.y){invalidMotion=true;return null;}
+     movement.last=p;movement.arrived=state.cursor.status()==='at-end';
+     return p;
+    }
     function observeArrival(){
      if(rec.owner||!authorized||invalidMotion||!movement?.arrived)return null;
-     const p=checkedPosition();return p&&near(p,goal)?p:null;
+     const state=movement.canonical;
+     if(!state){const p=checkedPosition();return p&&near(p,goal)?p:null;}
+     if(!state.cursor?.arrived())return null;
+     const node=rec.node,p=checkedPosition(),y=node?.position?.y;
+     if(!p||!near(p,state.plan.entry)||!Number.isFinite(y))return null;
+     const evidence=Object.freeze({...p,y});
+     // Arrival needs fresh renderer evidence as well as the cursor's exact
+     // endpoint. Recheck after the callback before issuing/consuming a receipt.
+     if(state.arrivalCurrent(Object.freeze({scope,actor:node,resources,gate,solids,plan:state.plan,point:evidence}))!==true||
+      !state.cursor.arrived())return null;
+     const after=checkedPosition();
+     return after&&after.identity===node&&near(after,p)&&node.position.y===y?evidence:null;
     }
     // A local arrival receipt is an opaque, single-use handle. It does not
     // change actor ownership or advance the itinerary; a trusted driver must
@@ -193,26 +687,49 @@
       if(rec.closed||slot!==rec||!authorized||invalidMotion||!movement?.arrived)return false;
       rec.owner=owner;
       const p=checkedPosition();
-      if(!p||!near(p,goal)||p.identity!==owner.identity||p.x!==owner.x||p.z!==owner.z){
+      if(!p||!near(p,movement.canonical?movement.canonical.plan.entry:goal)||p.identity!==owner.identity||p.x!==owner.x||p.z!==owner.z||
+       (movement.canonical&&rec.node.position.y!==consumedArrival.y)){
        rec.owner=null;close(rec);return false;
       }
       return true;
      }catch{close(rec);return false;}finally{promoting=false;}
     }
-    function stepExit(dt,speed){
-     if(rec.owner||!authorized||stepping||invalidMotion||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
+    function stepExit(dt,speed,movementCurrent){
+     const mayStep=()=>{try{return movementCurrent===undefined||typeof movementCurrent==='function'&&movementCurrent()===true;}catch{return false;}};
+     if(rec.owner||!authorized||stepping||invalidMotion||!movement||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
      stepping=true;
      try{
+      if(movement.canonical)return stepCanonical(dt,speed,mayStep);
+      // Retain the exact collision mode/provider for this movement lifecycle,
+      // including blocked frames. Never downgrade to endpoints between ticks.
+      if(!Object.prototype.hasOwnProperty.call(movement,'collisionSweep')){
+       movement.collisionSweep=blocked.segment;movement.collisionCurrent=blocked.clearanceCurrent;
+      }
+      const sweep=movement.collisionSweep,current=movement.collisionCurrent;
+      if((sweep!==undefined&&typeof sweep!=='function')||(current!==undefined&&typeof current!=='function')||blocked.segment!==sweep||blocked.clearanceCurrent!==current)return null;
+      if(!mayStep())return null;
       const p=checkedPosition();if(!p||movement.arrived)return null;
-      if(!exitOpen())return null;
-      const dx=goal.x-p.x,dz=goal.z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,Math.min(speed,2)*Math.min(dt,.08),.12);
+      const node=rec.node,position=node?.position;
+      if(!position||!near(position,p)||!exitOpen()||blocked.segment!==sweep)return null;
+      const dx=goal.x-p.x,dz=goal.z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,Math.min(speed,2)*Math.min(dt,.08),sweep===undefined?.12:.1);
       if(!(step>0))return null;
       const next={x:p.x+dx/dist*step,z:p.z+dz/dist*step};
       // Check the local collision map, then recheck identity, scope and door
       // before committing a bounded step. No caller-supplied target position.
-      if(blocked(next.x,next.z,{quarter:scope.to,solids})!==false)return null;
-      const before=checkedPosition();if(!before||!exitOpen())return null;
-      rec.node.position.x=next.x;rec.node.position.z=next.z;
+      const context={quarter:scope.to,solids};
+      const solidState=JSON.stringify(solids);
+      // Opt-in swept providers must never silently fall back to endpoints.
+      if((sweep===undefined?blocked(next.x,next.z,context):sweep(Object.freeze({x:p.x,z:p.z}),Object.freeze({...next}),context))!==false)return null;
+      // The final permission callback can revoke the source scope or invalidate the earlier door observation.
+      const before=checkedPosition();if(!before||!exitOpen()||!mayStep()||!checkedPosition()||!exitOpen()||blocked.segment!==sweep||
+       rec.closed||rec.owner||rec.retirement||invalidMotion||rec.node!==node||node.position!==position||
+       !near(before,p)||!near(position,p)||JSON.stringify(solids)!==solidState)return null;
+      // The adapter's final snapshot must include non-gate authored geometry.
+      // Do not call permission or door callbacks again after attesting it.
+      if(current!==undefined&&(blocked.clearanceCurrent!==current||current(context)!==true||blocked.clearanceCurrent!==current||blocked.segment!==sweep||
+       rec.closed||rec.owner||rec.retirement||invalidMotion||rec.node!==node||node.position!==position||
+       !near(position,p)||JSON.stringify(solids)!==solidState))return null;
+      position.x=next.x;position.z=next.z;
       const after=observe();if(!after||!near(after,next)){invalidMotion=true;return null;}
       movement.last=after;movement.arrived=near(after,goal);
       return after;
@@ -313,7 +830,7 @@
        const p={x:node.position.x,z:node.position.z};
        if(!near(p,mid)||!usable(node)||!live(rec)||rec.node){close(rec);return false;}
        rec.node=node;rec.people.set(scope.actor,{node});
-       movement={last:p,arrived:false};
+       movement={last:p,arrived:false,...(prepareCanonicalApproach?{canonical:{}}:{})};
        return true;
       }catch{if(attempted)close(rec);return false;}finally{attaching=false;}
     }
@@ -361,10 +878,12 @@
        // Recheck before publishing the actor; no nested attachment may replace it.
        if(!usable(node)||!live(rec)||rec.node)return false;
        rec.node=node;rec.people.set(scope.actor,{node});movement=initial;
+       if(movement&&prepareCanonicalApproach)movement.canonical={};
        return true;
       }catch{close(rec);return false;}finally{attaching=false;}
      },
      observe,authorizeExit,stepExit,observeArrival,issueArrivalReceipt,consumeArrivalReceipt,promoteOwner,prepareRetirement,
+     movementInvalid:()=>invalidMotion,
      tick(dt,time){
       if(!live(rec)||!Number.isFinite(dt)||dt<0||!Number.isFinite(time))return false;
       try{gate.tick(dt,time);return live(rec);}catch{close(rec);return false;}
@@ -398,11 +917,15 @@
 
  // Trusted isolated Babylon scene resources. No player scene exchange, global
  // asset-cache mutation or automatic NPC activation occurs in this adapter.
- function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false,privateHumanGuardModels=false,privateGuardTextureAudit=false}={}){
+ function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,placementGround,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false,privateHumanGuardModels=false,privateGuardTextureAudit=false,buildDestinationGeometry,geometryRequired}={}){
   if(typeof B?.Scene!=='function'||typeof B?.TransformNode!=='function'||!engine)throw new TypeError('Missing isolated scene dependencies');
   if(privateHumanGuardModels&&!privateGuardModels)throw new TypeError('Private human guards require private guard models');
   if(typeof privateGuardTextureAudit!=='boolean'||(privateGuardTextureAudit&&!privateGuardModels))throw new TypeError('Private texture audit requires private guard models');
   if(privateGuardModels&&(!requireGateCleanup||typeof assets?.createSceneModelProvider!=='function'))throw new TypeError('Private guards require strict gate cleanup and a scene model provider');
+  if(buildDestinationGeometry!==undefined&&(typeof buildDestinationGeometry!=='function'||!requireGateCleanup))
+   throw new TypeError('Private geometry requires strict gate cleanup');
+  if(geometryRequired!==undefined&&(typeof geometryRequired!=='function'||!buildDestinationGeometry))
+   throw new TypeError('Private geometry selection requires a builder');
   const records=new WeakMap();
   function sceneDisposed(rec){
    try{return !!rec.scene&&rec.scene!==rec.scope.sourceScene&&rec.scene.isDisposed===true;}catch{return false;}
@@ -415,7 +938,7 @@
    if(requireGateCleanup&&rec.resources&&(!rec.gateEvidence||rec.capturingGate))return false;
    // A late model import may still allocate detached resources. Do not
    // acknowledge cleanup or destroy its scene until that import settles.
-   if(rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining)return false;
+   if(rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining||rec.geometryPreparing)return false;
    rec.closing=true;
    try{
     // Gate disposal has already removed guard clones and subscriptions.
@@ -460,12 +983,88 @@
      if(rec.container.dispose()===false)return false;
      rec.container=null;
     }
+    if(rec.geometryCleanup){
+     if(rec.geometryCleanup()===false)return false;
+     rec.geometryCleanup=null;
+    }
     if(!sceneDisposed(rec))rec.scene.dispose();
-    return sceneDisposed(rec)&&!rec.assetUnconfirmed;
+    return sceneDisposed(rec)&&!rec.assetUnconfirmed&&!rec.geometryUnconfirmed;
    }catch{return false;}finally{rec.closing=false;}
   }
+  // Only the exact retained factory record can own this optional stage.
+  // Geometry is deliberately not used as collision or arrival evidence.
+  function prepareGeometry(context){
+   const rec=context?.scope&&records.get(context.scope);
+   if(!buildDestinationGeometry||!rec||!rec.resources||context.resources!==rec.resources||context.factoryStarted!==true||
+      context.gate?.quarter!==rec.scope.to||rec.geometryAttempted||rec.closeRequested||rec.scene.isDisposed!==false)return false;
+   rec.geometryAttempted=true;rec.geometryPreparing=true;
+   try{
+    const required=geometryRequired===undefined?true:geometryRequired(rec.scope);
+    if(typeof required!=='boolean'||rec.closeRequested||rec.scene.isDisposed!==false)return false;
+    if(!required){rec.geometryReady=true;return true;}
+    let handle;
+    try{handle=buildDestinationGeometry(Object.freeze({scope:rec.scope,scene:rec.scene,parent:rec.resources.parent,quality,quarter:rec.scope.to}));}
+    catch(error){
+     try{const retry=error?.retryCleanup;
+      if(typeof retry==='function')rec.geometryCleanup=()=>retry.call(error);
+      else if(retry!==undefined)rec.geometryUnconfirmed=true;
+     }catch{rec.geometryUnconfirmed=true;}
+     return false;
+    }
+    // Do not execute a foreign or ambiguous cleanup handle. The owned scene
+    // may be disposed, but its reservation cannot be released on that basis.
+    try{
+     const floors=handle?.streetFloors,cleanup=handle?.dispose;
+     if(!Object.isFrozen(handle)||handle.quarter!==rec.scope.to||typeof cleanup!=='function'||
+        !Array.isArray(floors)||!Object.isFrozen(floors)||!floors.length||new Set(floors).size!==floors.length||
+        !floors.every(f=>f!==context.gate.laneFloor&&f.getScene?.()===rec.scene&&f.isDisposed?.()===false&&rec.scene.meshes.includes(f))){rec.geometryUnconfirmed=true;return false;}
+     rec.geometryCleanup=()=>cleanup.call(handle);
+     rec.geometryGround=Object.freeze({handle,floors,gate:context.gate,laneFloor:context.gate.laneFloor});
+     rec.geometryReady=!rec.closeRequested&&rec.scene.isDisposed===false;
+     return rec.geometryReady;
+    }catch{rec.geometryUnconfirmed=true;return false;}
+   }finally{rec.geometryPreparing=false;if(rec.closeRequested)dispose(rec);}
+  }
+  // Physical ground owned by this retained virtual destination, not the
+  // player's loaded street. Read-only evidence, never movement permission or
+  // a substitute for independent traffic, ownership and arrival checks.
+  function probePrivateGround(rec,probe){
+   const evidence=rec.geometryGround,scope=rec.scope,scene=rec.scene,parent=rec.resources?.parent;
+   if(!evidence||rec.geometryProbeActive)return null;
+   rec.geometryProbeActive=true;
+   try{
+    const {handle,floors,gate,laneFloor}=evidence;
+    const point=probe?.point,kind=probe?.kind,x=point?.x,z=point?.z;
+    const same=()=>probe?.scope===scope&&probe.point===point&&probe.kind===kind&&point.x===x&&point.z===z;
+    const live=m=>!!m&&m.getScene?.()===scene&&m.isDisposed?.()===false&&m.isEnabled?.()===true&&
+     Array.isArray(scene.meshes)&&scene.meshes.includes(m);
+    const valid=()=>Object.isFrozen(scope)&&rec.geometryReady===true&&rec.geometryGround===evidence&&
+     !rec.closeRequested&&!rec.closing&&!rec.geometryPreparing&&!rec.geometryUnconfirmed&&
+     scene.isDisposed===false&&scene.getEngine()===engine&&scope.sourceScene!==scene&&
+     scope.sourceScene?.isDisposed===false&&scope.sourceScene.getEngine()===engine&&
+     Array.isArray(engine.scenes)&&engine.scenes.includes(scope.sourceScene)&&!engine.scenes.includes(scene)&&
+     parent?.getScene?.()===scene&&parent.isDisposed?.()===false&&scene.transformNodes.includes(parent)&&
+     handle.quarter===scope.to&&handle.streetFloors===floors&&gate.quarter===scope.to&&gate.laneFloor===laneFloor&&
+     live(laneFloor)&&floors.every(live)&&engine.scenes.every(s=>Array.isArray(s.meshes)&&
+      Array.isArray(s.transformNodes)&&!s.transformNodes.includes(parent)&&!s.meshes.includes(laneFloor)&&
+      floors.every(m=>!s.meshes.includes(m)));
+    if(probe?.scope!==scope||!['lane','walk','connector','crossing'].includes(kind)||
+     !Number.isFinite(x)||!Number.isFinite(z)||!valid()||!same())return null;
+    const ray=new B.Ray(new B.Vector3(x,1,z),new B.Vector3(0,-1,0),2);
+    let y=null;
+    for(const mesh of kind==='lane'?[laneFloor]:floors){
+     mesh.computeWorldMatrix(true);
+     const hit=ray.intersectsMesh(mesh);
+     if(!hit.hit)continue;
+     const height=hit.pickedPoint?.y;
+     if(hit.pickedMesh!==mesh||!Number.isFinite(height))return null;
+     if(y===null||height>y)y=height;
+    }
+    return valid()&&same()?y:null;
+   }catch{return null;}finally{rec.geometryProbeActive=false;}
+  }
   async function stageAsset(rec,src,id){
-   if(rec.closeRequested||rec.loading||rec.assetAttempted||rec.scene.isDisposed!==false||
+   if((buildDestinationGeometry&&!rec.geometryReady)||rec.closeRequested||rec.loading||rec.assetAttempted||rec.scene.isDisposed!==false||
       typeof assets?.loadContainer!=='function'||typeof src!=='string'||!src.trim()||
       typeof id!=='string'||!id.trim())return null;
    rec.assetAttempted=true;rec.loading=true;
@@ -526,7 +1125,7 @@
   // The trusted scene owner supplies the canonical quarter map and floor query.
   // No arbitrary coordinates, door authorization or activation are accepted.
   function positionActor(rec,node){
-   if(!Q||typeof groundY!=='function'||rec.closeRequested||rec.positioning||rec.animating||
+   if(!Q||(placementGround===undefined?typeof groundY!=='function':typeof placementGround!=='function')||rec.closeRequested||rec.positioning||rec.animating||
       rec.positionAttempted||rec.styling||rec.inspecting||!node||node!==rec.actorNode)return null;
    const intact=()=>!rec.closeRequested&&rec.scene.isDisposed===false&&
     rec.scope.sourceScene.isDisposed===false&&node===rec.actorNode&&
@@ -542,11 +1141,13 @@
        !Q.endOf(g,s.to)||!Array.isArray(l.mid)||l.mid.length!==2||
        !l.mid.every(Number.isFinite))throw new Error('Invalid destination checkpoint');
     const [x,z]=l.mid,yaw=Q.yawInto(g.id,s.to);
-    const y=groundY(Object.freeze({x,z,quarter:s.to}));
+    const point=Object.freeze({x,z,quarter:s.to});
+    const request=Object.freeze({scope:s,resources:rec.resources,node,point});
+    const y=placementGround===undefined?groundY(point):placementGround(request);
     if(!Number.isFinite(y)||!Number.isFinite(yaw)||!intact())
      throw new Error('Unconfirmed destination floor or actor');
     node.position.set(x,y,z);node.rotation.y=yaw;
-    if(!intact()||node.position.x!==x||node.position.y!==y||node.position.z!==z||
+    if((placementGround!==undefined&&placementGround(request)!==y)||!intact()||node.position.x!==x||node.position.y!==y||node.position.z!==z||
        node.rotation.y!==yaw)throw new Error('Unconfirmed destination position');
     rec.preparedPosition=Object.freeze({x,y,z,yaw,quarter:s.to});
     return rec.preparedPosition;
@@ -736,7 +1337,7 @@
       rec.guardProvider=provider;
      }catch(error){rec.assetUnconfirmed=true;throw error;}
     }
-    const resources=Object.freeze({B,scene:rec.scene,parent,quality,...(rec.guardProvider?{guardModelProvider:rec.guardProvider,...(privateHumanGuardModels?{isolatedHumanGuardModels:true}:{})}:{}),stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),positionActor:node=>positionActor(rec,node),styleActor:node=>styleActor(rec,node),stagePose:(node,clip)=>stagePose(rec,node,clip),preparedActor:node=>preparedActor(rec,node),activateActor:node=>activateActor(rec,node),dispose:()=>dispose(rec)});
+    const resources=Object.freeze({B,scene:rec.scene,parent,quality,...(buildDestinationGeometry?{privateGroundAt:probe=>probePrivateGround(rec,probe)}:{}),...(rec.guardProvider?{guardModelProvider:rec.guardProvider,...(privateHumanGuardModels?{isolatedHumanGuardModels:true}:{})}:{}),stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),positionActor:node=>positionActor(rec,node),styleActor:node=>styleActor(rec,node),stagePose:(node,clip)=>stagePose(rec,node,clip),preparedActor:node=>preparedActor(rec,node),activateActor:node=>activateActor(rec,node),dispose:()=>dispose(rec)});
     rec.resources=resources;
     return resources;
    }catch(error){dispose(rec);throw error;}
@@ -765,12 +1366,13 @@
   function confirmDisposed(context){
    try{
     const rec=context?.scope&&records.get(context.scope);
-    if(rec&&context.factoryStarted===true&&rec.closeRequested&&rec.guardProvider&&!rec.closing&&!rec.verifying&&!rec.capturingGate&&context.resources===rec.resources&&rec.gateEvidence&&context.gate===rec.gateEvidence.gate){
-     // A close can be deferred by private model imports. Recheck the exact
-     // gate and scope before polling the pool; historical failures stay sticky.
+    if(rec&&context.factoryStarted===true&&rec.closeRequested&&(rec.guardProvider||(!sceneDisposed(rec)&&rec.gateEvidence?.verified===true))&&!rec.closing&&!rec.verifying&&!rec.capturingGate&&context.resources===rec.resources&&rec.gateEvidence&&context.gate===rec.gateEvidence.gate){
+     // A close can be deferred by private model imports or transient scene
+     // cleanup failures. Retry only the exact retained resources and gate;
+     // without verified history only the existing private pool drain may retry.
      dispose(rec);
     }
-    if(!rec||context.factoryStarted!==true||rec.guardProvider||rec.closing||rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining||rec.poseGroup||rec.instance||rec.container||rec.verifying||
+    if(!rec||context.factoryStarted!==true||rec.guardProvider||rec.geometryPreparing||rec.geometryCleanup||rec.geometryUnconfirmed||rec.closing||rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining||rec.poseGroup||rec.instance||rec.container||rec.verifying||
        (context.resources&&context.resources!==rec.resources)||!sceneDisposed(rec))return false;
     // Check the original pre-disposal result, not current scene registries or
     // a replacement gate supplied during quarantine recovery.
@@ -789,7 +1391,7 @@
     }finally{rec.verifying=false;}
    }catch{return false;}
   }
-  return Object.freeze({makeScene,confirmDisposed,captureGateCleanup});
+  return Object.freeze({makeScene,confirmDisposed,captureGateCleanup,prepareGeometry});
  }
 
  // Compose the isolated factory and reserved mount with the exact mounted
@@ -797,7 +1399,7 @@
  // Still opt-in: the gameplay scheduler must own and tick this controller.
  const controllerMounts=new WeakMap();
  const registryBindings=new WeakMap();
- function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,privateGuardModels=false,privateHumanGuardModels=false,rendererSceneEvidence}={}){
+ function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,privateGuardModels=false,privateHumanGuardModels=false,rendererSceneEvidence,buildDestinationGeometry,selectDestinationGeometry,prepareCanonicalApproach}={}){
   if(!['reservedDestinationScope','destinationScopeCurrent','resolveDestinationPreparation','reservedEvidence'].every(k=>typeof sourceDriver?.[k]==='function')||
      typeof ledger?.read!=='function'||typeof ledger.reserveDestination!=='function'||
      typeof ownerScopeCurrent!=='function')throw new TypeError('Missing trusted destination controller dependencies');
@@ -810,15 +1412,48 @@
   // Optional trusted renderer proof complements historical and external cleanup.
   if(rendererSceneEvidence!==undefined&&(!rendererSceneEvidence||typeof rendererSceneEvidence.register!=='function'||typeof rendererSceneEvidence.confirm!=='function'||typeof confirmGateDisposed!=='function'||(privateGuardModels&&typeof rendererSceneEvidence.confirmGuardObservers!=='function')))
    throw new TypeError('Invalid renderer disposal evidence dependencies');
-  const registeredScopes=new WeakSet();
+  if(buildDestinationGeometry!==undefined&&(typeof buildDestinationGeometry!=='function'||rendererSceneEvidence===undefined))
+   throw new TypeError('Private geometry requires renderer disposal evidence');
+  if(selectDestinationGeometry!==undefined&&(typeof selectDestinationGeometry!=='function'||!buildDestinationGeometry))
+   throw new TypeError('Private geometry selection requires a builder');
+  // The mount copies the driver's scope. Pin selection to that exact frozen copy
+  // at admission, before any private scene or gate is allocated.
+  const geometrySelections=new WeakMap();
+  const registeredScopes=new WeakSet(),placementContexts=new WeakMap();
+  const physicalAudit=liveGroundAudits.get(rendererSceneEvidence);
   const registerDisposalEvidence=rendererSceneEvidence===undefined?undefined:context=>{
    if(registeredScopes.has(context.scope)||rendererSceneEvidence.register(privateGuardModels?Object.freeze({...context,privateGuardObservers:true}):context)!==true)return false;
-   registeredScopes.add(context.scope);return true;
+   registeredScopes.add(context.scope);
+   if(physicalAudit)placementContexts.set(context.scope,context);
+   return true;
   };
   const verifyGate=rendererSceneEvidence===undefined?confirmGateDisposed:context=>registeredScopes.has(context.scope)&&rendererSceneEvidence.confirm(context)===true&&confirmGateDisposed(context)===true;
   let preparing=false,cancelled=false;
   const current=s=>!cancelled&&sourceDriver.destinationScopeCurrent(s)===true&&!cancelled;
-  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed:verifyGate,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,privateGuardTextureAudit:privateGuardModels&&rendererSceneEvidence!==undefined,
+  // Initial placement happens before the destination street exists. For the
+  // actual renderer audit, use only the registered private lane, not an
+  // authored height or a probe against the player's source district.
+  const placementGround=physicalAudit?request=>{
+   try{
+    const {scope,resources,node,point}=request,context=placementContexts.get(scope);
+    const scene=resources.scene,gate=context?.gate,floor=gate?.laneFloor;
+    const canonical=()=>{
+     const l=Q.lane(scope.lane),g=l&&Q.gate(l.gate);
+     return l?.kind==='foot'&&g&&!g.shut&&Q.valid(scope.from)&&Q.valid(scope.to)&&scope.from!==scope.to&&
+      Q.endOf(g,scope.from)&&Q.endOf(g,scope.to)&&Q.beyond(g,scope.from)?.quarter===scope.to&&
+      l.mid?.[0]===point.x&&l.mid?.[1]===point.z&&point.quarter===scope.to;
+    };
+    const intact=()=>current(scope)&&context?.resources===resources&&canonical()&&
+     physicalAudit(scope,scene,gate,floor)===true&&node!==scope.sourceIdentity&&
+     node.getScene()===scene&&node.parent===resources.parent&&node.isDisposed()===false&&node.isEnabled(false)===false;
+    if(!intact())return null;
+    const ray=new B.Ray(new B.Vector3(point.x,1,point.z),new B.Vector3(0,-1,0),2);
+    floor.computeWorldMatrix(true);
+    const hit=ray.intersectsMesh(floor),y=hit.pickedPoint?.y;
+    return hit.hit&&hit.pickedMesh===floor&&Number.isFinite(y)&&Math.abs(y-.035)<=.03&&intact()?y:null;
+   }catch{return null;}
+  }:undefined;
+  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,placementGround,confirmGateDisposed:verifyGate,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,buildDestinationGeometry,geometryRequired:buildDestinationGeometry===undefined?undefined:s=>geometrySelections.get(s),privateGuardTextureAudit:privateGuardModels&&rendererSceneEvidence!==undefined,
    authorizeActivation:request=>current(request.scope)&&request.actor===request.scope.actor&&
     sourceDriver.resolveDestinationPreparation(request.scope)?.clip===request.pose.clip&&current(request.scope)});
   const captureGateCleanup=context=>{
@@ -829,9 +1464,17 @@
    }
    return factory.captureGateCleanup(gateOK===context.gateOK?context:Object.freeze({...context,gateOK}));
   };
-  const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:context=>factory.confirmDisposed(context)===true&&(rendererSceneEvidence===undefined||registeredScopes.has(context.scope)),captureGateCleanup,registerDisposalEvidence,blocked,confirmRetirement,
-   isCurrent:current,resolvePreparation:s=>sourceDriver.resolveDestinationPreparation(s),
-   reserveDestination:s=>current(s)?ledger.reserveDestination(s):null,
+  const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:context=>factory.confirmDisposed(context)===true&&(rendererSceneEvidence===undefined||registeredScopes.has(context.scope)),captureGateCleanup,registerDisposalEvidence,prepareDestinationGeometry:buildDestinationGeometry===undefined?undefined:context=>registeredScopes.has(context.scope)&&current(context.scope)&&factory.prepareGeometry(context)===true&&current(context.scope),blocked,confirmRetirement,
+   prepareCanonicalApproach,isCurrent:current,resolvePreparation:s=>sourceDriver.resolveDestinationPreparation(s),
+   reserveDestination:s=>{
+    if(!current(s))return null;
+    if(!buildDestinationGeometry)return ledger.reserveDestination(s);
+    const required=selectDestinationGeometry===undefined?true:selectDestinationGeometry(s);
+    if(typeof required!=='boolean'||!current(s))return null;
+    const release=ledger.reserveDestination(s);
+    if(typeof release==='function')geometrySelections.set(s,required);
+    return release;
+   },
    consumeSourceEvidence:(s,p)=>current(s)&&sourceDriver.reservedEvidence()===p&&current(s)?p:null,
    isOwnerCurrent:o=>ledger.read(o.account,o.actor)===o&&ownerScopeCurrent(o)===true&&ledger.read(o.account,o.actor)===o});
   const state={sourceDriver,ledger,handle:null,revokePreparation:()=>{cancelled=true;}};
@@ -949,7 +1592,7 @@
 
  // Staged single-use transfer pump. Only a trusted caller may supply its
  // source actor adapter. This is not started by the gameplay scheduler.
- function createReservedDestinationTransfer({sourceDriver,controller,registry,sourceActors}={}){
+ function createReservedDestinationTransfer({sourceDriver,controller,registry,sourceActors,movementCurrent}={}){
   const binding=controllerMounts.get(controller),registryScope=registryBindings.get(registry);
   if(!binding||binding.sourceDriver!==sourceDriver||binding.transfer||
    !registryScope||registryScope.ledger!==binding.ledger||
@@ -958,6 +1601,9 @@
   let phase='waiting',busy=false,stopRequested=false,mount=null,proof=null,settlement=null,owner=null,sourceOwner=null,actor=null;
   binding.transfer=true;
   const blocked=()=>{phase='blocked';return phase;};
+  // Optional mount-local movement policy. Settlement is a separate obligation:
+  // once a receipt starts settlement, revocation cannot abandon its owner.
+  const mayMove=()=>{try{return !stopRequested&&(movementCurrent===undefined||typeof movementCurrent==='function'&&movementCurrent()===true)&&!stopRequested;}catch{return false;}};
   // Never close a possibly promoted mount, or release the source authority.
   function stopBeforeSettlement(){
    // The pump is single-use: after a terminal stop, the same controller
@@ -972,28 +1618,29 @@
    busy=true;
    try{
     if(phase==='waiting'){
+     if(!mayMove())return stopBeforeSettlement();
      const scope=sourceDriver.reservedDestinationScope(),reserved=sourceDriver.reservedEvidence();
-     if(stopRequested)return stopBeforeSettlement();
+     if(!mayMove())return stopBeforeSettlement();
      if(!scope||!reserved)return phase;
      if(scope.account!==registryScope.account||scope.session!==registryScope.session)return stopBeforeSettlement();
      sourceOwner=binding.ledger.read(scope.account,scope.actor);
-     if(stopRequested||!sourceOwner||sourceOwner.identity!==scope.sourceIdentity||sourceOwner.controller!==scope.sourceController)return stopBeforeSettlement();
+     if(!mayMove()||!sourceOwner||sourceOwner.identity!==scope.sourceIdentity||sourceOwner.controller!==scope.sourceController)return stopBeforeSettlement();
      actor=scope.actor;proof=reserved;phase='preparing';
      mount=await controller.prepareReserved();
-     if(!mount||stopRequested||sourceDriver.reservedEvidence()!==proof||!sourceDriver.destinationScopeCurrent(scope)||stopRequested)return stopBeforeSettlement();
+     if(!mount||!mayMove()||sourceDriver.reservedEvidence()!==proof||!sourceDriver.destinationScopeCurrent(scope)||!mayMove())return stopBeforeSettlement();
      phase='crossing';
-     if(!mount.authorizeExit(proof)||stopRequested)return stopBeforeSettlement();
+     if(!mount.authorizeExit(proof)||!mayMove())return stopBeforeSettlement();
      return phase;
     }
     if(phase==='crossing'){
-     if(sourceDriver.reservedEvidence()!==proof||stopRequested||!mount.tick(Math.min(dt,.08),time)||stopRequested)return stopBeforeSettlement();
-     mount.stepExit(Math.min(dt,.08),2);
-     if(stopRequested)return stopBeforeSettlement();
+     if(!mayMove()||sourceDriver.reservedEvidence()!==proof||!mayMove()||!mount.tick(Math.min(dt,.08),time)||!mayMove())return stopBeforeSettlement();
+     mount.stepExit(Math.min(dt,.08),2,mayMove);
+     if(!mayMove())return stopBeforeSettlement();
      const arrival=mount.observeArrival();
-     if(stopRequested)return stopBeforeSettlement();
-     if(!arrival){if(!mount.observe()||stopRequested)return stopBeforeSettlement();return phase;}
+     if(!mayMove())return stopBeforeSettlement();
+     if(!arrival){if(mount.movementInvalid?.()===true||!mount.observe()||!mayMove())return stopBeforeSettlement();return phase;}
      const receipt=mount.issueArrivalReceipt();
-     if(!receipt||stopRequested)return stopBeforeSettlement();
+     if(!receipt||!mayMove())return stopBeforeSettlement();
      // From this point the receipt cannot be retried; retain ambiguous
      // ownership/cleanup rather than closing a possibly promoted mount.
      phase='settling';
@@ -1055,7 +1702,7 @@
     // The gate array itself is mutable; preserve its original member identities and roles.
     const guardMembers=privateGuardObservers?Array.from(gate.guards,guard=>Object.freeze({guard,kind:guard?.kind})):null;
     if(guardMembers?.some(({guard})=>!guard||typeof guard!=='object'))return false;
-    const record={scope,resources,gate,scene,parent,observable,sceneNodes:scene.transformNodes,
+    const record={scope,resources,gate,scene,parent,laneFloor:gate.laneFloor,observable,sceneNodes:scene.transformNodes,
      sourceNodes:sourceScene.transformNodes,engineScenes:engine.scenes,event:false,registered:false,observer:null,
      guardList:privateGuardObservers?gate.guards:null,guardMembers:guardMembers&&Object.freeze(guardMembers),guardProof:null};
     // Bind exact identities before observing, and never replace a failed record.
@@ -1119,8 +1766,26 @@
     return engine.scenes.every(s=>Array.isArray(s.transformNodes)&&!s.transformNodes.includes(rec.parent));
    }catch{return false;}
   }
-  return Object.freeze({register,confirm,confirmGuardObservers});
+  // Live evidence is distinct from the historical disposal verdict. It is
+  // usable only for the exact registered scope, gate, virtual scene and floor.
+  const audit=Object.freeze({register,confirm,confirmGuardObservers});
+  liveGroundAudits.set(audit,(scope,scene,gate,floor)=>{
+   try{
+    const rec=records.get(scope);
+    return !!rec&&rec.registered&&!rec.event&&rec.scene===scene&&rec.gate===gate&&
+     !!floor&&rec.laneFloor===floor&&gate.laneFloor===floor&&gate.quarter===scope.to&&
+     rec.resources.scene===scene&&rec.resources.parent===rec.parent&&
+     scene.isDisposed===false&&scene.getEngine()===engine&&
+     sourceScene.isDisposed===false&&sourceScene.getEngine()===engine&&
+     engine.scenes===rec.engineScenes&&engine.scenes.includes(sourceScene)&&!engine.scenes.includes(scene)&&
+     rec.parent.getScene()===scene&&rec.parent.isDisposed()===false&&scene.transformNodes.includes(rec.parent)&&
+     floor.getScene()===scene&&floor.isDisposed()===false&&floor.isEnabled()===true&&scene.meshes.includes(floor)&&
+     engine.scenes.every(s=>Array.isArray(s.transformNodes)&&!s.transformNodes.includes(rec.parent)&&
+      Array.isArray(s.meshes)&&!s.meshes.includes(floor));
+   }catch{return false;}
+  });
+  return audit;
  }
- const api={createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
+ const api={createDestinationApproachActor,createDestinationGround,createDestinationStreetArrivalGround,createDestinationCollision,createDestinationApproach,createDestinationApproachStepGround,createDestinationApproachCursor,createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
