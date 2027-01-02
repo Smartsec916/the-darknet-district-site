@@ -169,3 +169,51 @@ test('native Babylon confirmed passenger refresh follows post-paint cab transfor
   assert.equal(T.releaseCompanionSeat(world,token,scope,owner),true);
  }finally{f.scene.dispose();f.engine.dispose();}
 });
+
+test('native Babylon parented passenger needs absolute pose and rejects local-only seat placement',()=>{
+ for(const localOnly of [false,true]){
+  const f=fixture(),{world,cab,job,scope,owner,root,paint,anchor}=f;
+  try{
+   const parent=new B.TransformNode('translated rotated actor parent',f.scene);
+   parent.position.set(7,1,-4);parent.rotation.y=.65;root.parent=parent;
+   parent.computeWorldMatrix(true);
+   const attest=(s,o,p)=>{
+    const m=root.computeWorldMatrix(true),pos=root.getAbsolutePosition();
+    const forward=B.Vector3.TransformNormal(new B.Vector3(0,0,1),m);
+    return s===scope&&o===owner&&root.isEnabled()&&!root.isDisposed()&&
+     ['x','y','z'].every(k=>near(pos[k],p[k])&&near(anchor()[k],p[k]))&&
+     near(forward.x,Math.sin(p.yaw))&&near(forward.z,Math.cos(p.yaw));
+   };
+   const place=(p)=>{
+    parent.computeWorldMatrix(true);
+    root.setAbsolutePosition(new B.Vector3(p.x,p.y,p.z));
+    root.rotation.y=p.yaw-parent.rotation.y;root.computeWorldMatrix(true);
+   };
+   paint(.016,0);
+   const token=T.reserveCompanionSeat(world,scope,owner);assert.ok(token);
+   const seat=T.reservedCompanionSeat(world,token,scope,owner);assert.ok(seat);
+   place(seat);assert.ok(T.confirmCompanionSeat(world,token,scope,owner,attest));
+   cab.x+=3;cab.z-=2;cab.yaw=-.8;paint(.032,1);
+   const result=T.refreshCompanionSeat(world,token,scope,owner,(s,o,p)=>{
+    assert.equal(s,scope);assert.equal(o,owner);
+    if(localOnly){root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw;root.computeWorldMatrix(true);}
+    else place(p);
+    return true;
+   });
+   if(localOnly){
+    assert.equal(result,null);
+    const at=anchor(),actual=root.getAbsolutePosition();
+    assert.ok(Math.hypot(actual.x-at.x,actual.z-at.z)>1);
+    assert.equal(T.companionSeatEvidence(world,token,scope,owner),null);
+   }else{
+    assert.ok(result);assert.ok(attest(scope,owner,result));
+    assert.ok(T.companionSeatEvidence(world,token,scope,owner));
+   }
+   job.phase=cab.phase='arrived';
+   const save={credits:76,story:{flags:{[T.FLAG]:'avenue:24'}}};
+   assert.equal(T.exitRide(world,save).ok,false);assert.equal(job.released,false);
+   assert.equal(save.credits,76);assert.equal(T.hasCompanionSeatClaim(world),true);
+   assert.equal(T.releaseCompanionSeat(world,token,scope,owner),true);
+  }finally{f.scene.dispose();f.engine.dispose();}
+ }
+});
