@@ -423,7 +423,11 @@
  // Guarded pre-exit handshake: the renderer keeps the exact exitCabJob intent until the paid job ends.
  // A successful releaseCab must attest actual physical landing and exact reservation release.
  const cabReleaseInProgress=new WeakSet();
- function rideAlong(st,inp){const job=inp.job&&!inp.job.released?inp.job:null,me=inp.me,dt=inp.dt||0;let ev=null;
+ function rideAlong(st,inp){
+  // A release transaction owns this actor until its synchronous authority callback returns,
+  // including reentry with a different job, a crossing gap or an unguarded caller.
+  if(cabReleaseInProgress.has(st))return {busy:true,ev:null,seatVerified:false};
+  const job=inp.job&&!inp.job.released?inp.job:null,me=inp.me,dt=inp.dt||0;let ev=null;
   if(inp.requireCabAdmission===true&&job&&inp.exitCabJob===job){
    const current=()=>inp.job===job&&inp.exitCabJob===job&&inp.riding===true&&!inp.crossing&&job.released===false&&job.charged===true&&job.phase==='arrived';
    const held={busy:true,ev:null,seatVerified:false};
@@ -445,7 +449,8 @@
      if(!verified)return {busy:true,ev,seatVerified:false};
      st.clip='sit';if(job.phase==='arrived')st.rideArrived=true;return {busy:true,ev,seatVerified:true};}
     if(inp.crossing)return {busy:true,ev,seatVerified:false};
-    const prior=inp.job;let released=false;try{released=typeof inp.releaseCab==='function'&&inp.releaseCab(prior,st)===true&&inp.job===prior&&(!prior||prior.released===true)&&st.ride==='in-cab'&&!inp.crossing;}catch{}
+    const prior=inp.job;let released=false;cabReleaseInProgress.add(st);
+    try{released=typeof inp.releaseCab==='function'&&inp.releaseCab(prior,st)===true&&inp.job===prior&&(!prior||prior.released===true)&&st.ride==='in-cab'&&!inp.crossing;}catch{}finally{cabReleaseInProgress.delete(st);}
     if(!released)return {busy:true,ev,seatVerified:false};
    }
    st.clip='sit';st.speed=0;if(job){if(job.phase==='arrived')st.rideArrived=true;return {busy:true,ev};}if(inp.crossing)return {busy:true,ev};

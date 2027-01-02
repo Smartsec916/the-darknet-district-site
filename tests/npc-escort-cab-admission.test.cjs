@@ -116,3 +116,29 @@ test('guarded pre-exit rechecks authority, refuses ambiguous release and blocks 
  const i=input(paid,{riding:true,exitCabJob:paid,releaseCab:()=>{calls++;assert.deepEqual(E.rideAlong(st,i),{busy:true,ev:null,seatVerified:false});return true;}});
  assert.equal(E.rideAlong(st,i).ev,'ride-out');assert.equal(calls,1);
 });
+
+test('guarded pre-exit excludes reentry through different or legacy job inputs',()=>{
+ const paid=job({phase:'arrived',charged:true}),st={...make(),ride:'in-cab',rideArrived:true};let nested=0,results=[];
+ const i=input(paid,{riding:true,exitCabJob:paid,releaseCab:()=>{
+  results.push(E.rideAlong(st,input(null,{releaseCab:()=>{nested++;return true;}})));
+  results.push(E.rideAlong(st,input(null,{requireCabAdmission:false})));
+  results.push(E.rideAlong(st,input({...paid},{riding:true,verifyCab:()=>{nested++;return true;}})));
+  return true;
+ }});
+ assert.deepEqual(E.rideAlong(st,i),{busy:true,ev:'ride-out',seatVerified:false});
+ assert.equal(nested,0);assert.equal(st.ride,null);assert.equal(paid.charged,true);
+ assert.deepEqual(results,Array(3).fill({busy:true,ev:null,seatVerified:false}));
+});
+test('guarded post-trip physical release excludes reentry and permits a later retry',()=>{
+ const st={...make(),ride:'in-cab',rideArrived:true},paid=job({phase:'arrived',charged:true});let nested=0,seen;
+ const i=input(null,{releaseCab:()=>{
+  seen=E.rideAlong(st,input(paid,{riding:true,exitCabJob:paid,releaseCab:()=>{nested++;return true;}}));
+  return false;
+ }});
+ assert.deepEqual(E.rideAlong(st,i),{busy:true,ev:null,seatVerified:false});
+ assert.deepEqual(seen,{busy:true,ev:null,seatVerified:false});assert.equal(nested,0);assert.equal(st.ride,'in-cab');
+ i.releaseCab=()=>{throw Error('physical release interrupted');};
+ assert.deepEqual(E.rideAlong(st,i),{busy:true,ev:null,seatVerified:false});assert.equal(st.ride,'in-cab');
+ i.releaseCab=()=>true;
+ assert.deepEqual(E.rideAlong(st,i),{busy:false,ev:'ride-out'});assert.equal(st.ride,null);
+});
