@@ -130,3 +130,42 @@ test('native Babylon release proposal rejects obstructed path and unowned ground
   assert.equal(T.hasCompanionSeatClaim(world),false);
  }finally{f.scene.dispose();f.engine.dispose();}
 });
+
+test('native Babylon confirmed passenger refresh follows post-paint cab transforms and retains invalid claim',()=>{
+ const f=fixture(),{world,cab,job,scope,owner,root,cabRoot,paint,anchor,attest,place}=f;
+ try{
+  paint(.016,0);
+  const token=T.reserveCompanionSeat(world,scope,owner);assert.ok(token);
+  place();assert.ok(T.confirmCompanionSeat(world,token,scope,owner,attest));
+  let placements=0;
+  for(let i=0;i<24;i++){
+   cab.x+=.21;cab.z-=.13;cab.yaw=i*Math.PI/12;
+   paint(.032,i*.032);
+   const at=anchor(),before=root.getAbsolutePosition();
+   assert.ok(Math.hypot(before.x-at.x,before.z-at.z)>.01);
+   const p=T.refreshCompanionSeat(world,token,scope,owner,(s,o,seat)=>{
+    assert.equal(s,scope);assert.equal(o,owner);
+    assert.ok(Object.isFrozen(seat));
+    assert.ok(['x','y','z'].every(k=>near(seat[k],at[k])));
+    placements++;place();return true;
+   });
+   assert.ok(p);
+   assert.ok(['x','y','z'].every(k=>near(p[k],root.getAbsolutePosition()[k])));
+   assert.ok(near(root.rotation.y,cabRoot.rotation.y));
+   assert.ok(T.companionSeatEvidence(world,token,scope,owner));
+  }
+  assert.equal(placements,24);
+  job.phase=cab.phase='arrived';root.setEnabled(false);
+  assert.equal(T.refreshCompanionSeat(world,token,scope,owner,()=>{placements++;return true;}),null);
+  assert.equal(placements,24);
+  root.setEnabled(true);place();
+  assert.equal(T.companionSeatEvidence(world,token,scope,owner),null);
+  const save={credits:76,story:{flags:{[T.FLAG]:'avenue:24'}}};
+  assert.equal(T.exitRide(world,save).ok,false);
+  assert.equal(job.released,false);assert.equal(save.credits,76);
+  assert.equal(save.story.flags[T.FLAG],'avenue:24');
+  assert.equal(T.hasCompanionSeatClaim(world),true);
+  // Test fixture cleanup only, not proof of a safe landing.
+  assert.equal(T.releaseCompanionSeat(world,token,scope,owner),true);
+ }finally{f.scene.dispose();f.engine.dispose();}
+});
