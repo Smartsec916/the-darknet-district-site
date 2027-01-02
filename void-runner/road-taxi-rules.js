@@ -462,12 +462,19 @@
   if(cab.mesh?.root!==cabRoot||!seatIdentity(world,c.scope,c.owner)||(!c.pending&&root.isEnabled?.()!==true))return null;
   return Object.freeze(at);
  }
- function seatEvidence(world,c){
+ function seatEvidence(world,c,place){
   if(c.invalid||c.busy){if(c.busy)c.interrupted=true;return null;}
   c.busy=true;c.interrupted=false;
   try{
    const p=seatPosition(world,c);
-   if(!p||c.interrupted||c.invalid||c.attest(c.scope,c.owner,p)!==true||c.interrupted||c.invalid)return null;
+   if(!p||c.interrupted||c.invalid)return null;
+   // Reposition only inside the exact claim lock, before checking physical occupancy.
+   if(place){
+    if(place(c.scope,c.owner,p)!==true||c.interrupted||c.invalid)return null;
+    const moved=seatPosition(world,c);
+    if(!moved||c.interrupted||c.invalid||!Object.keys(p).every(k=>p[k]===moved[k]))return null;
+   }
+   if(c.attest(c.scope,c.owner,p)!==true||c.interrupted||c.invalid)return null;
    const next=seatPosition(world,c);
    return next&&!c.interrupted&&!c.invalid&&Object.keys(p).every(k=>p[k]===next[k])?p:null;
   }catch{return null;}finally{c.busy=false;}
@@ -519,6 +526,14 @@
   const c=exactSeatClaim(world,token,scope,owner);
   if(!c||c.pending)return null;
   const p=seatEvidence(world,c);
+  if(!p)c.invalid=true;
+  return p;
+ }
+ // Opt-in post-paint refresh of a confirmed rendered claim. Not boarding or release authority.
+ function refreshCompanionSeat(world,token,scope,owner,place){
+  const c=exactSeatClaim(world,token,scope,owner);
+  if(!c||!c.rendered||c.pending||typeof place!=='function')return null;
+  const p=seatEvidence(world,c,place);
   if(!p)c.invalid=true;
   return p;
  }
@@ -580,6 +595,6 @@
   };
  }
 
- const api={createEscortJobView,fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,bindScopedTraffic,invalidateFreightTrafficFeed,retireFreightTrafficWorld,transferFreightCrossing,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,claimCompanionSeat,reserveCompanionSeat,reservedCompanionSeat,confirmCompanionSeat,companionSeatEvidence,releaseCompanionSeat,hasCompanionSeatClaim,onRoad,snap};
+ const api={createEscortJobView,fare,REGISTRY,FLAG,SPEC,PICKUP_REACH,DRIVE,drive,carry,resume,returnTrip,stops,availability,destinations,cost,charge,arrive,recover,network,route,pathLength,pointAlong,projectPath,targetSpeed,follow,createTraffic,stepWorld,bindScopedTraffic,invalidateFreightTrafficFeed,retireFreightTrafficWorld,transferFreightCrossing,reserveFreightCrossing,freightCrossingClear,releaseFreightCrossing,hail,board,exitRide,cancel,release,doorPoints,seatPoint,companionSeat,claimCompanionSeat,reserveCompanionSeat,reservedCompanionSeat,confirmCompanionSeat,companionSeatEvidence,refreshCompanionSeat,releaseCompanionSeat,hasCompanionSeatClaim,onRoad,snap};
  if(node)module.exports=api;else root.VoidRoadTaxiRules=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

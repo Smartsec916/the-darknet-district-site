@@ -435,3 +435,58 @@ test('normal taxi departure waits for pending, confirmed and invalid rendered pa
   assert.equal(save.story.flags[T.FLAG],undefined);assert.equal(save.credits,76);
  }
 });
+
+test('confirmed rendered seat refresh positions before attestation on a moved painted cab',()=>{
+ const {w,cabRoot,root,scope,owner}=renderedReservationFixture();
+ const token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+ const place=(_s,_o,p)=>{Object.assign(root.position,p);return true;};
+ const attest=(_s,_o,p)=>['x','y','z','yaw'].every(k=>root.position[k]===p[k]);
+ place(scope,owner,T.reservedCompanionSeat(w,token,scope,owner));
+ assert.ok(T.confirmCompanionSeat(w,token,scope,owner,attest));
+ cabRoot.position.x+=3;cabRoot.rotation.y=Math.PI/3;
+ let calls=0;
+ assert.equal(T.refreshCompanionSeat(w,token,scope,Object.freeze({...owner}),()=>{calls++;return true;}),null);
+ assert.equal(calls,0);
+ const moved=T.refreshCompanionSeat(w,token,scope,owner,(s,o,p)=>{calls++;assert.equal(s,scope);assert.equal(o,owner);assert.ok(Object.isFrozen(p));return place(s,o,p);});
+ assert.deepEqual(moved,T.companionSeat({x:cabRoot.position.x,z:cabRoot.position.z,yaw:cabRoot.rotation.y}));
+ assert.equal(calls,1);assert.deepEqual(T.companionSeatEvidence(w,token,scope,owner),moved);
+ assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+});
+test('rendered refresh retains claims on movement races, revocation, reentry and failed placement',()=>{
+ for(const failure of ['cab-moved','job-replaced','release-reentry','read-reentry','throw','denied','unattested','async']){
+  const {w,cabRoot,root,scope,owner,job}=renderedReservationFixture();
+  const token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+  Object.assign(root.position,T.reservedCompanionSeat(w,token,scope,owner));
+  assert.ok(T.confirmCompanionSeat(w,token,scope,owner,(_s,_o,p)=>['x','y','z'].every(k=>root.position[k]===p[k])));
+  cabRoot.position.x++;
+  assert.equal(T.refreshCompanionSeat(w,token,scope,owner,(_s,_o,p)=>{
+   if(failure!=='unattested')Object.assign(root.position,p);
+   if(failure==='cab-moved')cabRoot.position.x++;
+   if(failure==='job-replaced')w.job={...job};
+   if(failure==='release-reentry')assert.equal(T.releaseCompanionSeat(w,token,scope,owner),false);
+   if(failure==='read-reentry')assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+   if(failure==='throw')throw Error('placement');
+   if(failure==='async')return Promise.resolve(true);
+   return failure!=='denied';
+  }),null);
+  w.job=job;
+  assert.equal(T.hasCompanionSeatClaim(w),true);
+  assert.equal(T.refreshCompanionSeat(w,token,scope,owner,()=>{assert.fail('invalid claim cannot place');}),null);
+  assert.equal(T.companionSeatEvidence(w,token,scope,owner),null);
+  assert.equal(T.reserveCompanionSeat(w,scope,owner),null);
+  assert.equal(job.charged,true);assert.equal(job.released,false);
+  assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+ }
+});
+test('rendered refresh rejects pending and legacy claims without invoking placement',()=>{
+ const {w,scope,owner}=renderedReservationFixture();
+ const never=()=>{assert.fail('not a confirmed rendered claim');};
+ let token=T.reserveCompanionSeat(w,scope,owner);assert.ok(token);
+ assert.equal(T.refreshCompanionSeat(w,token,scope,owner,never),null);
+ assert.ok(T.reservedCompanionSeat(w,token,scope,owner));
+ assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+ token=T.claimCompanionSeat(w,scope,owner,()=>true);assert.ok(token);
+ assert.equal(T.refreshCompanionSeat(w,token,scope,owner,never),null);
+ assert.ok(T.companionSeatEvidence(w,token,scope,owner));
+ assert.equal(T.releaseCompanionSeat(w,token,scope,owner),true);
+});
