@@ -90,16 +90,21 @@ test('exact logical job revocation during pre-exit cannot clear retained passeng
  assert.equal(calls,1);assert.equal(f.escort.ride,'in-cab');
 });
 
-test('renderer reports a blocked companion exit without moving player or completing fare',()=>{
+function rendererExitFixture(f,read=f.read){
  const fs=require('node:fs'),path=require('node:path');
  const source=fs.readFileSync(path.join(__dirname,'../void-runner/road-taxi.js'),'utf8');
  const start=source.indexOf(' function exit(){'),end=source.indexOf(' function paint(',start);
  assert.ok(start>=0&&end>start);
- const f=arrivedFixture(),messages=[],walker={x:7,z:9,y:1.56,yaw:0,pitch:.2};
+ const messages=[],walker={x:7,z:9,y:1.56,yaw:0,pitch:.2};
  let saves=0,huds=0,clears=0,keys=0;
- const make=new Function('R','world','state','walker','save','hud','clearInput','walkingKeys','announce','walkingLocation','globalThis',
-  'let mode="road-taxi";'+source.slice(start,end)+';return {exit,mode:()=>mode};');
- const runtime=make(T,f.world,f.save,walker,()=>saves++,()=>huds++,()=>clears++,{clear:()=>keys++},m=>messages.push(m),{}, {VoidExplorer:{blocked:()=>false}});
+ const make=new Function('R','world','state','walker','save','hud','clearInput','walkingKeys','announce','walkingLocation','globalThis','escortJob',
+  'let mode="road-taxi";'+source.slice(start,end)+';return {exit,mode:()=>mode,exitIntent:()=>typeof currentEscortExit==="function"?currentEscortExit():null};');
+ const runtime=make(T,f.world,f.save,walker,()=>saves++,()=>huds++,()=>clears++,{clear:()=>keys++},m=>messages.push(m),{}, {VoidExplorer:{blocked:()=>false}},read);
+ return {runtime,messages,walker,counts:()=>[saves,huds,clears,keys]};
+}
+test('renderer reports a blocked companion exit without moving player or completing fare',()=>{
+ const f=arrivedFixture(),{runtime,messages,walker,counts}=rendererExitFixture(f),view=f.read();
+ assert.equal(runtime.exitIntent(),null);
  const before={...walker};
  for(let i=0;i<2;i++){
   runtime.exit();
@@ -107,12 +112,29 @@ test('renderer reports a blocked companion exit without moving player or complet
   assert.equal(f.save.story.flags[T.FLAG],f.job.dest.id+':24');assert.equal(f.save.credits,76);
   assert.equal(T.hasCompanionSeatClaim(f.world),true);assert.equal(f.job.released,false);
   assert.equal(messages[i],'The companion has not safely exited the taxi.');
-  assert.deepEqual([saves,huds,clears,keys],[0,0,0,0]);
+  assert.deepEqual(counts(),[0,0,0,0]);
+  assert.equal(runtime.exitIntent(),view);
  }
  // Test-only placement and explicit release, not renderer authorization.
  const landing=T.doorPoints(f.cab)[0];Object.assign(f.root.position,{x:landing.x,y:0,z:landing.z});
  assert.equal(T.releaseCompanionSeat(f.world,f.token,f.scope,f.owner),true);
+ assert.equal(runtime.exitIntent(),view); // release is not the end of the player's paid trip
  runtime.exit();assert.equal(runtime.mode(),'walking');assert.equal(f.job.released,true);
+ assert.equal(runtime.exitIntent(),null);
  assert.equal(f.save.story.flags[T.FLAG],undefined);assert.equal(f.save.credits,76);
- assert.deepEqual([saves,huds,clears,keys],[1,1,1,1]);assert.equal(messages.at(-1),'You step out.');
+ assert.deepEqual(counts(),[1,1,1,1]);assert.equal(messages.at(-1),'You step out.');
+});
+
+test('renderer pre-exit intent cannot be inherited by a same-display-ID job or revived after payment loss',()=>{
+ for(const change of ['replacement','payment','phase']){
+  const f=arrivedFixture(),{runtime}=rendererExitFixture(f),view=f.read();
+  runtime.exit();assert.equal(runtime.exitIntent(),view);
+  if(change==='replacement'){f.world.job={...f.job};const next=f.read();assert.ok(next);assert.notEqual(next,view);assert.equal(next.id,view.id);}
+  if(change==='payment')f.job.charged=false;
+  if(change==='phase')f.cab.phase='to-dest';
+  assert.equal(runtime.exitIntent(),null);
+  assert.equal(T.hasCompanionSeatClaim(f.world),true);
+  f.world.job=f.job;f.job.charged=true;f.cab.phase='arrived';
+  assert.equal(runtime.exitIntent(),null);
+ }
 });

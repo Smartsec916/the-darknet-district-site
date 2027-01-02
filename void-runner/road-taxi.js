@@ -94,6 +94,7 @@
   c.world=candidate;return true;
  }
  function teardown(){
+  pendingEscortExit=null;
   R.retireFreightTrafficWorld(world);
   if(world)for(const t of world.taxis)disposeCab(t.mesh);
   for(const m of own)m.dispose?.();own=[];signTex=null;mats=null;matsScene=null;van=null;world=null;visual={};exitDoor=null;
@@ -200,13 +201,28 @@
  function exit(){
   if(!world?.job||world.job.cab.phase!=='arrived')return;
   const doors=R.doorPoints(world.job.cab),yaw=world.job.cab.yaw;
-  const res=R.exitRide(world,state);if(!res.ok){announce?.(res.reason||'The taxi cannot depart yet.');return;}
+  const res=R.exitRide(world,state);if(!res.ok){
+   // A denied player request is an intent, never physical seat-release evidence.
+   if(mode==='road-taxi'&&R.hasCompanionSeatClaim(world)){
+    const j=escortJob();if(j?.charged===true&&j.phase==='arrived'&&j.released===false)pendingEscortExit=j;
+   }
+   announce?.(res.reason||'The taxi cannot depart yet.');return;
+  }
+  pendingEscortExit=null;
   try{save();hud();}catch{}
   let placed=false;
   for(const d of doors){if(!globalThis.VoidExplorer?.blocked?.(d.x,d.z,walkingLocation)){walker.x=d.x;walker.z=d.z;placed=true;break;}}
   if(!placed){walker.x=doors[2].x;walker.z=doors[2].z;}
   walker.y=1.7;walker.yaw=yaw;walker.pitch=0;mode='walking';clearInput?.();walkingKeys?.clear?.();
   announce?.('You step out.');
+ }
+ // Retain the request through a successful physical release until the exact paid trip ends.
+ // Reading this intent never authorizes boarding, placement, release or departure.
+ let pendingEscortExit=null;
+ function currentEscortExit(){
+  const j=pendingEscortExit;if(!j)return null;
+  if(escortJob()!==j||j.released!==false||j.charged!==true||j.phase!=='arrived'){pendingEscortExit=null;return null;}
+  return mode==='road-taxi'?j:null;
  }
  function paint(dt,time){
   if(!world)return;
@@ -261,7 +277,7 @@
   if(freightClaim&&freightClaim.world===w&&!freightClaimScopeCurrent(freightClaim))return deny();
   const now=performance.now();return Number.isFinite(now)?now:deny();
  }
- const taxiUpdate=update;update=function(dt){taxiUpdate(dt);
+ const taxiUpdate=update;update=function(dt){taxiUpdate(dt);currentEscortExit();
   if(mode==='preparing'&&!crossing){R.invalidateFreightTrafficFeed(world);if(world&&!world.job)teardown();return;}
   if(crossing){R.invalidateFreightTrafficFeed(world);return;}   // a gate is exchanging quarters round the cab: nothing here runs until it is through
   if(state?.story?.flags?.[R.FLAG]&&!(world?.job&&world.job.charged)){const back=R.recover(state);if(back){try{save();hud();}catch{}announce?.('Your interrupted taxi trip was refunded: '+back+' CR.');}}
@@ -306,5 +322,5 @@
   if(!inCity()||!sc||sc.isDisposed||!sc.getEngine?.()?.scenes?.includes(sc))return null;
   return {world,scene:sc,session:state,user,account:user?.uid,quarter:quarterNow(),crossing};
  });
- globalThis.VoidRoadTaxi={get escortJob(){return escortJob();},reserveFreight,freightClear,releaseFreight,hail,hailFor,cancel,board,exit,status,returnFrom,hudHtml,action,callList,get crossing(){return crossing;},get active(){return !!(world?.job&&!world.job.released);},get world(){return world;}};
+ globalThis.VoidRoadTaxi={get escortJob(){return escortJob();},get exitCabJob(){return currentEscortExit();},reserveFreight,freightClear,releaseFreight,hail,hailFor,cancel,board,exit,status,returnFrom,hudHtml,action,callList,get crossing(){return crossing;},get active(){return !!(world?.job&&!world.job.released);},get world(){return world;}};
 })();
