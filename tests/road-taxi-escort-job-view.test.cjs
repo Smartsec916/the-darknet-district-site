@@ -138,3 +138,27 @@ test('renderer pre-exit intent cannot be inherited by a same-display-ID job or r
   assert.equal(runtime.exitIntent(),null);
  }
 });
+
+
+test('taxi renders the current frame before gamepad exit and leaves checkpoint crossing order intact',()=>{
+ const source=require('node:fs').readFileSync(require.resolve('../void-runner/road-taxi.js'),'utf8');
+ const start=source.indexOf(' const taxiUpdate=update;'),end=source.indexOf(' const taxiDraw=draw;',start);
+ assert.ok(start>=0&&end>start);
+ const build=new Function('scope','with(scope){'+source.slice(start,end)+';return update;}');
+ const run=(phase,pressed,prevA=false)=>{
+  const events=[],sc={},cab={x:1,z:2,yaw:0,phase:'to-dest',mesh:{root:{isDisposed:()=>false,getScene:()=>sc}}};
+  const job={cab,charged:true,released:false},world={job,taxis:[cab]};
+  const c={world,state:{story:{flags:{}}},R:{FLAG:'taxi',stepWorld(){events.push('step');cab.x=3;cab.phase=phase;}},
+   update(){events.push('base');},currentEscortExit(){},mode:'road-taxi',crossing:false,scene:()=>sc,inCity:()=>true,ensure:()=>true,
+   upgrade:false,globalThis:{},walker:{x:1,z:2},freightTickTime:()=>0,shutters(){events.push('shutters');},
+   cross(){events.push('cross');},placeRider(){events.push('rider');},navigator:{getGamepads:()=>[{connected:true,buttons:[{pressed}],axes:[]}]},
+   prevA,look:{yaw:0},performance:{now:()=>1000},paint(dt,time){assert.equal(dt,.05);assert.equal(time,1);assert.equal(cab.x,3);events.push('paint');},
+   exit(){events.push('exit');c.mode='walking';},syncBoard(){events.push('board:'+c.mode);},status:()=>null,setHudHidden(){},chip:{}};
+  build(c)(.05);return events;
+ };
+ assert.deepEqual(run('arrived',true),['base','step','shutters','rider','paint','exit','board:walking']);
+ assert.deepEqual(run('arrived',true,true),['base','step','shutters','rider','paint','board:road-taxi']);
+ assert.deepEqual(run('to-dest',true),['base','step','shutters','rider','paint','board:road-taxi']);
+ assert.deepEqual(run('arrived',false),['base','step','shutters','rider','paint','board:road-taxi']);
+ assert.deepEqual(run('in-bay',true),['base','step','shutters','cross']);
+});

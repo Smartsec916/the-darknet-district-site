@@ -303,8 +303,11 @@
   R.stepWorld(world,dt,player,globalThis.VoidCrosswalks?.peds?.()||[],freightTickTime());   // anyone on a crosswalk ahead stops the cabs (crosswalks.js)
   shutters();if(world.job&&!world.job.released&&world.job.cab.phase==='in-bay'&&riding){cross();return;}
   if(riding){if(!world.job||world.job.released||world.job.cab.phase==='rejoin'){mode='walking';}else placeRider();}
+  // Paint the current simulation frame before gamepad exit reads physical cab state.
+  // Checkpoint transfer above still owns its own scene lifecycle.
+  paint(dt,performance.now()/1000);
   if(mode==='road-taxi'){let pad=null;try{pad=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected!==false);}catch{}const a=!!pad?.buttons?.[0]?.pressed;if(a&&!prevA&&world?.job?.cab?.phase==='arrived')exit();prevA=a;if(pad)look.yaw=Math.max(-1.5,Math.min(1.5,look.yaw+(pad.axes?.[2]||0)*dt*1.6));}
-  syncBoard();paint(dt,performance.now()/1000);
+  syncBoard();
   const st=status();
   if(st&&st.canCancel&&mode==='walking'){setHudHidden(chip,false);setHudText(chip.querySelector('span'),'STREET TAXI · '+st.label.toUpperCase()+' · '+VoidUnits.fmtDist(st.distance).toUpperCase());}
   else setHudHidden(chip,true);

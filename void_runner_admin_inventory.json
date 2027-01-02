@@ -79546,7 +79546,7 @@
       "spawn"
     ]
   },
-  "revision": "66da19dd3464552c",
+  "revision": "86f34979ecdc6f83",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -120122,7 +120122,7 @@
     "void-runner/remote-players.js": "7df42ccfde3c878acf1b1fd4f96d3f9cb4809400a3f1052b94eb034a64646d02",
     "void-runner/road-taxi-rules.js": "2991a77791a08d7482d43b5333d46eef59eecd18f16882313f0406493069fbb3",
     "void-runner/road-taxi-van.js": "0d484de1dd381dc188627395b2292ff33b87b1effd47336759d31064799eb1c3",
-    "void-runner/road-taxi.js": "3d567c75159c4495e4aab34dcac17a798fd596571706cb30dccdc1eec331f047",
+    "void-runner/road-taxi.js": "6afbd12c3ce495351494d69a2cd3b7d64701d5feb336f3c3663ad886121eb6d4",
     "void-runner/rook-cargo-gen.js": "a2514420a7ba1ed8f07997d6e0df4a3d6897d6370d0f9219d21dd7e5db2d98e1",
     "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
     "void-runner/room-acoustics.js": "c792aeac5153a782f2c5f3106fe311ae08b4d99629c7a31405e1d65fd7cd5a72",
